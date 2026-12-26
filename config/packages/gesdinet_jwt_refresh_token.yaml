@@ -29,5 +29,7 @@ gesdinet_jwt_refresh_token:
         same_site: strict
         path: /
         http_only: true
-        secure: '%env(bool:JWT_REFRESH_COOKIE_SECURE)%'
+        # NOTA (dez/2026): setting: — o owner troca no painel; ele não deixa
+        # ligar numa API sem HTTPS (o cookie deixaria de ir).
+        secure: '%env(bool:setting:JWT_REFRESH_COOKIE_SECURE)%'
         remove_token_from_body: true

@@ -1,3 +1,6 @@
+# NOTA (dez/2026): setting: — o owner troca o MAILER_DSN no painel (override
+# no banco, cifrado; App\Infrastructure\Setting\SettingEnvVarProcessor). Sem
+# override, vale o .env/cofre de sempre.
 framework:
     mailer:
-        dsn: '%env(MAILER_DSN)%'
+        dsn: '%env(setting:MAILER_DSN)%'

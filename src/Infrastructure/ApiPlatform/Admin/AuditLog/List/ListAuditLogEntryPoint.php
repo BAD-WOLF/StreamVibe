@@ -27,6 +27,9 @@ use App\Infrastructure\Http\Controller\Admin\AuditLog\List\ListAuditLogControlle
  *
  * NOTA (nov/2026): o 403 de quem não é ROLE_ADMIN traz o motivo, como o
  * Symfony responde ("Access Denied. The user doesn't have ROLE_ADMIN.").
+ *
+ * NOTA (dez/2026): setting_changed e setting_reset no filtro de ação (as
+ * configurações do owner; nelas o target é null).
  */
 #[
     ApiResource(
@@ -47,7 +50,7 @@ use App\Infrastructure\Http\Controller\Admin\AuditLog\List\ListAuditLogControlle
                             content: new ErrorResponseSchema(
                                 type: 'user_validation_error',
                                 message: 'Multiple validation errors occurred',
-                                errors: ['Action: Action must be one of: user_verified, verification_resent, user_blocked, user_unblocked, role_changed, sessions_revoked, user_deleted'],
+                                errors: ['Action: Action must be one of: user_verified, verification_resent, user_blocked, user_unblocked, role_changed, sessions_revoked, user_deleted, setting_changed, setting_reset'],
                             ),
                         ),
                         401 => new Response(
@@ -91,7 +94,7 @@ use App\Infrastructure\Http\Controller\Admin\AuditLog\List\ListAuditLogControlle
                             in: 'query',
                             description: 'Only the entries of this action.',
                             required: false,
-                            schema: ['type' => 'string', 'enum' => ['user_verified', 'verification_resent', 'user_blocked', 'user_unblocked', 'role_changed', 'sessions_revoked', 'user_deleted']],
+                            schema: ['type' => 'string', 'enum' => ['user_verified', 'verification_resent', 'user_blocked', 'user_unblocked', 'role_changed', 'sessions_revoked', 'user_deleted', 'setting_changed', 'setting_reset']],
                         ),
                     ],
                 ),

@@ -1,7 +1,9 @@
+# NOTA (dez/2026): setting: — o owner troca o FRONTEND_UI_DOMAIN no painel
+# (o mesmo valor do EmailVerifier, config/services.yaml).
 twig:
     file_name_pattern: '*.twig'
     globals:
-        FRONTEND_UI_DOMAIN: '%env(FRONTEND_UI_DOMAIN)%'
+        FRONTEND_UI_DOMAIN: '%env(setting:FRONTEND_UI_DOMAIN)%'
 
 when@test:
     twig:

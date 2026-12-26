@@ -13,6 +13,10 @@ namespace App\Domain\Audit\ValueObject;
  * lidas.
  *
  * NOTA (nov/2026): criado com a administração de contas.
+ *
+ * NOTA (dez/2026): SettingChanged e SettingReset — o owner grava ou remove
+ * o override de uma configuração. Sem conta afetada (target null); a
+ * configuração vai em details.setting.
  */
 enum AuditAction: string {
     case UserVerified = 'user_verified';
@@ -22,6 +26,8 @@ enum AuditAction: string {
     case RoleChanged = 'role_changed';
     case SessionsRevoked = 'sessions_revoked';
     case UserDeleted = 'user_deleted';
+    case SettingChanged = 'setting_changed';
+    case SettingReset = 'setting_reset';
 
     /**
      * Os valores (para o Choice dos Request DTOs).

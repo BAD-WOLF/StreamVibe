@@ -42,6 +42,13 @@ doctrine:
         dir: '%kernel.project_dir%/src/Infrastructure/Persistence/Doctrine/Mapping/Audit'
         prefix: 'App\Domain\Audit\Entity'
         alias: Audit
+      # NOTA (dez/2026): os overrides das configurações do owner.
+      Setting:
+        type: xml
+        is_bundle: false
+        dir: '%kernel.project_dir%/src/Infrastructure/Persistence/Doctrine/Mapping/Setting'
+        prefix: 'App\Domain\Setting\Entity'
+        alias: Setting
 
 when@test:
   doctrine:

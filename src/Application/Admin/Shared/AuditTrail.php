@@ -11,7 +11,8 @@ use App\Domain\User\Entity\User;
 use DateTimeImmutable;
 
 /**
- * Registra no log de auditoria uma ação sobre uma conta.
+ * Registra no log de auditoria uma ação sobre uma conta (record()) ou sobre
+ * uma configuração (recordSetting()).
  *
  * $flush = false quando a ação também grava a conta (verificar, bloquear,
  * mudar papel, excluir): a entrada vai para o banco junto com a conta, na
@@ -21,6 +22,9 @@ use DateTimeImmutable;
  * `details` sempre leva `role`: o papel da conta depois da ação.
  *
  * NOTA (nov/2026): criado com a administração de contas.
+ *
+ * NOTA (dez/2026): recordSetting(), com as configurações do owner — sem
+ * conta afetada; `details` leva `setting` (o nome da variável).
  */
 final readonly class AuditTrail {
     /**
@@ -56,6 +60,38 @@ final readonly class AuditTrail {
                 targetUserId: $target->getId(),
                 targetEmail: $target->getEmail(),
                 details: ['role' => $target->getRole()->value] + $details,
+            ),
+            $flush,
+        );
+    }
+
+    /**
+     * Uma ação sobre uma configuração (SettingChanged, SettingReset).
+     *
+     * @param \App\Domain\Audit\ValueObject\AuditAction $action
+     * @param \App\Domain\User\Entity\User|null         $actor   null = o console
+     * @param string                                    $setting o nome da variável
+     * @param array<string, scalar|null>                $details além do `setting` (nunca o valor de um segredo)
+     * @param bool                                      $flush
+     *
+     * @return void
+     */
+    public function recordSetting(
+        AuditAction $action,
+        ?User $actor,
+        string $setting,
+        array $details,
+        bool $flush,
+    ): void {
+        $this->auditLogRepository->save(
+            new AuditLogEntry(
+                action: $action,
+                occurredAt: new DateTimeImmutable(),
+                actorId: $actor?->getId(),
+                actorEmail: $actor?->getEmail(),
+                targetUserId: null,
+                targetEmail: null,
+                details: ['setting' => $setting] + $details,
             ),
             $flush,
         );
