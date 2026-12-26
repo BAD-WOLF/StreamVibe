@@ -219,6 +219,31 @@ final class OpenApiContractTest extends WebTestCase
         }
     }
 
+    /**
+     * NOTA (dez/2026): as configurações do owner e a do front.
+     */
+    public function testSettingsRoutesMatchTheirDocumentation(): void
+    {
+        $owner = $this->makeUser("contract-settings@example.com", verified: true);
+        $owner->assignRole(Role::Owner);
+        static::getContainer()->get("doctrine")->getManager()->flush();
+        $this->authenticateClient($this->client, $owner);
+        $setting = "/{_locale}/api/owner/settings/{name}";
+
+        $this->client->request("GET", "/pt_BR/api/owner/settings");
+        $this->assertResponseMatchesDocumentation("get", "/{_locale}/api/owner/settings", 200);
+
+        $this->assertDocumentedBody("post", $setting, ["value"]);
+        $this->postJson($this->client, "/pt_BR/api/owner/settings/LOG_LEVEL", ["value" => "debug"]);
+        $this->assertResponseMatchesDocumentation("post", $setting, 200);
+
+        $this->client->request("DELETE", "/pt_BR/api/owner/settings/LOG_LEVEL");
+        $this->assertResponseMatchesDocumentation("delete", $setting, 200);
+
+        $this->client->request("GET", "/pt_BR/api/settings/front");
+        $this->assertResponseMatchesDocumentation("get", "/{_locale}/api/settings/front", 200);
+    }
+
     public function testImageRoutesWithoutTmdbMatchTheirDocumentation(): void
     {
         $this->authenticateClient($this->client, $this->makeUser("contract-images@example.com", verified: true));

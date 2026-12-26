@@ -26,6 +26,9 @@ use Symfony\Component\HttpKernel\Log\Logger;
  * ser escrito.
  *
  * NOTA (nov/2026): criado com o painel do sistema (ROLE_DEV).
+ *
+ * NOTA (dez/2026): o override do LOG_LEVEL do owner
+ * (overrideMinimumLevel()).
  */
 final class FileLoggerTest extends TestCase
 {
@@ -286,6 +289,31 @@ final class FileLoggerTest extends TestCase
         self::assertSame(1, $logger->countErrors($request));
         $logger->clear();
         self::assertSame([], $logger->getLogs());
+    }
+
+    /**
+     * O LOG_LEVEL do painel do owner troca o nível do arquivo; null (sem
+     * override) ou um nome que não é do PSR-3 volta ao do ambiente.
+     */
+    public function testTheOverrideOfTheOwnerChangesTheMinimumLevel(): void
+    {
+        $logger = $this->logger('warning');
+
+        $logger->overrideMinimumLevel('debug');
+        $logger->debug('with the override');
+        $logger->overrideMinimumLevel(null);
+        $logger->info('without it');
+        $logger->overrideMinimumLevel(' ERROR ');
+        $logger->warning('below error');
+        $logger->error('an error');
+        $logger->overrideMinimumLevel('loud');
+        $logger->info('back to warning');
+        $logger->warning('a warning');
+
+        self::assertSame(
+            ['app.DEBUG: with the override', 'app.ERROR: an error', 'app.WARNING: a warning'],
+            array_map(static fn(string $line): string => substr($line, (int) strpos($line, '] ') + 2), $this->lines()),
+        );
     }
 
     private function logger(string $minLevel): FileLogger

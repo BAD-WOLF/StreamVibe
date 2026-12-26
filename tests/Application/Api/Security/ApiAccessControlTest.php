@@ -69,6 +69,8 @@ final class ApiAccessControlTest extends WebTestCase
         yield "system: server" => ["/pt_BR/api/system/server"];
         yield "system: processes" => ["/en/api/system/processes"];
         yield "system: a log file" => ["/es/api/system/logs/prod.log"];
+        // NOTA (dez/2026): as configurações do owner.
+        yield "owner: settings" => ["/pt_BR/api/owner/settings"];
     }
 
     #[DataProvider("protectedRouteProvider")]
@@ -132,6 +134,22 @@ final class ApiAccessControlTest extends WebTestCase
 
         $this->assertResponseStatusCodeSame($expectedStatus);
         $this->assertFalse($this->responseData($this->client)["success"]);
+    }
+
+    /**
+     * NOTA (dez/2026): a configuração do front é pública (ele a busca antes
+     * do login); o resto de /settings, não.
+     */
+    public function testTheFrontSettingsArePublic(): void
+    {
+        $this->client->request("GET", "/pt_BR/api/settings/front");
+        $this->assertResponseIsSuccessful();
+
+        $this->client->request("POST", "/pt_BR/api/owner/settings/LOG_LEVEL");
+        $this->assertResponseStatusCodeSame(Response::HTTP_UNAUTHORIZED);
+
+        $this->client->request("DELETE", "/en/api/owner/settings/LOG_LEVEL");
+        $this->assertResponseStatusCodeSame(Response::HTTP_UNAUTHORIZED);
     }
 
     public function testDocsArePublic(): void
