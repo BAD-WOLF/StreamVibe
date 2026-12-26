@@ -78,7 +78,9 @@ run_phpunit() {
 
     echo -e "${BLUE}Running $suite tests...${NC}"
 
-    "${COMPOSE[@]}" exec -T app vendor/bin/phpunit --testsuite="$suite" "${extra_args[@]}"
+    # NOTA (dez/2026): 512M só para o PHPUnit; o relatório de cobertura em HTML
+    # da suíte Application não cabe mais nos 128M padrão do PHP.
+    "${COMPOSE[@]}" exec -T app php -d memory_limit=512M vendor/bin/phpunit --testsuite="$suite" "${extra_args[@]}"
 }
 
 # Function to check if Docker is running
