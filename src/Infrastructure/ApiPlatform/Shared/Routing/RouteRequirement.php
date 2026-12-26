@@ -26,6 +26,11 @@ namespace App\Infrastructure\ApiPlatform\Shared\Routing;
  *   qual atenderia dependeria da ordem de carga das classes. O arquivo do
  *   TMDB é sempre um nome só ("abc.jpg"), então o {endpoint} não precisa
  *   (e não deve) aceitar barra.
+ *
+ * NOTA (dez/2026): ENV_NAME, com as configurações do owner
+ * (/owner/settings/{name}). Um nome fora do formato nem chega ao
+ * controller (404 da rota); um no formato que não está no catálogo é o
+ * 404 do UseCase.
  */
 final class RouteRequirement {
     /**
@@ -37,4 +42,9 @@ final class RouteRequirement {
      * Um segmento de path, sem barra (nome de arquivo).
      */
     public const string PATH_SEGMENT = '[^/]+';
+
+    /**
+     * O nome de uma variável de ambiente (LOG_LEVEL, FRONT_API_URL).
+     */
+    public const string ENV_NAME = '[A-Z][A-Z0-9_]{0,63}';
 }

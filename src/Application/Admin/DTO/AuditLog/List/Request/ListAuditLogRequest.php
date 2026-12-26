@@ -15,6 +15,9 @@ use Symfony\Component\Validator\Constraints as Assert;
  * - action: só as entradas dessa ação, um dos valores de AuditAction.
  *
  * NOTA (nov/2026): criado com a administração de contas.
+ *
+ * NOTA (dez/2026): setting_changed e setting_reset na lista de ações (as
+ * configurações do owner).
  */
 final class ListAuditLogRequest {
     /**
@@ -35,7 +38,7 @@ final class ListAuditLogRequest {
              * @return int|null
              */ get => $this->userId;
         },
-        #[Assert\Choice(callback: [AuditAction::class, 'values'], message: 'Action must be one of: user_verified, verification_resent, user_blocked, user_unblocked, role_changed, sessions_revoked, user_deleted')]
+        #[Assert\Choice(callback: [AuditAction::class, 'values'], message: 'Action must be one of: user_verified, verification_resent, user_blocked, user_unblocked, role_changed, sessions_revoked, user_deleted, setting_changed, setting_reset')]
         public private(set) ?string $action = null {
             /**
              * @return string|null

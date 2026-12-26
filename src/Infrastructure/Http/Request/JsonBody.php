@@ -93,6 +93,33 @@ final readonly class JsonBody
     }
 
     /**
+     * Campo de texto que pode faltar: ausente ou null vira null (o DTO
+     * distingue "não veio" de ""), uma string vem como está.
+     *
+     * NOTA (dez/2026): criado com as configurações do owner — num override,
+     * "" é um valor (limpa a configuração), e um corpo sem "value" é erro.
+     *
+     * @param string $key
+     *
+     * @return string|null
+     * @throws \App\Domain\Exception\UserValidationException valor que não é string
+     */
+    public function nullableString(string $key): ?string
+    {
+        $value = $this->data[$key] ?? null;
+
+        if ($value === null) {
+            return null;
+        }
+
+        if (!is_string($value)) {
+            throw $this->invalidType($key, "string");
+        }
+
+        return $value;
+    }
+
+    /**
      * Campo booleano. Aceita true/false e as formas usuais em texto ou
      * número ("true", "false", "1", "0", "yes", "no", "on", "off", 1, 0).
      *

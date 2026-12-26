@@ -17,6 +17,8 @@ parameters:
   # App\Infrastructure\Logging\FileLogger), o que o painel do sistema lê:
   # info em dev e test, warning em prod (when@prod no fim deste arquivo). A
   # variável de ambiente LOG_LEVEL, quando existe, vale mais que este.
+  # NOTA (dez/2026): e o override do owner, mais que os dois (aplicado a cada
+  # requisição pelo App\Infrastructure\Setting\LogLevelOverrideListener).
   app.log.level: info
 
 services:
@@ -62,6 +64,10 @@ services:
   App\Domain\Audit\Repository\AuditLogRepositoryInterface:
     alias: App\Infrastructure\Persistence\Repository\AuditLogRepository
 
+  # NOTA (dez/2026): os overrides das configurações do owner.
+  App\Domain\Setting\Repository\SettingOverrideRepositoryInterface:
+    alias: App\Infrastructure\Persistence\Repository\SettingOverrideRepository
+
   # Application
   App\Application\Shared\Gateway\MovieDatabaseGatewayInterface:
     alias: App\Infrastructure\ExternalServices\TmdbApiService
@@ -105,6 +111,19 @@ services:
   App\Application\System\Port\LogReaderInterface:
     alias: App\Infrastructure\Logging\LogFileReader
 
+  # NOTA (dez/2026): configurações do owner (ROLE_OWNER). O
+  # SettingOverrideStore é também o que o prefixo %env(setting:...)% consulta
+  # (App\Infrastructure\Setting\SettingEnvVarProcessor, registrado pelo
+  # autoconfigure).
+  App\Application\Setting\Port\EnvironmentReaderInterface:
+    alias: App\Infrastructure\Setting\DotenvEnvironmentReader
+
+  App\Application\Setting\Port\SettingCipherInterface:
+    alias: App\Infrastructure\Setting\SodiumSettingCipher
+
+  App\Application\Setting\Port\SettingOverrideCacheInterface:
+    alias: App\Infrastructure\Setting\SettingOverrideStore
+
   # SymfonyCasts ResetPassword bundle interface binding
   SymfonyCasts\Bundle\ResetPassword\Persistence\ResetPasswordRequestRepositoryInterface:
     alias: App\Infrastructure\Persistence\Repository\ResetPasswordSolicitationRepository
@@ -114,16 +133,19 @@ services:
   # ---------------------------------------------------------------------
 
   # TMDB API Service configuration
+  # NOTA (dez/2026): setting: — o owner troca o token no painel (override no
+  # banco; sem ele, o .env/cofre de sempre).
   App\Infrastructure\ExternalServices\TmdbApiService:
     arguments:
-      $tmdbToken: "%env(TMDB_TOKEN)%"
+      $tmdbToken: "%env(setting:TMDB_TOKEN)%"
 
   # NOTA (nov/2026): $frontendDomain — o link de confirmação leva ao front.
+  # NOTA (dez/2026): setting:, como o TMDB_TOKEN acima.
   App\Infrastructure\Security\EmailVerifier:
     arguments:
       $senderAddress: "%app.mailer.sender_address%"
       $senderName: "%app.mailer.sender_name%"
-      $frontendDomain: "%env(FRONTEND_UI_DOMAIN)%"
+      $frontendDomain: "%env(setting:FRONTEND_UI_DOMAIN)%"
 
   App\Infrastructure\Security\PasswordResetManager:
     arguments:
@@ -161,6 +183,10 @@ services:
   # NOTA (nov/2026): os segredos que o SecretMasker esconde pelo valor nas
   # mensagens que saem pelo painel do sistema. Resolvidos como o resto da
   # aplicação os resolve (.env ou cofre); um que não existe vira null.
+  # NOTA (dez/2026): os mesmos segredos do App\Domain\Setting\Service\SettingCatalog
+  # (o SettingCatalogTest confere). Os que o owner pode sobrescrever entram
+  # duas vezes: o valor do ambiente (que ainda pode estar num log antigo) e
+  # o que vale agora (setting:, com o override).
   App\Infrastructure\Security\SecretMasker:
     arguments:
       $secrets:
@@ -170,6 +196,30 @@ services:
         MAILER_DSN: "%env(default::MAILER_DSN)%"
         SENTRY_DSN: "%env(default::SENTRY_DSN)%"
         TMDB_TOKEN: "%env(default::TMDB_TOKEN)%"
+        "MAILER_DSN (override)": "%env(default::setting:MAILER_DSN)%"
+        "TMDB_TOKEN (override)": "%env(default::setting:TMDB_TOKEN)%"
+
+  # NOTA (dez/2026): configurações do owner. A chave dos overrides cifrados
+  # e da impressão digital dos segredos sai do APP_SECRET (por isso ele não
+  # é sobrescrevível).
+  App\Infrastructure\Setting\SodiumSettingCipher:
+    arguments:
+      $appSecret: "%env(APP_SECRET)%"
+
+  App\Infrastructure\Setting\SettingOverrideStore:
+    arguments:
+      $cache: "@cache.app_settings"
+
+  # $defaults: o padrão de cada variável lida com %env(default:parametro:NOME)%
+  # — o que vale quando ela não existe ou está vazia (a fonte "default" do
+  # painel).
+  App\Infrastructure\Setting\DotenvEnvironmentReader:
+    arguments:
+      $projectDir: "%kernel.project_dir%"
+      $environment: "%kernel.environment%"
+      $vault: "@?secrets.vault"
+      $defaults:
+        LOG_LEVEL: "%app.log.level%"
 
   # NOTA (nov/2026): contagem das tentativas de login no pool próprio
   # (config/packages/cache.yaml), separada do cache.app de uso geral. Os

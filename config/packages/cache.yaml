@@ -26,3 +26,24 @@ framework:
             # cada um contaria as tentativas que recebeu.
             cache.login_throttling:
                 adapter: cache.app
+
+            # NOTA (dez/2026): os overrides das configurações do owner
+            # (App\Infrastructure\Setting\SettingOverrideStore): as linhas da
+            # tabela setting_override, com os segredos ainda cifrados. A
+            # configuração os consulta a cada requisição; o cache poupa o
+            # banco por um minuto, ou até o owner gravar ou remover um
+            # override (aí ele é limpo na hora).
+            cache.app_settings:
+                adapter: cache.app
+                default_lifetime: 60
+
+# NOTA (dez/2026): nos testes, os overrides em memória: cada requisição do
+# KernelBrowser é um kernel novo e lê do banco — um override de um teste não
+# sobra para o próximo (o banco volta ao fim de cada teste; um cache em
+# arquivo, não).
+when@test:
+    framework:
+        cache:
+            pools:
+                cache.app_settings:
+                    adapter: cache.adapter.array

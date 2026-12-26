@@ -23,6 +23,12 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
  *   previous_reason, revoked_sessions).
  *
  * NOTA (nov/2026): criada com a administração de contas.
+ *
+ * NOTA (dez/2026): nas ações de configuração (setting_changed,
+ * setting_reset) não há conta afetada — target null — e details traz
+ * `setting` (o nome da variável) no lugar de `role`, mais `value` e
+ * `previous_value` quando ela não é segredo, ou `secret: true` quando é
+ * (o valor de um segredo nunca entra no log).
  */
 final class AuditLogEntrySummary {
     /**

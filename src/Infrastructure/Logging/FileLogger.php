@@ -26,7 +26,7 @@ use Throwable;
  * cima. Este repassa tudo a ele — o stderr e o painel de logs do profiler
  * continuam como antes — e grava no arquivo a partir de $minLevel
  * (app.log.level: info em dev e test, warning em prod; a variável LOG_LEVEL
- * troca).
+ * troca, e o override do owner também — ver overrideMinimumLevel()).
  *
  * Formato do Monolog, para o arquivo ser lido por qualquer ferramenta que
  * conheça o dev.log de um projeto Symfony:
@@ -44,6 +44,11 @@ use Throwable;
  *   arquivo é deixado de lado até o fim do processo.
  *
  * NOTA (nov/2026): criado com o painel do sistema (ROLE_DEV).
+ *
+ * NOTA (dez/2026): overrideMinimumLevel(), com as configurações do owner. O
+ * LOG_LEVEL do painel não chega pelo construtor: o logger nasce antes do
+ * banco (a conexão registra as consultas nele). O LogLevelOverrideListener
+ * o aplica no começo de cada requisição.
  */
 final class FileLogger extends AbstractLogger implements DebugLoggerInterface {
     public const int MAX_FILE_BYTES = 10 * 1024 * 1024;
@@ -70,6 +75,12 @@ final class FileLogger extends AbstractLogger implements DebugLoggerInterface {
     ];
 
     private int $minimumSeverity;
+
+    /**
+     * O nível do ambiente ($minLevel), para onde overrideMinimumLevel(null)
+     * volta.
+     */
+    private readonly int $environmentSeverity;
 
     /**
      * O arquivo aberto (na primeira gravação, e de novo se alguém o fechar).
@@ -100,7 +111,22 @@ final class FileLogger extends AbstractLogger implements DebugLoggerInterface {
         private readonly string $environment,
         string $minLevel,
     ) {
-        $this->minimumSeverity = self::SEVERITY[strtolower(trim($minLevel))] ?? self::SEVERITY[LogLevel::WARNING];
+        $this->environmentSeverity = self::SEVERITY[strtolower(trim($minLevel))] ?? self::SEVERITY[LogLevel::WARNING];
+        $this->minimumSeverity = $this->environmentSeverity;
+    }
+
+    /**
+     * Troca o nível mínimo do arquivo daqui em diante; null (ou um nome que
+     * não é do PSR-3) volta ao do ambiente.
+     *
+     * @param string|null $level
+     *
+     * @return void
+     */
+    public function overrideMinimumLevel(?string $level): void {
+        $this->minimumSeverity = $level === null
+            ? $this->environmentSeverity
+            : self::SEVERITY[strtolower(trim($level))] ?? $this->environmentSeverity;
     }
 
     /**

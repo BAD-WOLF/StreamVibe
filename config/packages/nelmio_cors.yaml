@@ -11,10 +11,13 @@
 #   depois de um 429 (troca de senha pedida há pouco, login bloqueado por
 #   tentativas demais), e o navegador só deixa o front ler os headers
 #   listados aqui.
+# NOTA (dez/2026): setting: — o owner troca CORS_ALLOW_ORIGIN no painel
+# (override no banco, App\Infrastructure\Setting\SettingEnvVarProcessor);
+# sem override, vale o .env de sempre.
 nelmio_cors:
     defaults:
         origin_regex: true
-        allow_origin: ['%env(CORS_ALLOW_ORIGIN)%']
+        allow_origin: ['%env(setting:CORS_ALLOW_ORIGIN)%']
         allow_credentials: true
         allow_methods: ['GET', 'OPTIONS', 'POST', 'PUT', 'PATCH', 'DELETE']
         allow_headers: ['Content-Type', 'Authorization']

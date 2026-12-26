@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  NOTA (dez/2026): mapeamento do App\Domain\Setting\Entity\SettingOverride
+  (migration Version20261224120000).
+
+  - A chave é o nome da variável: um override por configuração.
+  - value é text: um DSN ou um token, cifrado e em base64, passa fácil dos
+    255 caracteres.
+  - Sem chave estrangeira para "user": quem gravou fica como id + email,
+    como no log de auditoria.
+-->
+<doctrine-mapping xmlns="http://doctrine-project.org/schemas/orm/doctrine-mapping"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xsi:schemaLocation="http://doctrine-project.org/schemas/orm/doctrine-mapping
+                    https://www.doctrine-project.org/schemas/orm/doctrine-mapping.xsd">
+
+    <entity name="App\Domain\Setting\Entity\SettingOverride"
+            table="setting_override"
+            repository-class="App\Infrastructure\Persistence\Repository\SettingOverrideRepository">
+
+        <id name="name" type="string" length="64"/>
+
+        <field name="value" type="text"/>
+        <field name="encrypted" type="boolean"/>
+        <field name="updatedAt" type="datetime_immutable" column="updated_at"/>
+        <field name="updatedById" type="integer" column="updated_by_id" nullable="true"/>
+        <field name="updatedByEmail" type="string" length="180" column="updated_by_email" nullable="true"/>
+    </entity>
+</doctrine-mapping>
