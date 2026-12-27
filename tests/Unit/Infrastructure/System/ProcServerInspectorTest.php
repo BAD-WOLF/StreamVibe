@@ -5,14 +5,15 @@ declare(strict_types=1);
 namespace App\Tests\Unit\Infrastructure\System;
 
 use App\Application\System\DTO\Server\Response\Model\DiskInfo;
+use App\Application\System\DTO\Server\Response\Model\NetworkInterfaceInfo;
 use App\Infrastructure\System\ProcServerInspector;
 use PHPUnit\Framework\TestCase;
 
 /**
  * ProcServerInspector com um /proc, um /sys/fs/cgroup e um /etc/os-release
  * de exemplo (numa pasta temporária): a máquina, o cgroup v2 (cgroupns
- * privado, o padrão do Docker, e o do host), o v1, a falta de cgroup e os
- * discos do mountinfo.
+ * privado, o padrão do Docker, e o do host), o v1, a falta de cgroup, os
+ * discos do mountinfo e as placas de rede.
  *
  * NOTA (nov/2026): criado com o painel do sistema (ROLE_DEV).
  */
@@ -37,6 +38,8 @@ final class ProcServerInspectorTest extends TestCase
         $this->file('proc/sys/kernel/hostname', "3f2a9c1b7d4e\n");
         $this->file('proc/sys/kernel/osrelease', "6.6.87.2-microsoft-standard-WSL2\n");
         $this->file('proc/cpuinfo', "processor\t: 0\nmodel name\t: CPU\n\nprocessor\t: 1\nmodel name\t: CPU\n\nprocessor\t: 2\n\nprocessor\t: 3\n");
+        // user nice system idle iowait irq softirq steal guest guest_nice: 2.500 de 10.000 ticks ocupados
+        $this->file('proc/stat', "cpu  1500 100 700 7000 500 50 100 50 300 20\ncpu0 1 2 3 4 5 6 7 8 9 10\nbtime 1762603200\n");
         $this->file('proc/uptime', "86400.52 172000.10\n");
         $this->file('proc/loadavg', "0.52 0.48 0.40 2/345 6789\n");
         $this->file('proc/meminfo', "MemTotal:       16234567 kB\nMemFree:         1000000 kB\nMemAvailable:    9583970 kB\nBuffers:          100 kB\nSwapTotal:       4194304 kB\nSwapFree:        4000000 kB\n");
@@ -49,6 +52,10 @@ final class ProcServerInspectorTest extends TestCase
         self::assertSame('6.6.87.2-microsoft-standard-WSL2', $host->kernel);
         self::assertSame(php_uname('m'), $host->architecture);
         self::assertSame(4, $host->cpus);
+        self::assertSame('CPU', $host->cpuModel);
+        self::assertNotNull($host->cpuTimes);
+        // iowait é espera, e não uso; o guest já está no user
+        self::assertSame([25.0, 100.0], [$host->cpuTimes->busySeconds, $host->cpuTimes->totalSeconds]);
         self::assertSame(86400, $host->uptimeSeconds);
         self::assertSame([0.52, 0.48, 0.4], $host->loadAverage);
         self::assertNotNull($host->memory);
@@ -74,7 +81,10 @@ final class ProcServerInspectorTest extends TestCase
 
         self::assertSame(gethostname(), $host->hostname);
         self::assertSame(php_uname('r'), $host->kernel);
-        self::assertSame([null, null, null, null, null], [$host->os, $host->cpus, $host->uptimeSeconds, $host->loadAverage, $host->memory]);
+        self::assertSame(
+            [null, null, null, null, null, null, null],
+            [$host->os, $host->cpus, $host->cpuModel, $host->cpuTimes, $host->uptimeSeconds, $host->loadAverage, $host->memory],
+        );
     }
 
     /**
@@ -191,17 +201,69 @@ final class ProcServerInspectorTest extends TestCase
         ]) . "\n");
 
         $disks = $this->inspector()->disks();
-        $byMountPoint = [];
-        foreach ($disks as $disk) {
-            $byMountPoint[$disk->mountPoint] = $disk->filesystem;
-        }
 
-        self::assertSame(['/' => 'overlay', $data => 'fuse.rclone', $this->root . '/with space' => 'ext4'], $byMountPoint);
+        self::assertSame(
+            [[['/'], 'overlay'], [[$data], 'fuse.rclone'], [[$this->root . '/with space'], 'ext4']],
+            array_map(static fn(DiskInfo $disk): array => [$disk->mountPoints, $disk->filesystem], $disks),
+        );
         foreach ($disks as $disk) {
             self::assertInstanceOf(DiskInfo::class, $disk);
             self::assertGreaterThan(0, $disk->totalBytes);
             self::assertLessThanOrEqual($disk->totalBytes, $disk->freeBytes);
         }
+    }
+
+    /**
+     * NOTA (dez/2026): o Docker monta ./src, ./config... do mesmo disco, e
+     * cada pasta aparecia como um disco, com os mesmos números. As imagens
+     * só de leitura (os snaps) apareciam 100% cheias, em vermelho.
+     */
+    public function testADiskMountedOnManyFoldersComesOnce(): void
+    {
+        foreach (['src', 'config', 'snap', 'shm', 'other'] as $folder) {
+            mkdir($this->root . '/' . $folder);
+        }
+        $this->file('proc/self/mountinfo', implode("\n", [
+            "21 1 0:20 / / rw - overlay overlay rw",
+            "26 21 8:32 /projeto/src {$this->root}/src rw - ext4 /dev/sdc rw",
+            "27 21 8:32 /projeto/config {$this->root}/config rw - ext4 /dev/sdc rw",
+            "28 21 7:1 / {$this->root}/snap ro - squashfs /dev/loop1 ro",
+            "29 21 0:40 / {$this->root}/shm rw - tmpfs tmpfs rw",
+            "30 21 8:33 / {$this->root}/other rw - ext4 /dev/sdd rw",
+        ]) . "\n");
+
+        self::assertSame(
+            [
+                [['/'], 'overlay'],
+                [[$this->root . '/config', $this->root . '/src'], 'ext4'],
+                [[$this->root . '/other'], 'ext4'],
+            ],
+            array_map(static fn(DiskInfo $disk): array => [$disk->mountPoints, $disk->filesystem], $this->inspector()->disks()),
+        );
+    }
+
+    public function testTheNetworkInterfacesComeWithoutTheLoopback(): void
+    {
+        $this->file('proc/net/dev', implode("\n", [
+            'Inter-|   Receive                                                |  Transmit',
+            ' face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets errs drop fifo colls carrier compressed',
+            '    lo:  123456     100    0    0    0     0          0         0   123456     100    0    0    0     0       0          0',
+            '  eth0: 73400320   52000    0    0    0     0          0         0  1048576    9000    0    0    0     0       0          0',
+            'docker0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0',
+        ]) . "\n");
+
+        self::assertSame(
+            [['eth0', 73400320, 1048576], ['docker0', 0, 0]],
+            array_map(
+                static fn(NetworkInterfaceInfo $interface): array => [$interface->name, $interface->receivedBytes, $interface->sentBytes],
+                $this->inspector()->network(),
+            ),
+        );
+    }
+
+    public function testWithoutTheNetworkFileThereAreNoInterfaces(): void
+    {
+        self::assertSame([], $this->inspector()->network());
     }
 
     public function testWithoutMountInfoThereAreNoDisks(): void
