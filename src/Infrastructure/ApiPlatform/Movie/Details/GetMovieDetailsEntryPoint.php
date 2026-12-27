@@ -64,7 +64,7 @@ use App\Infrastructure\Http\Controller\Movie\Details\GetMovieDetailsController;
                             content: new ErrorResponseSchema(
                                 type: 'user_validation_error',
                                 message: 'Multiple validation errors occurred',
-                                errors: ['Movie_id: Movie ID must be between 1 and 999999999'],
+                                errors: ['Movie ID: Movie ID must be between 1 and 999999999'],
                             ),
                         ),
                         401 => new Response(

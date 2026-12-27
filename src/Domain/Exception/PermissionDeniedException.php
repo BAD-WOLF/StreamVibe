@@ -54,16 +54,11 @@ class PermissionDeniedException extends DomainException {
      * @return self
      */
     public static function notOwner(string $resource, int $ownerId, int $requesterId): self {
-        return new self(
-            sprintf('You can only access your own %s', $resource),
-            403,
-            null,
-            [
-                'resource' => $resource,
-                'owner_id' => $ownerId,
-                'requester_id' => $requesterId,
-            ],
-        );
+        return new self(context: [
+            'resource' => $resource,
+            'owner_id' => $ownerId,
+            'requester_id' => $requesterId,
+        ])->withMessage('You can only access your own {resource}', ['{resource}' => $resource]);
     }
 
     /**
@@ -85,12 +80,8 @@ class PermissionDeniedException extends DomainException {
      * @return self
      */
     public static function higherRole(string $targetRole): self {
-        return new self(
-            sprintf('Only a role above %s can manage this account', $targetRole),
-            403,
-            null,
-            ['rule' => 'higher_role', 'target_role' => $targetRole],
-        );
+        return new self(context: ['rule' => 'higher_role', 'target_role' => $targetRole])
+            ->withMessage('Only a role above {role} can manage this account', ['{role}' => $targetRole]);
     }
 
     /**
@@ -102,11 +93,7 @@ class PermissionDeniedException extends DomainException {
      * @return self
      */
     public static function roleAboveYours(string $role): self {
-        return new self(
-            sprintf('You cannot give the role %s', $role),
-            403,
-            null,
-            ['rule' => 'role_above_yours', 'role' => $role],
-        );
+        return new self(context: ['rule' => 'role_above_yours', 'role' => $role])
+            ->withMessage('You cannot give the role {role}', ['{role}' => $role]);
     }
 }

@@ -1,0 +1,11 @@
+# NOTA (dez/2026): o que o Symfony não traz (os textos do Lexik e do gesdinet) e
+# "Invalid credentials.", que ele traduz de um jeito mais duro.
+
+# Lexik e gesdinet
+"Invalid credentials.": "Correo o contraseña incorrectos."
+"JWT Token not found": "Falta el token de acceso"
+"Invalid JWT Token": "El token de acceso no es válido"
+"Expired JWT Token": "El token de acceso venció"
+"JWT Refresh Token Not Found": "La sesión ya no existe"
+"Invalid JWT Refresh Token": "La sesión no es válida"
+"Missing JWT Refresh Token": "No hay sesión en este navegador"

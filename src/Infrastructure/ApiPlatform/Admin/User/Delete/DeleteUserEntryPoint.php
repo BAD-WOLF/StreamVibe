@@ -62,7 +62,7 @@ use App\Infrastructure\Http\Controller\Admin\User\Delete\DeleteUserController;
                             content: new ErrorResponseSchema(
                                 type: 'user_validation_error',
                                 message: 'Multiple validation errors occurred',
-                                errors: ['User_id: User ID must be a positive integer'],
+                                errors: ['User ID: User ID must be a positive integer'],
                             ),
                         ),
                         401 => new Response(

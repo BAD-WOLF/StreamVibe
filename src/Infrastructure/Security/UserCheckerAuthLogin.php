@@ -71,7 +71,7 @@ class UserCheckerAuthLogin implements UserCheckerInterface {
         if (!$user->isVerified()) {
             throw new CustomUserMessageAccountStatusException(
                 $this->translator->trans(
-                    'Check your email to activate your account!!',
+                    'Check your email to activate your account',
                 ),
             );
         }

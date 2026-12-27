@@ -17,7 +17,7 @@ class BusinessLogicException extends DomainException {
      * @param array           $context
      */
     public function __construct(
-        string $message,
+        string $message = 'Invalid operation',
         int $code = 422,
         ?Exception $previous = null,
         array $context = []
@@ -39,14 +39,10 @@ class BusinessLogicException extends DomainException {
      * @return self
      */
     public static function notFound(string $resource, mixed $identifier = null): self {
-        $message = $identifier
-            ? sprintf('%s with identifier "%s" not found', $resource, $identifier)
-            : sprintf('%s not found', $resource);
-
-        return new self($message, 404, null, [
-            'resource' => $resource,
-            'identifier' => $identifier,
-        ]);
+        return new self(code: 404, context: ['resource' => $resource, 'identifier' => $identifier])->withMessage(
+            $identifier ? '{resource} with identifier "{identifier}" not found' : '{resource} not found',
+            ['{resource}' => $resource, '{identifier}' => (string) $identifier],
+        );
     }
 
     /**
@@ -56,15 +52,10 @@ class BusinessLogicException extends DomainException {
      * @return self
      */
     public static function invalidOperation(string $operation, string $reason = ''): self {
-        $message = sprintf('Invalid operation: %s', $operation);
-        if ($reason) {
-            $message .= sprintf(' (%s)', $reason);
-        }
-
-        return new self($message, 422, null, [
-            'operation' => $operation,
-            'reason' => $reason,
-        ]);
+        return new self(context: ['operation' => $operation, 'reason' => $reason])->withMessage(
+            $reason === '' ? 'Invalid operation: {operation}' : 'Invalid operation: {operation} ({reason})',
+            ['{operation}' => $operation, '{reason}' => $reason],
+        );
     }
 
     /**
@@ -113,9 +104,8 @@ class BusinessLogicException extends DomainException {
     }
 
     /**
-     * NOTA (nov/2026): administração de contas — a conta já está no estado
-     * pedido (já confirmada, já bloqueada, não bloqueada, já tem o papel).
-     * 409: a ação não muda nada, e não entra no log de auditoria.
+     * NOTA (dez/2026): par de chaves do cofre — um segredo dele não abre com
+     * a chave atual, e trocar o par o perderia.
      *
      * @param string $reason
      *
@@ -124,6 +114,16 @@ class BusinessLogicException extends DomainException {
     public static function vaultLocked(string $reason): self {
         return new self($reason, 409, null, ['rule' => 'vault_locked']);
     }
+
+    /**
+     * NOTA (nov/2026): administração de contas — a conta já está no estado
+     * pedido (já confirmada, já bloqueada, não bloqueada, já tem o papel).
+     * 409: a ação não muda nada, e não entra no log de auditoria.
+     *
+     * @param string $reason
+     *
+     * @return self
+     */
     public static function noChange(string $reason): self {
         return new self($reason, 409, null, ['rule' => 'no_change']);
     }

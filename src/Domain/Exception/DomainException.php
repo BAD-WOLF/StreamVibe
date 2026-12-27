@@ -16,6 +16,12 @@ abstract class DomainException extends Exception {
         }
     }
 
+    /** O texto da mensagem antes dos valores; null = a própria mensagem. */
+    private ?string $template = null;
+
+    /** @var array<string, string> os valores do texto: ['{id}' => '7'] */
+    private array $parameters = [];
+
     /**
      * @param string          $message
      * @param int             $code
@@ -67,6 +73,40 @@ abstract class DomainException extends Exception {
         $this->context = array_merge($this->context, $context);
 
         return $this;
+    }
+
+    /**
+     * Uma mensagem com valores: o texto e eles ficam separados, para quem
+     * responde (o ExceptionListener) traduzir o texto e só então pôr os valores.
+     *
+     * NOTA (dez/2026): criado com as mensagens da API em português e espanhol.
+     * O domínio segue sem saber de idioma: aqui o texto é sempre em inglês.
+     *
+     * @param string                          $template   ex.: 'User with ID {id} not found'
+     * @param array<string, string|int|float> $parameters ex.: ['{id}' => 7]
+     *
+     * @return $this
+     */
+    public function withMessage(string $template, array $parameters): static {
+        $this->template = $template;
+        $this->parameters = array_map(strval(...), $parameters);
+        $this->message = strtr($template, $this->parameters);
+
+        return $this;
+    }
+
+    /**
+     * @return string
+     */
+    public function getTemplate(): string {
+        return $this->template ?? $this->message;
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function getParameters(): array {
+        return $this->parameters;
     }
 
     /**

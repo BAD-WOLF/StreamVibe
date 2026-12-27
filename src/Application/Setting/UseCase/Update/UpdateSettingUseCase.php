@@ -86,7 +86,7 @@ final readonly class UpdateSettingUseCase {
 
         if (!$definition->overridable) {
             throw BusinessLogicException::invalidOperation(
-                sprintf('change %s', $definition->name),
+                $definition->name,
                 $this->translator->trans('This setting can only be changed on the server'),
             );
         }

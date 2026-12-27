@@ -34,6 +34,22 @@ final class DomainExceptionTest extends TestCase
         );
     }
 
+    /**
+     * NOTA (dez/2026): quem responde traduz o texto e só depois põe os valores.
+     */
+    public function testAMessageKeepsItsTextAndItsValuesApart(): void
+    {
+        $exception = BusinessLogicException::notFound("Movie", 550);
+
+        self::assertSame(404, $exception->getCode());
+        self::assertSame('Movie with identifier "550" not found', $exception->getMessage());
+        self::assertSame('{resource} with identifier "{identifier}" not found', $exception->getTemplate());
+        self::assertSame(["{resource}" => "Movie", "{identifier}" => "550"], $exception->getParameters());
+
+        // um texto sem valores é ele mesmo
+        self::assertSame(BusinessLogicException::lastOwner()->getMessage(), BusinessLogicException::lastOwner()->getTemplate());
+    }
+
     public function testMultipleValidationErrorsAcceptsNamedAndListKeys(): void
     {
         $exception = UserValidationException::multipleValidationErrors([

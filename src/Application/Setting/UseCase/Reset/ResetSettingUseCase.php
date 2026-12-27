@@ -70,7 +70,7 @@ final readonly class ResetSettingUseCase {
 
         if (!$definition->overridable) {
             throw BusinessLogicException::invalidOperation(
-                sprintf('reset %s', $definition->name),
+                $definition->name,
                 $this->translator->trans('This setting can only be changed on the server'),
             );
         }

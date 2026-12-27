@@ -347,13 +347,8 @@ class UserValidationException extends ValidationException
 
     public static function requiredFieldMissing(string $fieldName): self
     {
-        return new self(
-            sprintf("Required field '%s' is missing", $fieldName),
-            [sprintf("The field '%s' is required", $fieldName)],
-            400,
-            null,
-            ["field" => $fieldName]
-        );
+        return self::multipleValidationErrors([$fieldName => 'This field is required'])
+            ->withMessage("Required field '{field}' is missing", ['{field}' => $fieldName]);
     }
 
     public static function invalidFieldValue(string $fieldName, mixed $value, string $expectedType): self

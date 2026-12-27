@@ -63,6 +63,11 @@ use Throwable;
  *   (ExternalServiceException::rateLimited());
  * - código fora da faixa HTTP (ex.: 0) usa o status padrão do tipo, em
  *   vez de virar um JsonResponse com status inválido.
+ *
+ * NOTA (dez/2026): as mensagens saem no idioma de quem pediu
+ * (translations/messages.*.yaml), e os campos dos erros de validação com o
+ * nome deles (translations/fields.*.yaml: "Private key: ...") em vez do nome
+ * no JSON ("Private_key: ..."). No log, os textos do domínio seguem em inglês.
  */
 final readonly class ExceptionListener
 {
@@ -147,7 +152,7 @@ final readonly class ExceptionListener
         $publicMessage = match (true) {
             $exception instanceof EmailDeliveryException => $this->translator->trans(self::EMAIL_DELIVERY_MESSAGE),
             $exception instanceof ExternalServiceException => $this->translator->trans(self::EXTERNAL_SERVICE_MESSAGE),
-            default => $exception->getMessage(),
+            default => $this->translate($exception),
         };
 
         $error = [
@@ -160,7 +165,7 @@ final readonly class ExceptionListener
         ];
 
         if ($exception instanceof ValidationException) {
-            $error["errors"] = $exception->getErrors();
+            $error["errors"] = $this->validationErrors($exception);
             $logContext["errors"] = $exception->getErrors();
         }
 
@@ -180,7 +185,7 @@ final readonly class ExceptionListener
             "context" => $exception->getContext(),
         ];
 
-        if ($publicMessage !== $exception->getMessage()) {
+        if ($exception instanceof EmailDeliveryException || $exception instanceof ExternalServiceException) {
             $debug["original_message"] = $exception->getMessage();
         }
 
@@ -191,6 +196,63 @@ final readonly class ExceptionListener
             $exception,
             $debug,
         );
+    }
+
+    /**
+     * A mensagem da exceção no idioma da requisição, com os valores dela.
+     *
+     * @param \App\Domain\Exception\DomainException $exception
+     *
+     * @return string
+     */
+    private function translate(DomainException $exception): string
+    {
+        $parameters = $exception->getParameters();
+
+        // Estes dois também são texto: o que não foi achado e o campo que falta.
+        if (isset($parameters["{resource}"])) {
+            $parameters["{resource}"] = $this->translator->trans($parameters["{resource}"]);
+        }
+
+        if (isset($parameters["{field}"])) {
+            $parameters["{field}"] = $this->fieldLabel($parameters["{field}"]);
+        }
+
+        return $this->translator->trans($exception->getTemplate(), $parameters);
+    }
+
+    /**
+     * "Campo: mensagem" para os erros com campo; só a mensagem para os outros.
+     *
+     * @param \App\Domain\Exception\ValidationException $exception
+     *
+     * @return list<string>
+     */
+    private function validationErrors(ValidationException $exception): array
+    {
+        $errors = [];
+
+        foreach ($exception->getContext()["field_errors"] ?? $exception->getErrors() as $field => $message) {
+            $message = $this->translator->trans($message);
+            $errors[] = is_int($field) ? $message : sprintf("%s: %s", $this->fieldLabel($field), $message);
+        }
+
+        return $errors;
+    }
+
+    /**
+     * O nome de um campo do JSON para se ler; um sem tradução sai do próprio
+     * nome ("movie_id" vira "Movie id").
+     *
+     * @param string $field
+     *
+     * @return string
+     */
+    private function fieldLabel(string $field): string
+    {
+        $label = $this->translator->trans($field, domain: "fields");
+
+        return $label === $field ? ucfirst(str_replace("_", " ", $field)) : $label;
     }
 
     /**
@@ -209,7 +271,7 @@ final readonly class ExceptionListener
         return $this->errorResponse(
             [
                 "type" => "http_error",
-                "message" => $exception->getMessage() ?: "An HTTP error occurred",
+                "message" => $this->translator->trans($exception->getMessage() ?: "An HTTP error occurred"),
             ],
             $status,
             $exception->getHeaders(),

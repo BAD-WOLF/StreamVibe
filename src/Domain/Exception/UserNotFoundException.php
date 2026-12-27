@@ -7,7 +7,7 @@ namespace App\Domain\Exception;
 class UserNotFoundException extends DomainException
 {
     public function __construct(
-        string $message,
+        string $message = 'User not found',
         int $code = 404,
         ?\Exception $previous = null,
         array $context = []
@@ -22,12 +22,8 @@ class UserNotFoundException extends DomainException
 
     public static function withId(int $userId): self
     {
-        return new self(
-            sprintf('User with ID %d not found', $userId),
-            404,
-            null,
-            ['user_id' => $userId]
-        );
+        return new self(context: ['user_id' => $userId])
+            ->withMessage('User with ID {id} not found', ['{id}' => $userId]);
     }
 
     public static function withEmail(string $email): self
