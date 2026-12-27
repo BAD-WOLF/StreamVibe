@@ -80,6 +80,8 @@ services:
       # --skip-if-exists) e o volume o mantém entre deploys — sem ele, cada
       # deploy trocaria as chaves e derrubaria os tokens emitidos.
       - jwt_keys:/app/config/jwt
+      # NOTA (dez/2026): as personagens que o owner envia pelo painel.
+      - characters:/app/var/characters
     networks:
       - streamvibe
     depends_on:
@@ -187,6 +189,10 @@ volumes:
     name: streamvibe_jwt_keys_prod
     driver: local
   ###< lexik/jwt-authentication-bundle ###
+
+  characters:
+    name: streamvibe_characters_prod
+    driver: local
 
 networks:
   streamvibe:

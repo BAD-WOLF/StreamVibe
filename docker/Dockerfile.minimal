@@ -2,6 +2,8 @@ FROM php:8.4-cli
 
 WORKDIR /app
 
+# NOTA (dez/2026): zip e o WebP do gd entraram com as personagens que o owner
+# envia num zip; o tamanho que o PHP aceita está em docker/php/uploads.ini.
 # Install only essential dependencies
 RUN apt-get update \
     && apt-get install -y \
@@ -11,11 +13,15 @@ RUN apt-get update \
         libfreetype6-dev \
         libjpeg62-turbo-dev \
         libpng-dev \
+        libwebp-dev \
+        libzip-dev \
         unzip \
     && docker-php-ext-configure intl \
-    && docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install pdo pdo_pgsql intl gd \
+    && docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
+    && docker-php-ext-install pdo pdo_pgsql intl gd zip \
     && rm -rf /var/lib/apt/lists/*
+
+COPY docker/php/uploads.ini /usr/local/etc/php/conf.d/zz-uploads.ini
 
 # Install Symfony CLI
 RUN curl -1sLf 'https://dl.cloudsmith.io/public/symfony/stable/setup.deb.sh' | bash \

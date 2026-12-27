@@ -113,6 +113,9 @@ security:
     # do login (o endereço da API, a CSP), e o servidor de dev do Vite, ao
     # subir (os hosts aceitos). Nenhuma FRONT_* é segredo.
     - { path: '^/[a-z]{2}(_[A-Z]{2})?/api/settings/front$', roles: PUBLIC_ACCESS }
+    # NOTA (dez/2026): as personagens aparecem também no login. Enviar e
+    # apagar é em /owner/characters, só do owner.
+    - { path: '^/[a-z]{2}(_[A-Z]{2})?/api/characters(/[^/]+)?$', roles: PUBLIC_ACCESS }
     - { path: '^/api/login_check', roles: PUBLIC_ACCESS }
     # NOTA (nov/2026): administração de contas e log de auditoria. Quem
     # administra qual conta (o admin só as abaixo do papel dele) é regra do
