@@ -80,6 +80,24 @@ final class ZipCharacterStoreTest extends TestCase
     }
 
     /**
+     * O GD recusa um WebP animado, e ele era contado como estragado.
+     */
+    public function testTheFirstFrameOfAnAnimatedWebpIsKept(): void
+    {
+        $animated = $this->makeAnimatedWebp(80, 40, $this->makePng(80, 40, 200), $this->makePng(80, 40, 20));
+        $this->assertFalse(@imagecreatefromstring($animated));
+
+        $unpacked = $this->store->unpack($this->makeZip(['animated.webp' => $animated]));
+        $this->assertSame([1, 0], [$unpacked->added, $unpacked->damaged]);
+
+        $image = imagecreatefromwebp((string) $this->store->path($this->store->names()[0]));
+        $this->assertNotFalse($image);
+        $this->assertSame([80, 40], [imagesx($image), imagesy($image)]);
+        $this->assertSame(127, imagecolorsforindex($image, (int) imagecolorat($image, 2, 2))['alpha']);
+        $this->assertEqualsWithDelta(200, imagecolorsforindex($image, (int) imagecolorat($image, 40, 20))['red'], 8);
+    }
+
+    /**
      * Um bit trocado no caminho: o zip abre, mas a soma não bate.
      */
     public function testADamagedFileIsCountedAndNotSaved(): void
