@@ -49,10 +49,14 @@ final class ConfirmPasswordResetUseCaseTest extends TestCase
      * tokens só depois: se a gravação falhar, o link já não serve mais
      * (o usuário pede outro), e ninguém fica com sessão renovável da
      * senha antiga depois da troca.
+     *
+     * NOTA (dez/2026): a conta também fica confirmada: o link só chegou na
+     * caixa de entrada dela.
      */
     public function testChangesThePasswordInvalidatesTheLinkAndRevokesRefreshTokens(): void
     {
         $user = $this->makeUser();
+        $user->setIsVerified(false);
         $calls = [];
 
         $passwordReset = $this->createMock(PasswordResetInterface::class);
@@ -104,6 +108,7 @@ final class ConfirmPasswordResetUseCaseTest extends TestCase
         self::assertTrue($response->passwordReset);
         self::assertSame("Your password has been reset successfully.", $response->message);
         self::assertSame("hashed:" . self::NEW_PASSWORD, $user->getPassword());
+        self::assertTrue($user->isVerified());
         self::assertSame(["validateToken", "removeToken", "save", "revokeAllFor"], $calls);
     }
 

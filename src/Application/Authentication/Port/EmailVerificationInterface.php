@@ -17,6 +17,8 @@ use App\Domain\User\Entity\User;
  * TemplatedEmail eles mesmos; o RegisterUserUseCase conhecia template,
  * remetente e nome de rota. Agora isso fica no adaptador, e o Application
  * só pede "mande a confirmação" e "confira este link".
+ *
+ * NOTA (dez/2026): entraram o aviso de conta que já existe e a duração do link.
  */
 interface EmailVerificationInterface {
     /**
@@ -29,6 +31,25 @@ interface EmailVerificationInterface {
      * @throws \App\Domain\Exception\EmailDeliveryException se o email não puder ser enviado
      */
     public function sendConfirmationEmail(User $user, bool $isResend = false): void;
+
+    /**
+     * O email de quem pede o cadastro ou a confirmação de uma conta que já
+     * está pronta: diz que ela existe. A tela não diz, porque quem está nela
+     * pode não ser o dono do endereço.
+     *
+     * @param \App\Domain\User\Entity\User $user
+     *
+     * @return void
+     * @throws \App\Domain\Exception\EmailDeliveryException se o email não puder ser enviado
+     */
+    public function sendAccountExistsEmail(User $user): void;
+
+    /**
+     * Por quanto tempo o link do email funciona, em segundos.
+     *
+     * @return int
+     */
+    public function linkLifetime(): int;
 
     /**
      * Confere o link assinado (assinatura, validade e se é deste usuário).

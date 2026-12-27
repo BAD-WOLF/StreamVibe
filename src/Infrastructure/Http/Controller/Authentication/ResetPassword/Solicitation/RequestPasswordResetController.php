@@ -23,7 +23,7 @@ use Symfony\Component\HttpKernel\Attribute\AsController;
  *   RequestPasswordResetUseCase (a pasta continua Solicitation).
  * - Sem os 6 blocos catch: cada um montava um JSON de erro próprio (e
  *   EmailDeliveryException virava 500). As exceções seguem para o
- *   ExceptionListener (403, 429, 503...).
+ *   ExceptionListener (400, 429, 503...).
  * - userAgent e ipAddress saíram do Request DTO: só iam para o contexto
  *   do email, e o template nunca os usou.
  */
@@ -49,6 +49,6 @@ final class RequestPasswordResetController extends AbstractController
             ),
         );
 
-        return $this->mapToJsonResponse(dto: $response, status: 200);
+        return $this->mapToJsonResponse(dto: $response, status: 202);
     }
 }

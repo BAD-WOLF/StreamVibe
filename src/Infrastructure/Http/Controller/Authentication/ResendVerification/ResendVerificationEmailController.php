@@ -52,6 +52,6 @@ final class ResendVerificationEmailController extends AbstractController
             ),
         );
 
-        return $this->mapToJsonResponse(dto: $response, status: 200);
+        return $this->mapToJsonResponse(dto: $response, status: 202);
     }
 }

@@ -20,7 +20,7 @@ use ArrayObject;
  *     }
  *
  * `errors` só existe nos erros de validação e `action_required` só nos
- * casos que pedem uma ação do usuário (ex.: email_verification).
+ * casos que pedem uma ação do usuário (ex.: request_new_token).
  *
  * NOTA (out/2026): substitui as ~20 classes de schema de erro que existiam
  * (BadRequestSchema, MovieApiErrorSchema, ConflictSchema,

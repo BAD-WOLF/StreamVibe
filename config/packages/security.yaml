@@ -90,8 +90,8 @@ security:
   # ficava aberta). Com a proteção ativa, os fluxos abaixo precisam
   # continuar públicos, porque quem os usa não tem (ou não tem mais) JWT.
   access_control:
-    # Conta: cadastro, verificação de email (/verify/email, /status/{userId}
-    # e /validate), reenvio da verificação e docs. resend-verification
+    # Conta: cadastro, verificação de email (/verify/email e /validate),
+    # reenvio da verificação e docs. resend-verification
     # precisa ser público: o UserCheckerAuthLogin bloqueia o login de quem
     # ainda não verificou o email.
     - { path: '^/[a-z]{2}(_[A-Z]{2})?/api/(register|verify|resend-verification|doc)', roles: PUBLIC_ACCESS }

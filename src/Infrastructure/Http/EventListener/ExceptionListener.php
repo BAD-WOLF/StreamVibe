@@ -10,7 +10,6 @@ use App\Domain\Exception\EmailDeliveryException;
 use App\Domain\Exception\ExpiredResetTokenException;
 use App\Domain\Exception\ExternalServiceException;
 use App\Domain\Exception\RateLimitExceededException;
-use App\Domain\Exception\UserNotVerifiedException;
 use App\Domain\Exception\ValidationException;
 use Psr\Log\LoggerInterface;
 use Psr\Log\LogLevel;
@@ -38,9 +37,8 @@ use Throwable;
  *   `type` pelo getErrorType() e a mensagem da própria exceção — exceto
  *   falha de email e de serviço externo, que respondem uma mensagem
  *   genérica (a original vai para o log e para o `debug`);
- * - `errors` só nas de validação; `action_required` em conta não
- *   verificada (email_verification) e token de troca de senha vencido
- *   (request_new_token);
+ * - `errors` só nas de validação; `action_required` no token de troca de
+ *   senha vencido (request_new_token);
  * - Retry-After quando a exceção sabe quanto esperar (rate limit nosso
  *   ou do TMDB);
  * - exceções HTTP do Symfony (404 de rota, 405, 400 de corpo/parâmetro
@@ -169,14 +167,8 @@ final readonly class ExceptionListener
             $logContext["errors"] = $exception->getErrors();
         }
 
-        $actionRequired = match (true) {
-            $exception instanceof UserNotVerifiedException => "email_verification",
-            $exception instanceof ExpiredResetTokenException => "request_new_token",
-            default => null,
-        };
-
-        if ($actionRequired !== null) {
-            $error["action_required"] = $actionRequired;
+        if ($exception instanceof ExpiredResetTokenException) {
+            $error["action_required"] = "request_new_token";
         }
 
         $this->log($status, "Domain exception occurred", $exception, $logContext);

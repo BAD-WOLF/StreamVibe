@@ -20,8 +20,9 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  *
  * 1. valida a entrada (token e senha nova, com as regras do cadastro);
  * 2. confere o token (400 inválido, 410 vencido);
- * 3. invalida o token (um link só serve uma vez);
- * 4. grava a senha nova;
+ * 3. invalida o token (um link só serve uma vez) e os outros da conta;
+ * 4. grava a senha nova e confirma o email: o link só chegou na caixa de
+ *    entrada dele;
  * 5. invalida os refresh tokens do usuário — quem estava logado com a
  *    senha antiga não renova mais o JWT.
  *
@@ -33,6 +34,10 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * do link, conferência e cancelamento, mas nenhum jeito de definir a
  * senha nova — o link do email levava ao front, que não tinha para onde
  * mandar a senha.
+ *
+ * NOTA (dez/2026): confirma o email junto. Uma conta sem confirmar também
+ * recebe o link: é a saída de quem descobre que outra pessoa cadastrou o seu
+ * email com uma senha que não é a sua.
  */
 final readonly class ConfirmPasswordResetUseCase {
     /**
@@ -74,6 +79,7 @@ final readonly class ConfirmPasswordResetUseCase {
         $this->passwordReset->removeToken($request->token);
 
         $user->setPassword($this->passwordHasher->hashPassword($user, $request->password));
+        $user->setIsVerified(true);
         $this->userRepository->save($user, flush: true);
 
         $revokedTokens = $this->refreshTokenRevoker->revokeAllFor($user);

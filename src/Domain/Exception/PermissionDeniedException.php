@@ -10,9 +10,8 @@ use Exception;
  * O usuário está autenticado, mas não tem permissão para a operação
  * (HTTP 403).
  *
- * Diferente de UserNotVerifiedException (também 403), que é sobre o
- * estado da conta, esta é sobre de quem é o recurso: ex.: um usuário
- * pedindo as solicitações de troca de senha de OUTRO usuário.
+ * É sobre de quem é o recurso: ex.: um usuário pedindo as solicitações de
+ * troca de senha de OUTRO usuário.
  *
  * NOTA (out/2026): criada para corrigir o IDOR em
  * GET /reset-password/requests/{userId}, que devolvia as solicitações de

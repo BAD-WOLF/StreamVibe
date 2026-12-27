@@ -21,6 +21,9 @@ use Symfony\Component\HttpFoundation\Response;
  * (POST /api/verify/email/resend, que devolvia o link de verificação na
  * resposta) saiu. testTheLinkIsNotInTheResponse() garante que o link só
  * vai por email.
+ *
+ * NOTA (dez/2026): que a resposta é a mesma para qualquer email é o
+ * AccountPrivacyApiTest que confere.
  */
 final class ResendVerificationApiTest extends WebTestCase
 {
@@ -51,14 +54,14 @@ final class ResendVerificationApiTest extends WebTestCase
 
     public function testUnverifiedAccountGetsANewEmail(): void
     {
-        $this->makeUser("resend-me@example.com", verified: false);
+        $this->makeUser("resend-me@example.com");
 
         $this->postJson($this->client, self::ENDPOINT, ["email" => "resend-me@example.com"]);
 
-        $this->assertResponseIsSuccessful();
+        $this->assertResponseStatusCodeSame(Response::HTTP_ACCEPTED);
         $data = $this->responseData($this->client);
         $this->assertSame(["success", "data", "message"], array_keys($data));
-        $this->assertSame(["email_sent" => true], $data["data"]);
+        $this->assertSame(["expires_in" => 3600], $data["data"]);
 
         $this->assertEmailCount(1);
         $email = $this->getMailerMessages()[0];
@@ -69,7 +72,7 @@ final class ResendVerificationApiTest extends WebTestCase
 
     public function testTheLinkIsNotInTheResponse(): void
     {
-        $this->makeUser("no-link@example.com", verified: false);
+        $this->makeUser("no-link@example.com");
 
         $this->postJson($this->client, self::ENDPOINT, ["email" => "no-link@example.com"]);
 
@@ -77,27 +80,6 @@ final class ResendVerificationApiTest extends WebTestCase
         $content = (string) $this->client->getResponse()->getContent();
         $this->assertStringNotContainsString("verify/email", $content);
         $this->assertStringNotContainsString("signature", $content);
-    }
-
-    public function testUnknownEmailAnswersTheGenericMessage(): void
-    {
-        $this->postJson($this->client, self::ENDPOINT, ["email" => "nobody@example.com"]);
-
-        $this->assertResponseIsSuccessful();
-        $data = $this->responseData($this->client);
-        $this->assertSame(["email_sent" => false], $data["data"]);
-        $this->assertStringContainsString("If an account with this email exists", $data["message"]);
-        $this->assertEmailCount(0);
-    }
-
-    public function testVerifiedAccountIsAConflict(): void
-    {
-        $this->makeUser("verified@example.com", verified: true);
-
-        $this->postJson($this->client, self::ENDPOINT, ["email" => "verified@example.com"]);
-
-        $this->assertApiError($this->client, Response::HTTP_CONFLICT, "user_already_exists_error");
-        $this->assertEmailCount(0);
     }
 
     public function testInvalidEmailIsA400(): void
@@ -126,12 +108,12 @@ final class ResendVerificationApiTest extends WebTestCase
         $this->assertApiError($this->client, Response::HTTP_BAD_REQUEST, "user_validation_error");
     }
 
-    private function makeUser(string $email, bool $verified): User
+    private function makeUser(string $email): User
     {
         $user = UserTestBuilder::create()
             ->withEmail($email)
             ->withPassword("hashed_password_123")
-            ->verified($verified)
+            ->verified(false)
             ->build();
 
         $this->userRepository->save($user);

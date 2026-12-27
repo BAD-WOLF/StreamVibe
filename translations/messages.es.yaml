@@ -4,9 +4,9 @@
 
 # Conta, cadastro e login
 "Current user retrieved successfully": "Cuenta obtenida correctamente"
-"User registered successfully. Please check your email to verify your account.": "Cuenta creada. Abre el correo que te enviamos para confirmar tu dirección."
+"We sent an email to this address. Open it to continue.": "Enviamos un correo a esta dirección. Ábrelo para continuar."
+"Too many emails requested. Wait a while and try again.": "Demasiados correos solicitados. Espera un poco y vuelve a intentarlo."
 "A user with this email already exists": "Ya existe una cuenta con este correo"
-"Verification email has been sent. Please check your inbox.": "Enviamos el correo de confirmación. Revisa tu bandeja de entrada."
 "If an account with this email exists and is not verified, a verification email has been sent.": "Si hay una cuenta con este correo todavía sin confirmar, enviamos el correo de confirmación."
 "Check your email to activate your account": "Confirma tu correo para activar la cuenta"
 "This account has been blocked.": "Esta cuenta fue bloqueada."
@@ -15,19 +15,13 @@
 "Too many wrong passwords: wait a few minutes and try again": "Demasiadas contraseñas incorrectas: espera unos minutos y vuelve a intentarlo"
 
 # Confirmação do email
-"User email is verified": "El correo de la cuenta está confirmado"
-"User email verification required": "El correo de la cuenta todavía no está confirmado"
 "Email is already verified": "Este correo ya estaba confirmado"
 "Email verified successfully": "Correo confirmado correctamente"
 "Verification token is valid": "El enlace de confirmación es válido"
 "Verification token is invalid or expired": "El enlace de confirmación no es válido o venció"
 
 # Troca de senha
-"A password reset link has been sent to your email address.": "Enviamos a tu correo el enlace para cambiar la contraseña."
 "If an account with this email exists, a password reset link has been sent.": "Si hay una cuenta con este correo, enviamos el enlace para cambiar la contraseña."
-"A password reset link has already been sent to your email. Please check your inbox or wait a few minutes before requesting a new one.": "Ya enviamos a tu correo un enlace para cambiar la contraseña. Revisa la bandeja de entrada o espera unos minutos para pedir otro."
-"Too many password reset requests. Please wait before trying again.": "Demasiadas solicitudes de cambio de contraseña. Espera un poco para volver a intentarlo."
-"Please verify your email address before requesting a password reset.": "Confirma tu correo antes de pedir el cambio de contraseña."
 "Password reset request has been cancelled.": "La solicitud de cambio de contraseña fue cancelada."
 "Your password has been reset successfully.": "Tu contraseña se cambió correctamente."
 "Reset token is valid": "El enlace para cambiar la contraseña es válido"
@@ -183,11 +177,15 @@
 
 # Emails
 "Please confirm your email address": "Confirma tu dirección de correo"
+"You already have an account": "Ya tienes una cuenta"
+"Someone asked to create or confirm a StreamVibe account with this email, and it already has one. If it was you, just log in. Forgot the password? The login page has a link to choose another.": "Alguien pidió crear o confirmar una cuenta de StreamVibe con este correo, y ya tiene una. Si fuiste tú, solo tienes que entrar. ¿Olvidaste la contraseña? La página de acceso tiene un enlace para elegir otra."
+"If it was not you, ignore this email: nothing changed in your account.": "Si no fuiste tú, ignora este correo: nada cambió en tu cuenta."
+"Log in": "Entrar"
 "Password Reset Request - StreamVibe": "Cambio de contraseña - StreamVibe"
 "Confirm your email": "Confirma tu correo"
 "Set a new password": "Define una contraseña nueva"
-"Your StreamVibe account is almost ready: confirm this email address to start using it.": "Tu cuenta de StreamVibe está casi lista: confirma esta dirección de correo para empezar a usarla."
-"Here is the new link you asked for to confirm this email address.": "Aquí está el nuevo enlace que pediste para confirmar esta dirección de correo."
+"Your StreamVibe account is almost ready: open the link and type the password you created to confirm this email address.": "Tu cuenta de StreamVibe está casi lista: abre el enlace y escribe la contraseña que creaste para confirmar esta dirección de correo."
+"Here is a new link to confirm this email address. The page asks for the password you created.": "Aquí tienes un enlace nuevo para confirmar esta dirección de correo. La página pide la contraseña que creaste."
 "Someone asked to change the password of your StreamVibe account. If it was you, choose the new one here.": "Alguien pidió cambiar la contraseña de tu cuenta de StreamVibe. Si fuiste tú, elige la nueva aquí."
 "Confirm my email": "Confirmar mi correo"
 "Choose a new password": "Elegir una contraseña nueva"

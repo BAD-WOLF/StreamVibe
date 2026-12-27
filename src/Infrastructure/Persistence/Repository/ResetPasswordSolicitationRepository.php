@@ -158,6 +158,12 @@ class ResetPasswordSolicitationRepository extends ServiceEntityRepository implem
     }
 
     /**
+     * Um link foi usado ou cancelado: todos os da conta deixam de valer, como
+     * no repositório do próprio bundle.
+     *
+     * NOTA (dez/2026): apagava só o pedido do link. Agora cada pedido manda um
+     * link novo, e os outros continuariam trocando a senha de novo.
+     *
      * @param \SymfonyCasts\Bundle\ResetPassword\Model\ResetPasswordRequestInterface $resetPasswordRequest
      *
      * @return void
@@ -165,8 +171,12 @@ class ResetPasswordSolicitationRepository extends ServiceEntityRepository implem
     public function removeResetPasswordRequest(
         ResetPasswordRequestInterface $resetPasswordRequest,
     ): void {
-        $this->getEntityManager()->remove($resetPasswordRequest);
-        $this->getEntityManager()->flush();
+        $this->createQueryBuilder('r')
+             ->delete()
+             ->where('r.user = :user')
+             ->setParameter('user', $resetPasswordRequest->getUser())
+             ->getQuery()
+             ->execute();
     }
 
     /**

@@ -7,7 +7,7 @@ namespace App\Application\KeyPair\Shared;
 use App\Application\Admin\Shared\AuditTrail;
 use App\Application\KeyPair\DTO\Shared\Response\Model\VaultKeyPairSummary;
 use App\Application\KeyPair\Port\VaultKeyPairStoreInterface;
-use App\Application\KeyPair\Port\PasswordConfirmationInterface;
+use App\Application\Shared\Port\PasswordConfirmationInterface;
 use App\Domain\Audit\ValueObject\AuditAction;
 use App\Domain\Exception\BusinessLogicException;
 use App\Domain\Exception\UserNotFoundException;
@@ -27,7 +27,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 final readonly class VaultKeyPairReplacer {
     /**
      * @param \App\Application\KeyPair\Port\VaultKeyPairStoreInterface $store
-     * @param \App\Application\KeyPair\Port\PasswordConfirmationInterface $passwordConfirmation
+     * @param \App\Application\Shared\Port\PasswordConfirmationInterface $passwordConfirmation
      * @param \App\Domain\User\Repository\UserRepositoryInterface $userRepository
      * @param \App\Application\Admin\Shared\AuditTrail $auditTrail
      * @param \Symfony\Contracts\Translation\TranslatorInterface $translator

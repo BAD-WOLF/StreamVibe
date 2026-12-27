@@ -19,6 +19,10 @@ use App\Domain\User\Entity\User;
  * que usava o ResetPasswordHelperInterface (bundle), o Mailer e o
  * TemplatedEmail direto e traduzia as exceções do bundle em cada método.
  * As traduções agora ficam no adaptador, uma vez só.
+ *
+ * NOTA (dez/2026): entrou a duração do link. O limite de pedidos saiu do
+ * bundle (um link por hora, só para quem tem conta) para o
+ * AccountRequestLimiterInterface.
  */
 interface PasswordResetInterface {
     /**
@@ -27,7 +31,6 @@ interface PasswordResetInterface {
      * @param \App\Domain\User\Entity\User $user
      *
      * @return \App\Application\Authentication\Port\PasswordResetToken
-     * @throws \App\Domain\Exception\RateLimitExceededException se o usuário pediu outra troca há pouco
      */
     public function generateToken(User $user): PasswordResetToken;
 
@@ -41,6 +44,13 @@ interface PasswordResetInterface {
      * @throws \App\Domain\Exception\EmailDeliveryException se o email não puder ser enviado
      */
     public function sendResetEmail(User $user, PasswordResetToken $token): void;
+
+    /**
+     * Por quanto tempo o link do email funciona, em segundos.
+     *
+     * @return int
+     */
+    public function linkLifetime(): int;
 
     /**
      * Confere o token e devolve o dono e a validade.

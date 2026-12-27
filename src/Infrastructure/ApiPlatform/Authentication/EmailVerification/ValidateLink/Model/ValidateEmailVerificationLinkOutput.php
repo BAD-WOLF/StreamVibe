@@ -12,7 +12,7 @@ use App\Infrastructure\ApiPlatform\Shared\Attribute\AutoMapFromDto;
  *
  *     {
  *       "success": true,
- *       "data": {"user_id": 42, "valid": true, "already_verified": false},
+ *       "data": {"valid": true, "already_verified": false, "email": "ana@example.com"},
  *       "message": "Verification token is valid"
  *     }
  *

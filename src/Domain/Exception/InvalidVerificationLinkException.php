@@ -45,6 +45,7 @@ class InvalidVerificationLinkException extends DomainException
      * @param string          $reason   motivo devolvido pelo VerifyEmailBundle
      * @param int             $userId
      * @param \Exception|null $previous
+     * @param bool            $expired  o link é autêntico, só passou da validade
      *
      * @return self
      */
@@ -52,12 +53,36 @@ class InvalidVerificationLinkException extends DomainException
         string $reason,
         int $userId,
         ?Exception $previous = null,
+        bool $expired = false,
     ): self {
         return new self(
             $reason,
             400,
             $previous,
-            ['user_id' => $userId],
+            ['user_id' => $userId, 'expired' => $expired],
         );
+    }
+
+    /**
+     * NOTA (dez/2026): o número da conta no link não é de ninguém. A resposta
+     * é a de um link adulterado: que a conta não existe só interessa a quem
+     * está testando números.
+     *
+     * @param int $userId
+     *
+     * @return self
+     */
+    public static function unknownAccount(int $userId): self {
+        return self::fromReason('The link to verify your email is invalid. Please request a new link.', $userId);
+    }
+
+    /**
+     * NOTA (dez/2026): o link é nosso (a assinatura confere) e passou da
+     * validade?
+     *
+     * @return bool
+     */
+    public function isExpired(): bool {
+        return ($this->getContext()['expired'] ?? false) === true;
     }
 }

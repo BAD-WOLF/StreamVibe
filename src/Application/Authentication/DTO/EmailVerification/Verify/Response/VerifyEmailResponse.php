@@ -8,31 +8,26 @@ use Symfony\Component\Serializer\Attribute\Ignore;
 use Symfony\Component\Serializer\Attribute\SerializedName;
 
 /**
- * Resposta do VerifyEmailUseCase: o `data` de GET /verify/email.
+ * Resposta do VerifyEmailUseCase: o `data` de POST /verify/email.
  *
- *     {"user_id": 42, "already_verified": false, "verified": true}
+ *     {"already_verified": false}
  *
- * `verified` é sempre true no sucesso (link inválido sai como erro 400);
- * `already_verified` diz se o email já estava verificado antes deste
- * clique (o link é aceito de novo sem erro).
+ * O email está confirmado (link inválido ou senha errada saem como erro);
+ * `already_verified` diz se já estava antes deste pedido.
  *
  * NOTA (out/2026): o EmailVerificationController montava esse JSON na mão
  * (com um "TODO: Create EmailVerificationResponse DTO"); agora é o DTO do
- * UseCase, com os mesmos campos.
+ * UseCase.
+ *
+ * NOTA (dez/2026): saíram o user_id (é o do link, que o cliente já tem) e o
+ * verified (era sempre true).
  */
 final class VerifyEmailResponse {
     /**
-     * @param int         $userId
      * @param bool        $alreadyVerified
      * @param string|null $message
      */
     public function __construct(
-        #[SerializedName('user_id')]
-        public private(set) int $userId {
-            /**
-             * @return int
-             */ get => $this->userId;
-        },
         #[SerializedName('already_verified')]
         public private(set) bool $alreadyVerified {
             /**
@@ -49,23 +44,12 @@ final class VerifyEmailResponse {
     }
 
     /**
-     * Sempre true: este DTO só existe quando o email está verificado.
-     */
-    public bool $verified {
-        /**
-         * @return bool
-         */
-        get => true;
-    }
-
-    /**
-     * @param int         $userId
      * @param bool        $alreadyVerified
      * @param string|null $message
      *
      * @return self
      */
-    public static function success(int $userId, bool $alreadyVerified, ?string $message = null): self {
-        return new self(userId: $userId, alreadyVerified: $alreadyVerified, message: $message);
+    public static function success(bool $alreadyVerified, ?string $message = null): self {
+        return new self(alreadyVerified: $alreadyVerified, message: $message);
     }
 }

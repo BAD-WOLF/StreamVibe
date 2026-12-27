@@ -7,22 +7,14 @@ use App\Application\Authentication\Port\PasswordResetInterface;
 use App\Application\Authentication\Port\PasswordResetToken;
 use App\Application\Authentication\Port\ValidatedPasswordResetToken;
 use App\Domain\Authentication\Repository\ResetPasswordSolicitationRepositoryInterface;
-use App\Domain\Exception\EmailDeliveryException;
 use App\Domain\Exception\ExpiredResetTokenException;
 use App\Domain\Exception\InvalidResetTokenException;
-use App\Domain\Exception\RateLimitExceededException;
 use App\Domain\Exception\ResetTokenNotFoundException;
 use App\Domain\User\Entity\User;
 use DateTimeImmutable;
-use Psr\Log\LoggerInterface;
-use Symfony\Bridge\Twig\Mime\TemplatedEmail;
-use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
-use Symfony\Component\Mailer\MailerInterface;
-use Symfony\Component\Mime\Address;
 use Symfony\Contracts\Translation\TranslatorInterface;
 use SymfonyCasts\Bundle\ResetPassword\Exception\ExpiredResetPasswordTokenException;
 use SymfonyCasts\Bundle\ResetPassword\Exception\ResetPasswordExceptionInterface;
-use SymfonyCasts\Bundle\ResetPassword\Exception\TooManyPasswordRequestsException;
 use SymfonyCasts\Bundle\ResetPassword\ResetPasswordHelperInterface;
 
 /**
@@ -31,7 +23,6 @@ use SymfonyCasts\Bundle\ResetPassword\ResetPasswordHelperInterface;
  *
  * | bundle                              | Domain                          | HTTP |
  * |-------------------------------------|---------------------------------|------|
- * | TooManyPasswordRequestsException    | RateLimitExceededException      | 429  |
  * | ExpiredResetPasswordTokenException  | ExpiredResetTokenException      | 410  |
  * | outras (token inválido/inexistente) | InvalidResetTokenException      | 400  |
  * | removeResetRequest() sem pedido     | ResetTokenNotFoundException     | 404  |
@@ -43,6 +34,11 @@ use SymfonyCasts\Bundle\ResetPassword\ResetPasswordHelperInterface;
  * (reset_password/email.html.twig) com as mesmas variáveis; o
  * "request_info" (IP e user agent) que ia no contexto saiu — o template
  * nunca o usou.
+ *
+ * NOTA (dez/2026): o limite do bundle (um link por hora) foi desligado
+ * (config/packages/reset_password.yaml): só valia para quem tem conta, e por
+ * isso dizia quem tem. Quem limita é o AccountRequestLimiter. O envio foi
+ * para o AccountMailer.
  */
 final readonly class PasswordResetManager implements PasswordResetInterface {
     /**
@@ -56,20 +52,14 @@ final readonly class PasswordResetManager implements PasswordResetInterface {
     /**
      * @param \SymfonyCasts\Bundle\ResetPassword\ResetPasswordHelperInterface                    $resetPasswordHelper
      * @param \App\Domain\Authentication\Repository\ResetPasswordSolicitationRepositoryInterface $resetRequestRepository
-     * @param \Symfony\Component\Mailer\MailerInterface                                          $mailer
+     * @param \App\Infrastructure\Security\AccountMailer                                        $mailer
      * @param \Symfony\Contracts\Translation\TranslatorInterface                                 $translator
-     * @param \Psr\Log\LoggerInterface                                                           $logger
-     * @param string                                                                             $senderAddress
-     * @param string                                                                             $senderName
      */
     public function __construct(
         private ResetPasswordHelperInterface $resetPasswordHelper,
         private ResetPasswordSolicitationRepositoryInterface $resetRequestRepository,
-        private MailerInterface $mailer,
+        private AccountMailer $mailer,
         private TranslatorInterface $translator,
-        private LoggerInterface $logger,
-        private string $senderAddress,
-        private string $senderName,
     ) {
     }
 
@@ -77,17 +67,7 @@ final readonly class PasswordResetManager implements PasswordResetInterface {
      * {@inheritDoc}
      */
     public function generateToken(User $user): PasswordResetToken {
-        try {
-            $resetToken = $this->resetPasswordHelper->generateResetToken($user);
-        } catch (TooManyPasswordRequestsException $exception) {
-            throw new RateLimitExceededException(
-                message: $this->translator->trans(
-                    'Too many password reset requests. Please wait before trying again.',
-                ),
-                previous: $exception,
-                context: ['retry_after' => max(0, $exception->getRetryAfter())],
-            );
-        }
+        $resetToken = $this->resetPasswordHelper->generateResetToken($user);
 
         return new PasswordResetToken(
             token: $resetToken->getToken(),
@@ -101,31 +81,19 @@ final readonly class PasswordResetManager implements PasswordResetInterface {
      * {@inheritDoc}
      */
     public function sendResetEmail(User $user, PasswordResetToken $token): void {
-        $email = new TemplatedEmail()
-            ->from(new Address($this->senderAddress, $this->senderName))
-            ->to((string) $user->getEmail())
-            ->subject($this->translator->trans('Password Reset Request - StreamVibe'))
-            ->htmlTemplate(self::EMAIL_TEMPLATE)
-            ->context([
-                'user' => $user,
-                'resetToken' => $token,
-                'app_name' => $this->senderName,
-            ]);
+        $this->mailer->send(
+            $user,
+            $this->translator->trans('Password Reset Request - StreamVibe'),
+            self::EMAIL_TEMPLATE,
+            ['resetToken' => $token],
+        );
+    }
 
-        try {
-            $this->mailer->send($email);
-        } catch (TransportExceptionInterface $exception) {
-            $this->logger->error('Failed to send the password reset email', [
-                'user_id' => $user->getId(),
-                'error' => $exception->getMessage(),
-            ]);
-
-            throw new EmailDeliveryException(
-                message: 'Failed to send the password reset email',
-                previous: $exception,
-                context: ['user_id' => $user->getId()],
-            );
-        }
+    /**
+     * {@inheritDoc}
+     */
+    public function linkLifetime(): int {
+        return $this->resetPasswordHelper->getTokenLifetime();
     }
 
     /**

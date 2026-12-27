@@ -6,9 +6,9 @@ namespace App\Tests\Unit\Application\KeyPair;
 
 use App\Application\KeyPair\DTO\Shared\Response\Model\JwtKeyPairSummary;
 use App\Application\KeyPair\Port\JwtKeyPairStoreInterface;
-use App\Application\KeyPair\Port\PasswordConfirmationInterface;
 use App\Application\KeyPair\Shared\JwtKeyPair;
 use App\Application\KeyPair\Shared\JwtKeyPairReplacer;
+use App\Application\Shared\Port\PasswordConfirmationInterface;
 use App\Domain\Audit\ValueObject\AuditAction;
 use App\Domain\Exception\BusinessLogicException;
 use App\Domain\User\ValueObject\Role;

@@ -11,7 +11,6 @@ use App\Domain\Exception\ExternalServiceException;
 use App\Domain\Exception\InvalidVerificationLinkException;
 use App\Domain\Exception\PermissionDeniedException;
 use App\Domain\Exception\RateLimitExceededException;
-use App\Domain\Exception\UserNotVerifiedException;
 use App\Domain\Exception\UserValidationException;
 use App\Infrastructure\Http\EventListener\ExceptionListener;
 use PHPUnit\Framework\TestCase;
@@ -53,14 +52,6 @@ final class ExceptionListenerTest extends TestCase
             ],
             $this->body($response),
         );
-    }
-
-    public function testUnverifiedAccountAsksForTheEmailVerification(): void
-    {
-        $response = $this->handle(new UserNotVerifiedException("Please verify your email address."));
-
-        self::assertSame(403, $response->getStatusCode());
-        self::assertSame("email_verification", $this->body($response)["error"]["action_required"]);
     }
 
     public function testExpiredResetTokenAsksForANewToken(): void

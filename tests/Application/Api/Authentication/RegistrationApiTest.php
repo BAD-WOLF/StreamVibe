@@ -28,7 +28,7 @@ use Symfony\Component\HttpFoundation\Response;
  *
  * NOTA 2 (out/2026):
  * - A resposta de sucesso agora sai pelo auto-mapping:
- *   {"success": true, "data": {"user_id": 42}, "message": "..."}.
+ *   {"success": true, "data": {"expires_in": 3600}, "message": "..."}.
  *   testRegistrationResponseFormat() fixa esse contrato (antes o JSON era
  *   o toArray() do DTO, sem envelope).
  * - Entraram os casos de tipo errado no JSON ({"email": 123},
@@ -89,15 +89,8 @@ final class RegistrationApiTest extends WebTestCase
         );
 
         // Assert
-        $this->assertResponseStatusCodeSame(Response::HTTP_CREATED);
+        $this->assertResponseStatusCodeSame(Response::HTTP_ACCEPTED);
         $this->assertResponseHeaderSame("content-type", "application/json");
-
-        $responseData = json_decode($client->getResponse()->getContent(), true);
-        $this->assertArrayHasKey("message", $responseData);
-        $this->assertStringContainsString(
-            "registered successfully",
-            $responseData["message"],
-        );
 
         // Verify user was created in database
         $user = $this->userRepository->findByEmail("newuser@example.com");
@@ -105,7 +98,6 @@ final class RegistrationApiTest extends WebTestCase
         $this->assertEquals("newuser@example.com", $user->getEmail());
         $this->assertFalse($user->isVerified());
         $this->assertNotEmpty($user->getPassword());
-        $this->assertSame($user->getId(), $responseData["data"]["user_id"]);
 
         // Verify confirmation email was sent
         $this->assertEmailCount(1);
@@ -232,49 +224,13 @@ final class RegistrationApiTest extends WebTestCase
         $this->assertEntityCount(User::class, 0);
     }
 
-    public function testRegistrationWithDuplicateEmail(): void
-    {
-        // Arrange - Create existing user using builder
-        $existingUser = UserTestBuilder::create()
-                                       ->withEmail("existing@example.com")
-                                       ->withPassword("hashed_password")
-                                       ->verified()
-                                       ->build();
-
-        $this->userRepository->save($existingUser);
-
-        $client = $this->client;
-        $registrationData = [
-            "email" => "existing@example.com", // Same email
-            "password" => "NewPassword123!",
-            "agreeTerms" => true,
-        ];
-
-        // Act
-        $client->request(
-            "POST",
-            self::ENDPOINT,
-            [],
-            [],
-            ["CONTENT_TYPE" => "application/json"],
-            json_encode($registrationData),
-        );
-
-        // Assert
-        // NOTA: UserAlreadyExistsException responde 409 Conflict — mais
-        // correto semanticamente que 422 pra "recurso já existe".
-        $this->assertResponseStatusCodeSame(Response::HTTP_CONFLICT);
-        $this->assertEntityCount(User::class, 1);
-
-        // Verify original user remains unchanged
-        $users = $this->userRepository->findAll();
-        $this->assertTrue($users[0]->isVerified());
-    }
-
     /**
      * O mesmo email com outra maiúscula é a mesma conta.
+     *
+     * NOTA (dez/2026): a resposta não diz mais que a conta existe (era 409);
+     * quem fica sabendo é o dono do email (AccountPrivacyApiTest).
      */
-    public function testRegistrationWithTheSameEmailInAnotherCaseIsADuplicate(): void
+    public function testRegistrationWithTheSameEmailInAnotherCaseIsTheSameAccount(): void
     {
         $this->userRepository->save(
             UserTestBuilder::create()
@@ -284,17 +240,15 @@ final class RegistrationApiTest extends WebTestCase
                            ->build(),
         );
 
-        $this->client->request(
-            'POST',
-            self::ENDPOINT,
-            [],
-            [],
-            ['CONTENT_TYPE' => 'application/json'],
-            json_encode(['email' => 'Ana@Example.com', 'password' => 'NewPassword123!', 'agreeTerms' => true]),
-        );
+        $this->postJson($this->client, self::ENDPOINT, [
+            'email' => 'Ana@Example.com',
+            'password' => 'NewPassword123!',
+            'agreeTerms' => true,
+        ]);
 
-        $this->assertResponseStatusCodeSame(Response::HTTP_CONFLICT);
+        $this->assertResponseStatusCodeSame(Response::HTTP_ACCEPTED);
         $this->assertEntityCount(User::class, 1);
+        $this->assertEmailSubjectContains($this->getMailerMessages()[0], 'You already have an account');
     }
 
     public function testRegistrationWithEmptyPayload(): void
@@ -432,8 +386,7 @@ final class RegistrationApiTest extends WebTestCase
         $this->assertIsArray($responseData);
         $this->assertSame(["success", "data", "message"], array_keys($responseData));
         $this->assertTrue($responseData["success"]);
-        $this->assertSame(["user_id"], array_keys($responseData["data"]));
-        $this->assertIsInt($responseData["data"]["user_id"]);
+        $this->assertSame(["expires_in" => 3600], $responseData["data"]);
         $this->assertIsString($responseData["message"]);
         $this->assertNotEmpty($responseData["message"]);
     }
@@ -459,7 +412,7 @@ final class RegistrationApiTest extends WebTestCase
         );
 
         // Assert
-        $this->assertResponseStatusCodeSame(Response::HTTP_CREATED);
+        $this->assertResponseStatusCodeSame(Response::HTTP_ACCEPTED);
 
         $user = $this->userRepository->findByEmail("user+test@example.com");
         $this->assertNotNull($user);
@@ -517,11 +470,11 @@ final class RegistrationApiTest extends WebTestCase
         // NOTA: mesmo motivo dos outros — UserValidationException é 400, não 422.
         $response = $client->getResponse();
         $this->assertTrue(
-            $response->getStatusCode() === Response::HTTP_CREATED ||
+            $response->getStatusCode() === Response::HTTP_ACCEPTED ||
             $response->getStatusCode() === Response::HTTP_BAD_REQUEST,
         );
 
-        if ($response->getStatusCode() === Response::HTTP_CREATED) {
+        if ($response->getStatusCode() === Response::HTTP_ACCEPTED) {
             $user = $this->userRepository->findByEmail("tëst@éxãmplê.com");
             $this->assertNotNull($user);
         }
@@ -553,7 +506,7 @@ final class RegistrationApiTest extends WebTestCase
         $duration = $end - $start;
 
         // Assert
-        $this->assertResponseStatusCodeSame(Response::HTTP_CREATED);
+        $this->assertResponseStatusCodeSame(Response::HTTP_ACCEPTED);
         $this->assertLessThan(
             2.0,
             $duration,

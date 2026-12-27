@@ -7,6 +7,7 @@ namespace App\Infrastructure\Http\Controller\Authentication\EmailVerification\Ve
 use App\Application\Authentication\DTO\EmailVerification\Verify\Request\VerifyEmailRequest;
 use App\Application\Authentication\UseCase\EmailVerification\Verify\VerifyEmailUseCase;
 use App\Infrastructure\ApiPlatform\Shared\Trait\OutputMappingTrait;
+use App\Infrastructure\Http\Request\JsonBody;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -15,7 +16,8 @@ use Symfony\Component\HttpKernel\Attribute\AsController;
 /**
  * Controller for verifying the email address (the link sent by email)
  *
- * GET /{_locale}/api/verify/email?expires=&id=&signature=&token=
+ * POST /{_locale}/api/verify/email?expires=&id=&signature=&token=
+ *      {"password": ""}
  *
  * O UseCase recebe a URL inteira ($request->getUri()) porque a
  * assinatura cobre o endereço completo; a ordem dos parâmetros não
@@ -34,6 +36,9 @@ use Symfony\Component\HttpKernel\Attribute\AsController;
  * - id não numérico responde 400 (InputBag::getInt() lança
  *   BadRequestException); id ausente vira 0 e o RequestValidator
  *   responde 400.
+ *
+ * NOTA (dez/2026): era GET, e só abrir o link confirmava. Agora leva a senha
+ * no corpo; os parâmetros do link continuam na query, como chegaram.
  */
 #[AsController]
 final class VerifyEmailController extends AbstractController
@@ -49,10 +54,14 @@ final class VerifyEmailController extends AbstractController
 
     public function __invoke(Request $request): JsonResponse
     {
+        $body = JsonBody::fromRequest($request);
+
         $response = $this->verifyEmailUseCase->execute(
             new VerifyEmailRequest(
                 userId: $request->query->getInt("id"),
                 signedUrl: $request->getUri(),
+                ip: (string) $request->getClientIp(),
+                password: $body->string("password"),
             ),
         );
 

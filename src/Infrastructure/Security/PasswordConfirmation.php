@@ -4,7 +4,7 @@ declare(strict_types = 1);
 
 namespace App\Infrastructure\Security;
 
-use App\Application\KeyPair\Port\PasswordConfirmationInterface;
+use App\Application\Shared\Port\PasswordConfirmationInterface;
 use App\Domain\Exception\BusinessLogicException;
 use App\Domain\Exception\UserValidationException;
 use App\Domain\User\Entity\User;

@@ -2,15 +2,17 @@
 
 declare(strict_types = 1);
 
-namespace App\Application\KeyPair\Port;
+namespace App\Application\Shared\Port;
 
 use App\Domain\User\Entity\User;
 use SensitiveParameter;
 
 /**
- * Pede de novo a senha da conta antes de uma operação perigosa.
+ * Confere a senha da conta antes de uma operação que só o dono dela pode
+ * fazer: trocar as chaves da API (owner) e confirmar o email do cadastro.
  *
- * NOTA (dez/2026): criado com o par de chaves do JWT no painel do owner.
+ * NOTA (dez/2026): criado com o par de chaves do JWT no painel do owner. Era
+ * do KeyPair; veio para cá quando a confirmação do email passou a usar.
  */
 interface PasswordConfirmationInterface {
     /**

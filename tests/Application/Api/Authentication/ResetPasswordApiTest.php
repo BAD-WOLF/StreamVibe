@@ -106,64 +106,42 @@ final class ResetPasswordApiTest extends WebTestCase
 
         $this->postJson($this->client, '/en/api/reset-password', ['email' => 'resetme@example.com']);
 
-        $this->assertResponseStatusCodeSame(Response::HTTP_OK);
+        $this->assertResponseStatusCodeSame(Response::HTTP_ACCEPTED);
 
         $data = $this->responseData($this->client);
         $this->assertTrue($data['success']);
-        $this->assertSame(['email_sent', 'expires_at'], array_keys($data['data']));
-        $this->assertTrue($data['data']['email_sent']);
-        $this->assertNotFalse(DateTimeImmutable::createFromFormat(DATE_RFC3339, $data['data']['expires_at']));
+        $this->assertSame(['expires_in' => 3600], $data['data']);
         $this->assertIsString($data['message']);
 
         $this->assertEmailCount(1);
+        $this->assertEmailHtmlBodyContains($this->getMailerMessages()[0], '/en/auth/repassword/');
     }
 
     /**
-     * user_id e request_id saíram da resposta: davam o id interno da
-     * conta para quem só sabe o email.
+     * NOTA (dez/2026): uma conta sem confirmar recebia 403. O link chega na
+     * caixa de entrada dela: trocar a senha por ele também a confirma. É a
+     * saída de quem descobre que outra pessoa cadastrou o seu email.
      */
-    public function testSolicitationDoesNotExposeInternalIds(): void
+    public function testAnUnverifiedAccountGetsTheLinkAndIsVerifiedByIt(): void
     {
-        $this->makeVerifiedUser('ids@example.com');
-
-        $this->postJson($this->client, '/en/api/reset-password', ['email' => 'ids@example.com']);
-
-        $this->assertResponseStatusCodeSame(Response::HTTP_OK);
-        $data = $this->responseData($this->client);
-        $this->assertArrayNotHasKey('user_id', $data['data']);
-        $this->assertArrayNotHasKey('request_id', $data['data']);
-    }
-
-    public function testSolicitationReturnsGenericResponseForNonexistentEmail(): void
-    {
-        // NOTA: por segurança, o UseCase não revela se o email existe —
-        // retorna 200 genérico tanto para email existente quanto
-        // inexistente.
-        $this->postJson($this->client, '/en/api/reset-password', ['email' => 'ghost-nobody@example.com']);
-
-        $this->assertResponseStatusCodeSame(Response::HTTP_OK);
-
-        $data = $this->responseData($this->client);
-        $this->assertFalse($data['data']['email_sent']);
-        $this->assertNull($data['data']['expires_at']);
-
-        $this->assertEmailCount(0);
-    }
-
-    public function testSolicitationFailsForUnverifiedUser(): void
-    {
-        $user = UserTestBuilder::create()
-            ->withEmail('unverified-reset@example.com')
-            ->withPassword('hashed_password_123')
-            ->build(); // não chama ->verified()
-
-        $this->userRepository->save($user);
+        $this->userRepository->save(
+            UserTestBuilder::create()->withEmail('unverified-reset@example.com')->withPassword('hashed_password_123')->build(),
+        );
 
         $this->postJson($this->client, '/en/api/reset-password', ['email' => 'unverified-reset@example.com']);
 
-        $error = $this->assertApiError($this->client, Response::HTTP_FORBIDDEN, 'user_not_verified_error');
-        $this->assertSame('email_verification', $error['action_required']);
-        $this->assertEmailCount(0);
+        $this->assertResponseStatusCodeSame(Response::HTTP_ACCEPTED);
+        $this->assertSame(1, preg_match(
+            '#/en/auth/repassword/(\w{40})"#',
+            (string) $this->getMailerMessages()[0]->getHtmlBody(),
+            $link,
+        ));
+
+        $this->postJson($this->client, '/en/api/reset-password/confirm', ['token' => $link[1], 'password' => self::NEW_PASSWORD]);
+        $this->assertResponseIsSuccessful();
+
+        $this->postJson($this->client, '/api/login_check', ['email' => 'unverified-reset@example.com', 'password' => self::NEW_PASSWORD]);
+        $this->assertResponseIsSuccessful();
     }
 
     public function testSolicitationFailsWithMissingEmail(): void
@@ -180,24 +158,26 @@ final class ResetPasswordApiTest extends WebTestCase
         $this->assertApiError($this->client, Response::HTTP_BAD_REQUEST, 'user_validation_error');
     }
 
-    public function testSolicitationReturnsExistingRequestWhenActiveRequestExists(): void
+    /**
+     * NOTA (dez/2026): o segundo pedido da mesma hora não mandava nada ("já
+     * existe um link"), e só quem tem conta recebia essa resposta. Agora cada
+     * pedido manda um link; usar um derruba os outros.
+     */
+    public function testEachSolicitationSendsALinkAndUsingOneEndsTheOthers(): void
     {
-        $user = $this->makeVerifiedUser('already-active@example.com');
+        $user = $this->makeVerifiedUser('twice@example.com');
+        $first = $this->resetPasswordHelper->generateResetToken($user)->getToken();
 
-        // Gera uma solicitação ativa de verdade antes da chamada HTTP,
-        // pra exercitar o branch "já existe solicitação ativa" do UseCase.
-        $this->resetPasswordHelper->generateResetToken($user);
+        $this->postJson($this->client, '/en/api/reset-password', ['email' => 'twice@example.com']);
 
-        $this->postJson($this->client, '/en/api/reset-password', ['email' => 'already-active@example.com']);
+        $this->assertResponseStatusCodeSame(Response::HTTP_ACCEPTED);
+        $this->assertEmailCount(1);
+        $this->assertEntityCount(ResetPasswordSolicitation::class, 2);
 
-        $this->assertResponseStatusCodeSame(Response::HTTP_OK);
+        $this->postJson($this->client, '/en/api/reset-password/confirm', ['token' => $first, 'password' => self::NEW_PASSWORD]);
 
-        $data = $this->responseData($this->client);
-        // Reaproveita a solicitação existente — não dispara novo email.
-        $this->assertFalse($data['data']['email_sent']);
-        $this->assertNotNull($data['data']['expires_at']);
-
-        $this->assertEmailCount(0);
+        $this->assertResponseIsSuccessful();
+        $this->assertEntityCount(ResetPasswordSolicitation::class, 0);
     }
 
     /**
@@ -213,8 +193,7 @@ final class ResetPasswordApiTest extends WebTestCase
 
         $this->postJson($this->client, '/en/api/reset-password', ['email' => 'expired-before@example.com']);
 
-        $this->assertResponseStatusCodeSame(Response::HTTP_OK);
-        $this->assertTrue($this->responseData($this->client)['data']['email_sent']);
+        $this->assertResponseStatusCodeSame(Response::HTTP_ACCEPTED);
         $this->assertEmailCount(1);
         $this->assertEntityCount(ResetPasswordSolicitation::class, 1);
     }
