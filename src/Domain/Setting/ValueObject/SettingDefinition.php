@@ -98,10 +98,8 @@ final readonly class SettingDefinition {
                 : new SettingValueViolation('Use one of: {choices}', ['{choices}' => implode(', ', $this->choices)]),
             SettingType::Url => self::isUrl($value)
                 ? null
-                : new SettingValueViolation('Use an address that starts with http:// or https://'),
-            SettingType::Regex => $value === '*' || @preg_match('{' . $value . '}i', '') !== false
-                ? null
-                : new SettingValueViolation('Use a valid regular expression (without delimiters), or *'),
+                : new SettingValueViolation('Use an address that starts with http:// or https://, without ? or #'),
+            SettingType::Regex => self::regexViolation($value),
             SettingType::HostList => $this->hostListViolation($value),
             SettingType::OriginList => $this->originListViolation($value),
             SettingType::Dsn => self::isDsn($value)
@@ -122,6 +120,71 @@ final readonly class SettingDefinition {
             array_map('trim', explode(',', $value)),
             static fn(string $item): bool => $item !== '',
         ));
+    }
+
+    /**
+     * Sem ^ no começo e $ no fim, a expressão vale para qualquer endereço que
+     * contenha o texto: "localhost" aceitaria https://localhost.outro.com. Vale
+     * para cada opção separada por | fora de parênteses.
+     *
+     * NOTA (dez/2026): criado na revisão da fase 4.
+     *
+     * @param string $value
+     *
+     * @return \App\Domain\Setting\ValueObject\SettingValueViolation|null
+     */
+    private static function regexViolation(string $value): ?SettingValueViolation {
+        if ($value === '*') {
+            return null;
+        }
+
+        if (@preg_match('{' . $value . '}i', '') === false) {
+            return new SettingValueViolation('Use a valid regular expression (without delimiters), or *');
+        }
+
+        foreach (self::alternatives($value) as $alternative) {
+            if (preg_match('/^\^.*(?<!\\\\)(?:\\\\\\\\)*\$$/s', $alternative) !== 1) {
+                return new SettingValueViolation('Start with ^ and end with $: without them, any address that contains the text is allowed');
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * As opções de uma expressão regular: ela dividida nos | que estão fora de
+     * parênteses e de colchetes.
+     *
+     * @param string $regex
+     *
+     * @return non-empty-list<string>
+     */
+    private static function alternatives(string $regex): array {
+        $alternatives = [];
+        $current = '';
+        $depth = 0;
+        $inClass = false;
+
+        // cada caractere, com a barra invertida junto do que ela escapa
+        foreach (preg_match_all('/\\\\.|./s', $regex, $matches) > 0 ? $matches[0] : [] as $token) {
+            if ($token === '|' && $depth === 0 && !$inClass) {
+                $alternatives[] = $current;
+                $current = '';
+
+                continue;
+            }
+
+            $current .= $token;
+            $depth += match (true) {
+                $inClass => 0,
+                $token === '(' => 1,
+                $token === ')' => -1,
+                default => 0,
+            };
+            $inClass = $inClass ? $token !== ']' : $token === '[';
+        }
+
+        return [...$alternatives, $current];
     }
 
     /**
@@ -193,6 +256,8 @@ final readonly class SettingDefinition {
             && in_array(strtolower($parts['scheme'] ?? ''), ['http', 'https'], true)
             && ($parts['host'] ?? '') !== ''
             && !isset($parts['user'])
+            && !isset($parts['query'])
+            && !isset($parts['fragment'])
             && filter_var($url, FILTER_VALIDATE_URL) !== false;
     }
 }
