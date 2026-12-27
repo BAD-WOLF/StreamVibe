@@ -43,7 +43,7 @@ tests/
 │   ├── Domain/                    # Testes de entidades e lógica de domínio
 │   │   └── User/
 │   │       └── UserTest.php       # ✅ Entidade User completa
-│   └── PropertyHooksTestSuite.php # ✅ Demonstração PHP 8.4
+│   └── PropertyHooksTest.php # ✅ Demonstração PHP 8.4
 │
 ├── Integration/                   # 🔵 Testes de Integração (15-25%)
 │   ├── UserRepositoryTest.php     # ✅ Persistência com banco real
@@ -84,8 +84,8 @@ final class UserTest extends TestCase {
     public function testUserMethodsPerformance(): void // < 0.1s para 1000 chamadas
 }
 
-// PropertyHooksTestSuite.php - PHP 8.4 Features
-final class PropertyHooksTestSuite extends TestCase {
+// PropertyHooksTest.php - PHP 8.4 Features
+final class PropertyHooksTest extends TestCase {
     public function testUserTestBuilderPropertyHooks(): void
     public function testVirtualComputedPropertiesForBuilderState(): void
     public function testAsymmetricVisibilityDemonstration(): void

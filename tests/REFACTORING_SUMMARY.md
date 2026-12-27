@@ -47,7 +47,7 @@ This document summarizes the refactoring and improvements made to the StreamVibe
 #### ✅ **Property Hooks Usage**
 - Fixed inconsistent property access (removed assumptions about property hooks on User entity)
 - Used standard getter methods (`$user->getEmail()`) instead of direct property access
-- Updated PropertyHooksTestSuite to focus on actual UserTestBuilder functionality
+- Updated PropertyHooksTest to focus on actual UserTestBuilder functionality
 
 ### 4. Integration Test Improvements
 
@@ -106,7 +106,7 @@ This document summarizes the refactoring and improvements made to the StreamVibe
 - Integration with UserTestBuilder for additional scenarios
 - Better interface compliance testing
 
-#### ✅ **Optimized PropertyHooksTestSuite**
+#### ✅ **Optimized PropertyHooksTest**
 - Focused on actual property hooks implementation in UserTestBuilder
 - Removed confusion about User entity property hooks
 - Added comprehensive builder functionality testing:
@@ -150,7 +150,7 @@ This document summarizes the refactoring and improvements made to the StreamVibe
 
 ### Unit Tests
 - `tests/Unit/Domain/User/UserTest.php` - Enhanced with comprehensive scenarios
-- `tests/Unit/PropertyHooksTestSuite.php` - Focused and clarified
+- `tests/Unit/PropertyHooksTest.php` - Focused and clarified
 
 ## Best Practices Implemented
 
