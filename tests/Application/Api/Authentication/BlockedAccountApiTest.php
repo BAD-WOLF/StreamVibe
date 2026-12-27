@@ -76,12 +76,12 @@ final class BlockedAccountApiTest extends WebTestCase
         $user = $this->makeUser('ana@example.com');
         $this->authenticateClient($this->client, $user);
 
-        $this->client->request('GET', '/pt_BR/api/me');
+        $this->client->request('GET', '/en/api/me');
         $this->assertResponseIsSuccessful();
 
         $this->block($user);
 
-        $this->client->request('GET', '/pt_BR/api/me');
+        $this->client->request('GET', '/en/api/me');
         $this->assertResponseStatusCodeSame(Response::HTTP_UNAUTHORIZED);
     }
 
@@ -97,7 +97,7 @@ final class BlockedAccountApiTest extends WebTestCase
 
         $this->block($this->stored('ana@example.com'));
 
-        $this->client->request('POST', '/pt_BR/api/token/refresh');
+        $this->client->request('POST', '/en/api/token/refresh');
         $this->assertResponseStatusCodeSame(Response::HTTP_UNAUTHORIZED);
     }
 

@@ -78,7 +78,7 @@ final class ImageApiTest extends WebTestCase
 
     public function testSizesListsTheCatalog(): void
     {
-        $this->client->request("GET", "/pt_BR/api/images/sizes");
+        $this->client->request("GET", "/en/api/images/sizes");
 
         $this->assertResponseIsSuccessful();
         $data = $this->responseData($this->client)["data"];
@@ -110,7 +110,7 @@ final class ImageApiTest extends WebTestCase
 
     public function testInfoBuildsTheCdnUrl(): void
     {
-        $this->client->request("GET", "/pt_BR/api/images/info/abc.jpg?size=w500");
+        $this->client->request("GET", "/en/api/images/info/abc.jpg?size=w500");
 
         $this->assertResponseIsSuccessful();
         $this->assertSame(
@@ -129,8 +129,8 @@ final class ImageApiTest extends WebTestCase
      */
     public static function invalidInfoProvider(): iterable
     {
-        yield "not an image extension" => ["/pt_BR/api/images/info/abc.txt"];
-        yield "unknown size" => ["/pt_BR/api/images/info/abc.jpg?size=w999"];
+        yield "not an image extension" => ["/en/api/images/info/abc.txt"];
+        yield "unknown size" => ["/en/api/images/info/abc.jpg?size=w999"];
     }
 
     #[DataProvider("invalidInfoProvider")]
@@ -147,7 +147,7 @@ final class ImageApiTest extends WebTestCase
 
     public function testUrlFormatRedirectsToTheCdn(): void
     {
-        $this->client->request("GET", "/pt_BR/api/image/w92/abc.jpg?format=url");
+        $this->client->request("GET", "/en/api/image/w92/abc.jpg?format=url");
 
         $this->assertResponseStatusCodeSame(Response::HTTP_FOUND);
         $this->assertResponseHeaderSame("location", "https://image.tmdb.org/t/p/w92/abc.jpg");
@@ -168,14 +168,14 @@ final class ImageApiTest extends WebTestCase
     #[DataProvider("everySizeProvider")]
     public function testEveryAdvertisedSizeIsAccepted(string $size): void
     {
-        $this->client->request("GET", "/pt_BR/api/image/" . $size . "/abc.jpg?format=url");
+        $this->client->request("GET", "/en/api/image/" . $size . "/abc.jpg?format=url");
 
         $this->assertResponseStatusCodeSame(Response::HTTP_FOUND);
     }
 
     public function testOriginalImageRouteUsesTheOriginalSize(): void
     {
-        $this->client->request("GET", "/pt_BR/api/image/abc.jpg?format=url");
+        $this->client->request("GET", "/en/api/image/abc.jpg?format=url");
 
         $this->assertResponseStatusCodeSame(Response::HTTP_FOUND);
         $this->assertResponseHeaderSame("location", "https://image.tmdb.org/t/p/original/abc.jpg");
@@ -183,7 +183,7 @@ final class ImageApiTest extends WebTestCase
 
     public function testUnknownSizeDoesNotMatchTheRoute(): void
     {
-        $this->client->request("GET", "/pt_BR/api/image/w999/abc.jpg");
+        $this->client->request("GET", "/en/api/image/w999/abc.jpg");
 
         $this->assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
     }
@@ -197,10 +197,10 @@ final class ImageApiTest extends WebTestCase
      */
     public static function invalidImageRequestProvider(): iterable
     {
-        yield "quality zero" => ["/pt_BR/api/image/w92/abc.jpg?quality=0"];
-        yield "quality above 100" => ["/pt_BR/api/image/w92/abc.jpg?quality=500"];
-        yield "unknown format" => ["/pt_BR/api/image/w92/abc.jpg?format=xml"];
-        yield "not an image extension" => ["/pt_BR/api/image/w92/abc.exe"];
+        yield "quality zero" => ["/en/api/image/w92/abc.jpg?quality=0"];
+        yield "quality above 100" => ["/en/api/image/w92/abc.jpg?quality=500"];
+        yield "unknown format" => ["/en/api/image/w92/abc.jpg?format=xml"];
+        yield "not an image extension" => ["/en/api/image/w92/abc.exe"];
     }
 
     #[DataProvider("invalidImageRequestProvider")]
@@ -213,14 +213,14 @@ final class ImageApiTest extends WebTestCase
 
     public function testQualityThatIsNotANumberIsA400(): void
     {
-        $this->client->request("GET", "/pt_BR/api/image/w92/abc.jpg?quality=high");
+        $this->client->request("GET", "/en/api/image/w92/abc.jpg?quality=high");
 
         $this->assertResponseStatusCodeSame(Response::HTTP_BAD_REQUEST);
     }
 
     public function testBase64ReturnsADataUri(): void
     {
-        $this->client->request("GET", "/pt_BR/api/image/w92/" . $this->posterFile());
+        $this->client->request("GET", "/en/api/image/w92/" . $this->posterFile());
 
         $this->assertResponseIsSuccessful();
         $data = $this->responseData($this->client)["data"];
@@ -232,7 +232,7 @@ final class ImageApiTest extends WebTestCase
 
     public function testBinaryReturnsTheImageItself(): void
     {
-        $this->client->request("GET", "/pt_BR/api/image/w92/" . $this->posterFile() . "?format=binary");
+        $this->client->request("GET", "/en/api/image/w92/" . $this->posterFile() . "?format=binary");
 
         $this->assertResponseIsSuccessful();
         $this->assertResponseHeaderSame("content-type", "image/jpeg");
@@ -242,7 +242,7 @@ final class ImageApiTest extends WebTestCase
 
     public function testImageMissingOnTmdbIsA404(): void
     {
-        $this->client->request("GET", "/pt_BR/api/image/w92/doesnotexist0123456789.jpg");
+        $this->client->request("GET", "/en/api/image/w92/doesnotexist0123456789.jpg");
 
         $this->assertApiError($this->client, Response::HTTP_NOT_FOUND, "business_logic_error");
     }
@@ -252,7 +252,7 @@ final class ImageApiTest extends WebTestCase
      */
     private function posterFile(): string
     {
-        $this->client->request("GET", "/pt_BR/api/movies/550");
+        $this->client->request("GET", "/en/api/movies/550");
         $this->assertResponseIsSuccessful();
 
         $posterPath = (string) $this->responseData($this->client)["data"]["poster_path"];

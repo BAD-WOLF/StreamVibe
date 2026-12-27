@@ -53,16 +53,16 @@ final class AuditLogApiTest extends WebTestCase
         $anaId = (int) $ana->getId();
         $this->authenticateClient($this->client, $owner);
 
-        $this->client->request('POST', "/pt_BR/api/admin/users/{$anaId}/verify");
+        $this->client->request('POST', "/en/api/admin/users/{$anaId}/verify");
         $this->assertResponseIsSuccessful();
-        $this->postJson($this->client, '/pt_BR/api/admin/users/' . $bob->getId() . '/block', ['reason' => 'spam']);
+        $this->postJson($this->client, '/en/api/admin/users/' . $bob->getId() . '/block', ['reason' => 'spam']);
         $this->assertResponseIsSuccessful();
-        $this->postJson($this->client, "/pt_BR/api/admin/users/{$anaId}/role", ['role' => 'ROLE_ADMIN']);
+        $this->postJson($this->client, "/en/api/admin/users/{$anaId}/role", ['role' => 'ROLE_ADMIN']);
         $this->assertResponseIsSuccessful();
-        $this->client->request('DELETE', "/pt_BR/api/admin/users/{$anaId}");
+        $this->client->request('DELETE', "/en/api/admin/users/{$anaId}");
         $this->assertResponseIsSuccessful();
 
-        $this->client->request('GET', '/pt_BR/api/admin/audit-log');
+        $this->client->request('GET', '/en/api/admin/audit-log');
 
         $this->assertResponseIsSuccessful();
         $body = $this->responseData($this->client);
@@ -76,16 +76,16 @@ final class AuditLogApiTest extends WebTestCase
         $this->assertSame(['role' => 'ROLE_USER', 'reason' => 'spam', 'revoked_sessions' => 0], $entries[2]['details']);
         $this->assertSame([1, 1, 4], [$body['data']['current_page'], $body['data']['total_pages'], $body['data']['total_results']]);
 
-        $this->client->request('GET', "/pt_BR/api/admin/audit-log?user_id={$anaId}");
+        $this->client->request('GET', "/en/api/admin/audit-log?user_id={$anaId}");
         $this->assertSame(['user_deleted', 'role_changed', 'user_verified'], array_column($this->responseData($this->client)['data']['entries'], 'action'));
 
-        $this->client->request('GET', "/pt_BR/api/admin/audit-log?user_id={$owner->getId()}");
+        $this->client->request('GET', "/en/api/admin/audit-log?user_id={$owner->getId()}");
         $this->assertCount(4, $this->responseData($this->client)['data']['entries'], 'what the owner did');
 
-        $this->client->request('GET', '/pt_BR/api/admin/audit-log?search=BOB@');
+        $this->client->request('GET', '/en/api/admin/audit-log?search=BOB@');
         $this->assertSame(['user_blocked'], array_column($this->responseData($this->client)['data']['entries'], 'action'));
 
-        $this->client->request('GET', '/pt_BR/api/admin/audit-log?action=user_blocked');
+        $this->client->request('GET', '/en/api/admin/audit-log?action=user_blocked');
         $this->assertSame(['bob@example.com'], array_column(array_column($this->responseData($this->client)['data']['entries'], 'target'), 'email'));
     }
 
@@ -93,10 +93,10 @@ final class AuditLogApiTest extends WebTestCase
     {
         $this->authenticateClient($this->client, $this->makeUser('admin@example.com', Role::Admin));
 
-        $this->client->request('GET', '/pt_BR/api/admin/audit-log?action=user_hacked');
+        $this->client->request('GET', '/en/api/admin/audit-log?action=user_hacked');
         $this->assertApiError($this->client, Response::HTTP_BAD_REQUEST, 'user_validation_error');
 
-        $this->client->request('GET', '/pt_BR/api/admin/audit-log?user_id=0');
+        $this->client->request('GET', '/en/api/admin/audit-log?user_id=0');
         $this->assertApiError($this->client, Response::HTTP_BAD_REQUEST, 'user_validation_error');
     }
 
@@ -106,7 +106,7 @@ final class AuditLogApiTest extends WebTestCase
      */
     public function testTheDocumentationListsEveryAction(): void
     {
-        $this->client->request('GET', '/pt_BR/api/docs.jsonopenapi');
+        $this->client->request('GET', '/en/api/docs.jsonopenapi');
         $this->assertResponseIsSuccessful();
         $paths = $this->responseData($this->client)['paths'];
         $operation = array_values(array_filter($paths, static fn(string $path): bool => str_ends_with($path, '/admin/audit-log'), ARRAY_FILTER_USE_KEY))[0]['get'];

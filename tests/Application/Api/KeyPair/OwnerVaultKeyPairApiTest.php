@@ -32,7 +32,7 @@ final class OwnerVaultKeyPairApiTest extends WebTestCase
     use ApiAuthenticationTrait;
     use ApiRequestTrait;
 
-    private const string KEYS = '/pt_BR/api/owner/vault-keys';
+    private const string KEYS = '/en/api/owner/vault-keys';
 
     private const string PASSWORD = 'SecurePassword123!';
 

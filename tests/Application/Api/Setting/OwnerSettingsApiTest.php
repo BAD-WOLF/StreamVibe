@@ -44,7 +44,7 @@ final class OwnerSettingsApiTest extends WebTestCase
     use ApiAuthenticationTrait;
     use ApiRequestTrait;
 
-    private const string SETTINGS = '/pt_BR/api/owner/settings';
+    private const string SETTINGS = '/en/api/owner/settings';
 
     private const string PANEL_ORIGIN = 'https://panel.example';
 
@@ -225,7 +225,7 @@ final class OwnerSettingsApiTest extends WebTestCase
 
         $this->update('APP_SECRET', 'x');
         $error = $this->assertApiError($this->client, Response::HTTP_UNPROCESSABLE_ENTITY, 'business_logic_error');
-        $this->assertSame('Invalid operation: change APP_SECRET (This setting can only be changed on the server)', $error['message']);
+        $this->assertSame('Invalid operation: APP_SECRET (This setting can only be changed on the server)', $error['message']);
 
         // uma variável que só o ambiente conhece também é só leitura
         $this->update('KERNEL_CLASS', 'x');
@@ -386,7 +386,7 @@ final class OwnerSettingsApiTest extends WebTestCase
 
     private function preflight(string $origin): void
     {
-        $this->client->request('OPTIONS', '/pt_BR/api/token/refresh', server: [
+        $this->client->request('OPTIONS', '/en/api/token/refresh', server: [
             'HTTP_ORIGIN' => $origin,
             'HTTP_ACCESS_CONTROL_REQUEST_METHOD' => 'POST',
         ]);

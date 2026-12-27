@@ -27,7 +27,7 @@ final class ResendVerificationApiTest extends WebTestCase
     use DatabaseTestTrait;
     use ApiRequestTrait;
 
-    private const string ENDPOINT = "/pt_BR/api/resend-verification";
+    private const string ENDPOINT = "/en/api/resend-verification";
 
     private UserRepository $userRepository;
     private KernelBrowser $client;
@@ -64,7 +64,7 @@ final class ResendVerificationApiTest extends WebTestCase
         $email = $this->getMailerMessages()[0];
         $this->assertEmailAddressContains($email, "to", "resend-me@example.com");
         // NOTA (nov/2026): o link leva à página do front (EmailVerifier).
-        $this->assertEmailHtmlBodyContains($email, "/pt_BR/auth/verify-email?");
+        $this->assertEmailHtmlBodyContains($email, "/en/auth/verify-email?");
     }
 
     public function testTheLinkIsNotInTheResponse(): void

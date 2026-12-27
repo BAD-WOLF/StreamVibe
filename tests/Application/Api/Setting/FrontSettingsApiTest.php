@@ -42,7 +42,7 @@ final class FrontSettingsApiTest extends WebTestCase
 
     public function testItIsPublicAndNotCached(): void
     {
-        foreach (['/pt_BR/api/settings/front', '/en/api/settings/front', '/es/api/settings/front'] as $uri) {
+        foreach (['/pt_BR/api/settings/front', '/es/api/settings/front', '/en/api/settings/front'] as $uri) {
             $this->client->request('GET', $uri);
 
             $this->assertResponseIsSuccessful();

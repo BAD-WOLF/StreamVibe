@@ -30,7 +30,7 @@ final class CorsApiTest extends WebTestCase
 
     public function testThePreflightOfTheRefreshAllowsCredentialsForTheOrigin(): void
     {
-        $this->client->request('OPTIONS', '/pt_BR/api/token/refresh', server: [
+        $this->client->request('OPTIONS', '/en/api/token/refresh', server: [
             'HTTP_ORIGIN' => self::FRONT_ORIGIN,
             'HTTP_ACCESS_CONTROL_REQUEST_METHOD' => 'POST',
             'HTTP_ACCESS_CONTROL_REQUEST_HEADERS' => 'content-type',
@@ -48,7 +48,7 @@ final class CorsApiTest extends WebTestCase
      */
     public function testAResponseEchoesTheOriginAndExposesRetryAfter(): void
     {
-        $this->client->request('POST', '/pt_BR/api/logout', server: ['HTTP_ORIGIN' => self::FRONT_ORIGIN]);
+        $this->client->request('POST', '/en/api/logout', server: ['HTTP_ORIGIN' => self::FRONT_ORIGIN]);
 
         $this->assertResponseHeaderSame('Access-Control-Allow-Origin', self::FRONT_ORIGIN);
         $this->assertResponseHeaderSame('Access-Control-Allow-Credentials', 'true');

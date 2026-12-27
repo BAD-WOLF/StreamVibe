@@ -55,7 +55,7 @@ final class OpenApiContractTest extends WebTestCase
 
         $this->setupTestDatabase();
 
-        $this->client->request("GET", "/pt_BR/api/docs.jsonopenapi");
+        $this->client->request("GET", "/en/api/docs.jsonopenapi");
         $this->assertResponseIsSuccessful();
         $this->openApi = $this->responseData($this->client);
     }
@@ -70,7 +70,7 @@ final class OpenApiContractTest extends WebTestCase
     {
         $this->assertDocumentedBody("post", "/{_locale}/api/register", ["email", "password", "agreeTerms"]);
 
-        $this->postJson($this->client, "/pt_BR/api/register", [
+        $this->postJson($this->client, "/en/api/register", [
             "email" => "contract@example.com",
             "password" => "SecurePassword123!",
             "agreeTerms" => true,
@@ -85,7 +85,7 @@ final class OpenApiContractTest extends WebTestCase
 
         $this->assertDocumentedBody("post", "/{_locale}/api/resend-verification", ["email"]);
 
-        $this->postJson($this->client, "/pt_BR/api/resend-verification", ["email" => "contract-resend@example.com"]);
+        $this->postJson($this->client, "/en/api/resend-verification", ["email" => "contract-resend@example.com"]);
 
         $this->assertResponseMatchesDocumentation("post", "/{_locale}/api/resend-verification", 200);
     }
@@ -94,7 +94,7 @@ final class OpenApiContractTest extends WebTestCase
     {
         $user = $this->makeUser("contract-status@example.com", verified: false);
 
-        $this->client->request("GET", "/pt_BR/api/verify/email/status/" . $user->getId());
+        $this->client->request("GET", "/en/api/verify/email/status/" . $user->getId());
 
         $this->assertResponseMatchesDocumentation("get", "/{_locale}/api/verify/email/status/{userId}", 200);
     }
@@ -104,28 +104,28 @@ final class OpenApiContractTest extends WebTestCase
         $user = $this->makeUser("contract-reset@example.com", verified: true);
 
         $this->assertDocumentedBody("post", "/{_locale}/api/reset-password", ["email"]);
-        $this->postJson($this->client, "/pt_BR/api/reset-password", ["email" => "contract-reset@example.com"]);
+        $this->postJson($this->client, "/en/api/reset-password", ["email" => "contract-reset@example.com"]);
         $this->assertResponseMatchesDocumentation("post", "/{_locale}/api/reset-password", 200);
 
         $statusToken = $this->resetTokenFor("contract-status-token@example.com");
-        $this->client->request("GET", "/pt_BR/api/reset-password/status/" . $statusToken);
+        $this->client->request("GET", "/en/api/reset-password/status/" . $statusToken);
         $this->assertResponseMatchesDocumentation("get", "/{_locale}/api/reset-password/status/{token}", 200);
 
         $cancelToken = $this->resetTokenFor("contract-cancel@example.com");
         $this->assertDocumentedBody("post", "/{_locale}/api/reset-password/cancel", ["token"]);
-        $this->postJson($this->client, "/pt_BR/api/reset-password/cancel", ["token" => $cancelToken]);
+        $this->postJson($this->client, "/en/api/reset-password/cancel", ["token" => $cancelToken]);
         $this->assertResponseMatchesDocumentation("post", "/{_locale}/api/reset-password/cancel", 200);
 
         $confirmToken = $this->resetTokenFor("contract-confirm@example.com");
         $this->assertDocumentedBody("post", "/{_locale}/api/reset-password/confirm", ["token", "password"]);
-        $this->postJson($this->client, "/pt_BR/api/reset-password/confirm", [
+        $this->postJson($this->client, "/en/api/reset-password/confirm", [
             "token" => $confirmToken,
             "password" => "BrandNewSecurePassword456!",
         ]);
         $this->assertResponseMatchesDocumentation("post", "/{_locale}/api/reset-password/confirm", 200);
 
         $this->authenticateClient($this->client, $user);
-        $this->client->request("GET", "/pt_BR/api/reset-password/requests/" . $user->getId());
+        $this->client->request("GET", "/en/api/reset-password/requests/" . $user->getId());
         $this->assertResponseMatchesDocumentation("get", "/{_locale}/api/reset-password/requests/{userId}", 200);
     }
 
@@ -136,7 +136,7 @@ final class OpenApiContractTest extends WebTestCase
     {
         $this->authenticateClient($this->client, $this->makeUser("contract-me@example.com", verified: true));
 
-        $this->client->request("GET", "/pt_BR/api/me");
+        $this->client->request("GET", "/en/api/me");
 
         $this->assertResponseMatchesDocumentation("get", "/{_locale}/api/me", 200);
     }
@@ -153,13 +153,13 @@ final class OpenApiContractTest extends WebTestCase
         $target = $this->makeUser("contract-target@example.com", verified: false);
         $users = "/{_locale}/api/admin/users";
         $user = "{$users}/{userId}";
-        $uri = "/pt_BR/api/admin/users/" . $target->getId();
+        $uri = "/en/api/admin/users/" . $target->getId();
         $this->authenticateClient($this->client, $owner);
 
-        $this->client->request("GET", "/pt_BR/api/admin/users");
+        $this->client->request("GET", "/en/api/admin/users");
         $this->assertResponseMatchesDocumentation("get", $users, 200);
 
-        $this->client->request("GET", "/pt_BR/api/admin/users/overview");
+        $this->client->request("GET", "/en/api/admin/users/overview");
         $this->assertResponseMatchesDocumentation("get", "{$users}/overview", 200);
 
         $session = RefreshToken::createForUserWithTtl("contract", $target, 3600);
@@ -193,7 +193,7 @@ final class OpenApiContractTest extends WebTestCase
         $this->client->request("DELETE", "{$uri}/sessions");
         $this->assertResponseMatchesDocumentation("delete", "{$user}/sessions", 200);
 
-        $this->client->request("GET", "/pt_BR/api/admin/audit-log");
+        $this->client->request("GET", "/en/api/admin/audit-log");
         $this->assertResponseMatchesDocumentation("get", "/{_locale}/api/admin/audit-log", 200);
 
         $this->client->request("DELETE", $uri);
@@ -220,11 +220,11 @@ final class OpenApiContractTest extends WebTestCase
 
         try {
             foreach (["server", "runtime", "dependencies", "processes", "logs"] as $route) {
-                $this->client->request("GET", "/pt_BR/api/system/{$route}");
+                $this->client->request("GET", "/en/api/system/{$route}");
                 $this->assertResponseMatchesDocumentation("get", "/{_locale}/api/system/{$route}", 200);
             }
 
-            $this->client->request("GET", "/pt_BR/api/system/logs/contract-test.log");
+            $this->client->request("GET", "/en/api/system/logs/contract-test.log");
             $this->assertResponseMatchesDocumentation("get", "/{_locale}/api/system/logs/{file}", 200);
         } finally {
             @unlink("{$logs}/contract-test.log");
@@ -242,30 +242,30 @@ final class OpenApiContractTest extends WebTestCase
         $this->authenticateClient($this->client, $owner);
         $setting = "/{_locale}/api/owner/settings/{name}";
 
-        $this->client->request("GET", "/pt_BR/api/owner/settings");
+        $this->client->request("GET", "/en/api/owner/settings");
         $this->assertResponseMatchesDocumentation("get", "/{_locale}/api/owner/settings", 200);
 
         $this->assertDocumentedBody("post", $setting, ["value"]);
-        $this->postJson($this->client, "/pt_BR/api/owner/settings/LOG_LEVEL", ["value" => "debug"]);
+        $this->postJson($this->client, "/en/api/owner/settings/LOG_LEVEL", ["value" => "debug"]);
         $this->assertResponseMatchesDocumentation("post", $setting, 200);
 
-        $this->client->request("DELETE", "/pt_BR/api/owner/settings/LOG_LEVEL");
+        $this->client->request("DELETE", "/en/api/owner/settings/LOG_LEVEL");
         $this->assertResponseMatchesDocumentation("delete", $setting, 200);
 
-        $this->client->request("GET", "/pt_BR/api/settings/front");
+        $this->client->request("GET", "/en/api/settings/front");
         $this->assertResponseMatchesDocumentation("get", "/{_locale}/api/settings/front", 200);
 
         // NOTA (dez/2026): o par de chaves do JWT. As trocas de verdade estão no OwnerJwtKeyPairApiTest.
-        $this->client->request("GET", "/pt_BR/api/owner/jwt-keys");
+        $this->client->request("GET", "/en/api/owner/jwt-keys");
         $this->assertResponseMatchesDocumentation("get", "/{_locale}/api/owner/jwt-keys", 200);
         $this->assertDocumentedBody("post", "/{_locale}/api/owner/jwt-keys/generate", ["password"]);
         $this->assertDocumentedBody("post", "/{_locale}/api/owner/jwt-keys/upload", ["password", "private_key", "public_key", "passphrase"]);
-        $this->client->request("GET", "/pt_BR/api/owner/vault-keys");
+        $this->client->request("GET", "/en/api/owner/vault-keys");
         $this->assertResponseMatchesDocumentation("get", "/{_locale}/api/owner/vault-keys", 200);
         $this->assertDocumentedBody("post", "/{_locale}/api/owner/vault-keys/generate", ["password"]);
         $this->assertDocumentedBody("post", "/{_locale}/api/owner/vault-keys/upload", ["password", "private_key", "public_key"]);
         // NOTA (dez/2026): as personagens. O envio de verdade está no OwnerCharactersApiTest.
-        $this->client->request("GET", "/pt_BR/api/characters");
+        $this->client->request("GET", "/en/api/characters");
         $this->assertResponseMatchesDocumentation("get", "/{_locale}/api/characters", 200);
         $this->assertArrayHasKey("multipart/form-data", $this->openApi["paths"]["/{_locale}/api/owner/characters"]["post"]["requestBody"]["content"]);
     }
@@ -274,10 +274,10 @@ final class OpenApiContractTest extends WebTestCase
     {
         $this->authenticateClient($this->client, $this->makeUser("contract-images@example.com", verified: true));
 
-        $this->client->request("GET", "/pt_BR/api/images/sizes");
+        $this->client->request("GET", "/en/api/images/sizes");
         $this->assertResponseMatchesDocumentation("get", "/{_locale}/api/images/sizes", 200);
 
-        $this->client->request("GET", "/pt_BR/api/images/info/abc.jpg?size=w500");
+        $this->client->request("GET", "/en/api/images/info/abc.jpg?size=w500");
         $this->assertResponseMatchesDocumentation("get", "/{_locale}/api/images/info/{endpoint}", 200);
     }
 

@@ -43,7 +43,7 @@ final class MovieSearchApiTest extends WebTestCase
     use DatabaseTestTrait;
     use ApiAuthenticationTrait;
 
-    private const API_ENDPOINT = "/pt_BR/api/movies/search";
+    private const API_ENDPOINT = "/en/api/movies/search";
 
     private KernelBrowser $client;
 

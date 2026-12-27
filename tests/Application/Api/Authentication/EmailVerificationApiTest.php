@@ -105,8 +105,8 @@ final class EmailVerificationApiTest extends WebTestCase
     {
         $user = $this->makeUser("locale@example.com", verified: false);
 
-        // A assinatura cobre o endereço inteiro, inclusive o /pt_BR.
-        $this->client->request("GET", str_replace("/pt_BR/", "/en/", $this->signedLink($user)));
+        // A assinatura cobre o endereço inteiro, inclusive o /en.
+        $this->client->request("GET", str_replace("/en/", "/es/", $this->signedLink($user)));
 
         $this->assertApiError($this->client, Response::HTTP_BAD_REQUEST, "invalid_verification_link_error");
     }
@@ -121,7 +121,7 @@ final class EmailVerificationApiTest extends WebTestCase
             VerifyEmailEntryPoint::ROUTE_NAME,
             "999999",
             "ghost@example.com",
-            ["id" => 999999, "_locale" => "pt_BR"],
+            ["id" => 999999, "_locale" => "en"],
         )->getSignedUrl();
 
         $this->client->request("GET", $link);
@@ -131,15 +131,15 @@ final class EmailVerificationApiTest extends WebTestCase
 
     public function testMissingIdIsA400(): void
     {
-        $this->client->request("GET", "/pt_BR/api/verify/email");
+        $this->client->request("GET", "/en/api/verify/email");
 
         $error = $this->assertApiError($this->client, Response::HTTP_BAD_REQUEST, "user_validation_error");
-        $this->assertSame(["User_id: User ID must be a positive integer"], $error["errors"]);
+        $this->assertSame(["User ID: User ID must be a positive integer"], $error["errors"]);
     }
 
     public function testNonNumericIdIsA400(): void
     {
-        $this->client->request("GET", "/pt_BR/api/verify/email?id=abc");
+        $this->client->request("GET", "/en/api/verify/email?id=abc");
 
         $this->assertResponseStatusCodeSame(Response::HTTP_BAD_REQUEST);
         $this->assertFalse($this->responseData($this->client)["success"]);
@@ -154,14 +154,14 @@ final class EmailVerificationApiTest extends WebTestCase
         $unverified = $this->makeUser("pending@example.com", verified: false);
         $verified = $this->makeUser("done@example.com", verified: true);
 
-        $this->client->request("GET", "/pt_BR/api/verify/email/status/" . $unverified->getId());
+        $this->client->request("GET", "/en/api/verify/email/status/" . $unverified->getId());
         $this->assertResponseIsSuccessful();
         $this->assertSame(
             ["user_id" => $unverified->getId(), "verified" => false],
             $this->responseData($this->client)["data"],
         );
 
-        $this->client->request("GET", "/pt_BR/api/verify/email/status/" . $verified->getId());
+        $this->client->request("GET", "/en/api/verify/email/status/" . $verified->getId());
         $this->assertResponseIsSuccessful();
         $this->assertSame(
             ["user_id" => $verified->getId(), "verified" => true],
@@ -177,7 +177,7 @@ final class EmailVerificationApiTest extends WebTestCase
     {
         $user = $this->makeUser("secret-address@example.com", verified: false);
 
-        $this->client->request("GET", "/pt_BR/api/verify/email/status/" . $user->getId());
+        $this->client->request("GET", "/en/api/verify/email/status/" . $user->getId());
 
         $this->assertResponseIsSuccessful();
         $this->assertStringNotContainsString(
@@ -188,14 +188,14 @@ final class EmailVerificationApiTest extends WebTestCase
 
     public function testStatusOfAnUnknownUserIsA404(): void
     {
-        $this->client->request("GET", "/pt_BR/api/verify/email/status/999999");
+        $this->client->request("GET", "/en/api/verify/email/status/999999");
 
         $this->assertApiError($this->client, Response::HTTP_NOT_FOUND, "user_not_found_error");
     }
 
     public function testStatusOfUserZeroIsA400(): void
     {
-        $this->client->request("GET", "/pt_BR/api/verify/email/status/0");
+        $this->client->request("GET", "/en/api/verify/email/status/0");
 
         $this->assertApiError($this->client, Response::HTTP_BAD_REQUEST, "user_validation_error");
     }
@@ -212,7 +212,7 @@ final class EmailVerificationApiTest extends WebTestCase
     {
         $user = $this->makeUser("validate@example.com", verified: false);
 
-        $this->client->request("GET", "/pt_BR/api/verify/email/validate?" . $this->queryOf($this->signedLink($user)));
+        $this->client->request("GET", "/en/api/verify/email/validate?" . $this->queryOf($this->signedLink($user)));
 
         $this->assertResponseIsSuccessful();
         $this->assertSame(
@@ -228,7 +228,7 @@ final class EmailVerificationApiTest extends WebTestCase
 
         $this->client->request(
             "GET",
-            "/pt_BR/api/verify/email/validate?" . $this->queryOf($this->tamper($this->signedLink($user))),
+            "/en/api/verify/email/validate?" . $this->queryOf($this->tamper($this->signedLink($user))),
         );
 
         // Consulta, não ação: link inválido é 200 com valid=false.
@@ -242,7 +242,7 @@ final class EmailVerificationApiTest extends WebTestCase
 
         $this->client->request(
             "GET",
-            "/pt_BR/api/verify/email/validate?" . $this->queryOf($this->signedLink($user)) . "&_locale=xx",
+            "/en/api/verify/email/validate?" . $this->queryOf($this->signedLink($user)) . "&_locale=xx",
         );
 
         $this->assertResponseIsSuccessful();
@@ -277,7 +277,7 @@ final class EmailVerificationApiTest extends WebTestCase
         return $user;
     }
 
-    private function signedLink(User $user, string $locale = "pt_BR"): string
+    private function signedLink(User $user, string $locale = "en"): string
     {
         return static::getContainer()->get(VerifyEmailHelperInterface::class)->generateSignature(
             VerifyEmailEntryPoint::ROUTE_NAME,

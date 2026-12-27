@@ -9,7 +9,7 @@ use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 /**
  * Requisições JSON nos testes de API e leitura da resposta.
  *
- *     $this->postJson($this->client, "/pt_BR/api/register", ["email" => "..."]);
+ *     $this->postJson($this->client, "/en/api/register", ["email" => "..."]);
  *     $data = $this->responseData($this->client);
  *
  * NOTA (out/2026): criado com os testes novos de autenticação, filmes,
