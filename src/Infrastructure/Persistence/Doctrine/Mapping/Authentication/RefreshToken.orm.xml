@@ -4,6 +4,10 @@
   (entidade do gesdinet/jwt-refresh-token-bundle), igual aos atributos que
   existiam na classe: tabela refresh_tokens, refresh_token único (255) e o
   repositório do próprio bundle.
+
+  NOTA (dez/2026): cada linha é uma sessão. A coluna refresh_token guarda o
+  código da sessão, e não mais o token; generation e rotated_at são o número
+  e a hora da última troca (ver a classe).
 -->
 <doctrine-mapping xmlns="http://doctrine-project.org/schemas/orm/doctrine-mapping"
                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -21,5 +25,11 @@
         <field name="refreshToken" type="string" length="255" unique="true"/>
         <field name="username" type="string" length="255"/>
         <field name="valid" type="datetime"/>
+        <field name="generation" type="integer">
+            <options>
+                <option name="default">1</option>
+            </options>
+        </field>
+        <field name="rotatedAt" type="datetime_immutable" column="rotated_at" nullable="true"/>
     </entity>
 </doctrine-mapping>
