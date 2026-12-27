@@ -27,6 +27,7 @@ use ZipArchive;
  *   nenhum, e a mesma imagem enviada de novo não vira duas.
  * - Os limites por arquivo, em bytes e em pixels, são conferidos antes de
  *   abrir: um zip pequeno pode guardar algo enorme.
+ * - De uma imagem animada fica o primeiro quadro.
  *
  * NOTA (dez/2026): criado com o envio das personagens pelo painel do owner.
  */
@@ -167,6 +168,7 @@ final readonly class ZipCharacterStore implements CharacterStoreInterface {
             return 'repeated';
         }
 
+        $content = self::firstFrame($content) ?? $content;
         $size = @getimagesizefromstring($content);
 
         // Diz que é imagem e não abre: já estava estragada antes de entrar no zip.
@@ -208,6 +210,41 @@ final readonly class ZipCharacterStore implements CharacterStoreInterface {
         $webp = (string) ob_get_clean();
 
         return $written && $webp !== '' ? $webp : null;
+    }
+
+    /**
+     * O primeiro quadro de um WebP animado, como um WebP comum; null = não é
+     * animado. O GD abre sozinho o primeiro quadro de um GIF e de um PNG, mas
+     * recusa o WebP animado.
+     *
+     * Um WebP é uma lista de pedaços: nome (4 letras), tamanho (4 bytes) e
+     * conteúdo. O pedaço ANMF guarda um quadro: posição, tamanho e duração
+     * (16 bytes) e, depois, os mesmos pedaços de um WebP comum.
+     *
+     * @see https://developers.google.com/speed/webp/docs/riff_container
+     *
+     * @param string $content
+     *
+     * @return string|null
+     */
+    private static function firstFrame(string $content): ?string {
+        if (!str_starts_with($content, 'RIFF') || substr($content, 8, 4) !== 'WEBP') {
+            return null;
+        }
+
+        for ($at = 12; $at + 8 <= strlen($content); $at += 8 + $size + $size % 2) {
+            $size = (int) unpack('V', $content, $at + 4)[1];
+
+            if (substr($content, $at, 4) === 'ANMF' && $size > 16) {
+                $frame = substr($content, $at + 8, $size);
+                // VP8X: o cabeçalho, com o aviso de que há transparência e o tamanho do quadro
+                $image = 'VP8X' . pack('V', 10) . "\x10\0\0\0" . substr($frame, 6, 6) . substr($frame, 16);
+
+                return 'RIFF' . pack('V', strlen($image) + 4) . 'WEBP' . $image;
+            }
+        }
+
+        return null;
     }
 
     /**
