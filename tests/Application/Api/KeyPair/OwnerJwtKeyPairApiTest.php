@@ -176,7 +176,7 @@ final class OwnerJwtKeyPairApiTest extends WebTestCase
     private function makeUser(string $email, Role $role): User
     {
         $em = static::getContainer()->get('doctrine')->getManager();
-        $user = UserTestBuilder::create()->withEmail($email)->withPassword('x')->verified(true)->build();
+        $user = UserTestBuilder::create()->withEmail($email)->withPassword('hashed_password_123')->verified(true)->build();
         $user->setPassword(static::getContainer()->get(UserPasswordHasherInterface::class)->hashPassword($user, self::PASSWORD));
         $user->assignRole($role);
         $em->persist($user);
