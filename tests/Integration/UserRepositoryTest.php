@@ -137,6 +137,19 @@ final class UserRepositoryTest extends KernelTestCase
         $this->assertEquals($user->getId(), $foundUser->getId());
     }
 
+    public function testFindByEmailIgnoresTheCase(): void
+    {
+        $user = UserTestBuilder::create()
+                               ->withEmail('Ana@Example.com')
+                               ->withPassword('password_hash')
+                               ->build();
+
+        $this->userRepository->save($user);
+
+        $this->assertSame($user->getId(), $this->userRepository->findByEmail('ana@example.com')?->getId());
+        $this->assertSame($user->getId(), $this->userRepository->findByEmail(' ANA@example.com ')?->getId());
+    }
+
     public function testFindByEmailReturnsNullForNonexistentEmail(): void
     {
         // Act

@@ -47,7 +47,7 @@ interface UserRepositoryInterface {
     public function findById(int $id): ?User;
 
     /**
-     * @param string $email
+     * @param string $email com qualquer maiúscula (User::normalizeEmail())
      *
      * @return \App\Domain\User\Entity\User|null
      */

@@ -197,9 +197,25 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface {
      * @return $this
      */
     public function setEmail(string $email): static {
-        $this->email = $email;
+        $this->email = self::normalizeEmail($email);
 
         return $this;
+    }
+
+    /**
+     * O email do jeito que a conta o guarda: em minúsculas e sem espaços em
+     * volta.
+     *
+     * NOTA (dez/2026): Ana@exemplo.com e ana@exemplo.com são a mesma caixa de
+     * entrada, mas viravam duas contas, e quem se cadastrou de um jeito não
+     * entrava do outro.
+     *
+     * @param string $email
+     *
+     * @return string
+     */
+    public static function normalizeEmail(string $email): string {
+        return mb_strtolower(trim($email));
     }
 
     /**

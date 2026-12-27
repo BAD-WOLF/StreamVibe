@@ -89,6 +89,23 @@ final class SessionApiTest extends WebTestCase
     }
 
     /**
+     * O email com qualquer maiúscula: a conta (e o JWT dela) é uma só.
+     */
+    public function testLoginIgnoresTheCaseOfTheEmail(): void
+    {
+        $this->makeUser('ana@example.com');
+
+        $this->login('Ana@Example.com');
+
+        $this->assertResponseIsSuccessful();
+        $token = (string) $this->responseData($this->client)['token'];
+        $this->assertSame('ana@example.com', $this->jwtUsername($token));
+
+        $this->client->request('GET', '/pt_BR/api/me', server: ['HTTP_AUTHORIZATION' => "Bearer {$token}"]);
+        $this->assertResponseIsSuccessful();
+    }
+
+    /**
      * Outra conta no mesmo navegador: o login apaga o refresh token que
      * chegou no cookie (o da sessão anterior) e cria um novo, da conta que
      * entrou. Sem single_use, o login devolvia o token da conta anterior.

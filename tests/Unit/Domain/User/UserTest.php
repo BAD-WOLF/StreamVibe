@@ -391,4 +391,12 @@ final class UserTest extends TestCase
 
         $this->assertSame($at, $this->user->getLastLoginAt());
     }
+
+    public function testTheEmailIsKeptInLowerCaseAndTrimmed(): void
+    {
+        $this->user->setEmail(' Ana.Souza@Exemplo.COM ');
+
+        $this->assertSame('ana.souza@exemplo.com', $this->user->getEmail());
+        $this->assertSame('ana.souza@exemplo.com', $this->user->getUserIdentifier());
+    }
 }
