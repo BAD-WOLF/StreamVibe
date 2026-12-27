@@ -87,6 +87,7 @@ Thumbs.db
 /.platform.app.yaml
 /qodana.yaml
 /run-tests.sh
+/start.sh
 docker-health-check.sh
 pre-build-check.sh
 ###< build and deployment ###

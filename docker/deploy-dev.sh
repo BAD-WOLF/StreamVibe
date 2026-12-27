@@ -98,6 +98,11 @@ PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
 
 cd "$PROJECT_DIR" || exit 1
 
+# NOTA (dez/2026): era http://localhost:8000, que abre a página inicial do
+# Symfony; agora, a documentação da API, no IP da máquina (o do WSL2).
+HOST_IP="$(hostname -I 2> /dev/null | awk '{print $1}' || true)"
+API_DOCS_URL="http://${HOST_IP:-localhost}:8000/pt_BR/api/docs"
+
 # Check prerequisites
 check_docker
 check_compose
@@ -116,7 +121,7 @@ case "${1:-}" in
         print_status "STEP" "Starting services..."
         $COMPOSE_CMD up -d
         print_status "SUCCESS" "Services started successfully"
-        print_status "INFO" "Application: http://localhost:8000"
+        print_status "INFO" "API docs: $API_DOCS_URL"
         print_status "INFO" "Mailpit UI: http://localhost:8025"
         print_status "INFO" "Database: localhost:5432 (app/app/Gk7xRz92wM)"
         ;;
@@ -274,7 +279,7 @@ case "${1:-}" in
             $COMPOSE_CMD up -d
 
             print_status "SUCCESS" "Environment reset completed"
-            print_status "INFO" "Application: http://localhost:8000"
+            print_status "INFO" "API docs: $API_DOCS_URL"
             print_status "INFO" "Mailpit UI: http://localhost:8025"
         else
             print_status "INFO" "Reset cancelled"
