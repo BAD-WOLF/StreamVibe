@@ -13,11 +13,15 @@
 # - path /: a renovação e o logout têm o locale no caminho
 #   (/{_locale}/api/token/refresh e /{_locale}/api/logout), e o path de um
 #   cookie não aceita curinga.
-# single_use: cada renovação apaga o refresh token usado e emite outro
-# (rotação): um token copiado deixa de valer na próxima renovação de quem
-# é dono dele. Sem isso o cookie traria um problema — o login reaproveita
-# o refresh token que chega na requisição, e com o cookie seria o de uma
-# sessão anterior do mesmo navegador, até de outra conta.
+# single_use: cada renovação troca o refresh token (rotação): um token
+# copiado deixa de valer na próxima renovação de quem é dono dele. Sem isso
+# o cookie traria um problema — o login reaproveita o refresh token que
+# chega na requisição, e com o cookie seria o de uma sessão anterior do
+# mesmo navegador, até de outra conta.
+# NOTA (dez/2026): a troca é do RotatingRefreshTokenManager, no lugar da do
+# bundle (config/services.yaml): o token anterior ainda vale por 60 s
+# (várias abas, um F5), o banco não guarda o token, e um token usado de novo
+# depois disso encerra a sessão.
 # ttl: 30 dias, o padrão do bundle, agora escrito aqui. A sessão dura
 # enquanto o front renovar dentro desse prazo.
 gesdinet_jwt_refresh_token:

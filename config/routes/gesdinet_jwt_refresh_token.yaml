@@ -1,6 +1,9 @@
 # NOTA (out/2026): mesmo requirement de {_locale} das rotas da API
 # (config/routes/api_platform.yaml).
+# NOTA (dez/2026): só POST, como o logout. A renovação troca o token da
+# sessão no banco, e a rota aceitava até um GET.
 gesdinet_jwt_refresh_token:
     path: /{_locale}/api/token/refresh
+    methods: [POST]
     requirements:
         _locale: en|pt_BR|es

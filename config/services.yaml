@@ -171,6 +171,31 @@ services:
       $senderAddress: "%app.mailer.sender_address%"
       $senderName: "%app.mailer.sender_name%"
 
+  # NOTA (dez/2026): a sessão (o refresh token no cookie). O gesdinet segue
+  # com o autenticador da renovação, o logout e os comandos; a procura do
+  # token e a troca dele são nossas:
+  # - o RotatingRefreshTokenManager decora o gerente do bundle;
+  # - o RefreshTokenCookieListener fica no lugar do listener que punha o
+  #   refresh token na resposta (o alias troca o serviço do bundle).
+  App\Infrastructure\Security\RefreshTokenCodec:
+    arguments:
+      $appSecret: "%env(APP_SECRET)%"
+
+  App\Infrastructure\Security\RotatingRefreshTokenManager:
+    decorates: gesdinet.jwtrefreshtoken.refresh_token_manager
+    arguments:
+      $inner: "@.inner"
+      $ttl: "%gesdinet_jwt_refresh_token.ttl%"
+
+  App\Infrastructure\Security\RefreshTokenCookieListener:
+    arguments:
+      $cookieName: "%gesdinet_jwt_refresh_token.token_parameter_name%"
+      $cookieSettings: "%gesdinet_jwt_refresh_token.cookie%"
+      $ttl: "%gesdinet_jwt_refresh_token.ttl%"
+
+  gesdinet.jwtrefreshtoken.send_token:
+    alias: App\Infrastructure\Security\RefreshTokenCookieListener
+
   # NOTA (nov/2026): o logger da aplicação. Decora o logger padrão do
   # Symfony (sem o MonologBundle, ele só escreve no stderr, do nível error
   # para cima) — que continua escrevendo lá e alimentando o profiler — e

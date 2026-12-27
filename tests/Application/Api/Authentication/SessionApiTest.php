@@ -9,6 +9,7 @@ use App\Domain\User\Entity\User;
 use App\Tests\Helper\ApiRequestTrait;
 use App\Tests\Helper\DatabaseTestTrait;
 use App\Tests\Helper\UserTestBuilder;
+use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -24,7 +25,8 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
  * - POST /api/login_check: devolve só o access token no corpo e o refresh
  *   token num cookie HttpOnly, Secure, SameSite=Strict;
  * - POST /{locale}/api/token/refresh: lê o cookie, devolve outro access
- *   token e troca o refresh token (o usado deixa de valer);
+ *   token e troca o refresh token (o usado ainda vale por 60 s, para as
+ *   outras abas; o resto da troca está no RotatingRefreshTokenManagerTest);
  * - POST /{locale}/api/logout: apaga o refresh token do banco e manda o
  *   navegador apagar o cookie.
  *
@@ -33,6 +35,7 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
  *
  * NOTA (nov/2026): criado quando o refresh token saiu do corpo das
  * respostas (e do localStorage do front) para o cookie.
+ * NOTA (dez/2026): o banco guarda a sessão, e não mais o token.
  */
 final class SessionApiTest extends WebTestCase
 {
@@ -82,7 +85,7 @@ final class SessionApiTest extends WebTestCase
         $this->assertNull($cookie->getDomain(), 'The cookie must stay on the API host (host-only)');
         $this->assertGreaterThan(time() + 2592000 - 60, $cookie->getExpiresTime());
 
-        $this->assertSame([$cookie->getValue()], $this->refreshTokensOf('session@example.com'));
+        $this->assertSame([$this->sessionCodeOf($cookie)], $this->sessionCodesFor('session@example.com'));
     }
 
     /**
@@ -104,9 +107,9 @@ final class SessionApiTest extends WebTestCase
         $secondCookie = $this->responseCookie();
         $this->assertNotNull($secondCookie);
 
-        $this->assertNotSame($firstCookie->getValue(), $secondCookie->getValue());
-        $this->assertSame([], $this->refreshTokensOf('first@example.com'));
-        $this->assertSame([$secondCookie->getValue()], $this->refreshTokensOf('second@example.com'));
+        $this->assertNotSame($this->sessionCodeOf($firstCookie), $this->sessionCodeOf($secondCookie));
+        $this->assertSame([], $this->sessionCodesFor('first@example.com'));
+        $this->assertSame([$this->sessionCodeOf($secondCookie)], $this->sessionCodesFor('second@example.com'));
 
         $this->client->request('POST', '/pt_BR/api/token/refresh');
         $this->assertResponseIsSuccessful();
@@ -136,14 +139,37 @@ final class SessionApiTest extends WebTestCase
         $this->assertNotSame($loginCookie->getValue(), $rotatedCookie->getValue());
         $this->assertTrue($rotatedCookie->isHttpOnly());
         $this->assertTrue($rotatedCookie->isSecure());
-        $this->assertSame([$rotatedCookie->getValue()], $this->refreshTokensOf('rotate@example.com'));
+        $this->assertSame($this->sessionCodeOf($loginCookie), $this->sessionCodeOf($rotatedCookie), 'The session must stay the same');
+        $this->assertSame([$this->sessionCodeOf($rotatedCookie)], $this->sessionCodesFor('rotate@example.com'));
     }
 
     /**
-     * O refresh token usado não vale mais: quem copiou o cookie perde a
-     * sessão na próxima renovação do dono.
+     * Duas abas renovam com o mesmo cookie (ou um F5 antes de a resposta
+     * chegar): as duas continuam na sessão, com o mesmo cookie novo.
      */
-    public function testARotatedRefreshTokenIsRejected(): void
+    public function testTwoTabsRenewingWithTheSameCookieStayInTheSession(): void
+    {
+        $this->makeUser('tabs@example.com');
+        $this->login('tabs@example.com');
+        $loginCookie = $this->responseCookie();
+        $this->assertNotNull($loginCookie);
+
+        $this->client->request('POST', '/pt_BR/api/token/refresh');
+        $firstTab = $this->responseCookie();
+        $this->useRefreshCookie((string) $loginCookie->getValue());
+        $this->client->request('POST', '/pt_BR/api/token/refresh');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertNotNull($firstTab);
+        $this->assertSame($firstTab->getValue(), $this->responseCookie()?->getValue());
+        $this->assertCount(1, $this->sessionCodesFor('tabs@example.com'));
+    }
+
+    /**
+     * Passado o prazo, o refresh token usado não vale mais, e usá-lo de novo
+     * encerra a sessão: quem copiou o cookie cai junto.
+     */
+    public function testARotatedRefreshTokenEndsTheSession(): void
     {
         $this->makeUser('reuse@example.com');
         $this->login('reuse@example.com');
@@ -152,11 +178,45 @@ final class SessionApiTest extends WebTestCase
 
         $this->client->request('POST', '/pt_BR/api/token/refresh');
         $this->assertResponseIsSuccessful();
+        $rotatedCookie = $this->responseCookie();
+        $this->assertNotNull($rotatedCookie);
 
-        $this->useRefreshCookie($loginCookie->getValue());
-        $this->client->request('POST', '/pt_BR/api/token/refresh');
+        static::getContainer()->get('doctrine')->getConnection()->executeStatement(
+            'UPDATE refresh_tokens SET rotated_at = :before',
+            ['before' => new DateTimeImmutable('-' . (RefreshToken::GRACE_SECONDS + 5) . ' seconds')->format('Y-m-d H:i:s')],
+        );
+
+        foreach ([$loginCookie, $rotatedCookie] as $cookie) {
+            $this->useRefreshCookie((string) $cookie->getValue());
+            $this->client->request('POST', '/pt_BR/api/token/refresh');
+            $this->assertResponseStatusCodeSame(Response::HTTP_UNAUTHORIZED);
+        }
+
+        $this->assertSame([], $this->sessionCodesFor('reuse@example.com'));
+    }
+
+    /**
+     * O refresh token só vem do cookie: no corpo, não renova nada.
+     */
+    public function testTheRefreshTokenIsOnlyReadFromTheCookie(): void
+    {
+        $this->makeUser('body@example.com');
+        $this->login('body@example.com');
+        $cookie = $this->responseCookie();
+        $this->assertNotNull($cookie);
+        $this->client->getCookieJar()->clear();
+
+        $this->postJson($this->client, '/pt_BR/api/token/refresh', ['refresh_token' => $cookie->getValue()]);
 
         $this->assertResponseStatusCodeSame(Response::HTTP_UNAUTHORIZED);
+        $this->assertNull($this->responseCookie());
+    }
+
+    public function testRefreshOnlyAcceptsPost(): void
+    {
+        $this->client->request('GET', '/pt_BR/api/token/refresh');
+
+        $this->assertResponseStatusCodeSame(Response::HTTP_METHOD_NOT_ALLOWED);
     }
 
     public function testRefreshWithoutTheCookieIsUnauthorized(): void
@@ -188,7 +248,7 @@ final class SessionApiTest extends WebTestCase
         $cleared = $this->responseCookie();
         $this->assertNotNull($cleared, 'The logout did not clear the cookie');
         $this->assertTrue($cleared->isCleared());
-        $this->assertSame([], $this->refreshTokensOf('logout@example.com'));
+        $this->assertSame([], $this->sessionCodesFor('logout@example.com'));
 
         $this->useRefreshCookie($loginCookie->getValue());
         $this->client->request('POST', '/pt_BR/api/token/refresh');
@@ -208,7 +268,7 @@ final class SessionApiTest extends WebTestCase
         $this->client->request('POST', '/en/api/logout');
 
         $this->assertResponseIsSuccessful();
-        $this->assertSame([], $this->refreshTokensOf('no-jwt@example.com'));
+        $this->assertSame([], $this->sessionCodesFor('no-jwt@example.com'));
     }
 
     public function testLogoutWithoutTheCookieIsABadRequest(): void
@@ -281,21 +341,29 @@ final class SessionApiTest extends WebTestCase
     }
 
     /**
-     * Os refresh tokens de uma conta que estão no banco.
+     * O código da sessão de um cookie (o começo do refresh token).
+     */
+    private function sessionCodeOf(Cookie $cookie): string
+    {
+        return explode('.', (string) $cookie->getValue())[0];
+    }
+
+    /**
+     * Os códigos das sessões de uma conta que estão no banco.
      *
      * @return list<string>
      */
-    private function refreshTokensOf(string $email): array
+    private function sessionCodesFor(string $email): array
     {
         /** @var EntityManagerInterface $entityManager */
         $entityManager = static::getContainer()->get('doctrine')->getManager();
         $entityManager->clear();
 
-        $tokens = $entityManager->getRepository(RefreshToken::class)->findBy(['username' => $email]);
+        $sessions = $entityManager->getRepository(RefreshToken::class)->findBy(['username' => $email]);
 
         return array_values(array_map(
-            static fn(RefreshToken $token): string => (string) $token->getRefreshToken(),
-            $tokens,
+            static fn(RefreshToken $session): string => (string) $session->getRefreshToken(),
+            $sessions,
         ));
     }
 
