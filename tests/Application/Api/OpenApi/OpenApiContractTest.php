@@ -248,6 +248,10 @@ final class OpenApiContractTest extends WebTestCase
         $this->assertResponseMatchesDocumentation("get", "/{_locale}/api/owner/jwt-keys", 200);
         $this->assertDocumentedBody("post", "/{_locale}/api/owner/jwt-keys/generate", ["password"]);
         $this->assertDocumentedBody("post", "/{_locale}/api/owner/jwt-keys/upload", ["password", "private_key", "public_key", "passphrase"]);
+        // NOTA (dez/2026): as personagens. O envio de verdade está no OwnerCharactersApiTest.
+        $this->client->request("GET", "/pt_BR/api/characters");
+        $this->assertResponseMatchesDocumentation("get", "/{_locale}/api/characters", 200);
+        $this->assertArrayHasKey("multipart/form-data", $this->openApi["paths"]["/{_locale}/api/owner/characters"]["post"]["requestBody"]["content"]);
     }
 
     public function testImageRoutesWithoutTmdbMatchTheirDocumentation(): void
