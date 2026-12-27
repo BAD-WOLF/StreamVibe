@@ -11,6 +11,7 @@ use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\Query\ResultSetMappingBuilder;
 use Doctrine\Persistence\ManagerRegistry;
+use Symfony\Bridge\Doctrine\Security\User\UserLoaderInterface;
 use Symfony\Component\Security\Core\Exception\UnsupportedUserException;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\PasswordUpgraderInterface;
@@ -31,9 +32,13 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * NOTA (nov/2026): findPage() e countActiveWithRole(), da administração de
  * contas. Os dois em SQL nativo: o filtro de papel olha dentro da coluna
  * roles (JSON), e o DQL não tem operador para isso.
+ *
+ * NOTA (dez/2026): UserLoaderInterface: o login e o JWT procuram a conta por
+ * findByEmail(), com o email em qualquer maiúscula.
  */
 class UserRepository extends ServiceEntityRepository implements
     UserRepositoryInterface,
+    UserLoaderInterface,
     PasswordUpgraderInterface {
     /**
      * @param \Doctrine\Persistence\ManagerRegistry              $registry
@@ -114,7 +119,19 @@ class UserRepository extends ServiceEntityRepository implements
      * @return \App\Domain\User\Entity\User|null
      */
     public function findByEmail(string $email): ?User {
-        return $this->findOneBy(['email' => $email]);
+        return $this->findOneBy(['email' => User::normalizeEmail($email)]);
+    }
+
+    /**
+     * A conta de um login ou de um JWT (provider app_user_provider,
+     * config/packages/security.yaml).
+     *
+     * @param string $identifier o email
+     *
+     * @return \App\Domain\User\Entity\User|null
+     */
+    public function loadUserByIdentifier(string $identifier): ?User {
+        return $this->findByEmail($identifier);
     }
 
     /**

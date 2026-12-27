@@ -271,6 +271,32 @@ final class RegistrationApiTest extends WebTestCase
         $this->assertTrue($users[0]->isVerified());
     }
 
+    /**
+     * O mesmo email com outra maiúscula é a mesma conta.
+     */
+    public function testRegistrationWithTheSameEmailInAnotherCaseIsADuplicate(): void
+    {
+        $this->userRepository->save(
+            UserTestBuilder::create()
+                           ->withEmail('ana@example.com')
+                           ->withPassword('hashed_password')
+                           ->verified()
+                           ->build(),
+        );
+
+        $this->client->request(
+            'POST',
+            self::ENDPOINT,
+            [],
+            [],
+            ['CONTENT_TYPE' => 'application/json'],
+            json_encode(['email' => 'Ana@Example.com', 'password' => 'NewPassword123!', 'agreeTerms' => true]),
+        );
+
+        $this->assertResponseStatusCodeSame(Response::HTTP_CONFLICT);
+        $this->assertEntityCount(User::class, 1);
+    }
+
     public function testRegistrationWithEmptyPayload(): void
     {
         // Arrange

@@ -6,10 +6,12 @@ security:
   # https://symfony.com/doc/current/security.html#loading-the-user-the-user-provider
   providers:
     # used to reload user from session & other features (e.g. switch_user)
+    # NOTA (dez/2026): sem "property: email": quem procura a conta é o
+    # UserRepository::loadUserByIdentifier(), que aceita o email com qualquer
+    # maiúscula.
     app_user_provider:
       entity:
         class: App\Domain\User\Entity\User
-        property: email
 
   # NOTA (nov/2026): a hierarquia de papéis — cada um herda tudo do
   # anterior: ROLE_USER < ROLE_DEV < ROLE_ADMIN < ROLE_OWNER. A conta guarda
