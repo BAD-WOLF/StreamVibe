@@ -95,6 +95,17 @@ final class MailerTransportProbeTest extends TestCase
         self::assertNotSame('', (string) $status->error);
     }
 
+    public function testAnotherAddressCanBeCheckedBeforeItCounts(): void
+    {
+        $port = $this->startServer();
+        $probe = new MailerTransportProbe(new Transport([...Transport::getDefaultFactories()]), 'null://null');
+
+        $status = $probe->probe("smtp://127.0.0.1:{$port}");
+
+        self::assertSame(["smtp://127.0.0.1:{$port}", true], [$status->transport, $status->reachable]);
+        self::assertSame('null://', $probe->probe()->transport);
+    }
+
     public function testATransportWithoutAServerCannotBeChecked(): void
     {
         $status = $this->probe('null://null');
@@ -102,17 +113,19 @@ final class MailerTransportProbeTest extends TestCase
         self::assertSame(['null://', null, null, null], [$status->transport, $status->reachable, $status->latencyMs, $status->error]);
     }
 
-    public function testAnInvalidDsn(): void
+    public function testAnAddressTheMailerDoesNotUnderstand(): void
     {
-        $status = $this->probe('not a dsn');
+        foreach (['not a dsn', 'foo://mail.example.com:25'] as $dsn) {
+            $status = $this->probe($dsn);
 
-        self::assertSame([null, false, null], [$status->transport, $status->reachable, $status->latencyMs]);
-        self::assertNotSame('', (string) $status->error);
+            self::assertSame([null, false, null], [$status->transport, $status->reachable, $status->latencyMs]);
+            self::assertNotSame('', (string) $status->error);
+        }
     }
 
     private function probe(string $dsn): MailServerStatus
     {
-        return new MailerTransportProbe(new Transport(Transport::getDefaultFactories()), $dsn)->probe();
+        return new MailerTransportProbe(new Transport([...Transport::getDefaultFactories()]), $dsn)->probe();
     }
 
     /**

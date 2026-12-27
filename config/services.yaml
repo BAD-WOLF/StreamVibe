@@ -24,6 +24,10 @@ parameters:
   # NOTA (dez/2026): o cofre do ambiente (o mesmo caminho padrão do Symfony).
   app.vault.directory: '%kernel.project_dir%/config/secrets/%kernel.runtime_environment%'
 
+  # NOTA (dez/2026): o MAILER_DSN e o TMDB_TOKEN do painel são testados de
+  # verdade antes de gravar (LiveSettingValueTester).
+  app.setting.live_test: true
+
   # NOTA (dez/2026): onde ficam as personagens do front.
   app.characters.directory: '%kernel.project_dir%/var/characters'
 
@@ -133,6 +137,9 @@ services:
   App\Application\Setting\Port\SettingOverrideCacheInterface:
     alias: App\Infrastructure\Setting\SettingOverrideStore
 
+  App\Application\Setting\Port\SettingValueTesterInterface:
+    alias: App\Infrastructure\Setting\LiveSettingValueTester
+
   # NOTA (dez/2026): o par de chaves do JWT no painel do owner.
   App\Application\KeyPair\Port\JwtKeyPairStoreInterface:
     alias: App\Infrastructure\KeyPair\OpenSslJwtKeyPairStore
@@ -211,6 +218,10 @@ services:
       $logsDir: "%kernel.logs_dir%"
       $environment: "%kernel.environment%"
       $minLevel: "%env(default:app.log.level:LOG_LEVEL)%"
+
+  App\Infrastructure\Setting\LiveSettingValueTester:
+    arguments:
+      $enabled: "%app.setting.live_test%"
 
   # NOTA (dez/2026): o mesmo MAILER_DSN do config/packages/mailer.yaml.
   App\Infrastructure\System\MailerTransportProbe:
@@ -328,8 +339,10 @@ when@prod:
   parameters:
     app.log.level: warning
 
-# NOTA (dez/2026): os testes têm a pasta de personagens e o cofre deles.
+# NOTA (dez/2026): os testes têm a pasta de personagens e o cofre deles, e
+# não falam com o servidor de email nem com o TMDB ao gravar uma configuração.
 when@test:
   parameters:
+    app.setting.live_test: false
     app.characters.directory: '%kernel.project_dir%/var/characters-test'
     app.vault.directory: '%kernel.project_dir%/var/vault-test/test'

@@ -11,6 +11,7 @@ use App\Domain\Exception\BusinessLogicException;
 use App\Domain\Exception\DomainException;
 use App\Domain\Exception\ExternalServiceException;
 use Psr\Log\LoggerInterface;
+use SensitiveParameter;
 use Symfony\Contracts\HttpClient\Exception\ClientExceptionInterface;
 use Symfony\Contracts\HttpClient\Exception\DecodingExceptionInterface;
 use Symfony\Contracts\HttpClient\Exception\ExceptionInterface as HttpClientExceptionInterface;
@@ -58,6 +59,9 @@ class TmdbApiService implements MovieDatabaseGatewayInterface, MovieDatabaseProb
      */
     private const float PROBE_TIMEOUT = 5.0;
 
+    /**
+     * @var array{headers: array<string, string>}
+     */
     private array $options;
 
     /**
@@ -68,14 +72,10 @@ class TmdbApiService implements MovieDatabaseGatewayInterface, MovieDatabaseProb
     public function __construct(
         private readonly HttpClientInterface $client,
         private readonly LoggerInterface $logger,
-        private readonly string $tmdbToken,
+        #[SensitiveParameter]
+        string $tmdbToken,
     ) {
-        $this->options = [
-            'headers' => [
-                'Authorization' => "Bearer {$this->tmdbToken}",
-                'accept' => 'application/json',
-            ],
-        ];
+        $this->options = self::optionsFor($tmdbToken);
     }
 
     /**
@@ -339,11 +339,12 @@ class TmdbApiService implements MovieDatabaseGatewayInterface, MovieDatabaseProb
      *
      * NOTA (nov/2026): criado com o painel do sistema (ROLE_DEV).
      */
-    public function probe(): ExternalServiceStatus {
+    public function probe(#[SensitiveParameter] ?string $token = null): ExternalServiceStatus {
+        $options = $token === null ? $this->options : self::optionsFor($token);
         $started = hrtime(true);
 
         try {
-            $response = $this->client->request('GET', self::API_BASE_URL.'/authentication', $this->options + [
+            $response = $this->client->request('GET', self::API_BASE_URL.'/authentication', $options + [
                 'timeout' => self::PROBE_TIMEOUT,
                 'max_duration' => self::PROBE_TIMEOUT,
             ]);
@@ -369,6 +370,22 @@ class TmdbApiService implements MovieDatabaseGatewayInterface, MovieDatabaseProb
                 default => sprintf('TMDB answered with HTTP %d', $status),
             },
         );
+    }
+
+    /**
+     * As opções do HttpClient com a chave do TMDB.
+     *
+     * @param string $token
+     *
+     * @return array{headers: array<string, string>}
+     */
+    private static function optionsFor(#[SensitiveParameter] string $token): array {
+        return [
+            'headers' => [
+                'Authorization' => "Bearer {$token}",
+                'accept' => 'application/json',
+            ],
+        ];
     }
 
     /**

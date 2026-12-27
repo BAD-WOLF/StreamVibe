@@ -6,6 +6,7 @@ namespace App\Infrastructure\System;
 
 use App\Application\System\DTO\Dependencies\Response\Model\MailServerStatus;
 use App\Application\System\Port\MailServerProbeInterface;
+use SensitiveParameter;
 use Symfony\Component\Mailer\Exception\ExceptionInterface;
 use Symfony\Component\Mailer\Transport;
 use Symfony\Component\Mailer\Transport\Smtp\SmtpTransport;
@@ -33,6 +34,7 @@ final readonly class MailerTransportProbe implements MailServerProbeInterface {
      */
     public function __construct(
         private Transport $transports,
+        #[SensitiveParameter]
         private string $dsn,
     ) {
     }
@@ -40,9 +42,9 @@ final readonly class MailerTransportProbe implements MailServerProbeInterface {
     /**
      * {@inheritDoc}
      */
-    public function probe(): MailServerStatus {
+    public function probe(#[SensitiveParameter] ?string $dsn = null): MailServerStatus {
         try {
-            $transport = $this->transports->fromString($this->dsn);
+            $transport = $this->transports->fromString($dsn ?? $this->dsn);
         } catch (ExceptionInterface $exception) {
             return new MailServerStatus(transport: null, reachable: false, latencyMs: null, error: $exception->getMessage());
         }
