@@ -6,7 +6,9 @@ lexik_jwt_authentication:
     # bundle, 1 hora. O front agora o guarda só na memória da aba e pede
     # outro ao refresh token (cookie HttpOnly,
     # config/packages/gesdinet_jwt_refresh_token.yaml) quando ele vence ou
-    # quando a página abre. O JWT é stateless — um token vazado vale até
-    # expirar, mesmo depois de um logout ou de uma troca de senha —, então
-    # quanto mais curto, menor a janela.
+    # quando a página abre. Quanto mais curto, menos tempo vale um token
+    # vazado.
+    # NOTA (dez/2026): ele leva o número da sessão (claim "sid"), e a API o
+    # recusa quando ela acaba: um logout, uma troca de senha ou um admin que
+    # encerra a sessão valem na hora (AccessTokenSessionListener).
     token_ttl: 900

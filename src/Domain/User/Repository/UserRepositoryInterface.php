@@ -6,6 +6,7 @@ namespace App\Domain\User\Repository;
 
 use App\Domain\User\Entity\User;
 use App\Domain\User\ValueObject\Role;
+use DateTimeImmutable;
 
 /**
  * Repositório de usuários (implementado por
@@ -110,4 +111,15 @@ interface UserRepositoryInterface {
      * @return int
      */
     public function countActiveWithRole(Role $role): int;
+
+    /**
+     * As contagens do resumo das contas, por papel (o mais alto de cada
+     * conta). Um papel sem conta nenhuma fica de fora.
+     *
+     * @param \DateTimeImmutable $weekAgo
+     * @param \DateTimeImmutable $monthAgo
+     *
+     * @return array<string, array{total: int, verified: int, blocked: int, created_week: int, created_month: int, logged_in_week: int, logged_in_month: int}>
+     */
+    public function countByRole(DateTimeImmutable $weekAgo, DateTimeImmutable $monthAgo): array;
 }

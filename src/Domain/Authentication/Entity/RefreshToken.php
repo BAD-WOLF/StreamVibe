@@ -30,6 +30,10 @@ use Gesdinet\JWTRefreshTokenBundle\Model\AbstractRefreshToken as BaseRefreshToke
  * apagava a linha e criava outra, com o token em claro: a segunda aba (ou o
  * F5) chegava com um token que já não existia e a pessoa caía no login, e um
  * token roubado e usado antes do dono não deixava rastro.
+ *
+ * NOTA (dez/2026): e guarda quando foi aberta e, do último uso, o IP e o
+ * navegador, que o admin vê no detalhe da conta. Sai tudo junto com a linha,
+ * quando a sessão acaba.
  */
 class RefreshToken extends BaseRefreshToken {
     /**
@@ -57,6 +61,61 @@ class RefreshToken extends BaseRefreshToken {
      */
     public private(set) ?DateTimeImmutable $rotatedAt = null {
         get => $this->rotatedAt;
+    }
+
+    /**
+     * Quando a sessão foi aberta (o login).
+     */
+    public private(set) DateTimeImmutable $createdAt {
+        get => $this->createdAt;
+    }
+
+    /**
+     * O IP do último uso (o login ou a última renovação).
+     */
+    public private(set) ?string $ip = null {
+        get => $this->ip;
+    }
+
+    /**
+     * O navegador do último uso, como ele se apresenta (header User-Agent).
+     */
+    public private(set) ?string $userAgent = null {
+        get => $this->userAgent;
+    }
+
+    /**
+     * O Doctrine não chama o construtor ao carregar uma sessão do banco.
+     */
+    public function __construct() {
+        $this->createdAt = new DateTimeImmutable();
+    }
+
+    /**
+     * Registra o login que abriu a sessão.
+     *
+     * @param \DateTimeImmutable $at
+     * @param string|null        $ip
+     * @param string|null        $userAgent
+     *
+     * @return static
+     */
+    public function openedBy(DateTimeImmutable $at, ?string $ip, ?string $userAgent): static {
+        $this->createdAt = $at;
+        $this->ip = $ip;
+        $this->userAgent = $userAgent;
+
+        return $this;
+    }
+
+    /**
+     * A última renovação ou, antes dela, o login. O navegador renova a
+     * sessão a cada 15 minutos de uso, no máximo.
+     *
+     * @return \DateTimeImmutable
+     */
+    public function lastUsedAt(): DateTimeImmutable {
+        return $this->rotatedAt ?? $this->createdAt;
     }
 
     /**

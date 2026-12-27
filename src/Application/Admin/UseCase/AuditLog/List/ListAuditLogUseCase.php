@@ -17,7 +17,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 /**
  * Lista o log de auditoria, 20 entradas por página, da mais nova para a
  * mais antiga (GET /admin/audit-log, ROLE_ADMIN), com os filtros de conta
- * (?user_id=) e de ação (?action=).
+ * (?user_id=, ou ?search= com um trecho do email) e de ação (?action=). Uma
+ * conta entra pelo que foi feito nela e pelo que ela fez.
  *
  * NOTA (nov/2026): criado com a administração de contas.
  */
@@ -45,10 +46,12 @@ final readonly class ListAuditLogUseCase {
     public function execute(ListAuditLogRequest $request): ListAuditLogResponse {
         $this->requestValidator->validate($request, 'admin_audit_log_request', ['page' => $request->page]);
 
+        $search = trim((string) $request->search);
         $found = $this->auditLogRepository->findPage(
             $request->page,
             self::PER_PAGE,
             $request->userId,
+            $search === '' ? null : $search,
             $request->action === null ? null : AuditAction::from($request->action),
         );
 

@@ -175,6 +175,8 @@ services:
   # com o autenticador da renovação, o logout e os comandos; a procura do
   # token e a troca dele são nossas:
   # - o RotatingRefreshTokenManager decora o gerente do bundle;
+  # - o AccessTokenSessionListener abre e troca a sessão ao criar o access
+  #   token (que leva o número dela), e recusa o de uma sessão que acabou;
   # - o RefreshTokenCookieListener fica no lugar do listener que punha o
   #   refresh token na resposta (o alias troca o serviço do bundle).
   App\Infrastructure\Security\RefreshTokenCodec:
@@ -186,6 +188,10 @@ services:
     arguments:
       $inner: "@.inner"
       $ttl: "%gesdinet_jwt_refresh_token.ttl%"
+
+  App\Infrastructure\Security\AccessTokenSessionListener:
+    arguments:
+      $cookieName: "%gesdinet_jwt_refresh_token.token_parameter_name%"
 
   App\Infrastructure\Security\RefreshTokenCookieListener:
     arguments:

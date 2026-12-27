@@ -38,7 +38,10 @@ final class GetUserDetailsUseCaseTest extends AdminTestCase
         self::assertSame('2026-11-07 09:00:00', $response->lastLoginAt?->format('Y-m-d H:i:s'));
         self::assertSame('2026-11-01 10:00:00', $response->blockedAt?->format('Y-m-d H:i:s'));
         self::assertSame('old reason', $response->blockedReason);
-        self::assertSame(2, $response->activeSessions);
+        self::assertCount(2, $response->sessions ?? []);
+        self::assertSame(['203.0.113.1', 'Firefox'], [$response->sessions[0]->ip, $response->sessions[0]->userAgent]);
+        self::assertSame('2026-12-27 12:01:00', $response->sessions[0]->createdAt->format('Y-m-d H:i:s'));
+        self::assertEquals($response->sessions[0]->createdAt, $response->sessions[0]->lastUsedAt, 'not renewed yet');
         self::assertCount(1, $response->passwordResetRequests);
         self::assertEquals($resetRequest->getExpiresAt(), $response->passwordResetRequests[0]->expiresAt);
         self::assertTrue($response->canManage);
@@ -48,19 +51,21 @@ final class GetUserDetailsUseCaseTest extends AdminTestCase
 
     public function testAnAdminSeesAnOwnerButCannotChangeIt(): void
     {
-        $response = $this->useCase($this->users($this->user(1, Role::Admin), $this->user(2, Role::Owner)))
+        $response = $this->useCase($this->users($this->user(1, Role::Admin), $this->user(2, Role::Owner)), activeSessions: 1)
             ->execute(new GetUserDetailsRequest(userId: 2, actorId: 1));
 
         self::assertSame('ROLE_OWNER', $response->role);
+        self::assertNull($response->sessions, 'where an owner logs in from is not for an admin');
         self::assertFalse($response->canManage);
         self::assertSame([], $response->assignableRoles);
     }
 
     public function testTheOwnAccountCannotBeChanged(): void
     {
-        $response = $this->useCase($this->users($this->user(1, Role::Owner)))
+        $response = $this->useCase($this->users($this->user(1, Role::Owner)), activeSessions: 1)
             ->execute(new GetUserDetailsRequest(userId: 1, actorId: 1));
 
+        self::assertCount(1, $response->sessions ?? []);
         self::assertFalse($response->canManage);
         self::assertSame([], $response->assignableRoles);
     }

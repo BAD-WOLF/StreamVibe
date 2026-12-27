@@ -29,12 +29,13 @@ interface AuditLogRepositoryInterface {
     /**
      * Uma página do log, da entrada mais nova para a mais antiga.
      *
-     * @param int                                            $page         a partir de 1
+     * @param int                                            $page   a partir de 1
      * @param int                                            $perPage
-     * @param int|null                                       $targetUserId só as entradas dessa conta
-     * @param \App\Domain\Audit\ValueObject\AuditAction|null $action       só as entradas dessa ação
+     * @param int|null                                       $userId só as entradas dessa conta: a afetada ou a que fez
+     * @param string|null                                    $search só as de contas com esse trecho no email: a afetada ou a que fez
+     * @param \App\Domain\Audit\ValueObject\AuditAction|null $action só as entradas dessa ação
      *
      * @return array{entries: list<\App\Domain\Audit\Entity\AuditLogEntry>, total: int}
      */
-    public function findPage(int $page, int $perPage, ?int $targetUserId, ?AuditAction $action): array;
+    public function findPage(int $page, int $perPage, ?int $userId, ?string $search, ?AuditAction $action): array;
 }

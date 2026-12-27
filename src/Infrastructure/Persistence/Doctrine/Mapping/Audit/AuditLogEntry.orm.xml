@@ -23,6 +23,7 @@
 
         <indexes>
             <index name="IDX_AUDIT_LOG_TARGET_USER" columns="target_user_id"/>
+            <index name="IDX_AUDIT_LOG_ACTOR" columns="actor_id"/>
             <index name="IDX_AUDIT_LOG_ACTION" columns="action"/>
         </indexes>
 

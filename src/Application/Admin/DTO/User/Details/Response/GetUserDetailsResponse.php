@@ -16,14 +16,17 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
  *       "id": 42, "email": "ana@example.com", "role": "ROLE_USER", "verified": true,
  *       "created_at": "2026-11-08T12:00:00+00:00", "last_login_at": null,
  *       "blocked_at": null, "blocked_reason": null,
- *       "active_sessions": 1,
+ *       "sessions": [{"id": 9, "created_at": "...", "last_used_at": "...", "expires_at": "...",
+ *                     "ip": "203.0.113.10", "user_agent": "Mozilla/5.0 ..."}],
  *       "password_reset_requests": [{"id": 7, "created_at": "...", "expires_at": "..."}],
  *       "can_manage": true,
  *       "assignable_roles": ["ROLE_USER", "ROLE_DEV"]
  *     }
  *
  * - os campos da lista (AdminUserSummary), mais blocked_reason;
- * - active_sessions: sessões que ainda valem (refresh tokens não vencidos);
+ * - sessions: as que ainda valem, uma por navegador (SessionSummary). null
+ *   quando quem pediu não administra a conta nem é o dono dela: de onde um
+ *   owner entra não é da conta de um admin;
  * - password_reset_requests: os pedidos de troca de senha ainda válidos,
  *   no formato de GET /reset-password/requests/{userId};
  * - can_manage / assignable_roles: o que QUEM PEDIU pode fazer com esta
@@ -31,6 +34,8 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
  *   permitidas. O histórico da conta é o GET /admin/audit-log?user_id=.
  *
  * NOTA (nov/2026): criado com a administração de contas.
+ *
+ * NOTA (dez/2026): sessions, no lugar da contagem (active_sessions).
  */
 final class GetUserDetailsResponse {
     /**
@@ -42,7 +47,7 @@ final class GetUserDetailsResponse {
      * @param \DateTimeImmutable|null                                                                                         $lastLoginAt
      * @param \DateTimeImmutable|null                                                                                         $blockedAt
      * @param string|null                                                                                                     $blockedReason
-     * @param int                                                                                                             $activeSessions
+     * @param list<\App\Application\Admin\DTO\Shared\Response\Model\SessionSummary>|null                                      $sessions
      * @param list<\App\Application\Authentication\DTO\ResetPassword\UserRequests\Response\Model\PasswordResetRequestSummary> $passwordResetRequests
      * @param bool                                                                                                            $canManage
      * @param list<string>                                                                                                    $assignableRoles
@@ -93,11 +98,10 @@ final class GetUserDetailsResponse {
              * @return string|null
              */ get => $this->blockedReason;
         },
-        #[SerializedName('active_sessions')]
-        public private(set) int $activeSessions {
+        public private(set) ?array $sessions {
             /**
-             * @return int
-             */ get => $this->activeSessions;
+             * @return list<\App\Application\Admin\DTO\Shared\Response\Model\SessionSummary>|null
+             */ get => $this->sessions;
         },
         #[SerializedName('password_reset_requests')]
         public private(set) array $passwordResetRequests {
@@ -135,7 +139,7 @@ final class GetUserDetailsResponse {
      * @param \DateTimeImmutable|null                                                                                         $lastLoginAt
      * @param \DateTimeImmutable|null                                                                                         $blockedAt
      * @param string|null                                                                                                     $blockedReason
-     * @param int                                                                                                             $activeSessions
+     * @param list<\App\Application\Admin\DTO\Shared\Response\Model\SessionSummary>|null                                      $sessions
      * @param list<\App\Application\Authentication\DTO\ResetPassword\UserRequests\Response\Model\PasswordResetRequestSummary> $passwordResetRequests
      * @param bool                                                                                                            $canManage
      * @param list<string>                                                                                                    $assignableRoles
@@ -152,12 +156,12 @@ final class GetUserDetailsResponse {
         ?DateTimeImmutable $lastLoginAt,
         ?DateTimeImmutable $blockedAt,
         ?string $blockedReason,
-        int $activeSessions,
+        ?array $sessions,
         array $passwordResetRequests,
         bool $canManage,
         array $assignableRoles,
         ?string $message = null,
     ): self {
-        return new self(id: $id, email: $email, role: $role, verified: $verified, createdAt: $createdAt, lastLoginAt: $lastLoginAt, blockedAt: $blockedAt, blockedReason: $blockedReason, activeSessions: $activeSessions, passwordResetRequests: $passwordResetRequests, canManage: $canManage, assignableRoles: $assignableRoles, message: $message);
+        return new self(id: $id, email: $email, role: $role, verified: $verified, createdAt: $createdAt, lastLoginAt: $lastLoginAt, blockedAt: $blockedAt, blockedReason: $blockedReason, sessions: $sessions, passwordResetRequests: $passwordResetRequests, canManage: $canManage, assignableRoles: $assignableRoles, message: $message);
     }
 }

@@ -14,12 +14,10 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
- * O cookie do refresh token na resposta do login e da renovação:
- * - login: abre uma sessão e encerra a que este navegador tinha, talvez de
- *   outra conta;
- * - renovação: troca o token da sessão. Se ela acabou enquanto a renovação
- *   andava (um logout em outra aba), a resposta é 401: abrir outra aqui
- *   desfaria o logout.
+ * Põe no cookie o refresh token da sessão que o login abriu ou a renovação
+ * trocou (AccessTokenSessionListener, um passo antes). Se a sessão acabou
+ * enquanto a renovação andava (um logout em outra aba), a resposta é 401:
+ * abrir outra aqui desfaria o logout.
  *
  * O token só vem do cookie e só volta nele, nunca no corpo.
  *
@@ -28,13 +26,12 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * os atributos e a validade do cookie são os da configuração do bundle
  * (config/packages/gesdinet_jwt_refresh_token.yaml).
  *
- * NOTA (dez/2026): criado com o RotatingRefreshTokenManager.
+ * NOTA (dez/2026): criado com o RotatingRefreshTokenManager. Quem abre e
+ * troca a sessão passou a ser o AccessTokenSessionListener: o número dela
+ * vai no access token, que é criado antes deste passo.
  */
 final readonly class RefreshTokenCookieListener {
-    private const string REFRESH_ROUTE = 'gesdinet_jwt_refresh_token';
-
     /**
-     * @param \App\Infrastructure\Security\RotatingRefreshTokenManager                        $sessions
      * @param \Symfony\Component\HttpFoundation\RequestStack                                  $requestStack
      * @param \Psr\Clock\ClockInterface                                                       $clock
      * @param \Symfony\Contracts\Translation\TranslatorInterface                              $translator
@@ -43,7 +40,6 @@ final readonly class RefreshTokenCookieListener {
      * @param int                                                                             $ttl segundos
      */
     public function __construct(
-        private RotatingRefreshTokenManager $sessions,
         private RequestStack $requestStack,
         private ClockInterface $clock,
         private TranslatorInterface $translator,
@@ -66,16 +62,9 @@ final readonly class RefreshTokenCookieListener {
             return;
         }
 
-        $presented = $request->cookies->getString($this->cookieName);
+        $credentials = $request->attributes->get(SessionCredentials::class);
 
-        if ($request->attributes->get('_route') === self::REFRESH_ROUTE) {
-            $token = $this->sessions->rotate($presented);
-        } else {
-            $this->sessions->close($presented);
-            $token = $this->sessions->open($event->getUser());
-        }
-
-        if ($token === null) {
+        if (!$credentials instanceof SessionCredentials) {
             $event->getResponse()->setStatusCode(Response::HTTP_UNAUTHORIZED);
             $event->setData([
                 'code' => Response::HTTP_UNAUTHORIZED,
@@ -87,7 +76,7 @@ final readonly class RefreshTokenCookieListener {
 
         $event->getResponse()->headers->setCookie(new Cookie(
             $this->cookieName,
-            $token,
+            $credentials->refreshToken,
             $this->clock->now()->getTimestamp() + $this->ttl,
             $this->cookieSettings['path'],
             $this->cookieSettings['domain'],

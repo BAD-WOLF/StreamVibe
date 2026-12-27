@@ -60,6 +60,14 @@ final class ParameterSchema {
     ];
 
     /**
+     * Id de uma sessão, nas rotas da administração.
+     */
+    public const array SESSION_ID = [
+        'type' => 'integer',
+        'minimum' => 1,
+    ];
+
+    /**
      * Página das listas do TMDB (o TMDB não aceita página acima de 500).
      */
     public const array PAGE = [

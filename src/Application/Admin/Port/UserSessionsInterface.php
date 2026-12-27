@@ -7,34 +7,52 @@ namespace App\Application\Admin\Port;
 use App\Domain\User\Entity\User;
 
 /**
- * Porta para as sessões de uma conta. Uma sessão é um refresh token (o
- * cookie HttpOnly de cada navegador em que a pessoa entrou); a
- * implementação (Infrastructure\Security\RefreshTokenSessions) lê e apaga
- * as linhas da tabela refresh_tokens do gesdinet.
+ * Porta para as sessões de uma conta. Uma sessão é um navegador em que a
+ * pessoa entrou (App\Domain\Authentication\Entity\RefreshToken); a
+ * implementação é o Infrastructure\Security\RefreshTokenSessions.
  *
- * Encerrar as sessões não derruba na hora o access token que cada
- * navegador já tem (é stateless, vale até 15 minutos): o que impede uma
- * conta bloqueada de continuar é o UserCheckerApi, que confere o bloqueio
- * a cada requisição.
+ * Encerrar vale na hora: o access token que o navegador já tem leva o número
+ * da sessão, e a API o recusa quando ela não existe mais
+ * (Infrastructure\Security\AccessTokenSessionListener).
  *
  * NOTA (nov/2026): criada com a administração de contas.
+ *
+ * NOTA (dez/2026): activeOf(), no lugar da contagem, e revoke(), para
+ * encerrar uma só.
  */
 interface UserSessionsInterface {
     /**
-     * Quantas sessões da conta ainda valem (refresh tokens não vencidos).
+     * As sessões que ainda valem, da usada há menos tempo para a mais antiga.
      *
      * @param \App\Domain\User\Entity\User $user
+     *
+     * @return list<\App\Domain\Authentication\Entity\RefreshToken>
+     */
+    public function activeOf(User $user): array;
+
+    /**
+     * Encerra uma sessão da conta.
+     *
+     * @param \App\Domain\User\Entity\User $user
+     * @param int                          $sessionId
+     *
+     * @return bool false quando a conta não tem essa sessão
+     */
+    public function revoke(User $user, int $sessionId): bool;
+
+    /**
+     * Encerra todas.
+     *
+     * @param \App\Domain\User\Entity\User $user
+     *
+     * @return int quantas ainda valiam
+     */
+    public function revokeAllFor(User $user): int;
+
+    /**
+     * Quantas sessões ainda valem, de todas as contas.
      *
      * @return int
      */
-    public function countActiveFor(User $user): int;
-
-    /**
-     * Encerra todas as sessões da conta.
-     *
-     * @param \App\Domain\User\Entity\User $user
-     *
-     * @return int quantas ainda valiam (as vencidas são apagadas junto, sem contar)
-     */
-    public function revokeAllFor(User $user): int;
+    public function countActive(): int;
 }

@@ -229,6 +229,44 @@ final class SessionApiTest extends WebTestCase
         $this->assertNull($this->responseCookie());
     }
 
+    /**
+     * O access token leva o número da sessão: encerrada ela, ele para de
+     * valer na hora, e não em até 15 minutos.
+     */
+    public function testTheAccessTokenEndsWithItsSession(): void
+    {
+        $this->makeUser('ana@example.com');
+        $this->login('ana@example.com');
+        $atLogin = (string) $this->responseData($this->client)['token'];
+        $this->client->request('POST', '/pt_BR/api/token/refresh');
+        $renewed = (string) $this->responseData($this->client)['token'];
+
+        foreach ([$atLogin, $renewed] as $token) {
+            $this->client->request('GET', '/pt_BR/api/me', server: ['HTTP_AUTHORIZATION' => "Bearer {$token}"]);
+            $this->assertResponseIsSuccessful();
+        }
+
+        $this->client->request('POST', '/pt_BR/api/logout');
+        $this->assertResponseIsSuccessful();
+
+        foreach ([$atLogin, $renewed] as $token) {
+            $this->client->request('GET', '/pt_BR/api/me', server: ['HTTP_AUTHORIZATION' => "Bearer {$token}"]);
+            $this->assertResponseStatusCodeSame(Response::HTTP_UNAUTHORIZED);
+        }
+    }
+
+    public function testTheLoginRecordsWhereItCameFrom(): void
+    {
+        $this->makeUser('ana@example.com');
+        $this->client->setServerParameter('HTTP_USER_AGENT', "Fire\xfffox\x00 140");
+
+        $this->login('ana@example.com');
+
+        $this->assertResponseIsSuccessful();
+        $session = $this->entityManager->getRepository(RefreshToken::class)->findOneBy(['username' => 'ana@example.com']);
+        $this->assertSame(['127.0.0.1', 'Fire?fox 140'], [$session?->ip, $session?->userAgent]);
+    }
+
     public function testRefreshOnlyAcceptsPost(): void
     {
         $this->client->request('GET', '/pt_BR/api/token/refresh');

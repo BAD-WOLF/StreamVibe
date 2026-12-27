@@ -45,6 +45,7 @@ final class ListAuditLogController extends AbstractController
             new ListAuditLogRequest(
                 page: $request->query->getInt("page", 1),
                 userId: $request->query->has("user_id") ? $request->query->getInt("user_id") : null,
+                search: $request->query->has("search") ? $request->query->getString("search") : null,
                 action: $request->query->has("action") ? $request->query->getString("action") : null,
             ),
         );

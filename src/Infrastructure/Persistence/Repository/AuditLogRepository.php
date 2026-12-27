@@ -39,12 +39,17 @@ class AuditLogRepository extends ServiceEntityRepository implements AuditLogRepo
     /**
      * {@inheritDoc}
      */
-    public function findPage(int $page, int $perPage, ?int $targetUserId, ?AuditAction $action): array {
+    public function findPage(int $page, int $perPage, ?int $userId, ?string $search, ?AuditAction $action): array {
         $filtered = $this->createQueryBuilder('entry');
 
-        if ($targetUserId !== null) {
-            $filtered->andWhere('entry.targetUserId = :targetUserId')
-                     ->setParameter('targetUserId', $targetUserId);
+        if ($userId !== null) {
+            $filtered->andWhere('entry.targetUserId = :userId OR entry.actorId = :userId')
+                     ->setParameter('userId', $userId);
+        }
+
+        if ($search !== null && $search !== '') {
+            $filtered->andWhere('LOWER(entry.targetEmail) LIKE :search OR LOWER(entry.actorEmail) LIKE :search')
+                     ->setParameter('search', '%' . addcslashes(mb_strtolower($search), '%_\\') . '%');
         }
 
         if ($action !== null) {
