@@ -5,6 +5,7 @@ namespace App\Domain\User\Entity;
 
 use App\Domain\User\ValueObject\Role;
 use DateTimeImmutable;
+use Deprecated;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 
@@ -115,11 +116,16 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface {
     }
 
     /**
+     * A UserInterface pede este método até o Symfony 8. Não há o que apagar:
+     * a conta só guarda o hash da senha.
+     *
+     * NOTA (dez/2026): #[Deprecated] é o jeito de dizer isso ao Symfony. Sem
+     * ele, cada pedido com login punha um aviso no log.
+     *
      * @see UserInterface
      */
+    #[Deprecated]
     public function eraseCredentials(): void {
-        // If you store any temporary, sensitive data on the user, clear it here
-        // $this->plainPassword = null;
     }
 
     // Getters
