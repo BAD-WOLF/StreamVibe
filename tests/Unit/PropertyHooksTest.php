@@ -17,7 +17,7 @@ use PHPUnit\Framework\TestCase;
  * - Improving test readability and maintainability
  * - Demonstrating asymmetric visibility in practice
  */
-final class PropertyHooksTestSuite extends TestCase
+final class PropertyHooksTest extends TestCase
 {
     public function testUserEntityWithStandardGetterMethods(): void
     {
@@ -115,7 +115,9 @@ final class PropertyHooksTestSuite extends TestCase
         // This demonstrates asymmetric visibility: public read, private write
     }
 
-    public function testBuilderPerformanceWithPropertyHooks(): void
+    // NOTA (dez/2026): saiu a conferência do tempo (menos de 10 ms): num CI
+    // ocupado ela falharia sem nada estar errado.
+    public function testManyUsersFromTheBuilder(): void
     {
         // Arrange - Create test users using builder
         $users = [];
@@ -127,9 +129,7 @@ final class PropertyHooksTestSuite extends TestCase
                 ->build();
         }
 
-        // Act - Measure property access performance
-        $start = microtime(true);
-
+        // Act
         $verifiedCount = 0;
         $emailsWithNumbers = 0;
 
@@ -143,17 +143,9 @@ final class PropertyHooksTestSuite extends TestCase
             }
         }
 
-        $end = microtime(true);
-        $duration = $end - $start;
-
         // Assert
         $this->assertEquals(25, $verifiedCount); // Half should be verified
         $this->assertEquals(50, $emailsWithNumbers); // All have numbers
-        $this->assertLessThan(
-            0.01,
-            $duration,
-            "Property access should be fast",
-        );
     }
 
     public function testComplexBuilderPatternsWithCloning(): void
