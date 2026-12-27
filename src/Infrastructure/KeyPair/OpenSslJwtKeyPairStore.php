@@ -14,16 +14,13 @@ use OpenSSLAsymmetricKey;
 use RuntimeException;
 use SensitiveParameter;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use Throwable;
 
 /**
  * O par de chaves do JWT nos arquivos de JWT_SECRET_KEY e JWT_PUBLIC_KEY,
  * os mesmos que o LexikJWTAuthenticationBundle lê a cada requisição.
  *
- * - Cada arquivo é trocado de uma vez (um temporário na mesma pasta e
- *   rename()): ninguém lê uma chave pela metade.
- * - O par anterior vai antes para var/backups/jwt/<data>, fora do git e da
- *   imagem, legível só por quem roda a API.
+ * - A troca, com a cópia do par anterior em var/backups/jwt/<data>, é do
+ *   KeyFiles.
  * - Uma chave enviada nunca é gravada como veio: o OpenSSL a lê e a escreve
  *   de novo, cifrada com a passphrase do ambiente.
  * - As variáveis também podem trazer a própria chave em vez do caminho; aí
@@ -123,27 +120,10 @@ final readonly class OpenSslJwtKeyPairStore implements JwtKeyPairStoreInterface 
      * {@inheritDoc}
      */
     public function replace(JwtKeyPair $keyPair, callable $onReplaced): void {
-        $previous = [
-            $this->privateKey => self::read($this->privateKey),
-            $this->publicKey => self::read($this->publicKey),
-        ];
-        $this->backup($previous);
-
-        try {
-            self::write($this->privateKey, $keyPair->privateKey, 0600);
-            self::write($this->publicKey, $keyPair->publicKey, 0644);
-            $onReplaced();
-        } catch (Throwable $failure) {
-            foreach ($previous as $path => $content) {
-                if ($content === null) {
-                    @unlink($path);
-                } else {
-                    self::write($path, $content, 0600);
-                }
-            }
-
-            throw $failure;
-        }
+        KeyFiles::replace([
+            $this->privateKey => ['content' => $keyPair->privateKey, 'mode' => 0600],
+            $this->publicKey => ['content' => $keyPair->publicKey, 'mode' => 0644],
+        ], $this->backupDirectory, $onReplaced);
     }
 
     /**
@@ -178,37 +158,7 @@ final readonly class OpenSslJwtKeyPairStore implements JwtKeyPairStoreInterface 
             return false;
         }
 
-        foreach ([dirname($this->privateKey), dirname($this->publicKey), $this->backupDirectory] as $directory) {
-            while (!is_dir($directory) && dirname($directory) !== $directory) {
-                $directory = dirname($directory);
-            }
-
-            if (!is_writable($directory)) {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    /**
-     * @param array<string, string|null> $files caminho => conteúdo
-     *
-     * @return void
-     */
-    private function backup(#[SensitiveParameter] array $files): void {
-        $files = array_filter($files, static fn(?string $content): bool => $content !== null);
-
-        if ($files === []) {
-            return;
-        }
-
-        $directory = $this->backupDirectory . '/' . (new DateTimeImmutable())->format('Ymd-His-u');
-        self::makeDirectory($directory, 0700);
-
-        foreach ($files as $path => $content) {
-            self::write($directory . '/' . basename($path), $content, 0600);
-        }
+        return KeyFiles::writable([dirname($this->privateKey), dirname($this->publicKey), $this->backupDirectory]);
     }
 
     /**
@@ -248,13 +198,7 @@ final readonly class OpenSslJwtKeyPairStore implements JwtKeyPairStoreInterface 
      * @return string|null
      */
     private static function read(#[SensitiveParameter] string $value): ?string {
-        if (self::isPem($value)) {
-            return $value;
-        }
-
-        $content = is_file($value) && is_readable($value) ? file_get_contents($value) : false;
-
-        return $content === false ? null : $content;
+        return self::isPem($value) ? $value : KeyFiles::read($value);
     }
 
     /**
@@ -321,57 +265,6 @@ final readonly class OpenSslJwtKeyPairStore implements JwtKeyPairStoreInterface 
         $der = (string) base64_decode((string) preg_replace('/-----[^-]+-----|\s+/', '', $publicPem), true);
 
         return implode(':', str_split(hash('sha256', $der), 2));
-    }
-
-    /**
-     * Grava de uma vez, mantendo a permissão e o dono do arquivo que estava lá.
-     *
-     * @param string $path
-     * @param string $content
-     * @param int $mode para um arquivo novo
-     *
-     * @return void
-     */
-    private static function write(string $path, #[SensitiveParameter] string $content, int $mode): void {
-        clearstatcache();
-        $current = is_file($path) ? stat($path) : false;
-        self::makeDirectory(dirname($path), 0755);
-        $temporary = tempnam(dirname($path), '.key');
-
-        if ($temporary === false || dirname($temporary) !== rtrim((string) realpath(dirname($path)), '/')) {
-            if ($temporary !== false) {
-                @unlink($temporary);
-            }
-
-            throw new RuntimeException('Could not write in the directory of the key files');
-        }
-
-        if ($current !== false) {
-            @chown($temporary, $current['uid']);
-            @chgrp($temporary, $current['gid']);
-        }
-
-        if (
-            file_put_contents($temporary, $content) !== strlen($content)
-            || !chmod($temporary, $current === false ? $mode : $current['mode'] & 0777)
-            || !rename($temporary, $path)
-        ) {
-            @unlink($temporary);
-
-            throw new RuntimeException('Could not write a key file');
-        }
-    }
-
-    /**
-     * @param string $directory
-     * @param int $mode
-     *
-     * @return void
-     */
-    private static function makeDirectory(string $directory, int $mode): void {
-        if (!is_dir($directory) && !@mkdir($directory, $mode, true) && !is_dir($directory)) {
-            throw new RuntimeException('Could not create the directory of the key files');
-        }
     }
 
     /**
