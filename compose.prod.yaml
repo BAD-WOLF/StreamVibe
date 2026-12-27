@@ -46,9 +46,17 @@ services:
       MAILER_DSN: ${MAILER_DSN:-smtp://localhost:1025}
       TMDB_TOKEN: ${TMDB_TOKEN:-}
       APP_SECRET: ${APP_SECRET:-}
-      # Security headers
-      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}
-      TRUSTED_HOSTS: ${TRUSTED_HOSTS:-localhost}
+      # NOTA (dez/2026): eram TRUSTED_PROXIES e TRUSTED_HOSTS, nomes que o
+      # Symfony não lê: não faziam nada. No servidor, defina:
+      # - TRUSTED_PROXIES: com outro proxy (de HTTPS) na frente do nginx, o
+      #   endereço dele (private_ranges = as redes privadas, como as do
+      #   Docker). Sem isso a API vê o IP do proxy em todo mundo, e o limite
+      #   de tentativas de login de um vale para todos;
+      # - TRUSTED_HOSTS: os domínios da API, em regex (ex.:
+      #   '^localhost$|^api\.seudominio\.com$'; o localhost é o healthcheck
+      #   daqui). Vazio, ela responde por qualquer domínio.
+      SYMFONY_TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}
+      SYMFONY_TRUSTED_HOSTS: ${TRUSTED_HOSTS:-}
       # Logging
       LOG_LEVEL: ${LOG_LEVEL:-warning}
       # Cache configuration
@@ -102,7 +110,7 @@ services:
       # (/{_locale}/api/images/sizes), exige JWT e o FPM não fala HTTP.
       # Agora chama o GET /health (HealthCheckController) pelo próprio
       # PHP-FPM, com o cgi-fcgi instalado no docker/Dockerfile.
-      test: ["CMD-SHELL", "SCRIPT_NAME=/index.php SCRIPT_FILENAME=/app/public/index.php REQUEST_METHOD=GET REQUEST_URI=/health cgi-fcgi -bind -connect 127.0.0.1:9000 | grep -q '\"status\":\"ok\"'"]
+      test: ["CMD-SHELL", "SCRIPT_NAME=/index.php SCRIPT_FILENAME=/app/public/index.php REQUEST_METHOD=GET REQUEST_URI=/health HTTP_HOST=localhost cgi-fcgi -bind -connect 127.0.0.1:9000 | grep -q '\"status\":\"ok\"'"]
       interval: 30s
       timeout: 10s
       retries: 3

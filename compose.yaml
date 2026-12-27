@@ -17,6 +17,9 @@ services:
           "-U",
           "${POSTGRES_USER:-app}",
         ]
+      # NOTA (dez/2026): sem o interval, a primeira conferência só vinha 30 s
+      # depois em versões antigas do Docker, e a API esperava por ela.
+      interval: 5s
       timeout: 5s
       retries: 5
       start_period: 60s
