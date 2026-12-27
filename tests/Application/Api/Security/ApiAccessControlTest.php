@@ -72,6 +72,7 @@ final class ApiAccessControlTest extends WebTestCase
         // NOTA (dez/2026): as configurações do owner.
         yield "owner: settings" => ["/pt_BR/api/owner/settings"];
         yield "owner: JWT keys" => ["/pt_BR/api/owner/jwt-keys"];
+        yield "owner: vault keys" => ["/pt_BR/api/owner/vault-keys"];
     }
 
     #[DataProvider("protectedRouteProvider")]

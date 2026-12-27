@@ -248,6 +248,10 @@ final class OpenApiContractTest extends WebTestCase
         $this->assertResponseMatchesDocumentation("get", "/{_locale}/api/owner/jwt-keys", 200);
         $this->assertDocumentedBody("post", "/{_locale}/api/owner/jwt-keys/generate", ["password"]);
         $this->assertDocumentedBody("post", "/{_locale}/api/owner/jwt-keys/upload", ["password", "private_key", "public_key", "passphrase"]);
+        $this->client->request("GET", "/pt_BR/api/owner/vault-keys");
+        $this->assertResponseMatchesDocumentation("get", "/{_locale}/api/owner/vault-keys", 200);
+        $this->assertDocumentedBody("post", "/{_locale}/api/owner/vault-keys/generate", ["password"]);
+        $this->assertDocumentedBody("post", "/{_locale}/api/owner/vault-keys/upload", ["password", "private_key", "public_key"]);
         // NOTA (dez/2026): as personagens. O envio de verdade está no OwnerCharactersApiTest.
         $this->client->request("GET", "/pt_BR/api/characters");
         $this->assertResponseMatchesDocumentation("get", "/{_locale}/api/characters", 200);

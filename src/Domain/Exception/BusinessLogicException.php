@@ -121,6 +121,9 @@ class BusinessLogicException extends DomainException {
      *
      * @return self
      */
+    public static function vaultLocked(string $reason): self {
+        return new self($reason, 409, null, ['rule' => 'vault_locked']);
+    }
     public static function noChange(string $reason): self {
         return new self($reason, 409, null, ['rule' => 'no_change']);
     }

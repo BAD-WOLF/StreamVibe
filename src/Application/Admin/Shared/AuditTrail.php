@@ -98,7 +98,7 @@ final readonly class AuditTrail {
     }
 
     /**
-     * NOTA (dez/2026): a troca do par de chaves do JWT. Sem conta afetada.
+     * NOTA (dez/2026): a troca do par de chaves do JWT ou do cofre. Sem conta afetada.
      *
      * @param \App\Domain\Audit\ValueObject\AuditAction $action
      * @param \App\Domain\User\Entity\User              $actor

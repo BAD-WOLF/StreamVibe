@@ -36,6 +36,8 @@ enum AuditAction: string {
     case SettingReset = 'setting_reset';
     case JwtKeysGenerated = 'jwt_keys_generated';
     case JwtKeysUploaded = 'jwt_keys_uploaded';
+    case VaultKeysGenerated = 'vault_keys_generated';
+    case VaultKeysUploaded = 'vault_keys_uploaded';
     case CharactersUploaded = 'characters_uploaded';
     case CharactersCleared = 'characters_cleared';
 
