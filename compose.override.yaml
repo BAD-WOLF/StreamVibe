@@ -25,6 +25,11 @@ services:
       # Enable Symfony debugging in development
       APP_DEBUG: "1"
       # Override for development with no-dev disabled
+    # NOTA (dez/2026): o painel do sistema mostra os processos da máquina (o
+    # Linux do WSL, no Windows) e quanto da memória cada um usa. Sem isto o
+    # Docker só deixa ver os do próprio contêiner. É só de dev: em produção a
+    # API fica isolada (compose.prod.yaml).
+    pid: "host"
     build:
       args:
         COMPOSER_NO_DEV: "0"

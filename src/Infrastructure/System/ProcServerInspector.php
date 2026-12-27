@@ -5,9 +5,11 @@ declare(strict_types = 1);
 namespace App\Infrastructure\System;
 
 use App\Application\System\DTO\Server\Response\Model\ContainerInfo;
+use App\Application\System\DTO\Server\Response\Model\CpuTimes;
 use App\Application\System\DTO\Server\Response\Model\DiskInfo;
 use App\Application\System\DTO\Server\Response\Model\HostInfo;
 use App\Application\System\DTO\Server\Response\Model\MemoryInfo;
+use App\Application\System\DTO\Server\Response\Model\NetworkInterfaceInfo;
 use App\Application\System\Port\ServerInspectorInterface;
 
 /**
@@ -16,7 +18,8 @@ use App\Application\System\Port\ServerInspectorInterface;
  * pastas com arquivos de exemplo).
  *
  * - host: /proc/sys/kernel/{hostname,osrelease}, /proc/cpuinfo,
- *   /proc/uptime, /proc/loadavg, /proc/meminfo e o /etc/os-release;
+ *   /proc/stat, /proc/uptime, /proc/loadavg, /proc/meminfo e o
+ *   /etc/os-release;
  * - container: o cgroup do processo (/proc/self/cgroup). No cgroup v2 (o
  *   padrão do Docker atual) memory.max/current, cpu.max e pids.max/current;
  *   no v1, os arquivos equivalentes de cada controlador. No Docker a pasta
@@ -24,7 +27,10 @@ use App\Application\System\Port\ServerInspectorInterface;
  *   do /proc/self/cgroup (cgroupns do host) — as duas são tentadas;
  * - disks: /proc/self/mountinfo, sem os sistemas de arquivos virtuais,
  *   sem o que está em /proc, /sys, /dev e /run, e sem as montagens de um
- *   arquivo só (o Docker monta /etc/hosts, /etc/hostname...).
+ *   arquivo só (o Docker monta /etc/hosts, /etc/hostname...). As pastas
+ *   montadas do mesmo disco (o mesmo dispositivo, "maior:menor") saem
+ *   juntas;
+ * - network: /proc/net/dev.
  *
  * Arquivo que não existe ou não pode ser lido vira null no campo, nunca
  * exceção.
@@ -36,11 +42,21 @@ final readonly class ProcServerInspector implements ServerInspectorInterface {
         'autofs', 'binfmt_misc', 'bpf', 'cgroup', 'cgroup2', 'configfs', 'debugfs', 'devpts', 'devtmpfs',
         'efivarfs', 'fusectl', 'hugetlbfs', 'mqueue', 'nsfs', 'proc', 'pstore', 'rpc_pipefs', 'securityfs',
         'selinuxfs', 'sysfs', 'tracefs',
+        // memória, e não disco
+        'ramfs', 'tmpfs',
+        // imagens só de leitura (os snaps, um CD): sempre 100% cheias
+        'cramfs', 'erofs', 'iso9660', 'squashfs',
     ];
 
     private const array VIRTUAL_PATHS = ['/proc', '/sys', '/dev', '/run'];
 
     private const int MAX_DISKS = 50;
+
+    /**
+     * Quantos ticks o kernel conta por segundo nos arquivos do /proc
+     * (USER_HZ): 100 em todo Linux de x86 e ARM.
+     */
+    private const int TICKS_PER_SECOND = 100;
 
     /**
      * A partir daqui um limite do cgroup v1 é "sem limite" (o kernel usa
@@ -72,6 +88,8 @@ final readonly class ProcServerInspector implements ServerInspectorInterface {
             kernel: mb_scrub($this->firstLine($this->procRoot . '/sys/kernel/osrelease') ?? php_uname('r'), 'UTF-8'),
             architecture: php_uname('m'),
             cpus: $this->cpus(),
+            cpuModel: $this->cpuModel(),
+            cpuTimes: $this->cpuTimes(),
             uptimeSeconds: $this->uptime(),
             loadAverage: $this->loadAverage(),
             memory: $this->memory(),
@@ -130,7 +148,7 @@ final readonly class ProcServerInspector implements ServerInspectorInterface {
             return [];
         }
 
-        // ponto de montagem => tipo (a última montagem num ponto é a que vale)
+        // ponto de montagem => [dispositivo, tipo] (a última montagem num ponto é a que vale)
         $mounts = [];
 
         foreach (explode("\n", trim($mountInfo)) as $line) {
@@ -150,40 +168,60 @@ final readonly class ProcServerInspector implements ServerInspectorInterface {
             $mountPoint = self::unescape($fields[4]);
 
             if (!self::isVirtualPath($mountPoint)) {
-                $mounts[$mountPoint] = $type;
+                $mounts[$mountPoint] = [$fields[2], $type];
             }
         }
 
         ksort($mounts, SORT_STRING);
+
+        // dispositivo => as pastas dele
+        $byDevice = [];
+
+        foreach ($mounts as $mountPoint => [$device, $type]) {
+            if (is_dir((string) $mountPoint)) {
+                $byDevice["{$device} {$type}"][] = (string) $mountPoint;
+            }
+        }
+
         $disks = [];
 
-        foreach ($mounts as $mountPoint => $type) {
-            $mountPoint = (string) $mountPoint;
-
-            if (!is_dir($mountPoint)) {
-                continue;
-            }
-
-            $total = @disk_total_space($mountPoint);
-            $free = @disk_free_space($mountPoint);
+        foreach (array_slice($byDevice, 0, self::MAX_DISKS) as $device => $mountPoints) {
+            $total = @disk_total_space($mountPoints[0]);
+            $free = @disk_free_space($mountPoints[0]);
 
             if (!is_float($total) || !is_float($free) || $total <= 0) {
                 continue;
             }
 
             $disks[] = new DiskInfo(
-                mountPoint: mb_scrub($mountPoint, 'UTF-8'),
-                filesystem: mb_scrub($type, 'UTF-8'),
+                mountPoints: array_map(static fn(string $mountPoint): string => mb_scrub($mountPoint, 'UTF-8'), $mountPoints),
+                filesystem: mb_scrub(explode(' ', $device, 2)[1], 'UTF-8'),
                 totalBytes: (int) $total,
                 freeBytes: (int) $free,
             );
-
-            if (count($disks) === self::MAX_DISKS) {
-                break;
-            }
         }
 
         return $disks;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function network(): array {
+        $interfaces = [];
+
+        // "  eth0: 73400320 52000 0 0 0 0 0 0 1048576 9000 ...": recebidos no 1º número, enviados no 9º
+        foreach (explode("\n", $this->read($this->procRoot . '/net/dev') ?? '') as $line) {
+            if (preg_match('/^\s*([^\s:]+):\s*(\d+)(?:\s+\d+){7}\s+(\d+)/', $line, $match) === 1 && $match[1] !== 'lo') {
+                $interfaces[] = new NetworkInterfaceInfo(
+                    name: mb_scrub($match[1], 'UTF-8'),
+                    receivedBytes: (int) $match[2],
+                    sentBytes: (int) $match[3],
+                );
+            }
+        }
+
+        return $interfaces;
     }
 
     /**
@@ -211,6 +249,46 @@ final readonly class ProcServerInspector implements ServerInspectorInterface {
         $count = $cpuInfo === null ? 0 : (int) preg_match_all('/^processor\s*:/m', $cpuInfo);
 
         return $count > 0 ? $count : null;
+    }
+
+    /**
+     * @return string|null
+     */
+    private function cpuModel(): ?string {
+        $cpuInfo = $this->read($this->procRoot . '/cpuinfo');
+
+        // "model name" no x86; o ARM não tem
+        return $cpuInfo !== null && preg_match('/^model name\s*:\s*(.+)$/m', $cpuInfo, $match) === 1
+            ? mb_scrub(trim($match[1]), 'UTF-8')
+            : null;
+    }
+
+    /**
+     * A linha "cpu" do /proc/stat: user, nice, system, idle, iowait, irq,
+     * softirq e steal (o guest já está contado no user).
+     *
+     * @return \App\Application\System\DTO\Server\Response\Model\CpuTimes|null
+     */
+    private function cpuTimes(): ?CpuTimes {
+        $line = $this->firstLine($this->procRoot . '/stat');
+
+        if ($line === null || preg_match('/^cpu\s+(.*)$/', $line, $match) !== 1) {
+            return null;
+        }
+
+        $ticks = array_map('intval', array_slice(preg_split('/\s+/', trim($match[1])) ?: [], 0, 8));
+
+        if (count($ticks) < 4) {
+            return null;
+        }
+
+        $total = array_sum($ticks);
+        $idle = $ticks[3] + ($ticks[4] ?? 0);
+
+        return new CpuTimes(
+            busySeconds: round(($total - $idle) / self::TICKS_PER_SECOND, 2),
+            totalSeconds: round($total / self::TICKS_PER_SECOND, 2),
+        );
     }
 
     /**

@@ -343,17 +343,19 @@ class TmdbApiService implements MovieDatabaseGatewayInterface, MovieDatabaseProb
         $started = hrtime(true);
 
         try {
-            $status = $this->client->request('GET', self::API_BASE_URL.'/authentication', $this->options + [
+            $response = $this->client->request('GET', self::API_BASE_URL.'/authentication', $this->options + [
                 'timeout' => self::PROBE_TIMEOUT,
                 'max_duration' => self::PROBE_TIMEOUT,
-            ])->getStatusCode();
+            ]);
+            $status = $response->getStatusCode();
+            // 0: a conexão caiu antes de uma resposta HTTP
+            $error = $status === 0 ? (string) ($response->getInfo('error') ?? 'No answer from TMDB') : null;
         } catch (TransportExceptionInterface $exception) {
-            return new ExternalServiceStatus(
-                reachable: false,
-                latencyMs: null,
-                statusCode: null,
-                error: $exception->getMessage(),
-            );
+            $error = $exception->getMessage();
+        }
+
+        if ($error !== null) {
+            return new ExternalServiceStatus(reachable: false, latencyMs: null, statusCode: null, error: $error);
         }
 
         return new ExternalServiceStatus(

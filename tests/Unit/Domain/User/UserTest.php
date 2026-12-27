@@ -7,7 +7,9 @@ namespace App\Tests\Unit\Domain\User;
 use App\Domain\User\Entity\User;
 use App\Domain\User\ValueObject\Role;
 use App\Tests\Helper\UserTestBuilder;
+use Deprecated;
 use PHPUnit\Framework\TestCase;
+use ReflectionMethod;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 
@@ -159,11 +161,15 @@ final class UserTest extends TestCase
         $this->assertFalse($this->user->isVerified());
     }
 
-    public function testEraseCredentialsDoesNotThrowException(): void
+    /**
+     * NOTA (dez/2026): o Symfony só deixa de chamar o método (e de avisar no
+     * log a cada pedido) quando ele tem o #[Deprecated].
+     */
+    public function testEraseCredentialsIsMarkedAsDeprecated(): void
     {
-        // Act & Assert - Method should be callable without issues
-        $this->user->eraseCredentials();
-        $this->expectNotToPerformAssertions();
+        $method = new ReflectionMethod(User::class, 'eraseCredentials');
+
+        $this->assertCount(1, $method->getAttributes(Deprecated::class));
     }
 
     public function testUserImplementsRequiredInterfaces(): void

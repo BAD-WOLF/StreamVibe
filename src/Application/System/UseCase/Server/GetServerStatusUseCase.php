@@ -10,7 +10,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * O servidor em que a API roda (GET /system/server, ROLE_DEV): a máquina,
- * o contêiner e os discos, lidos na hora.
+ * o contêiner, os discos e a rede, lidos na hora.
  *
  * Não tem Request DTO: o endpoint não recebe nada, e um DTO vazio seria
  * só cerimônia.
@@ -36,6 +36,7 @@ final readonly class GetServerStatusUseCase {
             host: $this->server->host(),
             container: $this->server->container(),
             disks: $this->server->disks(),
+            network: $this->server->network(),
             message: $this->translator->trans('Server status retrieved successfully'),
         );
     }

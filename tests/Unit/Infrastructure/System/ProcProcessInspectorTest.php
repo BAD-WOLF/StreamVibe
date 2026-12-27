@@ -86,7 +86,42 @@ final class ProcProcessInspectorTest extends TestCase
 
     public function testWithoutProcThereAreNoProcesses(): void
     {
-        self::assertSame([], new ProcProcessInspector($this->root . '/missing', $this->root . '/passwd')->processes());
+        $inspector = new ProcProcessInspector($this->root . '/missing', $this->root . '/passwd');
+
+        self::assertSame([], $inspector->processes());
+        self::assertFalse($inspector->seesTheWholeMachine());
+    }
+
+    /**
+     * NOTA (dez/2026): com `pid: "host"` no Docker, o PID 1 é o da máquina.
+     */
+    public function testTheProcessesOfTheMachineAreToldFromThoseOfTheContainer(): void
+    {
+        $stat = static fn(int $pid, string $name): string => "{$pid} ({$name}) S 0 1 1 0 -1 0 0 0 0 0 0 0 0 0 20 0 1 0 1 0 0";
+        $this->process(1, $stat(1, 'systemd'), "Uid:\t0\t0\t0\t0\n", "/sbin/init\0");
+        $this->process(500, $stat(500, 'node'), "Uid:\t33\t33\t33\t33\n", "node\0server.js\0");
+        $this->process(900, $stat(900, 'php'), "Uid:\t33\t33\t33\t33\n", "php\0");
+        $this->file('proc/1/cgroup', "0::/../../init.scope\n");
+        $this->file('proc/500/cgroup', "0::/../../user.slice\n");
+        $this->file('proc/900/cgroup', "0::/\n");
+        $this->file('proc/self/cgroup', "0::/\n");
+
+        self::assertTrue($this->inspector()->seesTheWholeMachine());
+        // os nomes do /etc/passwd do contêiner só valem para os processos dele (e o root)
+        self::assertSame(
+            [[1, 'root', false], [500, '33', false], [900, 'www-data', true]],
+            array_map(static fn(ProcessInfo $process): array => [$process->pid, $process->user, $process->apiContainer], $this->inspector()->processes()),
+        );
+    }
+
+    public function testInAnOrdinaryContainerOnlyItsProcessesAreSeen(): void
+    {
+        $this->process(1, '1 (symfony) S 0 1 1 0 -1 0 0 0 0 0 0 0 0 0 20 0 1 0 1 0 0', "Uid:\t0\t0\t0\t0\n", "symfony\0");
+        $this->file('proc/1/cgroup', "0::/\n");
+        $this->file('proc/self/cgroup', "0::/\n");
+
+        self::assertFalse($this->inspector()->seesTheWholeMachine());
+        self::assertTrue($this->inspector()->processes()[0]->apiContainer);
     }
 
     private function inspector(): ProcProcessInspector

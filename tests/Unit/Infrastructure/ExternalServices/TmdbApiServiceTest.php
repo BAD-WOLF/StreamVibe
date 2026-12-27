@@ -12,6 +12,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
+use Symfony\Contracts\HttpClient\HttpClientInterface;
+use Symfony\Contracts\HttpClient\ResponseInterface;
 use Throwable;
 
 /**
@@ -189,6 +191,24 @@ final class TmdbApiServiceTest extends TestCase
         self::assertFalse($status->reachable);
         self::assertSame([null, null], [$status->latencyMs, $status->statusCode]);
         self::assertStringContainsString("Could not resolve host", (string) $status->error);
+    }
+
+    /**
+     * NOTA (dez/2026): o HttpClient devolve o status 0 quando a conexão cai
+     * antes da resposta, e o painel dizia "TMDB respondeu HTTP 0".
+     */
+    public function testTheProbeWithoutAnHttpStatusIsNotReachable(): void
+    {
+        $response = $this->createStub(ResponseInterface::class);
+        $response->method("getStatusCode")->willReturn(0);
+        $response->method("getInfo")->willReturn(null);
+        $client = $this->createStub(HttpClientInterface::class);
+        $client->method("request")->willReturn($response);
+
+        $status = new TmdbApiService($client, new NullLogger(), "test-token")->probe();
+
+        self::assertFalse($status->reachable);
+        self::assertSame([null, null, "No answer from TMDB"], [$status->latencyMs, $status->statusCode, $status->error]);
     }
 
     private function service(MockResponse $response): TmdbApiService

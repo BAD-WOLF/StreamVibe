@@ -109,13 +109,24 @@ final class SystemApiTest extends WebTestCase
     {
         $data = $this->getAsDev('/pt_BR/api/system/server');
 
-        $this->assertSame(['host', 'container', 'disks'], array_keys($data));
+        $this->assertSame(['host', 'container', 'disks', 'network'], array_keys($data));
         $this->assertSame(
-            ['hostname', 'os', 'kernel', 'architecture', 'cpus', 'uptime_seconds', 'load_average', 'memory'],
+            ['hostname', 'os', 'kernel', 'architecture', 'cpus', 'cpu_model', 'cpu_times', 'uptime_seconds', 'load_average', 'memory'],
             array_keys($data['host']),
         );
         $this->assertSame(php_uname('m'), $data['host']['architecture']);
-        $this->assertIsArray($data['disks']);
+        $this->assertIsArray($data['network']);
+
+        // um disco vem uma vez só, com as pastas em que está montado
+        foreach ($data['disks'] as $disk) {
+            $this->assertSame(['mount_points', 'filesystem', 'total_bytes', 'free_bytes'], array_keys($disk));
+            $this->assertNotSame([], $disk['mount_points']);
+        }
+
+        if ($data['host']['cpu_times'] !== null) {
+            $this->assertSame(['busy_seconds', 'total_seconds'], array_keys($data['host']['cpu_times']));
+            $this->assertLessThanOrEqual($data['host']['cpu_times']['total_seconds'], $data['host']['cpu_times']['busy_seconds']);
+        }
 
         if ($data['host']['memory'] !== null) {
             $this->assertSame(['total_bytes', 'available_bytes', 'swap_total_bytes', 'swap_free_bytes'], array_keys($data['host']['memory']));
@@ -153,6 +164,8 @@ final class SystemApiTest extends WebTestCase
         // com ou sem rede, o TMDB vem com os mesmos campos
         $this->assertSame(['reachable', 'latency_ms', 'status_code', 'error'], array_keys($data['tmdb']));
         $this->assertIsBool($data['tmdb']['reachable']);
+        // nos testes o MAILER_DSN é null://null: não há servidor para conferir
+        $this->assertSame(['transport' => 'null://', 'reachable' => null, 'latency_ms' => null, 'error' => null], $data['mailer']);
     }
 
     /**
@@ -163,12 +176,15 @@ final class SystemApiTest extends WebTestCase
     {
         $data = $this->getAsDev('/pt_BR/api/system/processes');
 
+        $this->assertSame(['whole_machine', 'memory_total_bytes', 'cpu_total_seconds', 'processes'], array_keys($data));
+        $this->assertIsBool($data['whole_machine']);
         $pids = array_column($data['processes'], 'pid');
         $this->assertContains(getmypid(), $pids);
         $self = $data['processes'][array_search(getmypid(), $pids, true)];
         $this->assertStringContainsString('phpunit', $self['command']);
         $this->assertContains($self['state'], ['running', 'sleeping', 'waiting']);
         $this->assertGreaterThan(0, $self['memory_bytes']);
+        $this->assertTrue($self['api_container']);
         $sorted = $pids;
         sort($sorted);
         $this->assertSame($sorted, $pids);

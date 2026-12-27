@@ -9,7 +9,7 @@ use App\Application\System\DTO\Server\Response\Model\HostInfo;
 
 /**
  * Porta para o servidor em que a API roda: a máquina, o contêiner (o
- * cgroup da aplicação) e os discos. A implementação
+ * cgroup da aplicação), os discos e a rede. A implementação
  * (Infrastructure\System\ProcServerInspector) lê o /proc e o
  * /sys/fs/cgroup do Linux.
  *
@@ -37,10 +37,17 @@ interface ServerInspectorInterface {
     public function container(): ?ContainerInfo;
 
     /**
-     * Os sistemas de arquivos montados, sem os virtuais, em ordem de ponto
+     * Os discos e as pastas em que cada um está montado, em ordem de ponto
      * de montagem.
      *
      * @return list<\App\Application\System\DTO\Server\Response\Model\DiskInfo>
      */
     public function disks(): array;
+
+    /**
+     * As placas de rede, sem a lo.
+     *
+     * @return list<\App\Application\System\DTO\Server\Response\Model\NetworkInterfaceInfo>
+     */
+    public function network(): array;
 }

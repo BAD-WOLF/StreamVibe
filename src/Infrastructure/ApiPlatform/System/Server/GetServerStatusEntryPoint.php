@@ -37,7 +37,7 @@ use App\Infrastructure\Http\Controller\System\Server\GetServerStatusController;
                     tags: ['System'],
                     responses: [
                         200 => new Response(
-                            description: 'OK — the machine, the container (cgroup) and the disks',
+                            description: 'OK — the machine, the container (cgroup), the disks and the network',
                         ),
                         401 => new Response(
                             description: 'Unauthorized — JWT missing, invalid or expired, or the account is blocked',
@@ -52,7 +52,7 @@ use App\Infrastructure\Http\Controller\System\Server\GetServerStatusController;
                         ),
                     ],
                     summary: 'Get the status of the server',
-                    description: 'The machine (hostname, system, kernel, CPUs, load average, memory, uptime), the limits and usage of the container (its cgroup) and the mounted disks, read from /proc and /sys/fs/cgroup at the time of the request. ROLE_DEV.',
+                    description: 'The machine (hostname, system, kernel, CPUs, CPU time, load average, memory, uptime), the limits and usage of the container (its cgroup), the disks with the folders they are mounted on, and the network interfaces, read from /proc and /sys/fs/cgroup at the time of the request. The CPU usage is how much cpu_times.busy_seconds grew between two readings, divided by how much total_seconds grew. ROLE_DEV.',
                     parameters: [
                         new Parameter(
                             name: '_locale',
