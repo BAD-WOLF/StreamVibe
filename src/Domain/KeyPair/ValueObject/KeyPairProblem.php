@@ -5,7 +5,7 @@ declare(strict_types = 1);
 namespace App\Domain\KeyPair\ValueObject;
 
 /**
- * Por que o par de chaves do JWT não serve (null no resumo = está bom).
+ * Por que o par de chaves do JWT ou do cofre não serve (null no resumo = está bom).
  *
  * NOTA (dez/2026): criado com o par de chaves do JWT no painel do owner.
  */
@@ -21,4 +21,7 @@ enum KeyPairProblem: string {
 
     /** a pública não é o par da privada: todo token emitido seria recusado */
     case Mismatch = 'mismatch';
+
+    /** só no cofre: há um segredo que não abre com este par */
+    case Unreadable = 'unreadable';
 }

@@ -21,6 +21,9 @@ parameters:
   # requisição pelo App\Infrastructure\Setting\LogLevelOverrideListener).
   app.log.level: info
 
+  # NOTA (dez/2026): o cofre do ambiente (o mesmo caminho padrão do Symfony).
+  app.vault.directory: '%kernel.project_dir%/config/secrets/%kernel.runtime_environment%'
+
   # NOTA (dez/2026): onde ficam as personagens do front.
   app.characters.directory: '%kernel.project_dir%/var/characters'
 
@@ -134,6 +137,9 @@ services:
   App\Application\Character\Port\CharacterStoreInterface:
     alias: App\Infrastructure\Character\ZipCharacterStore
 
+  App\Application\KeyPair\Port\VaultKeyPairStoreInterface:
+    alias: App\Infrastructure\KeyPair\SodiumVaultKeyPairStore
+
   App\Application\KeyPair\Port\PasswordConfirmationInterface:
     alias: App\Infrastructure\Security\PasswordConfirmation
 
@@ -243,6 +249,14 @@ services:
       $environment: "%kernel.environment%"
       $backupDirectory: "%kernel.project_dir%/var/backups/jwt"
 
+  # NOTA (dez/2026): o par de chaves do cofre no painel do owner. O
+  # secrets.decryption_key é a SYMFONY_DECRYPTION_SECRET do Symfony.
+  App\Infrastructure\KeyPair\SodiumVaultKeyPairStore:
+    arguments:
+      $directory: "%app.vault.directory%"
+      $backupDirectory: "%kernel.project_dir%/var/backups/secrets"
+      $decryptionKey: "@?secrets.decryption_key"
+
   # NOTA (dez/2026): as personagens que o owner envia num zip. A pasta fica
   # fora do git (.gitignore) e é a mesma na máquina e no contêiner (compose).
   App\Infrastructure\Character\ZipCharacterStore:
@@ -280,7 +294,8 @@ when@prod:
   parameters:
     app.log.level: warning
 
-# NOTA (dez/2026): os testes têm a pasta de personagens deles.
+# NOTA (dez/2026): os testes têm a pasta de personagens e o cofre deles.
 when@test:
   parameters:
     app.characters.directory: '%kernel.project_dir%/var/characters-test'
+    app.vault.directory: '%kernel.project_dir%/var/vault-test/test'
