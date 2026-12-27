@@ -20,9 +20,9 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 /**
  * Limita as tentativas de login (POST /api/login_check) com o
  * LoginAttemptLimiter:
- * - antes de conferir a senha, recusa a tentativa de quem já passou do
- *   limite (sem consultar o banco nem calcular o hash da senha);
- * - conta cada login que falhou e zera a contagem da conta no login certo;
+ * - antes de conferir a senha, conta a tentativa e recusa a de quem já
+ *   passou do limite (sem consultar o banco nem calcular o hash da senha);
+ * - zera a contagem da conta no login certo;
  * - a recusa responde 429 com Retry-After (segundos), no mesmo formato
  *   dos outros erros do login ({"code": 429, "message": "..."}).
  *
@@ -69,7 +69,7 @@ final readonly class LoginThrottlingListener {
             return;
         }
 
-        $secondsUntilAllowed = $this->limiter->secondsUntilAllowed(
+        $secondsUntilAllowed = $this->limiter->attempt(
             $this->clientIp($request),
             $this->emailOf($event->getPassport()),
         );
@@ -80,6 +80,9 @@ final readonly class LoginThrottlingListener {
     }
 
     /**
+     * A tentativa já foi contada antes da senha; sem passaporte (um login que
+     * nem chegou a ela), conta aqui, só para o IP.
+     *
      * @param \Symfony\Component\Security\Http\Event\LoginFailureEvent $event
      *
      * @return void
@@ -99,7 +102,9 @@ final readonly class LoginThrottlingListener {
             return;
         }
 
-        $this->limiter->recordFailure($ip, $email);
+        if ($event->getPassport() === null) {
+            $this->limiter->attempt($ip, null);
+        }
     }
 
     /**

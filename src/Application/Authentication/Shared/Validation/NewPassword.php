@@ -21,6 +21,10 @@ use Symfony\Component\Validator\Constraints\Compound;
  * viraram um Compound para as duas entradas usarem exatamente a mesma
  * regra — senão a troca de senha aceitaria uma senha que o cadastro
  * recusa.
+ *
+ * NOTA (dez/2026): skipOnError. Com o haveibeenpwned fora do ar, o cadastro
+ * e a troca de senha respondiam 500; agora só essa regra deixa de valer
+ * enquanto ele não volta, e as outras continuam.
  */
 #[Attribute(Attribute::TARGET_PROPERTY | Attribute::TARGET_METHOD)]
 final class NewPassword extends Compound {
@@ -39,7 +43,7 @@ final class NewPassword extends Compound {
                 maxMessage: 'Password cannot be longer than {{ limit }} characters',
             ),
             new Assert\PasswordStrength(),
-            new Assert\NotCompromisedPassword(),
+            new Assert\NotCompromisedPassword(skipOnError: true),
         ];
     }
 }

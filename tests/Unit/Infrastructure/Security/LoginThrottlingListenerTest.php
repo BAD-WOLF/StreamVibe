@@ -106,22 +106,45 @@ final class LoginThrottlingListenerTest extends TestCase
         self::assertSame(0, $this->limiter->secondsUntilAllowed(self::IP, self::EMAIL));
     }
 
-    public function testAWrongPasswordIsCountedAndKeepsTheResponse(): void
+    public function testAWrongPasswordIsCountedOnceAndKeepsTheResponse(): void
     {
         $original = new JsonResponse(['code' => 401, 'message' => 'Invalid credentials.'], 401);
         $event = $this->loginFailureEvent(new BadCredentialsException(), $original);
 
+        $this->listener->onCheckPassport($this->checkPassportEvent());
         $this->listener->onLoginFailure($event);
 
         self::assertSame($original, $event->getResponse());
 
-        $this->failLogins(LoginAttemptLimiter::MAX_FAILURES_PER_ACCOUNT - 1);
+        $this->failLogins(LoginAttemptLimiter::MAX_FAILURES_PER_ACCOUNT - 2);
+        self::assertSame(0, $this->limiter->secondsUntilAllowed(self::IP, self::EMAIL));
+        $this->failLogins(1);
         self::assertGreaterThan(0, $this->limiter->secondsUntilAllowed(self::IP, self::EMAIL));
+    }
+
+    /**
+     * Um login que nem chega à senha (sem passaporte) conta só para o IP.
+     */
+    public function testALoginWithoutAPassportCountsForTheIp(): void
+    {
+        for ($i = 0; $i < LoginAttemptLimiter::MAX_FAILURES_PER_IP; $i++) {
+            $this->listener->onLoginFailure(new LoginFailureEvent(
+                new BadCredentialsException(),
+                $this->createStub(AuthenticatorInterface::class),
+                $this->request(),
+                null,
+                'login',
+                null,
+            ));
+        }
+
+        self::assertGreaterThan(0, $this->limiter->secondsUntilAllowed(self::IP, null));
     }
 
     public function testASuccessfulLoginResetsTheAccount(): void
     {
-        $this->failLogins(LoginAttemptLimiter::MAX_FAILURES_PER_ACCOUNT);
+        $this->failLogins(LoginAttemptLimiter::MAX_FAILURES_PER_ACCOUNT - 1);
+        $this->listener->onCheckPassport($this->checkPassportEvent());
 
         $this->listener->onLoginSuccess(new LoginSuccessEvent(
             $this->createStub(AuthenticatorInterface::class),
@@ -162,11 +185,12 @@ final class LoginThrottlingListenerTest extends TestCase
     }
 
     /**
-     * Registra $count logins com a senha errada pelo listener.
+     * $count logins com a senha errada, como o Symfony os passa ao listener.
      */
     private function failLogins(int $count): void
     {
         for ($i = 0; $i < $count; $i++) {
+            $this->listener->onCheckPassport($this->checkPassportEvent());
             $this->listener->onLoginFailure($this->loginFailureEvent(new BadCredentialsException()));
         }
     }

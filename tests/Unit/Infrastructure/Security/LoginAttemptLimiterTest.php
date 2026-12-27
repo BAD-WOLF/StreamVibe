@@ -14,6 +14,7 @@ use Symfony\Component\Clock\MockClock;
  * fixa e o que o login certo zera.
  *
  * NOTA (nov/2026): criado com o limite de tentativas de login.
+ * NOTA (dez/2026): a tentativa conta antes da senha (attempt()).
  */
 final class LoginAttemptLimiterTest extends TestCase
 {
@@ -35,11 +36,11 @@ final class LoginAttemptLimiterTest extends TestCase
     public function testAnAccountIsBlockedForTheIpAfterTheMaximumOfFailures(): void
     {
         for ($i = 1; $i < LoginAttemptLimiter::MAX_FAILURES_PER_ACCOUNT; $i++) {
-            $this->limiter->recordFailure(self::IP, 'ana@example.com');
+            $this->limiter->attempt(self::IP, 'ana@example.com');
             self::assertSame(0, $this->limiter->secondsUntilAllowed(self::IP, 'ana@example.com'), "blocked after {$i} failures");
         }
 
-        $this->limiter->recordFailure(self::IP, 'ana@example.com');
+        $this->limiter->attempt(self::IP, 'ana@example.com');
 
         self::assertSame(
             LoginAttemptLimiter::WINDOW_SECONDS,
@@ -52,11 +53,11 @@ final class LoginAttemptLimiterTest extends TestCase
      */
     public function testTheWindowStartsAtTheFirstFailure(): void
     {
-        $this->limiter->recordFailure(self::IP, 'ana@example.com');
+        $this->limiter->attempt(self::IP, 'ana@example.com');
         $this->clock->sleep(600);
 
         for ($i = 1; $i < LoginAttemptLimiter::MAX_FAILURES_PER_ACCOUNT; $i++) {
-            $this->limiter->recordFailure(self::IP, 'ana@example.com');
+            $this->limiter->attempt(self::IP, 'ana@example.com');
         }
 
         self::assertSame(
@@ -72,7 +73,7 @@ final class LoginAttemptLimiterTest extends TestCase
     public function testTheEmailIsComparedWithoutCaseAndSurroundingSpaces(): void
     {
         for ($i = 0; $i < LoginAttemptLimiter::MAX_FAILURES_PER_ACCOUNT; $i++) {
-            $this->limiter->recordFailure(self::IP, $i % 2 === 0 ? 'Ana@Example.com' : ' ana@example.com ');
+            $this->limiter->attempt(self::IP, $i % 2 === 0 ? 'Ana@Example.com' : ' ana@example.com ');
         }
 
         self::assertGreaterThan(0, $this->limiter->secondsUntilAllowed(self::IP, 'ana@example.com'));
@@ -81,7 +82,7 @@ final class LoginAttemptLimiterTest extends TestCase
     public function testAnotherIpAndAnotherAccountAreNotBlocked(): void
     {
         for ($i = 0; $i < LoginAttemptLimiter::MAX_FAILURES_PER_ACCOUNT; $i++) {
-            $this->limiter->recordFailure(self::IP, 'ana@example.com');
+            $this->limiter->attempt(self::IP, 'ana@example.com');
         }
 
         self::assertSame(0, $this->limiter->secondsUntilAllowed('198.51.100.7', 'ana@example.com'));
@@ -94,7 +95,7 @@ final class LoginAttemptLimiterTest extends TestCase
     public function testTheIpIsBlockedForEveryAccountAfterItsMaximumOfFailures(): void
     {
         for ($i = 0; $i < LoginAttemptLimiter::MAX_FAILURES_PER_IP; $i++) {
-            $this->limiter->recordFailure(self::IP, "user{$i}@example.com");
+            $this->limiter->attempt(self::IP, "user{$i}@example.com");
         }
 
         self::assertSame(
@@ -107,7 +108,7 @@ final class LoginAttemptLimiterTest extends TestCase
     public function testAFailureWithoutEmailCountsOnlyForTheIp(): void
     {
         for ($i = 0; $i < LoginAttemptLimiter::MAX_FAILURES_PER_IP; $i++) {
-            $this->limiter->recordFailure(self::IP, null);
+            $this->limiter->attempt(self::IP, null);
         }
 
         self::assertGreaterThan(0, $this->limiter->secondsUntilAllowed(self::IP, null));
@@ -115,34 +116,74 @@ final class LoginAttemptLimiterTest extends TestCase
     }
 
     /**
-     * O login certo zera a contagem da conta, mas não a do IP: quem tem uma
-     * conta válida não "limpa" o IP entre uma rodada de tentativas e outra.
+     * O login certo zera a contagem da conta e só desfaz a tentativa dele na
+     * do IP: quem tem uma conta válida não "limpa" o IP entre uma rodada de
+     * tentativas e outra.
      */
-    public function testASuccessfulLoginResetsOnlyTheAccountCounter(): void
+    public function testASuccessfulLoginGivesBackOnlyItsOwnAttempt(): void
     {
-        for ($i = 0; $i < LoginAttemptLimiter::MAX_FAILURES_PER_ACCOUNT; $i++) {
-            $this->limiter->recordFailure(self::IP, 'ana@example.com');
-        }
-        for ($i = LoginAttemptLimiter::MAX_FAILURES_PER_ACCOUNT; $i < LoginAttemptLimiter::MAX_FAILURES_PER_IP; $i++) {
-            $this->limiter->recordFailure(self::IP, "user{$i}@example.com");
+        for ($i = 1; $i < LoginAttemptLimiter::MAX_FAILURES_PER_IP; $i++) {
+            $this->limiter->attempt(self::IP, "user{$i}@example.com");
         }
 
-        $this->limiter->recordSuccess(self::IP, 'ana@example.com');
+        for ($i = 0; $i < 3; $i++) {
+            self::assertSame(0, $this->limiter->attempt(self::IP, 'ana@example.com'));
+            $this->limiter->recordSuccess(self::IP, 'ana@example.com');
+        }
+        self::assertSame(0, $this->limiter->attempt(self::IP, 'bia@example.com'));
 
-        // a conta foi zerada, mas o IP continua no limite
-        self::assertGreaterThan(0, $this->limiter->secondsUntilAllowed(self::IP, 'ana@example.com'));
-        self::assertGreaterThan(0, $this->limiter->secondsUntilAllowed(self::IP, null));
+        self::assertGreaterThan(0, $this->limiter->attempt(self::IP, 'ana@example.com'));
     }
 
-    public function testASuccessfulLoginUnblocksTheAccountWhenTheIpIsBelowItsLimit(): void
+    public function testASuccessfulLoginResetsTheAccount(): void
     {
-        for ($i = 0; $i < LoginAttemptLimiter::MAX_FAILURES_PER_ACCOUNT; $i++) {
-            $this->limiter->recordFailure(self::IP, 'ana@example.com');
+        for ($i = 1; $i < LoginAttemptLimiter::MAX_FAILURES_PER_ACCOUNT; $i++) {
+            $this->limiter->attempt(self::IP, 'ana@example.com');
         }
-
+        $this->limiter->attempt(self::IP, 'ana@example.com');
         $this->limiter->recordSuccess(self::IP, 'ana@example.com');
 
-        self::assertSame(0, $this->limiter->secondsUntilAllowed(self::IP, 'ana@example.com'));
+        for ($i = 0; $i < LoginAttemptLimiter::MAX_FAILURES_PER_ACCOUNT; $i++) {
+            self::assertSame(0, $this->limiter->attempt(self::IP, 'ana@example.com'));
+        }
+    }
+
+    /**
+     * Passou do limite: a tentativa recusada diz quanto falta e não conta
+     * de novo (a janela não estica).
+     */
+    public function testARefusedAttemptSaysHowLongToWaitAndIsNotCounted(): void
+    {
+        for ($i = 0; $i < LoginAttemptLimiter::MAX_FAILURES_PER_ACCOUNT; $i++) {
+            self::assertSame(0, $this->limiter->attempt(self::IP, 'ana@example.com'));
+        }
+        $this->clock->sleep(100);
+
+        for ($i = 0; $i < LoginAttemptLimiter::MAX_FAILURES_PER_IP; $i++) {
+            self::assertSame(LoginAttemptLimiter::WINDOW_SECONDS - 100, $this->limiter->attempt(self::IP, 'ana@example.com'));
+        }
+
+        self::assertSame(0, $this->limiter->attempt(self::IP, 'bia@example.com'), 'the refused attempts used up the IP');
+    }
+
+    /**
+     * Um cliente IPv6 recebe uma rede /64 inteira: trocar de endereço dentro
+     * dela não dá um limite novo.
+     */
+    public function testAnIpv6CountsByItsNetwork(): void
+    {
+        for ($i = 0; $i < LoginAttemptLimiter::MAX_FAILURES_PER_ACCOUNT; $i++) {
+            self::assertSame(0, $this->limiter->attempt("2001:db8:1:2::{$i}", 'ana@example.com'));
+        }
+
+        self::assertGreaterThan(0, $this->limiter->attempt('2001:db8:1:2:aaaa:bbbb:cccc:dddd', 'ana@example.com'));
+        self::assertSame(0, $this->limiter->attempt('2001:db8:1:3::1', 'ana@example.com'), 'another network');
+    }
+
+    public function testAnIpThatIsNotOneDoesNotBreakTheLogin(): void
+    {
+        self::assertSame(0, $this->limiter->attempt('', 'ana@example.com'));
+        self::assertSame(0, $this->limiter->attempt('unknown', null));
     }
 
     /**
@@ -152,7 +193,7 @@ final class LoginAttemptLimiterTest extends TestCase
     public function testAnUnexpectedCachedValueIsIgnored(): void
     {
         for ($i = 0; $i < LoginAttemptLimiter::MAX_FAILURES_PER_ACCOUNT; $i++) {
-            $this->limiter->recordFailure(self::IP, 'ana@example.com');
+            $this->limiter->attempt(self::IP, 'ana@example.com');
         }
 
         foreach (array_keys($this->cache->getValues()) as $key) {
@@ -163,7 +204,7 @@ final class LoginAttemptLimiterTest extends TestCase
 
         self::assertSame(0, $this->limiter->secondsUntilAllowed(self::IP, 'ana@example.com'));
 
-        $this->limiter->recordFailure(self::IP, 'ana@example.com');
+        $this->limiter->attempt(self::IP, 'ana@example.com');
 
         self::assertSame(0, $this->limiter->secondsUntilAllowed(self::IP, 'ana@example.com'));
     }
@@ -173,7 +214,7 @@ final class LoginAttemptLimiterTest extends TestCase
      */
     public function testTheCacheKeysDoNotContainTheEmailOrTheIp(): void
     {
-        $this->limiter->recordFailure(self::IP, 'ana@example.com');
+        $this->limiter->attempt(self::IP, 'ana@example.com');
 
         $keys = array_keys($this->cache->getValues());
 

@@ -8,6 +8,14 @@ framework:
     #esi: true
     #fragments: true
 
+    # NOTA (dez/2026): quanto a API espera por um serviço de fora (o TMDB e o
+    # haveibeenpwned). Sem isto valia o padrão do PHP: 60 s sem resposta, com
+    # um processo do PHP preso em cada pedido.
+    http_client:
+        default_options:
+            timeout: 5
+            max_duration: 15
+
 when@test:
     framework:
         test: true
