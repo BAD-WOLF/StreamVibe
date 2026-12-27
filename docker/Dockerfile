@@ -13,6 +13,8 @@ FROM php:8.4-fpm AS app
 
 WORKDIR /app
 
+# NOTA (dez/2026): zip e o WebP do gd entraram com as personagens que o owner
+# envia num zip; o tamanho que o PHP aceita está em docker/php/uploads.ini.
 # Install system dependencies and PHP extensions (intl and gd are required
 # by composer.json; libfcgi-bin brings cgi-fcgi, used by the healthcheck)
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -21,13 +23,17 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libfreetype6-dev \
     libjpeg62-turbo-dev \
     libpng-dev \
+    libwebp-dev \
+    libzip-dev \
     libfcgi-bin \
     dos2unix \
     unzip \
     curl \
-    && docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install pdo pdo_pgsql intl gd opcache \
+    && docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
+    && docker-php-ext-install pdo pdo_pgsql intl gd zip opcache \
     && rm -rf /var/lib/apt/lists/*
+
+COPY docker/php/uploads.ini /usr/local/etc/php/conf.d/zz-uploads.ini
 
 # Copy composer from official image
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer

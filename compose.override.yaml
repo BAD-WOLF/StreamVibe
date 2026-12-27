@@ -34,6 +34,9 @@ services:
       - ./config:/app/config:rw
       - ./templates:/app/templates:rw
       - ./translations:/app/translations:rw
+      # NOTA (dez/2026): as personagens que o owner envia pelo painel ficam na
+      # sua máquina (fora do git) e continuam lá depois de um novo build.
+      - ./var/characters:/app/var/characters:rw
       # Mount vendor for access (if enable execute 'composer install' again)
       # - ./vendor:/app/vendor:rw
     depends_on:
