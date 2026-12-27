@@ -59,7 +59,7 @@ use App\Infrastructure\Http\Controller\KeyPair\Upload\UploadVaultKeyPairControll
                             ),
                         ),
                         409 => new Response(
-                            description: 'Conflict — the disk of the server does not allow changing the keys here (Platform.sh, a key given in SYMFONY_DECRYPTION_SECRET), this pair is already the one in use, or a secret of the vault opens with neither pair',
+                            description: 'Conflict — the disk of the server does not allow changing the keys here (a read-only disk, a key given in SYMFONY_DECRYPTION_SECRET), this pair is already the one in use, or a secret of the vault opens with neither pair',
                             content: new ErrorResponseSchema(
                                 type: 'business_logic_error',
                                 message: 'The disk of this server does not allow changing the keys here: change them on the server and deploy again',

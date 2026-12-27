@@ -130,7 +130,7 @@ class BusinessLogicException extends DomainException {
 
     /**
      * NOTA (dez/2026): par de chaves do JWT — o disco do servidor não deixa
-     * gravar (em produção, no Platform.sh, ele é só leitura).
+     * gravar (ex.: um contêiner com o disco só de leitura).
      *
      * @param string $reason
      *
