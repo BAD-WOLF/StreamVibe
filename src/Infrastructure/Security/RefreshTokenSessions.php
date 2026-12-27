@@ -9,6 +9,7 @@ use App\Domain\Authentication\Entity\RefreshToken;
 use App\Domain\User\Entity\User;
 use DateTime;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\QueryBuilder;
 
 /**
  * Implementação da UserSessionsInterface: as sessões são os refresh tokens
@@ -34,26 +35,62 @@ final readonly class RefreshTokenSessions implements UserSessionsInterface {
     /**
      * {@inheritDoc}
      */
-    public function countActiveFor(User $user): int {
+    public function activeOf(User $user): array {
+        /** @var list<\App\Domain\Authentication\Entity\RefreshToken> $sessions */
+        $sessions = $this->active($user)
+                         ->select('session')
+                         ->addSelect('COALESCE(session.rotatedAt, session.createdAt) AS HIDDEN lastUse')
+                         ->orderBy('lastUse', 'DESC')
+                         ->addOrderBy('session.id', 'DESC')
+                         ->getQuery()
+                         ->getResult();
+
+        return $sessions;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function revoke(User $user, int $sessionId): bool {
         return (int) $this->entityManager
             ->createQueryBuilder()
-            ->select('COUNT(token.id)')
-            ->from(RefreshToken::class, 'token')
-            ->where('token.username = :username')
-            ->andWhere('token.valid > :now')
+            ->delete(RefreshToken::class, 'session')
+            ->where('session.id = :id')
+            ->andWhere('session.username = :username')
+            ->setParameter('id', $sessionId)
             ->setParameter('username', $user->getUserIdentifier())
-            ->setParameter('now', new DateTime())
             ->getQuery()
-            ->getSingleScalarResult();
+            ->execute() > 0;
     }
 
     /**
      * {@inheritDoc}
      */
     public function revokeAllFor(User $user): int {
-        $active = $this->countActiveFor($user);
+        $active = (int) $this->active($user)
+                             ->select('COUNT(session.id)')
+                             ->getQuery()
+                             ->getSingleScalarResult();
+
         $this->refreshTokenRevoker->revokeAllFor($user);
 
         return $active;
+    }
+
+    /**
+     * As sessões da conta que ainda valem.
+     *
+     * @param \App\Domain\User\Entity\User $user
+     *
+     * @return \Doctrine\ORM\QueryBuilder
+     */
+    private function active(User $user): QueryBuilder {
+        return $this->entityManager
+            ->createQueryBuilder()
+            ->from(RefreshToken::class, 'session')
+            ->where('session.username = :username')
+            ->andWhere('session.valid > :now')
+            ->setParameter('username', $user->getUserIdentifier())
+            ->setParameter('now', new DateTime());
     }
 }

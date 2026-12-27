@@ -4,14 +4,17 @@ declare(strict_types = 1);
 
 namespace App\Application\Admin\UseCase\User\Details;
 
+use App\Application\Admin\DTO\Shared\Response\Model\SessionSummary;
 use App\Application\Admin\DTO\User\Details\Request\GetUserDetailsRequest;
 use App\Application\Admin\DTO\User\Details\Response\GetUserDetailsResponse;
 use App\Application\Admin\Port\UserSessionsInterface;
 use App\Application\Admin\Shared\AccountAdministration;
 use App\Application\Authentication\DTO\ResetPassword\UserRequests\Response\Model\PasswordResetRequestSummary;
 use App\Application\Shared\RequestValidator;
+use App\Domain\Authentication\Entity\RefreshToken;
 use App\Domain\Authentication\Entity\ResetPasswordSolicitation;
 use App\Domain\Authentication\Repository\ResetPasswordSolicitationRepositoryInterface;
+use App\Domain\User\Entity\User;
 use App\Domain\User\Service\UserAdministrationPolicy;
 use App\Domain\User\ValueObject\Role;
 use DateTimeImmutable;
@@ -23,7 +26,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * senha ainda válidos e o que quem pediu pode fazer com ela.
  *
  * Todo ROLE_ADMIN vê qualquer conta; can_manage e assignable_roles dizem
- * o que ele pode alterar (UserAdministrationPolicy).
+ * o que ele pode alterar (UserAdministrationPolicy). As sessões (de onde a
+ * pessoa entra) ele só vê das contas que administra, e as dele.
  *
  * NOTA (nov/2026): criado com a administração de contas.
  */
@@ -77,7 +81,7 @@ final readonly class GetUserDetailsUseCase {
             lastLoginAt: $user->getLastLoginAt(),
             blockedAt: $user->getBlockedAt(),
             blockedReason: $user->getBlockedReason(),
-            activeSessions: $this->sessions->countActiveFor($user),
+            sessions: $this->sessionsOf($actor, $user),
             passwordResetRequests: array_values($resetRequests),
             canManage: $this->policy->canManage($actor, $user),
             assignableRoles: array_map(
@@ -85,6 +89,33 @@ final readonly class GetUserDetailsUseCase {
                 $this->policy->assignableRoles($actor, $user),
             ),
             message: $this->translator->trans('User retrieved successfully'),
+        );
+    }
+
+    /**
+     * As sessões, para quem administra a conta e para o dono dela; null para
+     * os outros.
+     *
+     * @param \App\Domain\User\Entity\User $actor
+     * @param \App\Domain\User\Entity\User $user
+     *
+     * @return list<\App\Application\Admin\DTO\Shared\Response\Model\SessionSummary>|null
+     */
+    private function sessionsOf(User $actor, User $user): ?array {
+        if ($actor->getId() !== $user->getId() && !$this->policy->canManage($actor, $user)) {
+            return null;
+        }
+
+        return array_map(
+            static fn(RefreshToken $session): SessionSummary => new SessionSummary(
+                id: (int) $session->getId(),
+                createdAt: $session->createdAt,
+                lastUsedAt: $session->lastUsedAt(),
+                expiresAt: DateTimeImmutable::createFromInterface($session->getValid()),
+                ip: $session->ip,
+                userAgent: $session->userAgent,
+            ),
+            $this->sessions->activeOf($user),
         );
     }
 }

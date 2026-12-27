@@ -86,7 +86,7 @@ use App\Infrastructure\Http\Controller\Admin\User\Sessions\RevokeUserSessionsCon
                         ),
                     ],
                     summary: 'End the sessions of an account',
-                    description: 'Ends the sessions of the account in every browser: each one needs a new login when its access token expires (up to 15 minutes). Only accounts below your role (an owner: any other account).',
+                    description: 'Ends the sessions of the account in every browser, at once: the access tokens already issued stop working too, and each browser needs a new login. Only accounts below your role (an owner: any other account).',
                     parameters: [
                         new Parameter(
                             name: '_locale',

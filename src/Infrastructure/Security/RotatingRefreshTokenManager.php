@@ -86,21 +86,44 @@ final readonly class RotatingRefreshTokenManager implements RefreshTokenManagerI
     }
 
     /**
-     * Abre uma sessão e devolve o primeiro token dela. As sessões vencidas
-     * da conta saem do banco.
+     * Abre uma sessão, com o primeiro token dela. As sessões vencidas da
+     * conta saem do banco.
      *
      * @param \Symfony\Component\Security\Core\User\UserInterface $user
+     * @param \App\Infrastructure\Security\SessionClient           $client
      *
-     * @return string
+     * @return \App\Infrastructure\Security\SessionCredentials
      */
-    public function open(UserInterface $user): string {
+    public function open(UserInterface $user, SessionClient $client): SessionCredentials {
         $this->deleteExpiredOf($user);
 
         $code = $this->codec->newSessionCode();
+        /** @var \App\Domain\Authentication\Entity\RefreshToken $session */
         $session = RefreshToken::createForUserWithTtl($code, $user, $this->ttl);
+        $session->openedBy($this->clock->now(), $client->ip, $client->userAgent);
         $this->inner->save($session);
 
-        return $this->codec->write($code, $session->generation);
+        return new SessionCredentials((int) $session->getId(), $this->codec->write($code, $session->generation));
+    }
+
+    /**
+     * A sessão ainda está aberta?
+     *
+     * @param int $sessionId
+     *
+     * @return bool
+     */
+    public function isOpen(int $sessionId): bool {
+        return $this->entityManager
+            ->createQueryBuilder()
+            ->select('session.id')
+            ->from(RefreshToken::class, 'session')
+            ->where('session.id = :id')
+            ->andWhere('session.valid > :now')
+            ->setParameter('id', $sessionId)
+            ->setParameter('now', DateTime::createFromImmutable($this->clock->now()))
+            ->getQuery()
+            ->getSingleColumnResult() !== [];
     }
 
     /**
@@ -111,11 +134,12 @@ final readonly class RotatingRefreshTokenManager implements RefreshTokenManagerI
      * requisições com o mesmo token, uma troca e a outra encontra a troca
      * feita. As duas respondem com o mesmo token novo.
      *
-     * @param string $refreshToken o que veio no cookie
+     * @param string                                         $refreshToken o que veio no cookie
+     * @param \App\Infrastructure\Security\SessionClient     $client
      *
-     * @return string|null
+     * @return \App\Infrastructure\Security\SessionCredentials|null
      */
-    public function rotate(#[\SensitiveParameter] string $refreshToken): ?string {
+    public function rotate(#[\SensitiveParameter] string $refreshToken, SessionClient $client): ?SessionCredentials {
         $session = $this->get($refreshToken);
 
         if ($session === null) {
@@ -130,10 +154,14 @@ final readonly class RotatingRefreshTokenManager implements RefreshTokenManagerI
             ->set('session.generation', 'session.generation + 1')
             ->set('session.rotatedAt', ':now')
             ->set('session.valid', ':valid')
+            ->set('session.ip', ':ip')
+            ->set('session.userAgent', ':userAgent')
             ->where('session.id = :id')
             ->andWhere('session.generation = :generation')
             ->setParameter('now', $now)
             ->setParameter('valid', DateTime::createFromImmutable($now->modify("+{$this->ttl} seconds")))
+            ->setParameter('ip', $client->ip)
+            ->setParameter('userAgent', $client->userAgent)
             ->setParameter('id', $session->getId())
             ->setParameter('generation', $this->codec->read($refreshToken)?->generation)
             ->getQuery()
@@ -150,7 +178,10 @@ final readonly class RotatingRefreshTokenManager implements RefreshTokenManagerI
 
         return $generation === null
             ? null
-            : $this->codec->write((string) $session->getRefreshToken(), (int) $generation);
+            : new SessionCredentials(
+                (int) $session->getId(),
+                $this->codec->write((string) $session->getRefreshToken(), (int) $generation),
+            );
     }
 
     /**

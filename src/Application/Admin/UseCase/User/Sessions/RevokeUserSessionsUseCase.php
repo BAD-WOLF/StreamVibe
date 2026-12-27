@@ -15,8 +15,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Encerra as sessões de uma conta em todos os navegadores
- * (DELETE /admin/users/{userId}/sessions, ROLE_ADMIN): cada um precisa de
- * um login novo quando o access token atual vencer (até 15 minutos).
+ * (DELETE /admin/users/{userId}/sessions, ROLE_ADMIN): cada um sai na hora
+ * e precisa de um login novo.
  *
  * Sem sessão nenhuma, responde 0 e registra do mesmo jeito: quem encerrou
  * por precaução fica no log.

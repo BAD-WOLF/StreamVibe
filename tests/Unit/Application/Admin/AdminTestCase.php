@@ -11,6 +11,7 @@ use App\Application\Shared\RequestValidator;
 use App\Domain\Audit\Entity\AuditLogEntry;
 use App\Domain\Audit\Repository\AuditLogRepositoryInterface;
 use App\Domain\Audit\ValueObject\AuditAction;
+use App\Domain\Authentication\Entity\RefreshToken;
 use App\Domain\User\Entity\User;
 use App\Domain\User\Repository\UserRepositoryInterface;
 use App\Domain\User\Service\UserAdministrationPolicy;
@@ -129,8 +130,8 @@ abstract class AdminTestCase extends TestCase
     }
 
     /**
-     * Sessões em memória: $active ainda valem; revokeAllFor() vai para
-     * $this->events e devolve quantas eram.
+     * Sessões em memória: $active ainda valem, com os números de 1 a
+     * $active; revokeAllFor() e revoke() vão para $this->events.
      */
     protected function sessions(int $active): UserSessionsInterface
     {
@@ -139,9 +140,21 @@ abstract class AdminTestCase extends TestCase
             {
             }
 
-            public function countActiveFor(User $user): int
+            public function activeOf(User $user): array
             {
-                return $this->active;
+                return array_map(static function (int $number) use ($user): RefreshToken {
+                    /** @var RefreshToken $session */
+                    $session = RefreshToken::createForUserWithTtl("code{$number}", $user, 3600);
+
+                    return $session->openedBy(new DateTimeImmutable("2026-12-27 12:0{$number}:00"), "203.0.113.{$number}", 'Firefox');
+                }, $this->active === 0 ? [] : range(1, $this->active));
+            }
+
+            public function revoke(User $user, int $sessionId): bool
+            {
+                $this->test->recordEvent("revoke:{$user->getId()}:{$sessionId}");
+
+                return $sessionId <= $this->active;
             }
 
             public function revokeAllFor(User $user): int

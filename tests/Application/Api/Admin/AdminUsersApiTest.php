@@ -14,6 +14,7 @@ use App\Tests\Helper\ApiRequestTrait;
 use App\Tests\Helper\DatabaseTestTrait;
 use App\Tests\Helper\UserTestBuilder;
 use DateTime;
+use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -200,11 +201,13 @@ final class AdminUsersApiTest extends WebTestCase
         $data = $this->responseData($this->client)['data'];
         $this->assertSame(
             ['id', 'email', 'role', 'verified', 'created_at', 'last_login_at', 'blocked_at', 'blocked_reason',
-             'active_sessions', 'password_reset_requests', 'can_manage', 'assignable_roles'],
+             'sessions', 'password_reset_requests', 'can_manage', 'assignable_roles'],
             array_keys($data),
         );
         $this->assertSame([$user->getId(), 'ana@example.com', 'ROLE_USER', true], [$data['id'], $data['email'], $data['role'], $data['verified']]);
-        $this->assertSame(1, $data['active_sessions'], 'the expired session does not count');
+        $this->assertCount(1, $data['sessions'], 'the expired session does not count');
+        $this->assertSame(['id', 'created_at', 'last_used_at', 'expires_at', 'ip', 'user_agent'], array_keys($data['sessions'][0]));
+        $this->assertSame(['203.0.113.10', 'Firefox'], [$data['sessions'][0]['ip'], $data['sessions'][0]['user_agent']]);
         $this->assertCount(1, $data['password_reset_requests']);
         $this->assertSame(['id', 'created_at', 'expires_at'], array_keys($data['password_reset_requests'][0]));
         $this->assertTrue($data['can_manage']);
@@ -220,6 +223,7 @@ final class AdminUsersApiTest extends WebTestCase
 
         $data = $this->responseData($this->client)['data'];
         $this->assertSame('ROLE_OWNER', $data['role']);
+        $this->assertNull($data['sessions']);
         $this->assertFalse($data['can_manage']);
         $this->assertSame([], $data['assignable_roles']);
     }
@@ -401,6 +405,42 @@ final class AdminUsersApiTest extends WebTestCase
         $this->assertEntry('sessions_revoked', $admin, $user, ['role' => 'ROLE_USER', 'revoked_sessions' => 2]);
     }
 
+    public function testRevokeOneSession(): void
+    {
+        $admin = $this->makeUser('admin@example.com', Role::Admin);
+        $user = $this->makeUser('ana@example.com');
+        $session = $this->addSession($user, '+1 day');
+        $this->addSession($user, '+2 days');
+        $this->authenticateClient($this->client, $admin);
+        $url = '/pt_BR/api/admin/users/' . $user->getId() . '/sessions/' . $session;
+
+        $this->client->request('DELETE', $url);
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSame(['user_id' => $user->getId(), 'session_id' => $session], $this->responseData($this->client)['data']);
+        $this->assertSame(1, $this->sessionCount($user), 'only that one ends');
+        $this->assertEntry('sessions_revoked', $admin, $user, ['role' => 'ROLE_USER', 'revoked_sessions' => 1]);
+
+        $this->client->request('DELETE', $url);
+        $this->assertApiError($this->client, Response::HTTP_NOT_FOUND, 'business_logic_error');
+    }
+
+    /**
+     * A sessão de uma conta não sai pela rota de outra.
+     */
+    public function testASessionOfAnotherAccountIsNotFound(): void
+    {
+        $user = $this->makeUser('ana@example.com');
+        $other = $this->makeUser('bia@example.com');
+        $session = $this->addSession($other, '+1 day');
+        $this->authenticateClient($this->client, $this->makeUser('admin@example.com', Role::Admin));
+
+        $this->client->request('DELETE', '/pt_BR/api/admin/users/' . $user->getId() . '/sessions/' . $session);
+
+        $this->assertApiError($this->client, Response::HTTP_NOT_FOUND, 'business_logic_error');
+        $this->assertSame(1, $this->sessionCount($other));
+    }
+
     public function testDelete(): void
     {
         $admin = $this->makeUser('admin@example.com', Role::Admin);
@@ -478,14 +518,17 @@ final class AdminUsersApiTest extends WebTestCase
      * Uma sessão (refresh token) da conta que vence em $validity
      * ("+1 day"; "-1 day" = já vencida).
      */
-    private function addSession(User $user, string $validity): void
+    private function addSession(User $user, string $validity): int
     {
         $token = RefreshToken::createForUserWithTtl(bin2hex(random_bytes(32)), $user, 3600);
         $token->setValid(new DateTime($validity));
+        $token->openedBy(new DateTimeImmutable('-1 hour'), '203.0.113.10', 'Firefox');
 
         $em = $this->em();
         $em->persist($token);
         $em->flush();
+
+        return (int) $token->getId();
     }
 
     private function sessionCount(User $user): int

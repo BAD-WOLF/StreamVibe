@@ -8,6 +8,7 @@ use App\Domain\Authentication\Entity\RefreshToken;
 use App\Domain\User\Entity\User;
 use App\Infrastructure\Security\RefreshTokenCodec;
 use App\Infrastructure\Security\RotatingRefreshTokenManager;
+use App\Infrastructure\Security\SessionClient;
 use App\Tests\Helper\DatabaseTestTrait;
 use DateTime;
 use Gesdinet\JWTRefreshTokenBundle\Model\RefreshTokenManagerInterface;
@@ -59,7 +60,7 @@ final class RotatingRefreshTokenManagerTest extends KernelTestCase
 
     public function testTheDatabaseNeverHasTheToken(): void
     {
-        $token = $this->sessions->open($this->user);
+        $token = $this->open($this->user);
 
         $rows = $this->entityManager->getConnection()->fetchAllAssociative('SELECT * FROM refresh_tokens');
 
@@ -75,9 +76,9 @@ final class RotatingRefreshTokenManagerTest extends KernelTestCase
      */
     public function testWhoArrivesWithTheSameTokenGetsTheSameNewOne(): void
     {
-        $first = $this->sessions->open($this->user);
+        $first = $this->open($this->user);
 
-        $new = $this->sessions->rotate($first);
+        $new = $this->rotate($first);
         $this->clock->sleep(RefreshToken::GRACE_SECONDS);
 
         self::assertNotNull($new);
@@ -93,8 +94,8 @@ final class RotatingRefreshTokenManagerTest extends KernelTestCase
      */
     public function testATokenUsedAgainAfterTheGraceEndsTheSession(): void
     {
-        $first = $this->sessions->open($this->user);
-        $new = $this->sessions->rotate($first);
+        $first = $this->open($this->user);
+        $new = $this->rotate($first);
         self::assertNotNull($new);
 
         $this->clock->sleep(RefreshToken::GRACE_SECONDS + 1);
@@ -110,8 +111,8 @@ final class RotatingRefreshTokenManagerTest extends KernelTestCase
      */
     public function testALateRequestIsRefusedWithoutEndingTheSession(): void
     {
-        $first = $this->sessions->open($this->user);
-        $second = $this->sessions->rotate($first);
+        $first = $this->open($this->user);
+        $second = $this->rotate($first);
         self::assertNotNull($second);
         $third = $this->rotateInAnotherRequest($second);
         self::assertNotNull($third);
@@ -121,13 +122,48 @@ final class RotatingRefreshTokenManagerTest extends KernelTestCase
     }
 
     /**
+     * De onde a sessão é usada: o login grava, e cada renovação atualiza.
+     */
+    public function testTheSessionKeepsWhereItWasLastUsedFrom(): void
+    {
+        $opened = $this->sessions->open($this->user, new SessionClient('203.0.113.10', 'Firefox'));
+        $openedAt = $this->clock->now();
+        $session = $this->storedSession($opened->sessionId);
+        self::assertSame(['203.0.113.10', 'Firefox'], [$session->ip, $session->userAgent]);
+        self::assertSame($openedAt->getTimestamp(), $session->lastUsedAt()->getTimestamp());
+
+        $this->clock->sleep(600);
+        $renewed = $this->sessions->rotate($opened->refreshToken, new SessionClient('203.0.113.99', null));
+
+        self::assertSame($opened->sessionId, $renewed?->sessionId);
+        $session = $this->storedSession($opened->sessionId);
+        self::assertSame(['203.0.113.99', null], [$session->ip, $session->userAgent]);
+        self::assertSame($openedAt->getTimestamp(), $session->createdAt->getTimestamp());
+        self::assertSame($openedAt->getTimestamp() + 600, $session->lastUsedAt()->getTimestamp());
+    }
+
+    public function testIsOpenUntilItIsClosedOrExpires(): void
+    {
+        $session = $this->sessions->open($this->user, new SessionClient(null, null));
+        self::assertTrue($this->sessions->isOpen($session->sessionId));
+        self::assertFalse($this->sessions->isOpen($session->sessionId + 1));
+
+        $this->clock->sleep(2592000);
+        self::assertFalse($this->sessions->isOpen($session->sessionId), 'it expired');
+
+        $another = $this->sessions->open($this->user, new SessionClient(null, null));
+        $this->sessions->close($another->refreshToken);
+        self::assertFalse($this->sessions->isOpen($another->sessionId), 'it was closed');
+    }
+
+    /**
      * O login encerra a sessão do cookie mesmo com um token já trocado: se
      * alguém o copiou e está usando, para aqui.
      */
     public function testClosingWorksWithAnyTokenOfTheSession(): void
     {
-        $first = $this->sessions->open($this->user);
-        $second = $this->sessions->rotate($first);
+        $first = $this->open($this->user);
+        $second = $this->rotate($first);
         self::assertNotNull($second);
 
         $this->entityManager->clear();
@@ -139,7 +175,7 @@ final class RotatingRefreshTokenManagerTest extends KernelTestCase
 
     public function testATokenThatWasNotSignedHereChangesNothing(): void
     {
-        $token = $this->sessions->open($this->user);
+        $token = $this->open($this->user);
         [$code] = explode('.', $token);
         $forged = new RefreshTokenCodec('another-secret')->write($code, 1);
 
@@ -157,8 +193,8 @@ final class RotatingRefreshTokenManagerTest extends KernelTestCase
     {
         $other = new User();
         $other->setEmail('bia@example.com');
-        $this->sessions->open($other);
-        $token = $this->sessions->open($this->user);
+        $this->open($other);
+        $token = $this->open($this->user);
         $this->entityManager->createQuery('UPDATE ' . RefreshToken::class . ' s SET s.valid = :past')
             ->execute(['past' => new DateTime('-1 day')]);
 
@@ -169,7 +205,7 @@ final class RotatingRefreshTokenManagerTest extends KernelTestCase
 
         $this->entityManager->createQuery('UPDATE ' . RefreshToken::class . ' s SET s.valid = :past')
             ->execute(['past' => new DateTime('-1 day')]);
-        $this->sessions->open($this->user);
+        $this->open($this->user);
 
         self::assertSame(1, $this->sessionCount('ana@example.com'));
         self::assertSame(1, $this->sessionCount('bia@example.com'));
@@ -183,7 +219,26 @@ final class RotatingRefreshTokenManagerTest extends KernelTestCase
     {
         $this->entityManager->clear();
 
-        return $this->sessions->rotate($token);
+        return $this->rotate($token);
+    }
+
+    private function open(User $user): string
+    {
+        return $this->sessions->open($user, new SessionClient('203.0.113.10', 'Firefox'))->refreshToken;
+    }
+
+    private function rotate(string $token): ?string
+    {
+        return $this->sessions->rotate($token, new SessionClient('203.0.113.99', 'Chrome'))?->refreshToken;
+    }
+
+    private function storedSession(int $id): RefreshToken
+    {
+        $this->entityManager->clear();
+        $session = $this->entityManager->find(RefreshToken::class, $id);
+        self::assertInstanceOf(RefreshToken::class, $session);
+
+        return $session;
     }
 
     private function sessionCount(string $email = 'ana@example.com'): int
