@@ -96,4 +96,27 @@ final readonly class AuditTrail {
             $flush,
         );
     }
+
+    /**
+     * NOTA (dez/2026): a troca do par de chaves do JWT. Sem conta afetada.
+     *
+     * @param \App\Domain\Audit\ValueObject\AuditAction $action
+     * @param \App\Domain\User\Entity\User              $actor
+     * @param array<string, mixed>                       $details impressões digitais; nunca as chaves
+     *
+     * @return void
+     */
+    public function recordKeyPair(AuditAction $action, User $actor, array $details): void {
+        $this->auditLogRepository->save(
+            new AuditLogEntry(
+                action: $action,
+                occurredAt: new DateTimeImmutable(),
+                actorId: $actor->getId(),
+                actorEmail: $actor->getEmail(),
+                targetUserId: null,
+                targetEmail: null,
+                details: $details,
+            ),
+        );
+    }
 }
