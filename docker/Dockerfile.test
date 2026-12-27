@@ -67,5 +67,12 @@ RUN php bin/console secrets:decrypt-to-local
 # Define Entrypoint
 ENTRYPOINT ["/app/docker/scripts/entrypoint.sh"]
 
+# NOTA (dez/2026): o servidor do Symfony passa os pedidos ao php-cgi. Um só
+# processo dele atende um pedido por vez e se encerra a cada 500 (padrão do
+# PHP): os que esperavam na fila voltavam com erro 502, e personagens, filmes
+# e o que mais a página pedisse apareciam quebrados até recarregar. Com
+# quatro, os pedidos andam juntos e a fila continua de pé quando um é trocado.
+ENV PHP_FCGI_CHILDREN=4
+
 # Simple startup command
 CMD ["symfony", "serve:start", "--allow-all-ip", "--port=8000"]
