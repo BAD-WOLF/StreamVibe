@@ -9,6 +9,7 @@ use App\Application\Setting\DTO\Update\Request\UpdateSettingRequest;
 use App\Application\Setting\DTO\Update\Response\UpdateSettingResponse;
 use App\Application\Setting\Port\SettingCipherInterface;
 use App\Application\Setting\Port\SettingOverrideCacheInterface;
+use App\Application\Setting\Port\SettingValueTesterInterface;
 use App\Application\Setting\Shared\SettingResolver;
 use App\Application\Shared\RequestValidator;
 use App\Domain\Audit\ValueObject\AuditAction;
@@ -32,14 +33,17 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  *   ela não é sobrescrevível (as que só o ambiente conhece também não);
  * - 400: o valor não serve para o tipo (SettingDefinition), ou trancaria o
  *   painel — um CORS_ALLOW_ORIGIN que não aceita a origem da própria
- *   página, ou o JWT_REFRESH_COOKIE_SECURE ligado numa API sem HTTPS;
+ *   página, ou o JWT_REFRESH_COOKIE_SECURE ligado numa API sem HTTPS —, ou
+ *   não funciona: o servidor de email ou o TMDB recusou
+ *   (SettingValueTesterInterface);
  * - 409: o override já tem esse valor.
  *
  * Um segredo vai cifrado para o banco, e o log de auditoria não guarda o
  * valor dele (details.secret = true); nos outros, value e previous_value.
  * O registro e o override vão para o banco na mesma transação.
  *
- * NOTA (dez/2026): criado com as configurações do owner.
+ * NOTA (dez/2026): criado com as configurações do owner. O teste do valor
+ * antes de gravar entrou na revisão da fase 4.
  */
 final readonly class UpdateSettingUseCase {
     /**
@@ -48,6 +52,7 @@ final readonly class UpdateSettingUseCase {
      * @param \App\Application\Setting\Shared\SettingResolver                   $resolver
      * @param \App\Application\Setting\Port\SettingCipherInterface              $cipher
      * @param \App\Application\Setting\Port\SettingOverrideCacheInterface       $overrideCache
+     * @param \App\Application\Setting\Port\SettingValueTesterInterface         $valueTester
      * @param \App\Application\Admin\Shared\AuditTrail                          $auditTrail
      * @param \App\Application\Shared\RequestValidator                          $requestValidator
      * @param \Symfony\Contracts\Translation\TranslatorInterface                $translator
@@ -58,6 +63,7 @@ final readonly class UpdateSettingUseCase {
         private SettingResolver $resolver,
         private SettingCipherInterface $cipher,
         private SettingOverrideCacheInterface $overrideCache,
+        private SettingValueTesterInterface $valueTester,
         private AuditTrail $auditTrail,
         private RequestValidator $requestValidator,
         private TranslatorInterface $translator,
@@ -86,13 +92,7 @@ final readonly class UpdateSettingUseCase {
         }
 
         $value = $definition->normalize((string) $request->value);
-        $violation = $definition->violation($value) ?? $this->lockout($definition, $value, $request);
-
-        if ($violation !== null) {
-            throw UserValidationException::multipleValidationErrors([
-                'value' => $this->translator->trans($violation->message, $violation->parameters),
-            ]);
-        }
+        $this->refuse($definition->violation($value) ?? $this->lockout($definition, $value, $request));
 
         $override = $this->overrideRepository->findByName($definition->name);
         $previous = $override === null ? null : $this->resolver->overrideValue($override);
@@ -100,6 +100,9 @@ final readonly class UpdateSettingUseCase {
         if ($previous === $value) {
             throw BusinessLogicException::noChange($this->translator->trans('This setting already has this value'));
         }
+
+        // por último: pode levar alguns segundos (fala com o serviço)
+        $this->refuse($this->valueTester->violation($definition, $value));
 
         $actor = $this->userRepository->findById($request->actorId)
             ?? throw UserNotFoundException::withId($request->actorId);
@@ -135,6 +138,20 @@ final readonly class UpdateSettingUseCase {
             setting: $this->resolver->summary($definition, $override),
             message: $this->translator->trans('Setting updated successfully'),
         );
+    }
+
+    /**
+     * @param \App\Domain\Setting\ValueObject\SettingValueViolation|null $violation null = o valor serve
+     *
+     * @return void
+     * @throws \App\Domain\Exception\UserValidationException
+     */
+    private function refuse(?SettingValueViolation $violation): void {
+        if ($violation !== null) {
+            throw UserValidationException::multipleValidationErrors([
+                'value' => $this->translator->trans($violation->message, $violation->parameters),
+            ]);
+        }
     }
 
     /**

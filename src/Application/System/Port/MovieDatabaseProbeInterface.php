@@ -5,6 +5,7 @@ declare(strict_types = 1);
 namespace App\Application\System\Port;
 
 use App\Application\System\DTO\Dependencies\Response\Model\ExternalServiceStatus;
+use SensitiveParameter;
 
 /**
  * Porta para conferir se o banco de filmes (o TMDB) responde e aceita o
@@ -23,7 +24,9 @@ interface MovieDatabaseProbeInterface {
      * resposta, reachable false; resposta que não é 2xx, o status e o
      * motivo em error.
      *
+     * @param string|null $token outra chave para conferir, antes de ela valer; null = a de agora
+     *
      * @return \App\Application\System\DTO\Dependencies\Response\Model\ExternalServiceStatus
      */
-    public function probe(): ExternalServiceStatus;
+    public function probe(#[SensitiveParameter] ?string $token = null): ExternalServiceStatus;
 }

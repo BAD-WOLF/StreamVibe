@@ -9,6 +9,7 @@ use App\Application\Setting\DTO\Update\Request\UpdateSettingRequest;
 use App\Application\Setting\DTO\Update\Response\UpdateSettingResponse;
 use App\Application\Setting\Port\EnvironmentReaderInterface;
 use App\Application\Setting\Port\SettingOverrideCacheInterface;
+use App\Application\Setting\Port\SettingValueTesterInterface;
 use App\Application\Setting\Shared\EnvironmentLayer;
 use App\Application\Setting\Shared\SettingResolver;
 use App\Application\Setting\UseCase\Front\GetFrontSettingsUseCase;
@@ -19,6 +20,8 @@ use App\Domain\Exception\UserValidationException;
 use App\Domain\Setting\Entity\SettingOverride;
 use App\Domain\Setting\Repository\SettingOverrideRepositoryInterface;
 use App\Domain\Setting\Service\SettingCatalog;
+use App\Domain\Setting\ValueObject\SettingDefinition;
+use App\Domain\Setting\ValueObject\SettingValueViolation;
 use App\Domain\User\Repository\UserRepositoryInterface;
 use App\Domain\User\ValueObject\Role;
 use App\Infrastructure\Security\SecretMasker;
@@ -51,6 +54,18 @@ final class SettingUseCasesTest extends AdminTestCase
      * @var array<string, string>
      */
     private array $cached = [];
+
+    /**
+     * O que o teste do valor responde (null = funciona).
+     */
+    private ?SettingValueViolation $refused = null;
+
+    /**
+     * As configurações que chegaram a ser testadas.
+     *
+     * @var list<string>
+     */
+    private array $tested = [];
 
     protected function setUp(): void
     {
@@ -114,6 +129,39 @@ final class SettingUseCasesTest extends AdminTestCase
     }
 
     /**
+     * NOTA (dez/2026): o servidor de email e o TMDB dizem se o valor
+     * funciona antes de ele valer para todo mundo.
+     */
+    public function testAValueThatDoesNotWorkIsNotSaved(): void
+    {
+        $this->refused = new SettingValueViolation('The email server did not accept this address: {reason}', ['{reason}' => 'wrong password']);
+
+        try {
+            $this->update('MAILER_DSN', 'smtp://a:b@c');
+            self::fail('the value should be refused');
+        } catch (UserValidationException $exception) {
+            self::assertSame(['Value: The email server did not accept this address: wrong password'], $exception->getErrors());
+        }
+
+        self::assertSame([['MAILER_DSN'], []], [$this->tested, $this->events]);
+    }
+
+    public function testAnInvalidOrRepeatedValueIsNotEvenTested(): void
+    {
+        $this->store(new SettingOverride('LOG_LEVEL', 'debug', false, new DateTimeImmutable('2026-12-01'), 1, 'user1@example.com'));
+
+        foreach (['verbose', 'debug'] as $value) {
+            try {
+                $this->update('LOG_LEVEL', $value);
+                self::fail("{$value} should be refused");
+            } catch (UserValidationException|BusinessLogicException) {
+            }
+        }
+
+        self::assertSame([], $this->tested);
+    }
+
+    /**
      * @return iterable<string, array{string, string|null, string}>
      */
     public static function invalidValueProvider(): iterable
@@ -121,7 +169,7 @@ final class SettingUseCasesTest extends AdminTestCase
         yield 'not a choice' => ['LOG_LEVEL', 'verbose', 'Value: Use one of: debug, info, notice, warning, error, critical, alert, emergency'];
         yield 'no value' => ['LOG_LEVEL', null, 'Value: Value is required (an empty text clears it, when the setting allows)'];
         yield 'empty where not allowed' => ['FRONTEND_UI_DOMAIN', '', 'Value: The value cannot be empty'];
-        yield 'not a url' => ['FRONT_API_URL', 'api.example.com', 'Value: Use an address that starts with http:// or https://'];
+        yield 'not a url' => ['FRONT_API_URL', 'api.example.com', 'Value: Use an address that starts with http:// or https://, without ? or #'];
     }
 
     #[DataProvider('invalidValueProvider')]
@@ -236,12 +284,32 @@ final class SettingUseCasesTest extends AdminTestCase
             $this->resolver(),
             $this->cipher,
             $this->cache(),
+            $this->valueTester(),
             $this->auditTrail(),
             $this->validator(),
             new IdentityTranslator(),
         );
 
         return $useCase->execute(new UpdateSettingRequest(name: $name, actorId: 1, value: $value, origin: $origin, secure: $secure));
+    }
+
+    private function valueTester(): SettingValueTesterInterface
+    {
+        return new class($this->refused, $this->tested) implements SettingValueTesterInterface {
+            /**
+             * @param list<string> $tested
+             */
+            public function __construct(private ?SettingValueViolation $refused, private array &$tested)
+            {
+            }
+
+            public function violation(SettingDefinition $definition, string $value): ?SettingValueViolation
+            {
+                $this->tested[] = $definition->name;
+
+                return $this->refused;
+            }
+        };
     }
 
     private function resetUseCase(): ResetSettingUseCase

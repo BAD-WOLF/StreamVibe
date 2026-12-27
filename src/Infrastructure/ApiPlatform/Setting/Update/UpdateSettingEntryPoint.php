@@ -45,7 +45,7 @@ use App\Infrastructure\Http\Controller\Setting\Update\UpdateSettingController;
                             description: 'OK — the override was saved; it counts from the next request',
                         ),
                         400 => new Response(
-                            description: 'Bad Request — no "value" in the body, a value that does not fit the format of the setting, or one that would lock the panel out (a CORS_ALLOW_ORIGIN that does not allow the origin of the page, JWT_REFRESH_COOKIE_SECURE on an API without HTTPS)',
+                            description: 'Bad Request — no "value" in the body, a value that does not fit the format of the setting, one that would lock the panel out (a CORS_ALLOW_ORIGIN that does not allow the origin of the page, JWT_REFRESH_COOKIE_SECURE on an API without HTTPS), or one that does not work: a MAILER_DSN whose server refuses the connection or the login, a TMDB_TOKEN that TMDB refuses',
                             content: new ErrorResponseSchema(
                                 type: 'user_validation_error',
                                 message: 'Multiple validation errors occurred',

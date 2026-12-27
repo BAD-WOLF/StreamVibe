@@ -315,7 +315,7 @@ final class SystemStatusUseCasesTest extends TestCase
             {
             }
 
-            public function probe(): ExternalServiceStatus
+            public function probe(?string $token = null): ExternalServiceStatus
             {
                 return $this->status;
             }
@@ -326,7 +326,7 @@ final class SystemStatusUseCasesTest extends TestCase
             {
             }
 
-            public function probe(): MailServerStatus
+            public function probe(?string $dsn = null): MailServerStatus
             {
                 return $this->status;
             }

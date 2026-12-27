@@ -52,6 +52,7 @@ final class SettingDefinitionTest extends TestCase
         yield 'url with port and path' => [SettingType::Url, 'http://localhost:8000/base'];
         yield 'url with {hostname}' => [SettingType::Url, 'http://{hostname}:8000'];
         yield 'regex' => [SettingType::Regex, '^https?://(localhost|127\.0\.0\.1)(:[0-9]+)?$'];
+        yield 'regex with two options' => [SettingType::Regex, '^https://a\.example$|^https://[a-z|]+\.example$'];
         yield 'regex wildcard' => [SettingType::Regex, '*'];
         yield 'host list' => [SettingType::HostList, 'ui-streamvibe.duckdns.org,.example.com,localhost,172.24.176.65'];
         yield 'any host' => [SettingType::HostList, '*'];
@@ -77,9 +78,15 @@ final class SettingDefinitionTest extends TestCase
         yield 'too long' => [SettingType::Text, str_repeat('a', SettingDefinition::MAX_LENGTH + 1), 'The value cannot be longer than {max} characters'];
         yield 'boolean' => [SettingType::Boolean, 'maybe', 'Use true or false'];
         yield 'choice' => [SettingType::Choice, 'verbose', 'Use one of: {choices}'];
-        yield 'url without scheme' => [SettingType::Url, 'api.example.com', 'Use an address that starts with http:// or https://'];
-        yield 'url of another scheme' => [SettingType::Url, 'ftp://example.com', 'Use an address that starts with http:// or https://'];
-        yield 'url with credentials' => [SettingType::Url, 'https://user:pass@example.com', 'Use an address that starts with http:// or https://'];
+        yield 'url without scheme' => [SettingType::Url, 'api.example.com', 'Use an address that starts with http:// or https://, without ? or #'];
+        yield 'url of another scheme' => [SettingType::Url, 'ftp://example.com', 'Use an address that starts with http:// or https://, without ? or #'];
+        yield 'url with credentials' => [SettingType::Url, 'https://user:pass@example.com', 'Use an address that starts with http:// or https://, without ? or #'];
+        yield 'url with a query' => [SettingType::Url, 'https://example.com/?next=x', 'Use an address that starts with http:// or https://, without ? or #'];
+        yield 'url with a fragment' => [SettingType::Url, 'https://example.com/#x', 'Use an address that starts with http:// or https://, without ? or #'];
+        yield 'regex for any address with the text' => [SettingType::Regex, 'localhost', 'Start with ^ and end with $: without them, any address that contains the text is allowed'];
+        yield 'regex without the end' => [SettingType::Regex, '^https://example\.com', 'Start with ^ and end with $: without them, any address that contains the text is allowed'];
+        yield 'regex with an escaped end' => [SettingType::Regex, '^https://example\.com\$', 'Start with ^ and end with $: without them, any address that contains the text is allowed'];
+        yield 'regex with an open option' => [SettingType::Regex, '^https://a\.example$|b\.example$', 'Start with ^ and end with $: without them, any address that contains the text is allowed'];
         yield 'regex that does not compile' => [SettingType::Regex, '^(https?://', 'Use a valid regular expression (without delimiters), or *'];
         yield 'host with a scheme' => [SettingType::HostList, 'https://example.com', 'Use host names separated by commas (.example.com covers the subdomains), or * alone'];
         yield 'any host among others' => [SettingType::HostList, 'example.com,*', 'Use host names separated by commas (.example.com covers the subdomains), or * alone'];

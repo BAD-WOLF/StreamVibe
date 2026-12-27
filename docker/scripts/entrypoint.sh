@@ -22,8 +22,11 @@ php bin/console cache:clear
 # www-data, e o cache acima foi gerado como root. Sem isto os workers não
 # conseguem escrever em var/ (cache pools, logs). O servidor do Symfony CLI
 # (dev e teste) roda como root e não precisa.
+#
+# NOTA (dez/2026): e as chaves do login (o volume jwt_keys): sem isto o painel
+# do owner dizia que o servidor não deixa trocar o par.
 if [ "$1" = "php-fpm" ]; then
-    chown -R www-data:www-data var
+    chown -R www-data:www-data var config/jwt
 fi
 
 # NOTA (nov/2026): o Symfony CLI guarda o PID do servidor num arquivo

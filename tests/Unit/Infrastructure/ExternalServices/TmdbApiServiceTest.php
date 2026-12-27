@@ -165,6 +165,19 @@ final class TmdbApiServiceTest extends TestCase
     }
 
     /**
+     * NOTA (dez/2026): a chave que o owner digitou, antes de ela valer.
+     */
+    public function testTheProbeCanCheckAnotherToken(): void
+    {
+        $response = new MockResponse("{}", ["http_code" => 401]);
+
+        $status = $this->service($response)->probe("another-token");
+
+        self::assertSame(401, $status->statusCode);
+        self::assertContains("Authorization: Bearer another-token", $response->getRequestOptions()["headers"]);
+    }
+
+    /**
      * @return iterable<string, array{int, string}>
      */
     public static function probeAnswerProvider(): iterable
