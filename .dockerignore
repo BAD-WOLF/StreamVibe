@@ -83,8 +83,6 @@ Thumbs.db
 /docker-compose*.yml
 /compose*.yaml
 /compose*.yml
-/.platform/
-/.platform.app.yaml
 /qodana.yaml
 /run-tests.sh
 /start.sh
