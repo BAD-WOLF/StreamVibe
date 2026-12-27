@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Application\Api\Admin;
 
+use App\Domain\Audit\ValueObject\AuditAction;
 use App\Domain\User\Entity\User;
 use App\Domain\User\ValueObject\Role;
 use App\Tests\Helper\ApiAuthenticationTrait;
@@ -78,6 +79,12 @@ final class AuditLogApiTest extends WebTestCase
         $this->client->request('GET', "/pt_BR/api/admin/audit-log?user_id={$anaId}");
         $this->assertSame(['user_deleted', 'role_changed', 'user_verified'], array_column($this->responseData($this->client)['data']['entries'], 'action'));
 
+        $this->client->request('GET', "/pt_BR/api/admin/audit-log?user_id={$owner->getId()}");
+        $this->assertCount(4, $this->responseData($this->client)['data']['entries'], 'what the owner did');
+
+        $this->client->request('GET', '/pt_BR/api/admin/audit-log?search=BOB@');
+        $this->assertSame(['user_blocked'], array_column($this->responseData($this->client)['data']['entries'], 'action'));
+
         $this->client->request('GET', '/pt_BR/api/admin/audit-log?action=user_blocked');
         $this->assertSame(['bob@example.com'], array_column(array_column($this->responseData($this->client)['data']['entries'], 'target'), 'email'));
     }
@@ -91,6 +98,21 @@ final class AuditLogApiTest extends WebTestCase
 
         $this->client->request('GET', '/pt_BR/api/admin/audit-log?user_id=0');
         $this->assertApiError($this->client, Response::HTTP_BAD_REQUEST, 'user_validation_error');
+    }
+
+    /**
+     * As ações do Swagger são escritas à mão (um atributo não chama método):
+     * aqui é conferido que nenhuma ficou para trás.
+     */
+    public function testTheDocumentationListsEveryAction(): void
+    {
+        $this->client->request('GET', '/pt_BR/api/docs.jsonopenapi');
+        $this->assertResponseIsSuccessful();
+        $paths = $this->responseData($this->client)['paths'];
+        $operation = array_values(array_filter($paths, static fn(string $path): bool => str_ends_with($path, '/admin/audit-log'), ARRAY_FILTER_USE_KEY))[0]['get'];
+        $documented = array_column($operation['parameters'], 'schema', 'name')['action']['enum'];
+
+        $this->assertSame(AuditAction::values(), $documented);
     }
 
     private function makeUser(string $email, Role $role, bool $verified = true): User

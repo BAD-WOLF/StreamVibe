@@ -37,7 +37,7 @@ final readonly class RefreshTokenSessions implements UserSessionsInterface {
      */
     public function activeOf(User $user): array {
         /** @var list<\App\Domain\Authentication\Entity\RefreshToken> $sessions */
-        $sessions = $this->active($user)
+        $sessions = $this->activeOfAccount($user)
                          ->select('session')
                          ->addSelect('COALESCE(session.rotatedAt, session.createdAt) AS HIDDEN lastUse')
                          ->orderBy('lastUse', 'DESC')
@@ -67,7 +67,7 @@ final readonly class RefreshTokenSessions implements UserSessionsInterface {
      * {@inheritDoc}
      */
     public function revokeAllFor(User $user): int {
-        $active = (int) $this->active($user)
+        $active = (int) $this->activeOfAccount($user)
                              ->select('COUNT(session.id)')
                              ->getQuery()
                              ->getSingleScalarResult();
@@ -78,19 +78,38 @@ final readonly class RefreshTokenSessions implements UserSessionsInterface {
     }
 
     /**
+     * {@inheritDoc}
+     */
+    public function countActive(): int {
+        return (int) $this->active()
+                          ->select('COUNT(session.id)')
+                          ->getQuery()
+                          ->getSingleScalarResult();
+    }
+
+    /**
      * As sessões da conta que ainda valem.
      *
      * @param \App\Domain\User\Entity\User $user
      *
      * @return \Doctrine\ORM\QueryBuilder
      */
-    private function active(User $user): QueryBuilder {
+    private function activeOfAccount(User $user): QueryBuilder {
+        return $this->active()
+                    ->andWhere('session.username = :username')
+                    ->setParameter('username', $user->getUserIdentifier());
+    }
+
+    /**
+     * As sessões que ainda valem, de qualquer conta.
+     *
+     * @return \Doctrine\ORM\QueryBuilder
+     */
+    private function active(): QueryBuilder {
         return $this->entityManager
             ->createQueryBuilder()
             ->from(RefreshToken::class, 'session')
-            ->where('session.username = :username')
-            ->andWhere('session.valid > :now')
-            ->setParameter('username', $user->getUserIdentifier())
+            ->where('session.valid > :now')
             ->setParameter('now', new DateTime());
     }
 }

@@ -103,7 +103,7 @@ abstract class AdminTestCase extends TestCase
                 $this->test->recordAudit($entry, $flush);
             }
 
-            public function findPage(int $page, int $perPage, ?int $targetUserId, ?AuditAction $action): array
+            public function findPage(int $page, int $perPage, ?int $userId, ?string $search, ?AuditAction $action): array
             {
                 return ['entries' => [], 'total' => 0];
             }
@@ -155,6 +155,11 @@ abstract class AdminTestCase extends TestCase
                 $this->test->recordEvent("revoke:{$user->getId()}:{$sessionId}");
 
                 return $sessionId <= $this->active;
+            }
+
+            public function countActive(): int
+            {
+                return $this->active;
             }
 
             public function revokeAllFor(User $user): int

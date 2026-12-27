@@ -30,11 +30,11 @@ final class ListAuditLogUseCaseTest extends AdminTestCase
         $repository = $this->createMock(AuditLogRepositoryInterface::class);
         $repository->expects($this->once())
                    ->method('findPage')
-                   ->with(1, 20, 2, AuditAction::UserBlocked)
+                   ->with(1, 20, 2, 'ana', AuditAction::UserBlocked)
                    ->willReturn(['entries' => [$byAnAdmin, $byTheConsole], 'total' => 2]);
 
         $response = new ListAuditLogUseCase($repository, $this->validator(), new IdentityTranslator())
-            ->execute(new ListAuditLogRequest(page: 1, userId: 2, action: 'user_blocked'));
+            ->execute(new ListAuditLogRequest(page: 1, userId: 2, search: ' ana ', action: 'user_blocked'));
 
         self::assertCount(2, $response->entries);
         [$first, $second] = $response->entries;

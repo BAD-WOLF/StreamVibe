@@ -186,6 +186,38 @@ final class AdminUsersApiTest extends WebTestCase
     // GET /admin/users/{userId}
     // ------------------------------------------------------------------
 
+    public function testOverview(): void
+    {
+        $admin = $this->makeUser('admin@example.com', Role::Admin);
+        $user = $this->makeUser('ana@example.com', verified: false);
+        $this->makeUser('dev@example.com', Role::Dev);
+        $this->blockInDatabase($user);
+        $this->addSession($admin, '+1 day');
+        $this->addSession($user, '-1 day');
+        $this->authenticateClient($this->client, $admin);
+
+        $this->client->request('GET', '/pt_BR/api/admin/users/overview');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSame(
+            [
+                'total' => 3,
+                'verified' => 2,
+                'blocked' => 1,
+                'active_sessions' => 1,
+                'created' => ['last_7_days' => 3, 'last_30_days' => 3],
+                'logged_in' => ['last_7_days' => 0, 'last_30_days' => 0],
+                'roles' => [
+                    ['role' => 'ROLE_USER', 'total' => 1],
+                    ['role' => 'ROLE_DEV', 'total' => 1],
+                    ['role' => 'ROLE_ADMIN', 'total' => 1],
+                    ['role' => 'ROLE_OWNER', 'total' => 0],
+                ],
+            ],
+            $this->responseData($this->client)['data'],
+        );
+    }
+
     public function testDetailsOfAnAccount(): void
     {
         $admin = $this->makeUser('admin@example.com', Role::Admin);

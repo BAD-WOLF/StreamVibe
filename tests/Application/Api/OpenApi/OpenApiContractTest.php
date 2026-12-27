@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Application\Api\OpenApi;
 
+use App\Domain\Authentication\Entity\RefreshToken;
 use App\Domain\User\Entity\User;
 use App\Domain\User\ValueObject\Role;
 use App\Infrastructure\Persistence\Repository\UserRepository;
@@ -158,8 +159,19 @@ final class OpenApiContractTest extends WebTestCase
         $this->client->request("GET", "/pt_BR/api/admin/users");
         $this->assertResponseMatchesDocumentation("get", $users, 200);
 
+        $this->client->request("GET", "/pt_BR/api/admin/users/overview");
+        $this->assertResponseMatchesDocumentation("get", "{$users}/overview", 200);
+
+        $session = RefreshToken::createForUserWithTtl("contract", $target, 3600);
+        $em = static::getContainer()->get("doctrine")->getManager();
+        $em->persist($session);
+        $em->flush();
+
         $this->client->request("GET", $uri);
         $this->assertResponseMatchesDocumentation("get", $user, 200);
+
+        $this->client->request("DELETE", "{$uri}/sessions/{$session->getId()}");
+        $this->assertResponseMatchesDocumentation("delete", "{$user}/sessions/{sessionId}", 200);
 
         $this->client->request("POST", "{$uri}/resend-verification");
         $this->assertResponseMatchesDocumentation("post", "{$user}/resend-verification", 200);

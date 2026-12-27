@@ -48,4 +48,11 @@ interface UserSessionsInterface {
      * @return int quantas ainda valiam
      */
     public function revokeAllFor(User $user): int;
+
+    /**
+     * Quantas sessões ainda valem, de todas as contas.
+     *
+     * @return int
+     */
+    public function countActive(): int;
 }

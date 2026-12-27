@@ -454,6 +454,37 @@ final class UserRepositoryTest extends KernelTestCase
     }
 
     /**
+     * O resumo das contas: cada uma conta uma vez, no papel mais alto dela.
+     */
+    public function testCountByRole(): void
+    {
+        $this->saveUser('plain@example.com', [], verified: true);
+        $this->saveUser('legacy@example.com', ['ROLE_USER'], verified: false);
+        $this->saveUser('admin@example.com', ['ROLE_ADMIN', 'ROLE_DEV'], verified: true);
+        $this->saveUser('owner@example.com', ['ROLE_OWNER'], verified: true, blocked: true);
+        $this->entityManager->getConnection()->executeStatement(
+            <<<'SQL'
+                UPDATE "user" SET
+                    created_at = CASE email WHEN 'plain@example.com' THEN CAST('2026-12-27' AS TIMESTAMP) WHEN 'legacy@example.com' THEN CAST('2026-12-10' AS TIMESTAMP) END,
+                    last_login_at = CASE email WHEN 'admin@example.com' THEN CAST('2026-12-10' AS TIMESTAMP) END
+                SQL,
+        );
+
+        $byRole = $this->userRepository->countByRole(new \DateTimeImmutable('2026-12-21'), new \DateTimeImmutable('2026-11-28'));
+
+        $this->assertSame(
+            ['total' => 2, 'verified' => 1, 'blocked' => 0, 'created_week' => 1, 'created_month' => 2, 'logged_in_week' => 0, 'logged_in_month' => 0],
+            $byRole['ROLE_USER'],
+        );
+        $this->assertSame(
+            ['total' => 1, 'verified' => 1, 'blocked' => 0, 'created_week' => 0, 'created_month' => 0, 'logged_in_week' => 0, 'logged_in_month' => 1],
+            $byRole['ROLE_ADMIN'],
+        );
+        $this->assertSame([1, 1], [$byRole['ROLE_OWNER']['total'], $byRole['ROLE_OWNER']['blocked']]);
+        $this->assertArrayNotHasKey('ROLE_DEV', $byRole);
+    }
+
+    /**
      * @param list<string> $roles
      */
     private function saveUser(string $email, array $roles, bool $verified, bool $blocked = false): User

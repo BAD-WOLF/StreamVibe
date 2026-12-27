@@ -7,6 +7,7 @@ use App\Domain\Exception\UserAlreadyExistsException;
 use App\Domain\User\Entity\User;
 use App\Domain\User\Repository\UserRepositoryInterface;
 use App\Domain\User\ValueObject\Role;
+use DateTimeImmutable;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\Query\ResultSetMappingBuilder;
@@ -215,6 +216,39 @@ class UserRepository extends ServiceEntityRepository implements
         [$where, $parameters] = $this->filters(null, $role, null, false);
 
         return $this->countMatching($where, $parameters);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    public function countByRole(DateTimeImmutable $weekAgo, DateTimeImmutable $monthAgo): array {
+        $highestRole = '';
+        $parameters = ['week' => $weekAgo->format('Y-m-d H:i:s'), 'month' => $monthAgo->format('Y-m-d H:i:s')];
+
+        foreach (array_reverse(Role::cases()) as $role) {
+            if ($role !== Role::User) {
+                $parameters[$role->name] = json_encode([$role->value], JSON_THROW_ON_ERROR);
+                $highestRole .= sprintf(" WHEN CAST(u.roles AS JSONB) @> CAST(:%s AS JSONB) THEN '%s'", $role->name, $role->value);
+            }
+        }
+
+        /** @var array<string, array{total: int, verified: int, blocked: int, created_week: int, created_month: int, logged_in_week: int, logged_in_month: int}> $byRole */
+        $byRole = $this->getEntityManager()
+                       ->getConnection()
+                       ->fetchAllAssociativeIndexed(sprintf(<<<'SQL'
+                           SELECT CASE%s ELSE '%s' END AS role,
+                                  COUNT(*) AS total,
+                                  COUNT(*) FILTER (WHERE u.is_verified) AS verified,
+                                  COUNT(*) FILTER (WHERE u.blocked_at IS NOT NULL) AS blocked,
+                                  COUNT(*) FILTER (WHERE u.created_at >= :week) AS created_week,
+                                  COUNT(*) FILTER (WHERE u.created_at >= :month) AS created_month,
+                                  COUNT(*) FILTER (WHERE u.last_login_at >= :week) AS logged_in_week,
+                                  COUNT(*) FILTER (WHERE u.last_login_at >= :month) AS logged_in_month
+                           FROM "user" u
+                           GROUP BY 1
+                           SQL, $highestRole, Role::User->value), $parameters);
+
+        return $byRole;
     }
 
     /**

@@ -51,15 +51,21 @@ final class AuditLogRepositoryTest extends KernelTestCase
 
         $actions = static fn(array $page): array => array_map(static fn(AuditLogEntry $entry): string => $entry->action->value, $page['entries']);
 
-        $all = $this->auditLogRepository->findPage(1, 20, null, null);
+        $all = $this->auditLogRepository->findPage(1, 20, null, null, null);
         $this->assertSame(['user_unblocked', 'role_changed', 'user_blocked'], $actions($all));
         $this->assertSame(3, $all['total']);
 
-        $this->assertSame(['user_unblocked', 'user_blocked'], $actions($this->auditLogRepository->findPage(1, 20, 10, null)));
-        $this->assertSame(['user_blocked'], $actions($this->auditLogRepository->findPage(1, 20, 10, AuditAction::UserBlocked)));
-        $this->assertSame([[], 0], [$this->auditLogRepository->findPage(1, 20, 99, null)['entries'], 0]);
+        $this->assertSame(['user_unblocked', 'user_blocked'], $actions($this->auditLogRepository->findPage(1, 20, 10, null, null)));
+        $this->assertSame(['user_blocked'], $actions($this->auditLogRepository->findPage(1, 20, 10, null, AuditAction::UserBlocked)));
+        $this->assertSame([[], 0], [$this->auditLogRepository->findPage(1, 20, 99, null, null)['entries'], 0]);
 
-        $second = $this->auditLogRepository->findPage(2, 1, null, null);
+        $this->assertSame(['user_unblocked', 'user_blocked'], $actions($this->auditLogRepository->findPage(1, 20, 1, null, null)), 'what the account did');
+        $this->assertSame(['role_changed'], $actions($this->auditLogRepository->findPage(1, 20, null, 'USER11@', null)));
+        $this->assertSame(['user_unblocked', 'user_blocked'], $actions($this->auditLogRepository->findPage(1, 20, null, 'user1@', null)), 'who did it');
+        $this->assertSame(0, $this->auditLogRepository->findPage(1, 20, null, 'user_@', null)['total'], '% and _ are text');
+        $this->assertSame(['user_blocked'], $actions($this->auditLogRepository->findPage(1, 20, 10, 'user1@', AuditAction::UserBlocked)), 'the filters add up');
+
+        $second = $this->auditLogRepository->findPage(2, 1, null, null, null);
         $this->assertSame([['role_changed'], 3], [$actions($second), $second['total']]);
 
         $byTheConsole = $second['entries'][0];

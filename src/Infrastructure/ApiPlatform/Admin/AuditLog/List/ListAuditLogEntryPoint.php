@@ -29,7 +29,9 @@ use App\Infrastructure\Http\Controller\Admin\AuditLog\List\ListAuditLogControlle
  * Symfony responde ("Access Denied. The user doesn't have ROLE_ADMIN.").
  *
  * NOTA (dez/2026): setting_changed e setting_reset no filtro de ação (as
- * configurações do owner; nelas o target é null).
+ * configurações do owner; nelas o target é null). O filtro search é novo, e
+ * o user_id também acha o que a conta fez. O AuditLogApiTest confere que a
+ * lista de ações daqui é a do AuditAction.
  */
 #[
     ApiResource(
@@ -46,11 +48,11 @@ use App\Infrastructure\Http\Controller\Admin\AuditLog\List\ListAuditLogControlle
                             description: 'OK — a page of entries and the pagination',
                         ),
                         400 => new Response(
-                            description: 'Bad Request — invalid page, user_id or action',
+                            description: 'Bad Request — invalid page, user_id, search or action',
                             content: new ErrorResponseSchema(
                                 type: 'user_validation_error',
                                 message: 'Multiple validation errors occurred',
-                                errors: ['Action: Action must be one of: user_verified, verification_resent, user_blocked, user_unblocked, role_changed, sessions_revoked, user_deleted, setting_changed, setting_reset'],
+                                errors: ['User_id: User ID must be a positive integer'],
                             ),
                         ),
                         401 => new Response(
@@ -85,16 +87,39 @@ use App\Infrastructure\Http\Controller\Admin\AuditLog\List\ListAuditLogControlle
                         new Parameter(
                             name: 'user_id',
                             in: 'query',
-                            description: 'Only the entries about this account.',
+                            description: 'Only the entries of this account: done to it, or by it.',
                             required: false,
                             schema: ParameterSchema::USER_ID,
+                        ),
+                        new Parameter(
+                            name: 'search',
+                            in: 'query',
+                            description: 'Part of the email (case-insensitive) of the account it was done to or of who did it. It also finds deleted accounts.',
+                            required: false,
+                            schema: ['type' => 'string', 'maxLength' => 180],
                         ),
                         new Parameter(
                             name: 'action',
                             in: 'query',
                             description: 'Only the entries of this action.',
                             required: false,
-                            schema: ['type' => 'string', 'enum' => ['user_verified', 'verification_resent', 'user_blocked', 'user_unblocked', 'role_changed', 'sessions_revoked', 'user_deleted', 'setting_changed', 'setting_reset']],
+                            schema: ['type' => 'string', 'enum' => [
+                                'user_verified',
+                                'verification_resent',
+                                'user_blocked',
+                                'user_unblocked',
+                                'role_changed',
+                                'sessions_revoked',
+                                'user_deleted',
+                                'setting_changed',
+                                'setting_reset',
+                                'jwt_keys_generated',
+                                'jwt_keys_uploaded',
+                                'vault_keys_generated',
+                                'vault_keys_uploaded',
+                                'characters_uploaded',
+                                'characters_cleared',
+                            ]],
                         ),
                     ],
                 ),
