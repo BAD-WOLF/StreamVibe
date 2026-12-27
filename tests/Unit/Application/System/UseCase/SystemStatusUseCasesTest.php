@@ -7,6 +7,7 @@ namespace App\Tests\Unit\Application\System\UseCase;
 use App\Application\Shared\Port\SecretMaskerInterface;
 use App\Application\System\DTO\Dependencies\Response\Model\DatabaseStatus;
 use App\Application\System\DTO\Dependencies\Response\Model\ExternalServiceStatus;
+use App\Application\System\DTO\Dependencies\Response\Model\MailServerStatus;
 use App\Application\System\DTO\Dependencies\Response\Model\MigrationStatus;
 use App\Application\System\DTO\Logs\Read\Response\Model\LogEntry;
 use App\Application\System\DTO\Processes\Response\Model\ProcessInfo;
@@ -14,12 +15,15 @@ use App\Application\System\DTO\Runtime\Response\Model\OpcacheInfo;
 use App\Application\System\DTO\Runtime\Response\Model\PhpInfo;
 use App\Application\System\DTO\Runtime\Response\Model\SymfonyInfo;
 use App\Application\System\DTO\Server\Response\Model\ContainerInfo;
+use App\Application\System\DTO\Server\Response\Model\CpuTimes;
 use App\Application\System\DTO\Server\Response\Model\DiskInfo;
 use App\Application\System\DTO\Server\Response\Model\HostInfo;
 use App\Application\System\DTO\Server\Response\Model\MemoryInfo;
+use App\Application\System\DTO\Server\Response\Model\NetworkInterfaceInfo;
 use App\Application\System\DTO\Shared\Response\Model\LogFileSummary;
 use App\Application\System\Port\DatabaseInspectorInterface;
 use App\Application\System\Port\LogReaderInterface;
+use App\Application\System\Port\MailServerProbeInterface;
 use App\Application\System\Port\MovieDatabaseProbeInterface;
 use App\Application\System\Port\ProcessInspectorInterface;
 use App\Application\System\Port\RuntimeInspectorInterface;
@@ -36,8 +40,8 @@ use Symfony\Component\Translation\IdentityTranslator;
 /**
  * Os UseCases do painel do sistema que só leem e devolvem (servidor,
  * runtime, dependências, processos e a lista de logs): a resposta é o que
- * as portas leram, e o texto que vem de fora (erros do banco e do TMDB,
- * linhas de comando) sai com os segredos trocados por "***".
+ * as portas leram, e o texto que vem de fora (erros do banco, do TMDB e do
+ * email, linhas de comando) sai com os segredos trocados por "***".
  *
  * As portas são falsas, em memória; o mascarador falso troca "hunter2".
  * O ReadLogFileUseCase tem o próprio teste.
@@ -54,42 +58,22 @@ final class SystemStatusUseCasesTest extends TestCase
             kernel: '6.6.87.2-microsoft-standard-WSL2',
             architecture: 'x86_64',
             cpus: 8,
+            cpuModel: 'AMD Ryzen 7 5700G',
+            cpuTimes: new CpuTimes(busySeconds: 120.5, totalSeconds: 28_800.0),
             uptimeSeconds: 3600,
             loadAverage: [0.52, 0.48, 0.4],
             memory: new MemoryInfo(totalBytes: 8_000, availableBytes: 3_000, swapTotalBytes: 2_000, swapFreeBytes: 2_000),
         );
         $container = new ContainerInfo(cgroupVersion: 2, memoryLimitBytes: null, memoryUsageBytes: 512, cpuLimit: 1.5, processesLimit: null, processes: 7);
-        $disks = [new DiskInfo(mountPoint: '/', filesystem: 'overlay', totalBytes: 100, freeBytes: 40)];
+        $disks = [new DiskInfo(mountPoints: ['/'], filesystem: 'overlay', totalBytes: 100, freeBytes: 40)];
+        $network = [new NetworkInterfaceInfo(name: 'eth0', receivedBytes: 73_400_320, sentBytes: 1_048_576)];
 
-        $server = new class($host, $container, $disks) implements ServerInspectorInterface {
-            /**
-             * @param list<\App\Application\System\DTO\Server\Response\Model\DiskInfo> $disks
-             */
-            public function __construct(private HostInfo $host, private ?ContainerInfo $container, private array $disks)
-            {
-            }
-
-            public function host(): HostInfo
-            {
-                return $this->host;
-            }
-
-            public function container(): ?ContainerInfo
-            {
-                return $this->container;
-            }
-
-            public function disks(): array
-            {
-                return $this->disks;
-            }
-        };
-
-        $response = new GetServerStatusUseCase($server, new IdentityTranslator())->execute();
+        $response = new GetServerStatusUseCase($this->server($host, $container, $disks, $network), new IdentityTranslator())->execute();
 
         self::assertSame($host, $response->host);
         self::assertSame($container, $response->container);
         self::assertSame($disks, $response->disks);
+        self::assertSame($network, $response->network);
         self::assertSame('Server status retrieved successfully', $response->message);
     }
 
@@ -149,13 +133,15 @@ final class SystemStatusUseCasesTest extends TestCase
             migrations: null,
         );
         $tmdb = new ExternalServiceStatus(reachable: true, latencyMs: 180.5, statusCode: 401, error: 'Bearer hunter2 was rejected');
+        $mailer = new MailServerStatus(transport: 'smtp://mailer:1025', reachable: false, latencyMs: null, error: 'app:hunter2 was refused');
 
-        $response = $this->dependencies($database, $tmdb)->execute();
+        $response = $this->dependencies($database, $tmdb, $mailer)->execute();
 
         self::assertSame('connection to postgresql://app:***@database failed', $response->database->error);
         self::assertFalse($response->database->reachable);
         self::assertSame('Bearer *** was rejected', $response->tmdb->error);
         self::assertSame([true, 180.5, 401], [$response->tmdb->reachable, $response->tmdb->latencyMs, $response->tmdb->statusCode]);
+        self::assertSame(['smtp://mailer:1025', false, 'app:*** was refused'], [$response->mailer->transport, $response->mailer->reachable, $response->mailer->error]);
         self::assertSame('Dependencies checked successfully', $response->message);
     }
 
@@ -171,19 +157,21 @@ final class SystemStatusUseCasesTest extends TestCase
             migrations: new MigrationStatus(executed: 2, pending: 0, current: 'DoctrineMigrations\\Version20261108120000'),
         );
         $tmdb = new ExternalServiceStatus(reachable: true, latencyMs: 182.4, statusCode: 200, error: null);
+        $mailer = new MailServerStatus(transport: 'smtp://mailer:1025', reachable: true, latencyMs: 3.1, error: null);
 
-        $response = $this->dependencies($database, $tmdb)->execute();
+        $response = $this->dependencies($database, $tmdb, $mailer)->execute();
 
         self::assertSame($database, $response->database);
         self::assertSame($tmdb, $response->tmdb);
+        self::assertSame($mailer, $response->mailer);
     }
 
     public function testTheCommandLinesLoseTheirSecrets(): void
     {
         $started = new DateTimeImmutable('2026-11-08 12:00:00');
         $processes = new class([
-            new ProcessInfo(pid: 1, parentPid: 0, name: 'php-fpm', command: 'php-fpm: master process', state: 'sleeping', user: 'root', memoryBytes: 1024, cpuSeconds: 1.5, threads: 1, startedAt: $started),
-            new ProcessInfo(pid: 9, parentPid: 1, name: 'php', command: 'php worker.php --password=hunter2', state: 'running', user: 'www-data', memoryBytes: 2048, cpuSeconds: 0.25, threads: 2, startedAt: null),
+            new ProcessInfo(pid: 1, parentPid: 0, name: 'php-fpm', command: 'php-fpm: master process', state: 'sleeping', user: 'root', memoryBytes: 1024, cpuSeconds: 1.5, threads: 1, startedAt: $started, apiContainer: true),
+            new ProcessInfo(pid: 9, parentPid: 1, name: 'php', command: 'php worker.php --password=hunter2', state: 'running', user: 'www-data', memoryBytes: 2048, cpuSeconds: 0.25, threads: 2, startedAt: null, apiContainer: false),
         ]) implements ProcessInspectorInterface {
             /**
              * @param list<\App\Application\System\DTO\Processes\Response\Model\ProcessInfo> $processes
@@ -196,20 +184,40 @@ final class SystemStatusUseCasesTest extends TestCase
             {
                 return $this->processes;
             }
-        };
 
-        $response = new ListProcessesUseCase($processes, $this->masker(), new IdentityTranslator())->execute();
+            public function seesTheWholeMachine(): bool
+            {
+                return true;
+            }
+        };
+        $host = new HostInfo(
+            hostname: 'app',
+            os: null,
+            kernel: '6.6',
+            architecture: 'x86_64',
+            cpus: 8,
+            cpuModel: null,
+            cpuTimes: new CpuTimes(busySeconds: 120.5, totalSeconds: 28_800.0),
+            uptimeSeconds: 3600,
+            loadAverage: null,
+            memory: new MemoryInfo(totalBytes: 8_000, availableBytes: 3_000, swapTotalBytes: 0, swapFreeBytes: 0),
+        );
+
+        $response = new ListProcessesUseCase($processes, $this->server($host), $this->masker(), new IdentityTranslator())->execute();
+
+        // o tamanho da máquina, para calcular quanto dela cada processo usa
+        self::assertSame([true, 8_000, 28_800.0], [$response->wholeMachine, $response->memoryTotalBytes, $response->cpuTotalSeconds]);
 
         self::assertCount(2, $response->processes);
         [$master, $worker] = $response->processes;
         self::assertSame('php-fpm: master process', $master->command);
         self::assertSame('php worker.php --password=***', $worker->command);
         // o resto do processo não muda
-        self::assertSame([9, 1, 'php', 'running', 'www-data', 2048, 0.25, 2, null], [
+        self::assertSame([9, 1, 'php', 'running', 'www-data', 2048, 0.25, 2, null, false], [
             $worker->pid, $worker->parentPid, $worker->name, $worker->state, $worker->user,
-            $worker->memoryBytes, $worker->cpuSeconds, $worker->threads, $worker->startedAt,
+            $worker->memoryBytes, $worker->cpuSeconds, $worker->threads, $worker->startedAt, $worker->apiContainer,
         ]);
-        self::assertSame($started, $master->startedAt);
+        self::assertSame([$started, true], [$master->startedAt, $master->apiContainer]);
         self::assertSame('Processes retrieved successfully', $response->message);
     }
 
@@ -253,7 +261,44 @@ final class SystemStatusUseCasesTest extends TestCase
         self::assertSame('Log files retrieved successfully', $response->message);
     }
 
-    private function dependencies(DatabaseStatus $database, ExternalServiceStatus $tmdb): GetDependenciesStatusUseCase
+    /**
+     * @param list<\App\Application\System\DTO\Server\Response\Model\DiskInfo>             $disks
+     * @param list<\App\Application\System\DTO\Server\Response\Model\NetworkInterfaceInfo> $network
+     */
+    private function server(HostInfo $host, ?ContainerInfo $container = null, array $disks = [], array $network = []): ServerInspectorInterface
+    {
+        return new class($host, $container, $disks, $network) implements ServerInspectorInterface {
+            /**
+             * @param list<\App\Application\System\DTO\Server\Response\Model\DiskInfo>             $disks
+             * @param list<\App\Application\System\DTO\Server\Response\Model\NetworkInterfaceInfo> $network
+             */
+            public function __construct(private HostInfo $host, private ?ContainerInfo $container, private array $disks, private array $network)
+            {
+            }
+
+            public function host(): HostInfo
+            {
+                return $this->host;
+            }
+
+            public function container(): ?ContainerInfo
+            {
+                return $this->container;
+            }
+
+            public function disks(): array
+            {
+                return $this->disks;
+            }
+
+            public function network(): array
+            {
+                return $this->network;
+            }
+        };
+    }
+
+    private function dependencies(DatabaseStatus $database, ExternalServiceStatus $tmdb, MailServerStatus $mailer): GetDependenciesStatusUseCase
     {
         $databaseInspector = new class($database) implements DatabaseInspectorInterface {
             public function __construct(private DatabaseStatus $status)
@@ -276,7 +321,18 @@ final class SystemStatusUseCasesTest extends TestCase
             }
         };
 
-        return new GetDependenciesStatusUseCase($databaseInspector, $probe, $this->masker(), new IdentityTranslator());
+        $mailServer = new class($mailer) implements MailServerProbeInterface {
+            public function __construct(private MailServerStatus $status)
+            {
+            }
+
+            public function probe(): MailServerStatus
+            {
+                return $this->status;
+            }
+        };
+
+        return new GetDependenciesStatusUseCase($databaseInspector, $probe, $mailServer, $this->masker(), new IdentityTranslator());
     }
 
     private function masker(): SecretMaskerInterface

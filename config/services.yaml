@@ -114,6 +114,9 @@ services:
   App\Application\System\Port\MovieDatabaseProbeInterface:
     alias: App\Infrastructure\ExternalServices\TmdbApiService
 
+  App\Application\System\Port\MailServerProbeInterface:
+    alias: App\Infrastructure\System\MailerTransportProbe
+
   App\Application\System\Port\LogReaderInterface:
     alias: App\Infrastructure\Logging\LogFileReader
 
@@ -208,6 +211,12 @@ services:
       $logsDir: "%kernel.logs_dir%"
       $environment: "%kernel.environment%"
       $minLevel: "%env(default:app.log.level:LOG_LEVEL)%"
+
+  # NOTA (dez/2026): o mesmo MAILER_DSN do config/packages/mailer.yaml.
+  App\Infrastructure\System\MailerTransportProbe:
+    arguments:
+      $transports: "@mailer.transport_factory"
+      $dsn: "%env(setting:MAILER_DSN)%"
 
   # NOTA (nov/2026): painel do sistema (ROLE_DEV).
   App\Infrastructure\Logging\LogFileReader:
