@@ -10,6 +10,8 @@
 /config/secrets/prod/prod.decrypt.private.php
 /public/bundles/
 /var/
+# as personagens que o owner envia pelo painel (já cobertas por /var/)
+/var/characters/
 /vendor/
 ###< symfony/framework-bundle ###
 

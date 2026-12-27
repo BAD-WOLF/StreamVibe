@@ -20,6 +20,9 @@ namespace App\Domain\Audit\ValueObject;
  *
  * JwtKeysGenerated e JwtKeysUploaded — o owner troca o par de chaves do JWT;
  * details leva o ambiente e as impressões digitais (nunca as chaves).
+ *
+ * CharactersUploaded e CharactersCleared — o owner envia um zip de
+ * personagens ou apaga todas; details leva as contagens.
  */
 enum AuditAction: string {
     case UserVerified = 'user_verified';
@@ -33,6 +36,8 @@ enum AuditAction: string {
     case SettingReset = 'setting_reset';
     case JwtKeysGenerated = 'jwt_keys_generated';
     case JwtKeysUploaded = 'jwt_keys_uploaded';
+    case CharactersUploaded = 'characters_uploaded';
+    case CharactersCleared = 'characters_cleared';
 
     /**
      * Os valores (para o Choice dos Request DTOs).

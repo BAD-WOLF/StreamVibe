@@ -21,6 +21,9 @@ parameters:
   # requisição pelo App\Infrastructure\Setting\LogLevelOverrideListener).
   app.log.level: info
 
+  # NOTA (dez/2026): onde ficam as personagens do front.
+  app.characters.directory: '%kernel.project_dir%/var/characters'
+
 services:
 
   # default configuration for services in *this* file
@@ -127,6 +130,9 @@ services:
   # NOTA (dez/2026): o par de chaves do JWT no painel do owner.
   App\Application\KeyPair\Port\JwtKeyPairStoreInterface:
     alias: App\Infrastructure\KeyPair\OpenSslJwtKeyPairStore
+
+  App\Application\Character\Port\CharacterStoreInterface:
+    alias: App\Infrastructure\Character\ZipCharacterStore
 
   App\Application\KeyPair\Port\PasswordConfirmationInterface:
     alias: App\Infrastructure\Security\PasswordConfirmation
@@ -237,6 +243,12 @@ services:
       $environment: "%kernel.environment%"
       $backupDirectory: "%kernel.project_dir%/var/backups/jwt"
 
+  # NOTA (dez/2026): as personagens que o owner envia num zip. A pasta fica
+  # fora do git (.gitignore) e é a mesma na máquina e no contêiner (compose).
+  App\Infrastructure\Character\ZipCharacterStore:
+    arguments:
+      $directory: "%app.characters.directory%"
+
   # NOTA (nov/2026): contagem das tentativas de login no pool próprio
   # (config/packages/cache.yaml), separada do cache.app de uso geral. Os
   # listeners de login (LoginThrottlingListener) e de headers de segurança
@@ -267,3 +279,8 @@ services:
 when@prod:
   parameters:
     app.log.level: warning
+
+# NOTA (dez/2026): os testes têm a pasta de personagens deles.
+when@test:
+  parameters:
+    app.characters.directory: '%kernel.project_dir%/var/characters-test'

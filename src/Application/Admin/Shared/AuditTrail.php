@@ -119,4 +119,28 @@ final readonly class AuditTrail {
             ),
         );
     }
+
+    /**
+     * NOTA (dez/2026): as personagens do front (enviar um zip, apagar todas).
+     * Sem conta afetada.
+     *
+     * @param \App\Domain\Audit\ValueObject\AuditAction $action
+     * @param \App\Domain\User\Entity\User              $actor
+     * @param array<string, int>                         $details as contagens
+     *
+     * @return void
+     */
+    public function recordCharacters(AuditAction $action, User $actor, array $details): void {
+        $this->auditLogRepository->save(
+            new AuditLogEntry(
+                action: $action,
+                occurredAt: new DateTimeImmutable(),
+                actorId: $actor->getId(),
+                actorEmail: $actor->getEmail(),
+                targetUserId: null,
+                targetEmail: null,
+                details: $details,
+            ),
+        );
+    }
 }
