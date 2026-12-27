@@ -7,7 +7,7 @@ namespace App\Domain\Exception;
 class ExpiredResetTokenException extends DomainException
 {
     public function __construct(
-        string $message,
+        string $message = 'The password reset token has expired',
         int $code = 410,
         ?\Exception $previous = null,
         array $context = []
@@ -22,15 +22,16 @@ class ExpiredResetTokenException extends DomainException
 
     public static function tokenExpired(string $token, ?\DateTimeInterface $expiredAt = null): self
     {
-        $message = 'The password reset token has expired';
         $context = ['token' => substr($token, 0, 8) . '***'];
 
-        if ($expiredAt) {
-            $message .= sprintf(' (expired at %s)', $expiredAt->format('Y-m-d H:i:s'));
-            $context['expired_at'] = $expiredAt->format('c');
+        if ($expiredAt === null) {
+            return new self(context: $context);
         }
 
-        return new self($message, 410, null, $context);
+        return new self(context: $context + ['expired_at' => $expiredAt->format('c')])->withMessage(
+            'The password reset token has expired (expired at {date})',
+            ['{date}' => $expiredAt->format('Y-m-d H:i:s')],
+        );
     }
 
     public static function tokenTooOld(string $token, int $maxAgeInHours): self

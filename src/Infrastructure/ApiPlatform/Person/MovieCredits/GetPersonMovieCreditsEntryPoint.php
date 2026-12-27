@@ -57,7 +57,7 @@ use App\Infrastructure\Http\Controller\Person\MovieCredits\GetPersonMovieCredits
                             content: new ErrorResponseSchema(
                                 type: 'user_validation_error',
                                 message: 'Multiple validation errors occurred',
-                                errors: ['Person_id: Person ID must be between 1 and 999999999'],
+                                errors: ['Person ID: Person ID must be between 1 and 999999999'],
                             ),
                         ),
                         401 => new Response(

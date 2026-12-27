@@ -1,5 +1,10 @@
+# NOTA (dez/2026): a API responde no idioma de quem pede: o do caminho
+# (/{_locale}/api/...) ou, nas rotas sem ele (POST /api/login_check), o do
+# header Accept-Language. Os textos estão em translations/.
 framework:
     default_locale: en
+    enabled_locales: [en, pt_BR, es]
+    set_locale_from_accept_language: true
     translator:
         default_path: '%kernel.project_dir%/translations'
         providers:

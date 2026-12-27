@@ -38,7 +38,7 @@ final class SecurityHeadersApiTest extends WebTestCase
      */
     public function testTheFirewall401HasTheHeaders(): void
     {
-        $this->client->request('GET', '/pt_BR/api/me');
+        $this->client->request('GET', '/en/api/me');
 
         $this->assertResponseStatusCodeSame(Response::HTTP_UNAUTHORIZED);
         $this->assertSecurityHeaders($this->client->getResponse());

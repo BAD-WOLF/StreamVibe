@@ -31,9 +31,9 @@ final class OwnerCharactersApiTest extends WebTestCase
     use ApiRequestTrait;
     use CharacterZipTrait;
 
-    private const string CHARACTERS = '/pt_BR/api/characters';
+    private const string CHARACTERS = '/en/api/characters';
 
-    private const string OWNER = '/pt_BR/api/owner/characters';
+    private const string OWNER = '/en/api/owner/characters';
 
     private KernelBrowser $client;
 

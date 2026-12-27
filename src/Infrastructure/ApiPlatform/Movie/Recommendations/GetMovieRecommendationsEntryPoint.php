@@ -61,7 +61,7 @@ use App\Infrastructure\Http\Controller\Movie\Recommendations\GetMovieRecommendat
                                 type: 'user_validation_error',
                                 message: 'Multiple validation errors occurred',
                                 errors: [
-                                    'Movie_id: Movie ID must be between 1 and 999999999',
+                                    'Movie ID: Movie ID must be between 1 and 999999999',
                                     'Page: Page must be between 1 and 500',
                                 ],
                             ),

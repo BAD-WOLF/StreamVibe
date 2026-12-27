@@ -101,7 +101,7 @@ final class SessionApiTest extends WebTestCase
         $token = (string) $this->responseData($this->client)['token'];
         $this->assertSame('ana@example.com', $this->jwtUsername($token));
 
-        $this->client->request('GET', '/pt_BR/api/me', server: ['HTTP_AUTHORIZATION' => "Bearer {$token}"]);
+        $this->client->request('GET', '/en/api/me', server: ['HTTP_AUTHORIZATION' => "Bearer {$token}"]);
         $this->assertResponseIsSuccessful();
     }
 
@@ -128,7 +128,7 @@ final class SessionApiTest extends WebTestCase
         $this->assertSame([], $this->sessionCodesFor('first@example.com'));
         $this->assertSame([$this->sessionCodeOf($secondCookie)], $this->sessionCodesFor('second@example.com'));
 
-        $this->client->request('POST', '/pt_BR/api/token/refresh');
+        $this->client->request('POST', '/en/api/token/refresh');
         $this->assertResponseIsSuccessful();
         $this->assertSame('second@example.com', $this->jwtUsername((string) $this->responseData($this->client)['token']));
     }
@@ -144,7 +144,7 @@ final class SessionApiTest extends WebTestCase
         $loginCookie = $this->responseCookie();
         $this->assertNotNull($loginCookie);
 
-        $this->client->request('POST', '/pt_BR/api/token/refresh');
+        $this->client->request('POST', '/en/api/token/refresh');
 
         $this->assertResponseIsSuccessful();
         $data = $this->responseData($this->client);
@@ -171,10 +171,10 @@ final class SessionApiTest extends WebTestCase
         $loginCookie = $this->responseCookie();
         $this->assertNotNull($loginCookie);
 
-        $this->client->request('POST', '/pt_BR/api/token/refresh');
+        $this->client->request('POST', '/en/api/token/refresh');
         $firstTab = $this->responseCookie();
         $this->useRefreshCookie((string) $loginCookie->getValue());
-        $this->client->request('POST', '/pt_BR/api/token/refresh');
+        $this->client->request('POST', '/en/api/token/refresh');
 
         $this->assertResponseIsSuccessful();
         $this->assertNotNull($firstTab);
@@ -193,7 +193,7 @@ final class SessionApiTest extends WebTestCase
         $loginCookie = $this->responseCookie();
         $this->assertNotNull($loginCookie);
 
-        $this->client->request('POST', '/pt_BR/api/token/refresh');
+        $this->client->request('POST', '/en/api/token/refresh');
         $this->assertResponseIsSuccessful();
         $rotatedCookie = $this->responseCookie();
         $this->assertNotNull($rotatedCookie);
@@ -205,7 +205,7 @@ final class SessionApiTest extends WebTestCase
 
         foreach ([$loginCookie, $rotatedCookie] as $cookie) {
             $this->useRefreshCookie((string) $cookie->getValue());
-            $this->client->request('POST', '/pt_BR/api/token/refresh');
+            $this->client->request('POST', '/en/api/token/refresh');
             $this->assertResponseStatusCodeSame(Response::HTTP_UNAUTHORIZED);
         }
 
@@ -223,7 +223,7 @@ final class SessionApiTest extends WebTestCase
         $this->assertNotNull($cookie);
         $this->client->getCookieJar()->clear();
 
-        $this->postJson($this->client, '/pt_BR/api/token/refresh', ['refresh_token' => $cookie->getValue()]);
+        $this->postJson($this->client, '/en/api/token/refresh', ['refresh_token' => $cookie->getValue()]);
 
         $this->assertResponseStatusCodeSame(Response::HTTP_UNAUTHORIZED);
         $this->assertNull($this->responseCookie());
@@ -238,19 +238,19 @@ final class SessionApiTest extends WebTestCase
         $this->makeUser('ana@example.com');
         $this->login('ana@example.com');
         $atLogin = (string) $this->responseData($this->client)['token'];
-        $this->client->request('POST', '/pt_BR/api/token/refresh');
+        $this->client->request('POST', '/en/api/token/refresh');
         $renewed = (string) $this->responseData($this->client)['token'];
 
         foreach ([$atLogin, $renewed] as $token) {
-            $this->client->request('GET', '/pt_BR/api/me', server: ['HTTP_AUTHORIZATION' => "Bearer {$token}"]);
+            $this->client->request('GET', '/en/api/me', server: ['HTTP_AUTHORIZATION' => "Bearer {$token}"]);
             $this->assertResponseIsSuccessful();
         }
 
-        $this->client->request('POST', '/pt_BR/api/logout');
+        $this->client->request('POST', '/en/api/logout');
         $this->assertResponseIsSuccessful();
 
         foreach ([$atLogin, $renewed] as $token) {
-            $this->client->request('GET', '/pt_BR/api/me', server: ['HTTP_AUTHORIZATION' => "Bearer {$token}"]);
+            $this->client->request('GET', '/en/api/me', server: ['HTTP_AUTHORIZATION' => "Bearer {$token}"]);
             $this->assertResponseStatusCodeSame(Response::HTTP_UNAUTHORIZED);
         }
     }
@@ -269,14 +269,14 @@ final class SessionApiTest extends WebTestCase
 
     public function testRefreshOnlyAcceptsPost(): void
     {
-        $this->client->request('GET', '/pt_BR/api/token/refresh');
+        $this->client->request('GET', '/en/api/token/refresh');
 
         $this->assertResponseStatusCodeSame(Response::HTTP_METHOD_NOT_ALLOWED);
     }
 
     public function testRefreshWithoutTheCookieIsUnauthorized(): void
     {
-        $this->client->request('POST', '/pt_BR/api/token/refresh');
+        $this->client->request('POST', '/en/api/token/refresh');
 
         $this->assertResponseStatusCodeSame(Response::HTTP_UNAUTHORIZED);
     }
@@ -292,7 +292,7 @@ final class SessionApiTest extends WebTestCase
         $loginCookie = $this->responseCookie();
         $this->assertNotNull($loginCookie);
 
-        $this->client->request('POST', '/pt_BR/api/logout');
+        $this->client->request('POST', '/en/api/logout');
 
         $this->assertResponseIsSuccessful();
         $this->assertSame(
@@ -306,7 +306,7 @@ final class SessionApiTest extends WebTestCase
         $this->assertSame([], $this->sessionCodesFor('logout@example.com'));
 
         $this->useRefreshCookie($loginCookie->getValue());
-        $this->client->request('POST', '/pt_BR/api/token/refresh');
+        $this->client->request('POST', '/en/api/token/refresh');
         $this->assertResponseStatusCodeSame(Response::HTTP_UNAUTHORIZED);
     }
 
@@ -328,7 +328,7 @@ final class SessionApiTest extends WebTestCase
 
     public function testLogoutWithoutTheCookieIsABadRequest(): void
     {
-        $this->client->request('POST', '/pt_BR/api/logout');
+        $this->client->request('POST', '/en/api/logout');
 
         $this->assertResponseStatusCodeSame(Response::HTTP_BAD_REQUEST);
         $this->assertSame(['code' => 400, 'message' => 'No refresh_token found.'], $this->responseData($this->client));
@@ -336,7 +336,7 @@ final class SessionApiTest extends WebTestCase
 
     public function testLogoutOnlyAcceptsPost(): void
     {
-        $this->client->request('GET', '/pt_BR/api/logout');
+        $this->client->request('GET', '/en/api/logout');
 
         $this->assertResponseStatusCodeSame(Response::HTTP_METHOD_NOT_ALLOWED);
     }

@@ -30,7 +30,7 @@ final class OwnerJwtKeyPairApiTest extends WebTestCase
     use ApiAuthenticationTrait;
     use ApiRequestTrait;
 
-    private const string KEYS = '/pt_BR/api/owner/jwt-keys';
+    private const string KEYS = '/en/api/owner/jwt-keys';
 
     private const string PASSWORD = 'SecurePassword123!';
 

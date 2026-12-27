@@ -46,7 +46,7 @@ final class CurrentUserApiTest extends WebTestCase
         $user = $this->makeUser('me@example.com', ['ROLE_ADMIN']);
         $this->authenticateClient($this->client, $user);
 
-        $this->client->request('GET', '/pt_BR/api/me');
+        $this->client->request('GET', '/en/api/me');
 
         $this->assertResponseIsSuccessful();
         $body = $this->responseData($this->client);
@@ -87,7 +87,7 @@ final class CurrentUserApiTest extends WebTestCase
 
     public function testRequiresAJwt(): void
     {
-        $this->client->request('GET', '/pt_BR/api/me');
+        $this->client->request('GET', '/en/api/me');
 
         $this->assertResponseStatusCodeSame(Response::HTTP_UNAUTHORIZED);
     }

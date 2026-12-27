@@ -1,0 +1,47 @@
+{# NOTA (dez/2026): o corpo dos emails do StreamVibe, com as cores do front. Os
+   programas de email só entendem tabelas e estilo dentro de cada tag. Quem usa
+   define os blocos `title`, `text` e `note` e os valores `url`, `button` e
+   `expiry`. O texto puro, para quem não vê HTML, o Symfony tira daqui: por isso
+   o `raw` no endereço, que é montado pela API (com ele, o & não vira &amp;). #}
+{% set font = 'font-family: Segoe UI, Roboto, Helvetica, Arial, sans-serif' %}
+<!doctype html>
+<html lang="{{ app.locale|replace({'_': '-'}) }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark">
+    <title>{{ block('title') }}</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #0b090d;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#0b090d" style="background-color: #0b090d;">
+    <tr>
+        <td align="center" style="padding: 32px 16px;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#15121a" style="max-width: 560px; background-color: #15121a; border: 1px solid #3a2231; border-radius: 16px;">
+                <tr>
+                    <td style="padding: 32px 32px 0; {{ font }}; font-size: 20px; font-weight: 700; color: #f78fb3;">StreamVibe</td>
+                </tr>
+                <tr>
+                    <td style="padding: 24px 32px 0; {{ font }};">
+                        <h1 style="margin: 0 0 12px; font-size: 24px; line-height: 1.3; color: #f8f1f5;">{% block title %}{% endblock %}</h1>
+                        <p style="margin: 0; font-size: 16px; line-height: 1.6; color: #d9cfd6;">{% block text %}{% endblock %}</p>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="padding: 28px 32px;">
+                        <a href="{{ url|raw }}" style="display: inline-block; padding: 14px 28px; border-radius: 999px; background-color: #c2386a; {{ font }}; font-size: 16px; font-weight: 700; color: #ffffff; text-decoration: none;">{{ button }}</a>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="padding: 0 32px 32px; {{ font }}; font-size: 13px; line-height: 1.6; color: #a99ca6;">
+                        <p style="margin: 0 0 16px;">{{ 'This link expires in {time}.'|trans({'{time}': expiry}) }} {% block note %}{% endblock %}</p>
+                        <p style="margin: 0;">{{ 'If the button does not work, copy this address into the browser:'|trans }}<br>
+                            <a href="{{ url|raw }}" style="color: #f78fb3; word-break: break-all;">{{ url|raw }}</a>
+                        </p>
+                    </td>
+                </tr>
+            </table>
+        </td>
+    </tr>
+</table>
+</body>
+</html>

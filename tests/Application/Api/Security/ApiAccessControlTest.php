@@ -54,25 +54,25 @@ final class ApiAccessControlTest extends WebTestCase
         yield "movies (pt_BR)" => ["/pt_BR/api/movies/popular"];
         yield "movies (en)" => ["/en/api/movies/popular"];
         yield "movies (es)" => ["/es/api/movies/550"];
-        yield "search" => ["/pt_BR/api/movies/search/batman/1"];
-        yield "person" => ["/pt_BR/api/person/287/details"];
-        yield "image sizes" => ["/pt_BR/api/images/sizes"];
-        yield "image" => ["/pt_BR/api/image/w92/abc.jpg?format=url"];
-        yield "reset requests of a user" => ["/pt_BR/api/reset-password/requests/1"];
+        yield "search" => ["/en/api/movies/search/batman/1"];
+        yield "person" => ["/en/api/person/287/details"];
+        yield "image sizes" => ["/en/api/images/sizes"];
+        yield "image" => ["/en/api/image/w92/abc.jpg?format=url"];
+        yield "reset requests of a user" => ["/en/api/reset-password/requests/1"];
         // NOTA (nov/2026): a conta de quem está logado.
-        yield "current user" => ["/pt_BR/api/me"];
+        yield "current user" => ["/en/api/me"];
         // NOTA (nov/2026): administração de contas e log de auditoria.
-        yield "admin: accounts" => ["/pt_BR/api/admin/users"];
+        yield "admin: accounts" => ["/en/api/admin/users"];
         yield "admin: an account" => ["/en/api/admin/users/1"];
         yield "admin: audit log" => ["/es/api/admin/audit-log"];
         // NOTA (nov/2026): o painel do sistema (ROLE_DEV).
-        yield "system: server" => ["/pt_BR/api/system/server"];
+        yield "system: server" => ["/en/api/system/server"];
         yield "system: processes" => ["/en/api/system/processes"];
         yield "system: a log file" => ["/es/api/system/logs/prod.log"];
         // NOTA (dez/2026): as configurações do owner.
-        yield "owner: settings" => ["/pt_BR/api/owner/settings"];
-        yield "owner: JWT keys" => ["/pt_BR/api/owner/jwt-keys"];
-        yield "owner: vault keys" => ["/pt_BR/api/owner/vault-keys"];
+        yield "owner: settings" => ["/en/api/owner/settings"];
+        yield "owner: JWT keys" => ["/en/api/owner/jwt-keys"];
+        yield "owner: vault keys" => ["/en/api/owner/vault-keys"];
     }
 
     #[DataProvider("protectedRouteProvider")]
@@ -111,15 +111,15 @@ final class ApiAccessControlTest extends WebTestCase
      */
     public static function publicRouteProvider(): iterable
     {
-        yield "register" => ["POST", "/pt_BR/api/register", [], Response::HTTP_BAD_REQUEST];
-        yield "resend verification" => ["POST", "/pt_BR/api/resend-verification", [], Response::HTTP_BAD_REQUEST];
-        yield "verify email" => ["GET", "/pt_BR/api/verify/email", null, Response::HTTP_BAD_REQUEST];
-        yield "verification status" => ["GET", "/pt_BR/api/verify/email/status/999999", null, Response::HTTP_NOT_FOUND];
-        yield "validate link" => ["GET", "/pt_BR/api/verify/email/validate", null, Response::HTTP_BAD_REQUEST];
-        yield "reset password" => ["POST", "/pt_BR/api/reset-password", [], Response::HTTP_BAD_REQUEST];
-        yield "reset status" => ["GET", "/pt_BR/api/reset-password/status/" . str_repeat("a", 40), null, Response::HTTP_BAD_REQUEST];
-        yield "reset cancel" => ["POST", "/pt_BR/api/reset-password/cancel", [], Response::HTTP_BAD_REQUEST];
-        yield "reset confirm" => ["POST", "/pt_BR/api/reset-password/confirm", [], Response::HTTP_BAD_REQUEST];
+        yield "register" => ["POST", "/en/api/register", [], Response::HTTP_BAD_REQUEST];
+        yield "resend verification" => ["POST", "/en/api/resend-verification", [], Response::HTTP_BAD_REQUEST];
+        yield "verify email" => ["GET", "/en/api/verify/email", null, Response::HTTP_BAD_REQUEST];
+        yield "verification status" => ["GET", "/en/api/verify/email/status/999999", null, Response::HTTP_NOT_FOUND];
+        yield "validate link" => ["GET", "/en/api/verify/email/validate", null, Response::HTTP_BAD_REQUEST];
+        yield "reset password" => ["POST", "/en/api/reset-password", [], Response::HTTP_BAD_REQUEST];
+        yield "reset status" => ["GET", "/en/api/reset-password/status/" . str_repeat("a", 40), null, Response::HTTP_BAD_REQUEST];
+        yield "reset cancel" => ["POST", "/en/api/reset-password/cancel", [], Response::HTTP_BAD_REQUEST];
+        yield "reset confirm" => ["POST", "/en/api/reset-password/confirm", [], Response::HTTP_BAD_REQUEST];
     }
 
     /**
@@ -144,10 +144,10 @@ final class ApiAccessControlTest extends WebTestCase
      */
     public function testTheFrontSettingsArePublic(): void
     {
-        $this->client->request("GET", "/pt_BR/api/settings/front");
+        $this->client->request("GET", "/en/api/settings/front");
         $this->assertResponseIsSuccessful();
 
-        $this->client->request("POST", "/pt_BR/api/owner/settings/LOG_LEVEL");
+        $this->client->request("POST", "/en/api/owner/settings/LOG_LEVEL");
         $this->assertResponseStatusCodeSame(Response::HTTP_UNAUTHORIZED);
 
         $this->client->request("DELETE", "/en/api/owner/settings/LOG_LEVEL");
@@ -156,7 +156,7 @@ final class ApiAccessControlTest extends WebTestCase
 
     public function testDocsArePublic(): void
     {
-        $this->client->request("GET", "/pt_BR/api/docs.jsonopenapi");
+        $this->client->request("GET", "/en/api/docs.jsonopenapi");
 
         $this->assertResponseIsSuccessful();
     }

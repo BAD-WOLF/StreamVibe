@@ -81,7 +81,7 @@ use App\Infrastructure\Http\Controller\Setting\Update\UpdateSettingController;
                             description: 'Unprocessable Entity — the setting is read-only (changed only on the server)',
                             content: new ErrorResponseSchema(
                                 type: 'business_logic_error',
-                                message: 'Invalid operation: change APP_SECRET (This setting can only be changed on the server)',
+                                message: 'Invalid operation: APP_SECRET (This setting can only be changed on the server)',
                             ),
                         ),
                     ],

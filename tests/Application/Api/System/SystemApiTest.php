@@ -72,12 +72,12 @@ final class SystemApiTest extends WebTestCase
      */
     public static function routeProvider(): iterable
     {
-        yield 'server' => ['/pt_BR/api/system/server'];
+        yield 'server' => ['/en/api/system/server'];
         yield 'runtime' => ['/en/api/system/runtime'];
         yield 'dependencies' => ['/es/api/system/dependencies'];
-        yield 'processes' => ['/pt_BR/api/system/processes'];
-        yield 'log files' => ['/pt_BR/api/system/logs'];
-        yield 'a log file' => ['/pt_BR/api/system/logs/' . self::FIXTURE];
+        yield 'processes' => ['/en/api/system/processes'];
+        yield 'log files' => ['/en/api/system/logs'];
+        yield 'a log file' => ['/en/api/system/logs/' . self::FIXTURE];
     }
 
     #[DataProvider('routeProvider')]
@@ -100,14 +100,14 @@ final class SystemApiTest extends WebTestCase
         foreach ([Role::Admin, Role::Owner] as $role) {
             $this->authenticateClient($this->client, $this->makeUser(strtolower($role->name) . '@example.com', $role));
 
-            $this->client->request('GET', '/pt_BR/api/system/server');
+            $this->client->request('GET', '/en/api/system/server');
             $this->assertResponseIsSuccessful();
         }
     }
 
     public function testTheServer(): void
     {
-        $data = $this->getAsDev('/pt_BR/api/system/server');
+        $data = $this->getAsDev('/en/api/system/server');
 
         $this->assertSame(['host', 'container', 'disks', 'network'], array_keys($data));
         $this->assertSame(
@@ -174,7 +174,7 @@ final class SystemApiTest extends WebTestCase
      */
     public function testTheProcesses(): void
     {
-        $data = $this->getAsDev('/pt_BR/api/system/processes');
+        $data = $this->getAsDev('/en/api/system/processes');
 
         $this->assertSame(['whole_machine', 'memory_total_bytes', 'cpu_total_seconds', 'processes'], array_keys($data));
         $this->assertIsBool($data['whole_machine']);
@@ -192,7 +192,7 @@ final class SystemApiTest extends WebTestCase
 
     public function testTheLogFiles(): void
     {
-        $data = $this->getAsDev('/pt_BR/api/system/logs');
+        $data = $this->getAsDev('/en/api/system/logs');
 
         $this->assertSame($this->logsDir, $data['directory']);
         $files = array_column($data['files'], null, 'name');
@@ -202,7 +202,7 @@ final class SystemApiTest extends WebTestCase
 
     public function testReadingALogFile(): void
     {
-        $data = $this->getAsDev('/pt_BR/api/system/logs/' . self::FIXTURE);
+        $data = $this->getAsDev('/en/api/system/logs/' . self::FIXTURE);
 
         $this->assertSame(self::FIXTURE, $data['file']['name']);
         $this->assertSame([5, true], [$data['scanned_lines'], $data['complete']]);
@@ -217,7 +217,7 @@ final class SystemApiTest extends WebTestCase
 
     public function testTheFiltersOfALogFile(): void
     {
-        $uri = '/pt_BR/api/system/logs/' . self::FIXTURE;
+        $uri = '/en/api/system/logs/' . self::FIXTURE;
 
         $levels = $this->getAsDev("{$uri}?level=error");
         $this->assertSame(['critical', 'error'], array_column($levels['entries'], 'level'));
@@ -237,21 +237,21 @@ final class SystemApiTest extends WebTestCase
     {
         $this->authenticateClient($this->client, $this->makeUser('dev@example.com', Role::Dev));
 
-        $this->client->request('GET', '/pt_BR/api/system/logs/.env');
+        $this->client->request('GET', '/en/api/system/logs/.env');
         $error = $this->assertApiError($this->client, Response::HTTP_BAD_REQUEST, 'user_validation_error');
         $this->assertSame(['File: File must be the name of a log file'], $error['errors']);
 
-        $this->client->request('GET', '/pt_BR/api/system/logs/' . self::FIXTURE . '?limit=1001');
+        $this->client->request('GET', '/en/api/system/logs/' . self::FIXTURE . '?limit=1001');
         $error = $this->assertApiError($this->client, Response::HTTP_BAD_REQUEST, 'user_validation_error');
         $this->assertSame(['Limit: Limit must be between 1 and 1000'], $error['errors']);
 
-        $this->client->request('GET', '/pt_BR/api/system/logs/' . self::FIXTURE . '?level=warn');
+        $this->client->request('GET', '/en/api/system/logs/' . self::FIXTURE . '?level=warn');
         $this->assertApiError($this->client, Response::HTTP_BAD_REQUEST, 'user_validation_error');
 
-        $this->client->request('GET', '/pt_BR/api/system/logs/' . self::FIXTURE . '?limit=many');
+        $this->client->request('GET', '/en/api/system/logs/' . self::FIXTURE . '?limit=many');
         $this->assertResponseStatusCodeSame(Response::HTTP_BAD_REQUEST);
 
-        $this->client->request('GET', '/pt_BR/api/system/logs/old.log');
+        $this->client->request('GET', '/en/api/system/logs/old.log');
         $error = $this->assertApiError($this->client, Response::HTTP_NOT_FOUND, 'business_logic_error');
         $this->assertSame('Log file with identifier "old.log" not found', $error['message']);
     }
@@ -263,14 +263,14 @@ final class SystemApiTest extends WebTestCase
     public function testTheApplicationLogIsInThePanel(): void
     {
         $this->authenticateClient($this->client, $this->makeUser('dev@example.com', Role::Dev));
-        $this->client->request('GET', '/pt_BR/api/system/logs/.env');
+        $this->client->request('GET', '/en/api/system/logs/.env');
         $this->assertResponseStatusCodeSame(Response::HTTP_BAD_REQUEST);
 
-        $this->client->request('GET', '/pt_BR/api/system/logs');
+        $this->client->request('GET', '/en/api/system/logs');
         $this->assertResponseIsSuccessful();
         $this->assertContains('test.log', array_column($this->responseData($this->client)['data']['files'], 'name'));
 
-        $this->client->request('GET', '/pt_BR/api/system/logs/test.log?level=warning&search=system_log_file_request');
+        $this->client->request('GET', '/en/api/system/logs/test.log?level=warning&search=system_log_file_request');
         $this->assertResponseIsSuccessful();
         $entries = $this->responseData($this->client)['data']['entries'];
         $this->assertNotEmpty($entries);

@@ -1,13 +1,11 @@
 {# NOTA (nov/2026): o link leva à página do front que confirma o email
    (EmailVerifier::frontendLink()), e não mais à API. #}
-<h1>Hi! Please confirm your email!</h1>
+{% extends 'email/layout.html.twig' %}
 
-<p>
-    Please confirm your email address by clicking the following link: <br><br>
-    <a href="{{ confirmationUrl|raw }}">Confirm my Email</a>.
-    This link will expire in {{ expiresAtMessageKey|trans(expiresAtMessageData, 'VerifyEmailBundle') }}.
-</p>
+{% set url = confirmationUrl %}
+{% set button = 'Confirm my email'|trans %}
+{% set expiry = expiresAtMessageKey|trans(expiresAtMessageData, 'VerifyEmailBundle') %}
 
-<p>
-    Cheers!
-</p>
+{% block title %}{{ 'Confirm your email'|trans }}{% endblock %}
+{% block text %}{{ 'Your StreamVibe account is almost ready: confirm this email address to start using it.'|trans }}{% endblock %}
+{% block note %}{{ 'If you did not create this account, ignore this email.'|trans }}{% endblock %}

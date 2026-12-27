@@ -40,7 +40,7 @@ final class RegistrationApiTest extends WebTestCase
     use DatabaseTestTrait;
     use ApiRequestTrait;
 
-    private const string ENDPOINT = "/pt_BR/api/register";
+    private const string ENDPOINT = "/en/api/register";
 
     private UserRepository $userRepository;
     private KernelBrowser $client;
@@ -228,7 +228,7 @@ final class RegistrationApiTest extends WebTestCase
         ]);
 
         $error = $this->assertApiError($this->client, Response::HTTP_BAD_REQUEST, "user_validation_error");
-        $this->assertSame(["Agree_terms: You must agree to the terms and conditions"], $error["errors"]);
+        $this->assertSame(["Terms of use: You must agree to the terms and conditions"], $error["errors"]);
         $this->assertEntityCount(User::class, 0);
     }
 

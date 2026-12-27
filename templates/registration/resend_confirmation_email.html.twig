@@ -1,13 +1,4 @@
-{# NOTA (nov/2026): o link leva à página do front que confirma o email
-   (EmailVerifier::frontendLink()), e não mais à API. #}
-<h1>Hi! Please confirm your email!</h1>
+{# O mesmo email da confirmação, pedido de novo. #}
+{% extends 'registration/confirmation_email.html.twig' %}
 
-<p>
-    Please confirm your email address by clicking the following link: <br><br>
-    <a href="{{ confirmationUrl|raw }}">Confirm my Email</a>.
-    This link will expire AGAIN in {{ expiresAtMessageKey|trans(expiresAtMessageData, 'VerifyEmailBundle') }}.
-</p>
-
-<p>
-    Cheers!
-</p>
+{% block text %}{{ 'Here is the new link you asked for to confirm this email address.'|trans }}{% endblock %}

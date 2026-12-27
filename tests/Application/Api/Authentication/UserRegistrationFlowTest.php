@@ -41,7 +41,7 @@ use Symfony\Component\HttpFoundation\Response;
  * NOTA 6 (out/2026): a rota de verificação saiu do #[Route] fixo
  * "/api/verify/email" (fora do prefixo de locale) e virou a operação do
  * API Platform /{_locale}/api/verify/email (VerifyEmailEntryPoint). O
- * link do email usa o locale da requisição de cadastro — aqui, pt_BR —,
+ * link do email usa o locale da requisição de cadastro — aqui, en —,
  * e o regex de extração confere isso.
  *
  * NOTA 7: $client->request() reinicializa o kernel por padrão, criando um
@@ -91,7 +91,7 @@ final class UserRegistrationFlowTest extends WebTestCase
 
         $client->request(
             "POST",
-            "/pt_BR/api/register",
+            "/en/api/register",
             [],
             [],
             ["CONTENT_TYPE" => "application/json"],
@@ -126,7 +126,7 @@ final class UserRegistrationFlowTest extends WebTestCase
         $this->assertEmailAddressContains($confirmationEmail, "to", $userEmail);
         $this->assertEmailTextBodyContains(
             $confirmationEmail,
-            "This link will expire in",
+            "This link expires in",
         );
 
         $verificationUrl = $this->extractVerificationUrlFromEmail(
@@ -173,7 +173,7 @@ final class UserRegistrationFlowTest extends WebTestCase
 
         $client->request(
             "POST",
-            "/pt_BR/api/register",
+            "/en/api/register",
             [],
             [],
             ["CONTENT_TYPE" => "application/json"],
@@ -231,7 +231,7 @@ final class UserRegistrationFlowTest extends WebTestCase
             $client = $this->client;
             $client->request(
                 "POST",
-                "/pt_BR/api/register",
+                "/en/api/register",
                 [],
                 [],
                 ["CONTENT_TYPE" => "application/json"],
@@ -257,7 +257,7 @@ final class UserRegistrationFlowTest extends WebTestCase
 
         $client->request(
             "POST",
-            "/pt_BR/api/register",
+            "/en/api/register",
             [],
             [],
             ["CONTENT_TYPE" => "application/json"],
@@ -294,7 +294,7 @@ final class UserRegistrationFlowTest extends WebTestCase
         // Primeira tentativa: cria o usuário
         $client->request(
             "POST",
-            "/pt_BR/api/register",
+            "/en/api/register",
             [],
             [],
             ["CONTENT_TYPE" => "application/json"],
@@ -309,7 +309,7 @@ final class UserRegistrationFlowTest extends WebTestCase
         $client = $this->client;
         $client->request(
             "POST",
-            "/pt_BR/api/register",
+            "/en/api/register",
             [],
             [],
             ["CONTENT_TYPE" => "application/json"],
@@ -333,7 +333,7 @@ final class UserRegistrationFlowTest extends WebTestCase
 
         $client->request(
             "POST",
-            "/pt_BR/api/register",
+            "/en/api/register",
             [],
             [],
             ["CONTENT_TYPE" => "application/json"],
@@ -353,13 +353,13 @@ final class UserRegistrationFlowTest extends WebTestCase
         );
         $this->assertEmailAddressContains($email, "to", $userEmail);
         $this->assertEmailSubjectContains($email, "confirm your email");
-        $this->assertEmailHtmlBodyContains($email, "Confirm my Email");
-        $this->assertEmailTextBodyContains($email, "This link will expire in");
+        $this->assertEmailHtmlBodyContains($email, "Confirm my email");
+        $this->assertEmailTextBodyContains($email, "This link expires in");
 
         $htmlBody = $email->getHtmlBody();
         $this->assertIsString($htmlBody);
         // NOTA (nov/2026): o link leva à página do front (EmailVerifier).
-        $this->assertStringContainsString("/pt_BR/auth/verify-email?", $htmlBody);
+        $this->assertStringContainsString("/en/auth/verify-email?", $htmlBody);
     }
 
     /**
@@ -382,7 +382,7 @@ final class UserRegistrationFlowTest extends WebTestCase
         foreach ($clients as $client) {
             $client->request(
                 "POST",
-                "/pt_BR/api/register",
+                "/en/api/register",
                 [],
                 [],
                 ["CONTENT_TYPE" => "application/json"],
@@ -410,25 +410,25 @@ final class UserRegistrationFlowTest extends WebTestCase
      * Extract verification URL from email content
      *
      * NOTA (nov/2026): o email leva à página do front
-     * ({FRONTEND_UI_DOMAIN}/pt_BR/auth/verify-email?...), que chama a API
+     * ({FRONTEND_UI_DOMAIN}/en/auth/verify-email?...), que chama a API
      * com os mesmos parâmetros. Aqui o teste faz o papel da página: devolve
-     * a URL da API (/pt_BR/api/verify/email) com a query do link.
+     * a URL da API (/en/api/verify/email) com a query do link.
      */
     private function extractVerificationUrlFromEmail($email): string
     {
         $messageBody = $email->getHtmlBody();
         $this->assertIsString($messageBody);
 
-        // Ver NOTA 6: o locale do cadastro (pt_BR).
+        // Ver NOTA 6: o locale do cadastro (en).
         preg_match(
-            '#https?://[^"]+/pt_BR/auth/verify-email\?[^"]+#',
+            '#https?://[^"]+/en/auth/verify-email\?[^"]+#',
             $messageBody,
             $matches,
         );
         $this->assertNotEmpty($matches, "Verification URL not found in email");
 
         $query = (string) parse_url($matches[0], PHP_URL_QUERY);
-        $verificationUrl = "/pt_BR/api/verify/email?" . $query;
+        $verificationUrl = "/en/api/verify/email?" . $query;
 
         parse_str($query, $params);
 
