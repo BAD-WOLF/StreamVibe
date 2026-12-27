@@ -51,8 +51,8 @@ use App\Infrastructure\Http\Controller\System\Processes\ListProcessesController;
                             ),
                         ),
                     ],
-                    summary: 'List the processes of the container',
-                    description: 'The processes the API sees (in Docker, those of its container), by PID: state, user, resident memory, CPU time, threads, start time and command line (secrets replaced by "***"). ROLE_DEV.',
+                    summary: 'List the processes',
+                    description: 'The processes the API sees, by PID: state, user, resident memory, CPU time, threads, start time, command line (secrets replaced by "***") and whether they belong to the container of the API. In Docker a container only sees its own processes; with pid: "host" (development) whole_machine is true and all the processes of the machine come. memory_total_bytes and cpu_total_seconds are those of the machine: the CPU usage of a process is how much its cpu_seconds grew between two readings, divided by how much cpu_total_seconds grew. ROLE_DEV.',
                     parameters: [
                         new Parameter(
                             name: '_locale',

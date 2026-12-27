@@ -8,24 +8,29 @@ use DateTimeImmutable;
 use Symfony\Component\Serializer\Attribute\SerializedName;
 
 /**
- * Um processo do contêiner (`data.processes` de GET /system/processes):
+ * Um processo (`data.processes` de GET /system/processes):
  *
  *     {"pid": 1, "parent_pid": 0, "name": "php-fpm",
  *      "command": "php-fpm: master process (/usr/local/etc/php-fpm.conf)",
  *      "state": "sleeping", "user": "root", "memory_bytes": 31457280,
- *      "cpu_seconds": 12.5, "threads": 1, "started_at": "2026-11-08T12:00:00+00:00"}
+ *      "cpu_seconds": 12.5, "threads": 1, "started_at": "2026-11-08T12:00:00+00:00",
+ *      "api_container": true}
  *
  * - command: a linha de comando, com os segredos trocados por "***"; um
  *   processo sem linha de comando (zumbi) traz o nome entre colchetes;
  * - state: running, sleeping, waiting (esperando o disco), stopped, zombie,
  *   idle, dead ou unknown;
- * - user: o nome do usuário (/etc/passwd) ou, sem ele, o uid;
+ * - user: o nome do usuário (/etc/passwd) ou, sem ele, o uid. Os nomes são os
+ *   do contêiner da API: num processo de fora dele, só o root tem nome;
  * - memory_bytes: a memória residente (RSS);
  * - cpu_seconds: o tempo de CPU desde que o processo começou (usuário +
  *   sistema); dividido pelo tempo de vida, dá o uso médio;
- * - started_at: null quando não dá para calcular.
+ * - started_at: null quando não dá para calcular;
+ * - api_container: é do contêiner da API (o mesmo cgroup dela).
  *
  * NOTA (nov/2026): criado com o painel do sistema (ROLE_DEV).
+ *
+ * NOTA (dez/2026): api_container, com os processos da máquina inteira.
  */
 final class ProcessInfo {
     /**
@@ -39,6 +44,7 @@ final class ProcessInfo {
      * @param float                   $cpuSeconds
      * @param int                     $threads
      * @param \DateTimeImmutable|null $startedAt
+     * @param bool                    $apiContainer
      */
     public function __construct(
         public private(set) int $pid {
@@ -95,6 +101,12 @@ final class ProcessInfo {
              * @return \DateTimeImmutable|null
              */ get => $this->startedAt;
         },
+        #[SerializedName('api_container')]
+        public private(set) bool $apiContainer {
+            /**
+             * @return bool
+             */ get => $this->apiContainer;
+        },
     ) {
     }
 
@@ -118,6 +130,7 @@ final class ProcessInfo {
             cpuSeconds: $this->cpuSeconds,
             threads: $this->threads,
             startedAt: $this->startedAt,
+            apiContainer: $this->apiContainer,
         );
     }
 }

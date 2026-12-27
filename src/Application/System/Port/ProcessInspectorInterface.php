@@ -6,7 +6,7 @@ namespace App\Application\System\Port;
 
 /**
  * Porta para os processos que a aplicação enxerga — no Docker, os do
- * contêiner. A implementação (Infrastructure\System\ProcProcessInspector)
+ * contêiner ou, com `pid: "host"`, os da máquina. A implementação (Infrastructure\System\ProcProcessInspector)
  * lê o /proc/<pid> de cada um; o ambiente dos processos
  * (/proc/<pid>/environ, onde ficam os segredos) nunca é lido.
  *
@@ -20,4 +20,12 @@ interface ProcessInspectorInterface {
      * @return list<\App\Application\System\DTO\Processes\Response\Model\ProcessInfo>
      */
     public function processes(): array;
+
+    /**
+     * A aplicação enxerga os processos da máquina, e não só os do contêiner
+     * dela?
+     *
+     * @return bool
+     */
+    public function seesTheWholeMachine(): bool;
 }

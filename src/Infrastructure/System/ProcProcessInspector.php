@@ -19,6 +19,7 @@ use DateTimeImmutable;
  *   residente (VmRSS);
  * - /proc/<pid>/cmdline: a linha de comando (os argumentos vêm separados
  *   por \0).
+ * - /proc/<pid>/cgroup: igual ao da API, o processo é do contêiner dela.
  * O /proc/<pid>/environ — as variáveis de ambiente, onde ficam os
  * segredos — nunca é lido.
  *
@@ -72,10 +73,11 @@ final readonly class ProcProcessInspector implements ProcessInspectorInterface {
 
         $bootTime = $this->bootTime();
         $users = $this->users();
+        $ownCgroup = $this->cgroup('self');
         $processes = [];
 
         foreach (array_slice($pids, 0, self::MAX_PROCESSES) as $pid) {
-            $process = $this->process($pid, $bootTime, $users);
+            $process = $this->process($pid, $bootTime, $users, $ownCgroup);
 
             if ($process !== null) {
                 $processes[] = $process;
@@ -86,13 +88,26 @@ final readonly class ProcProcessInspector implements ProcessInspectorInterface {
     }
 
     /**
+     * {@inheritDoc}
+     *
+     * No contêiner, o PID 1 é um processo dele, no mesmo cgroup da API. Se o
+     * PID 1 está em outro, ele é o da máquina.
+     */
+    public function seesTheWholeMachine(): bool {
+        $first = $this->cgroup('1');
+
+        return $first !== null && $first !== $this->cgroup('self');
+    }
+
+    /**
      * @param int                $pid
-     * @param int|null           $bootTime quando a máquina ligou (Unix time)
-     * @param array<int, string> $users    uid => nome
+     * @param int|null           $bootTime  quando a máquina ligou (Unix time)
+     * @param array<int, string> $users     uid => nome
+     * @param string|null        $ownCgroup o cgroup da API
      *
      * @return \App\Application\System\DTO\Processes\Response\Model\ProcessInfo|null
      */
-    private function process(int $pid, ?int $bootTime, array $users): ?ProcessInfo {
+    private function process(int $pid, ?int $bootTime, array $users, ?string $ownCgroup): ?ProcessInfo {
         $stat = $this->read("{$this->procRoot}/{$pid}/stat");
         // o nome fica entre parênteses e pode ter espaços e parênteses: vale o último ")"
         $open = $stat === null ? false : strpos($stat, '(');
@@ -116,6 +131,8 @@ final readonly class ProcProcessInspector implements ProcessInspectorInterface {
         $uid = isset($status['Uid']) && preg_match('/^\d+/', $status['Uid'], $match) === 1 ? (int) $match[0] : null;
         $command = trim(str_replace("\0", ' ', $this->read("{$this->procRoot}/{$pid}/cmdline") ?? ''));
         $startTicks = (int) $fields[19];
+        // sem cgroup para ler, a API não está num contêiner: os processos são todos da mesma máquina
+        $apiContainer = $ownCgroup === null || $this->cgroup((string) $pid) === $ownCgroup;
 
         return new ProcessInfo(
             pid: $pid,
@@ -123,11 +140,12 @@ final readonly class ProcProcessInspector implements ProcessInspectorInterface {
             name: $name,
             command: $command === '' ? "[{$name}]" : mb_scrub($command, 'UTF-8'),
             state: self::STATES[$fields[0]] ?? 'unknown',
-            user: $uid === null ? '?' : ($users[$uid] ?? (string) $uid),
+            user: $uid === null ? '?' : (($apiContainer || $uid === 0 ? $users[$uid] ?? null : null) ?? (string) $uid),
             memoryBytes: isset($status['VmRSS']) ? (int) $status['VmRSS'] * 1024 : 0,
             cpuSeconds: round(((int) $fields[11] + (int) $fields[12]) / self::TICKS_PER_SECOND, 2),
             threads: (int) $fields[17],
             startedAt: $bootTime === null ? null : new DateTimeImmutable('@' . ($bootTime + intdiv($startTicks, self::TICKS_PER_SECOND))),
+            apiContainer: $apiContainer,
         );
     }
 
@@ -151,6 +169,17 @@ final readonly class ProcProcessInspector implements ProcessInspectorInterface {
         }
 
         return $fields;
+    }
+
+    /**
+     * @param string $process um PID ou "self"
+     *
+     * @return string|null
+     */
+    private function cgroup(string $process): ?string {
+        $cgroup = trim($this->read("{$this->procRoot}/{$process}/cgroup") ?? '');
+
+        return $cgroup === '' ? null : $cgroup;
     }
 
     /**
