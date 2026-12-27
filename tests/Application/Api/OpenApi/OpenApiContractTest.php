@@ -7,6 +7,7 @@ namespace App\Tests\Application\Api\OpenApi;
 use App\Domain\Authentication\Entity\RefreshToken;
 use App\Domain\User\Entity\User;
 use App\Domain\User\ValueObject\Role;
+use App\Infrastructure\ApiPlatform\Authentication\EmailVerification\Verify\VerifyEmailEntryPoint;
 use App\Infrastructure\Persistence\Repository\UserRepository;
 use App\Tests\Helper\ApiAuthenticationTrait;
 use App\Tests\Helper\ApiRequestTrait;
@@ -15,6 +16,7 @@ use App\Tests\Helper\UserTestBuilder;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use SymfonyCasts\Bundle\ResetPassword\ResetPasswordHelperInterface;
+use SymfonyCasts\Bundle\VerifyEmail\VerifyEmailHelperInterface;
 
 /**
  * O Swagger documenta o JSON que a API devolve de verdade.
@@ -76,7 +78,7 @@ final class OpenApiContractTest extends WebTestCase
             "agreeTerms" => true,
         ]);
 
-        $this->assertResponseMatchesDocumentation("post", "/{_locale}/api/register", 201);
+        $this->assertResponseMatchesDocumentation("post", "/{_locale}/api/register", 202);
     }
 
     public function testResendVerificationMatchesItsDocumentation(): void
@@ -87,16 +89,28 @@ final class OpenApiContractTest extends WebTestCase
 
         $this->postJson($this->client, "/en/api/resend-verification", ["email" => "contract-resend@example.com"]);
 
-        $this->assertResponseMatchesDocumentation("post", "/{_locale}/api/resend-verification", 200);
+        $this->assertResponseMatchesDocumentation("post", "/{_locale}/api/resend-verification", 202);
     }
 
-    public function testVerificationStatusMatchesItsDocumentation(): void
+    /**
+     * NOTA (dez/2026): no lugar do status público, que saiu.
+     */
+    public function testVerifyEmailMatchesItsDocumentation(): void
     {
-        $user = $this->makeUser("contract-status@example.com", verified: false);
+        $user = $this->makeUser("contract-verify@example.com", verified: true);
+        $link = static::getContainer()->get(VerifyEmailHelperInterface::class)->generateSignature(
+            VerifyEmailEntryPoint::ROUTE_NAME,
+            (string) $user->getId(),
+            (string) $user->getEmail(),
+            ["id" => $user->getId(), "_locale" => "en"],
+        )->getSignedUrl();
 
-        $this->client->request("GET", "/en/api/verify/email/status/" . $user->getId());
+        $this->assertDocumentedBody("post", "/{_locale}/api/verify/email", ["password"]);
+        $this->postJson($this->client, $link, ["password" => "SecurePassword123!"]);
+        $this->assertResponseMatchesDocumentation("post", "/{_locale}/api/verify/email", 200);
 
-        $this->assertResponseMatchesDocumentation("get", "/{_locale}/api/verify/email/status/{userId}", 200);
+        $this->client->request("GET", str_replace("/verify/email?", "/verify/email/validate?", $link));
+        $this->assertResponseMatchesDocumentation("get", "/{_locale}/api/verify/email/validate", 200);
     }
 
     public function testPasswordResetFlowMatchesItsDocumentation(): void
@@ -105,7 +119,7 @@ final class OpenApiContractTest extends WebTestCase
 
         $this->assertDocumentedBody("post", "/{_locale}/api/reset-password", ["email"]);
         $this->postJson($this->client, "/en/api/reset-password", ["email" => "contract-reset@example.com"]);
-        $this->assertResponseMatchesDocumentation("post", "/{_locale}/api/reset-password", 200);
+        $this->assertResponseMatchesDocumentation("post", "/{_locale}/api/reset-password", 202);
 
         $statusToken = $this->resetTokenFor("contract-status-token@example.com");
         $this->client->request("GET", "/en/api/reset-password/status/" . $statusToken);

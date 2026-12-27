@@ -13,30 +13,38 @@ use App\Tests\Helper\UserTestBuilder;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\Response;
-use SymfonyCasts\Bundle\VerifyEmail\VerifyEmailHelperInterface;
+use Symfony\Component\HttpFoundation\UriSigner;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+use SymfonyCasts\Bundle\VerifyEmail\Generator\VerifyEmailTokenGenerator;
+use SymfonyCasts\Bundle\VerifyEmail\Util\VerifyEmailQueryUtility;
+use SymfonyCasts\Bundle\VerifyEmail\VerifyEmailHelper;
 
 /**
- * API tests for the email verification endpoints (all public):
+ * API tests for the email verification endpoints (public):
  *
- * - GET /{locale}/api/verify/email?expires=&id=&signature=&token=
- * - GET /{locale}/api/verify/email/status/{userId}
+ * - POST /{locale}/api/verify/email?expires=&id=&signature=&token= {password}
  * - GET /{locale}/api/verify/email/validate?expires=&id=&signature=&token=
  *
- * O link é gerado com o mesmo VerifyEmailHelper que o EmailVerifier usa,
- * passando o _locale (fora de uma requisição o router não tem um locale
+ * O link é gerado com o VerifyEmailHelper, como no EmailVerifier (aqui dá
+ * para escolher a validade), passando o _locale (fora de uma requisição o router não tem um locale
  * no contexto).
  *
  * NOTA (out/2026): até aqui só o UserRegistrationFlowTest abria o link (o
  * caminho feliz). Nenhum teste cobria link adulterado, usuário
  * inexistente — que respondia 500, porque o catch (Exception) do
- * EmailVerificationController capturava o próprio UserNotFoundException —,
- * a consulta de status (que devolvia o email do usuário) nem a
- * conferência do link (que respondia sempre valid=false).
+ * EmailVerificationController capturava o próprio UserNotFoundException —
+ * nem a conferência do link (que respondia sempre valid=false).
+ *
+ * NOTA (dez/2026): confirmar pede a senha do cadastro, e sem um link
+ * autêntico a resposta é a mesma exista a conta ou não. A consulta pública
+ * de status saiu.
  */
 final class EmailVerificationApiTest extends WebTestCase
 {
     use DatabaseTestTrait;
     use ApiRequestTrait;
+
+    private const string PASSWORD = "SecurePassword123!";
 
     private UserRepository $userRepository;
     private KernelBrowser $client;
@@ -59,46 +67,74 @@ final class EmailVerificationApiTest extends WebTestCase
     }
 
     // ------------------------------------------------------------------
-    // GET /verify/email
+    // POST /verify/email
     // ------------------------------------------------------------------
 
-    public function testValidLinkVerifiesTheEmail(): void
+    public function testTheLinkAndThePasswordVerifyTheEmail(): void
     {
         $user = $this->makeUser("verify-me@example.com", verified: false);
 
-        $this->client->request("GET", $this->signedLink($user));
+        $this->postJson($this->client, $this->signedLink($user), ["password" => self::PASSWORD]);
 
         $this->assertResponseIsSuccessful();
         $data = $this->responseData($this->client);
-        $this->assertTrue($data["success"]);
-        $this->assertSame(
-            ["user_id" => $user->getId(), "already_verified" => false, "verified" => true],
-            $data["data"],
-        );
+        $this->assertSame(["already_verified" => false], $data["data"]);
         $this->assertSame("Email verified successfully", $data["message"]);
         $this->assertTrue($this->reloadUser("verify-me@example.com")->isVerified());
     }
 
-    public function testOpeningTheLinkAgainIsNotAnError(): void
+    /**
+     * Alguém cadastrou o email de outra pessoa: ela recebe o link, mas não
+     * sabe a senha, e a conta não passa a valer com um clique.
+     */
+    public function testTheLinkAloneIsNotEnough(): void
     {
-        $user = $this->makeUser("already@example.com", verified: true);
+        $user = $this->makeUser("victim@example.com", verified: false);
+
+        $this->postJson($this->client, $this->signedLink($user), ["password" => "NotTheOneOfTheSignUp1!"]);
+
+        $error = $this->assertApiError($this->client, Response::HTTP_BAD_REQUEST, "user_validation_error");
+        $this->assertSame(["Password: This is not the password of your account"], $error["errors"]);
+        $this->assertFalse($this->reloadUser("victim@example.com")->isVerified());
+
+        $this->postJson($this->client, $this->signedLink($user), []);
+
+        $error = $this->assertApiError($this->client, Response::HTTP_BAD_REQUEST, "user_validation_error");
+        $this->assertSame(["Password: Password cannot be blank"], $error["errors"]);
+        $this->assertFalse($this->reloadUser("victim@example.com")->isVerified());
+    }
+
+    public function testOpeningTheLinkDoesNotVerify(): void
+    {
+        $user = $this->makeUser("scanner@example.com", verified: false);
 
         $this->client->request("GET", $this->signedLink($user));
 
-        $this->assertResponseIsSuccessful();
-        $data = $this->responseData($this->client);
-        $this->assertTrue($data["data"]["already_verified"]);
-        $this->assertTrue($data["data"]["verified"]);
+        $this->assertResponseStatusCodeSame(Response::HTTP_METHOD_NOT_ALLOWED);
+        $this->assertFalse($this->reloadUser("scanner@example.com")->isVerified());
     }
 
-    public function testTamperedLinkIsA400AndDoesNotVerify(): void
+    public function testUsingTheLinkAgainIsNotAnError(): void
     {
-        $user = $this->makeUser("tampered@example.com", verified: false);
+        $user = $this->makeUser("already@example.com", verified: true);
 
-        $this->client->request("GET", $this->tamper($this->signedLink($user)));
+        foreach ([3600, -60] as $lifetime) {
+            $this->postJson($this->client, $this->signedLink($user, $lifetime), ["password" => "anything"]);
 
-        $this->assertApiError($this->client, Response::HTTP_BAD_REQUEST, "invalid_verification_link_error");
-        $this->assertFalse($this->reloadUser("tampered@example.com")->isVerified());
+            $this->assertResponseIsSuccessful();
+            $this->assertSame(["already_verified" => true], $this->responseData($this->client)["data"]);
+        }
+    }
+
+    public function testAnExpiredLinkDoesNotVerify(): void
+    {
+        $user = $this->makeUser("late@example.com", verified: false);
+
+        $this->postJson($this->client, $this->signedLink($user, lifetime: -60), ["password" => self::PASSWORD]);
+
+        $error = $this->assertApiError($this->client, Response::HTTP_BAD_REQUEST, "invalid_verification_link_error");
+        $this->assertSame("The link to verify your email has expired. Please request a new link.", $error["message"]);
+        $this->assertFalse($this->reloadUser("late@example.com")->isVerified());
     }
 
     public function testLinkOfAnotherLocaleDoesNotMatchTheSignature(): void
@@ -106,32 +142,42 @@ final class EmailVerificationApiTest extends WebTestCase
         $user = $this->makeUser("locale@example.com", verified: false);
 
         // A assinatura cobre o endereço inteiro, inclusive o /en.
-        $this->client->request("GET", str_replace("/en/", "/es/", $this->signedLink($user)));
+        $this->postJson($this->client, str_replace("/en/", "/es/", $this->signedLink($user)), ["password" => self::PASSWORD]);
 
         $this->assertApiError($this->client, Response::HTTP_BAD_REQUEST, "invalid_verification_link_error");
     }
 
     /**
-     * Antes: 500 (o catch (Exception) do controller capturava o
-     * UserNotFoundException).
+     * Antes: 404 para um número sem conta e "já confirmada" para uma conta
+     * pronta, sem conferir o link.
      */
-    public function testLinkOfAnUnknownUserIsA404(): void
+    public function testAForgedLinkAnswersTheSameForEveryAccount(): void
     {
-        $link = static::getContainer()->get(VerifyEmailHelperInterface::class)->generateSignature(
-            VerifyEmailEntryPoint::ROUTE_NAME,
-            "999999",
-            "ghost@example.com",
-            ["id" => 999999, "_locale" => "en"],
-        )->getSignedUrl();
+        $answers = [];
 
-        $this->client->request("GET", $link);
+        foreach ([
+            $this->makeUser("pending@example.com", verified: false)->getId(),
+            $this->makeUser("ready@example.com", verified: true)->getId(),
+            999999,
+        ] as $id) {
+            $query = http_build_query(["expires" => time() + 3600, "id" => $id, "signature" => "forged", "token" => "forged"]);
 
-        $this->assertApiError($this->client, Response::HTTP_NOT_FOUND, "user_not_found_error");
+            $this->postJson($this->client, "/en/api/verify/email?" . $query, ["password" => self::PASSWORD]);
+            $this->assertApiError($this->client, Response::HTTP_BAD_REQUEST, "invalid_verification_link_error");
+            $verify = $this->responseData($this->client)["error"];
+
+            $this->client->request("GET", "/en/api/verify/email/validate?" . $query);
+            $this->assertResponseIsSuccessful();
+            $answers[] = [$verify, $this->responseData($this->client)];
+        }
+
+        $this->assertSame(["valid" => false, "already_verified" => false, "email" => null], $answers[0][1]["data"]);
+        $this->assertSame([$answers[0], $answers[0], $answers[0]], $answers);
     }
 
     public function testMissingIdIsA400(): void
     {
-        $this->client->request("GET", "/en/api/verify/email");
+        $this->postJson($this->client, "/en/api/verify/email", ["password" => self::PASSWORD]);
 
         $error = $this->assertApiError($this->client, Response::HTTP_BAD_REQUEST, "user_validation_error");
         $this->assertSame(["User ID: User ID must be a positive integer"], $error["errors"]);
@@ -139,65 +185,10 @@ final class EmailVerificationApiTest extends WebTestCase
 
     public function testNonNumericIdIsA400(): void
     {
-        $this->client->request("GET", "/en/api/verify/email?id=abc");
+        $this->postJson($this->client, "/en/api/verify/email?id=abc", ["password" => self::PASSWORD]);
 
         $this->assertResponseStatusCodeSame(Response::HTTP_BAD_REQUEST);
         $this->assertFalse($this->responseData($this->client)["success"]);
-    }
-
-    // ------------------------------------------------------------------
-    // GET /verify/email/status/{userId}
-    // ------------------------------------------------------------------
-
-    public function testStatusTellsWhetherTheAccountIsVerified(): void
-    {
-        $unverified = $this->makeUser("pending@example.com", verified: false);
-        $verified = $this->makeUser("done@example.com", verified: true);
-
-        $this->client->request("GET", "/en/api/verify/email/status/" . $unverified->getId());
-        $this->assertResponseIsSuccessful();
-        $this->assertSame(
-            ["user_id" => $unverified->getId(), "verified" => false],
-            $this->responseData($this->client)["data"],
-        );
-
-        $this->client->request("GET", "/en/api/verify/email/status/" . $verified->getId());
-        $this->assertResponseIsSuccessful();
-        $this->assertSame(
-            ["user_id" => $verified->getId(), "verified" => true],
-            $this->responseData($this->client)["data"],
-        );
-    }
-
-    /**
-     * A rota é pública: com o email na resposta, percorrer os ids
-     * listava os emails cadastrados.
-     */
-    public function testStatusDoesNotExposeTheEmail(): void
-    {
-        $user = $this->makeUser("secret-address@example.com", verified: false);
-
-        $this->client->request("GET", "/en/api/verify/email/status/" . $user->getId());
-
-        $this->assertResponseIsSuccessful();
-        $this->assertStringNotContainsString(
-            "secret-address@example.com",
-            (string) $this->client->getResponse()->getContent(),
-        );
-    }
-
-    public function testStatusOfAnUnknownUserIsA404(): void
-    {
-        $this->client->request("GET", "/en/api/verify/email/status/999999");
-
-        $this->assertApiError($this->client, Response::HTTP_NOT_FOUND, "user_not_found_error");
-    }
-
-    public function testStatusOfUserZeroIsA400(): void
-    {
-        $this->client->request("GET", "/en/api/verify/email/status/0");
-
-        $this->assertApiError($this->client, Response::HTTP_BAD_REQUEST, "user_validation_error");
     }
 
     // ------------------------------------------------------------------
@@ -216,24 +207,27 @@ final class EmailVerificationApiTest extends WebTestCase
 
         $this->assertResponseIsSuccessful();
         $this->assertSame(
-            ["user_id" => $user->getId(), "valid" => true, "already_verified" => false],
+            ["valid" => true, "already_verified" => false, "email" => "validate@example.com"],
             $this->responseData($this->client)["data"],
         );
         $this->assertFalse($this->reloadUser("validate@example.com")->isVerified());
     }
 
-    public function testValidateReportsATamperedLinkAsInvalid(): void
+    public function testValidateOfAnExpiredLinkOnlyTellsAboutAReadyAccount(): void
     {
-        $user = $this->makeUser("validate-bad@example.com", verified: false);
-
-        $this->client->request(
-            "GET",
-            "/en/api/verify/email/validate?" . $this->queryOf($this->tamper($this->signedLink($user))),
+        $pending = $this->makeUser("expired@example.com", verified: false);
+        $this->client->request("GET", "/en/api/verify/email/validate?" . $this->queryOf($this->signedLink($pending, lifetime: -60)));
+        $this->assertSame(
+            ["valid" => false, "already_verified" => false, "email" => null],
+            $this->responseData($this->client)["data"],
         );
 
-        // Consulta, não ação: link inválido é 200 com valid=false.
-        $this->assertResponseIsSuccessful();
-        $this->assertFalse($this->responseData($this->client)["data"]["valid"]);
+        $ready = $this->makeUser("expired-ready@example.com", verified: true);
+        $this->client->request("GET", "/en/api/verify/email/validate?" . $this->queryOf($this->signedLink($ready, lifetime: -60)));
+        $this->assertSame(
+            ["valid" => true, "already_verified" => true, "email" => "expired-ready@example.com"],
+            $this->responseData($this->client)["data"],
+        );
     }
 
     public function testValidateIgnoresALocaleInTheQuery(): void
@@ -253,7 +247,7 @@ final class EmailVerificationApiTest extends WebTestCase
     {
         $user = UserTestBuilder::create()
             ->withEmail($email)
-            ->withPassword("hashed_password_123")
+            ->withPassword(static::getContainer()->get(UserPasswordHasherInterface::class)->hashPassword(new User(), self::PASSWORD))
             ->verified($verified)
             ->build();
 
@@ -277,26 +271,26 @@ final class EmailVerificationApiTest extends WebTestCase
         return $user;
     }
 
-    private function signedLink(User $user, string $locale = "en"): string
+    /**
+     * @param int $lifetime segundos; negativo para um link que já venceu
+     */
+    private function signedLink(User $user, int $lifetime = 3600): string
     {
-        return static::getContainer()->get(VerifyEmailHelperInterface::class)->generateSignature(
+        $container = static::getContainer();
+        $secret = $container->getParameter("kernel.secret");
+
+        return new VerifyEmailHelper(
+            $container->get("router"),
+            new UriSigner($secret, "signature"),
+            new VerifyEmailQueryUtility(),
+            new VerifyEmailTokenGenerator($secret),
+            $lifetime,
+        )->generateSignature(
             VerifyEmailEntryPoint::ROUTE_NAME,
             (string) $user->getId(),
             (string) $user->getEmail(),
-            ["id" => $user->getId(), "_locale" => $locale],
+            ["id" => $user->getId(), "_locale" => "en"],
         )->getSignedUrl();
-    }
-
-    /**
-     * Troca o último caractere da assinatura.
-     */
-    private function tamper(string $link): string
-    {
-        parse_str((string) parse_url($link, PHP_URL_QUERY), $query);
-        $signature = (string) $query["signature"];
-        $query["signature"] = substr($signature, 0, -1) . (str_ends_with($signature, "A") ? "B" : "A");
-
-        return strtok($link, "?") . "?" . http_build_query($query);
     }
 
     private function queryOf(string $link): string

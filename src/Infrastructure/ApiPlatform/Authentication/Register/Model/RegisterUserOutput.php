@@ -12,8 +12,8 @@ use App\Infrastructure\ApiPlatform\Shared\Attribute\AutoMapFromDto;
  *
  *     {
  *       "success": true,
- *       "data": {"user_id": 42},
- *       "message": "User registered successfully. Please check your email to verify your account."
+ *       "data": {"expires_in": 3600},
+ *       "message": "We sent an email to this address. Open it to continue."
  *     }
  *
  * Mapeado do RegisterUserResponse pelo auto-mapping (#[AutoMapFromDto]
@@ -24,8 +24,7 @@ use App\Infrastructure\ApiPlatform\Shared\Attribute\AutoMapFromDto;
  * NOTA (out/2026): era Auth/Register/Model/RegisterUserResponse (mesmo
  * nome do DTO do Application, importado com alias). Até aqui só
  * alimentava o Swagger — o JSON real saía do toArray() do DTO, sem
- * envelope. Saíram userId no nível de cima (agora em data.user_id),
- * success()/error() e o `success` variável (erro sai do
+ * envelope. Saíram success()/error() e o `success` variável (erro sai do
  * ExceptionListener).
  */
 #[AutoMapFromDto(RegisterUserResponse::class)]

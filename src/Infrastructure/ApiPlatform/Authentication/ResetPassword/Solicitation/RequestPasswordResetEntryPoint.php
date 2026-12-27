@@ -34,20 +34,23 @@ use App\Infrastructure\Http\Controller\Authentication\ResetPassword\Solicitation
  *   TooManyRequestsSchema e InternalServerErrorSchema. Saíram o 422 (o
  *   pedido nunca o devolve) e o 500; entrou o 503 (falha no envio do
  *   email, que antes era engolida e respondia 200).
+ *
+ * NOTA (dez/2026): a mesma resposta (202) para qualquer email; saiu o 403 da
+ * conta sem confirmar (a troca de senha também confirma o email).
  */
 #[
     ApiResource(
         operations: [
             new Post(
                 uriTemplate: '/reset-password',
-                status: 200,
+                status: 202,
                 controller: RequestPasswordResetController::class,
                 openapi: new Operation(
                     operationId: 'ResetPasswordSolicitation',
                     tags: ['Authentication'],
                     responses: [
-                        200 => new Response(
-                            description: 'OK — email_sent true: link sent (expires_at is its expiration); email_sent false with expires_at: a valid link was already sent (no new email); email_sent false without expires_at: no account uses this email (generic message)',
+                        202 => new Response(
+                            description: 'Accepted — if the address has an account, the link goes by email. The answer is the same for every address, with or without an account.',
                         ),
                         400 => new Response(
                             description: 'Bad Request — invalid email or a body that is not a JSON object',
@@ -57,23 +60,15 @@ use App\Infrastructure\Http\Controller\Authentication\ResetPassword\Solicitation
                                 errors: ['Email: Please provide a valid email address'],
                             ),
                         ),
-                        403 => new Response(
-                            description: 'Forbidden — the account has not verified its email yet',
-                            content: new ErrorResponseSchema(
-                                type: 'user_not_verified_error',
-                                message: 'Please verify your email address before requesting a password reset.',
-                                actionRequired: 'email_verification',
-                            ),
-                        ),
                         429 => new Response(
-                            description: 'Too Many Requests — a link was requested moments ago (the Retry-After header tells how many seconds to wait)',
+                            description: 'Too Many Requests — too many emails asked for this address, or from this IP, in the last hour (the Retry-After header tells how many seconds to wait)',
                             content: new ErrorResponseSchema(
                                 type: 'rate_limit_exceeded_error',
-                                message: 'Too many password reset requests. Please wait before trying again.',
+                                message: 'Too many emails requested. Wait a while and try again.',
                             ),
                         ),
                         503 => new Response(
-                            description: 'Service Unavailable — the email could not be sent (no link is left behind)',
+                            description: 'Service Unavailable — the mail server is not answering (for any address)',
                             content: new ErrorResponseSchema(
                                 type: 'email_delivery_error',
                                 message: 'Email delivery failed. Please try again later or contact support.',
@@ -81,7 +76,7 @@ use App\Infrastructure\Http\Controller\Authentication\ResetPassword\Solicitation
                         ),
                     ],
                     summary: 'Request a password reset link',
-                    description: 'Sends an email with the link to set a new password (the link opens the frontend, which then calls GET /reset-password/status/{token} and POST /reset-password/confirm).',
+                    description: 'Sends an email with the link to set a new password (the link opens the frontend, which then calls GET /reset-password/status/{token} and POST /reset-password/confirm). An account that has not verified its email gets it too: setting the password with the link also verifies the email.',
                     parameters: [
                         new Parameter(
                             name: '_locale',

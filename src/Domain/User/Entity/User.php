@@ -18,9 +18,9 @@ use Symfony\Component\Security\Core\User\UserInterface;
  * — dependência apontando para fora, ao contrário da Clean Architecture.
  * O XML mantém exatamente a mesma tabela, colunas, índice único e
  * repositório (o $entityManager->getRepository(User::class) dos testes
- * continua devolvendo o UserRepository). A regra UniqueEntity (email
- * único) foi junto para config/validator/User.yaml, porque também é
- * detalhe de persistência (consulta o banco).
+ * continua devolvendo o UserRepository). O email único também é detalhe de
+ * persistência: é o índice do banco, que o UserRepository traduz em
+ * UserAlreadyExistsException.
  *
  * NOTA (nov/2026): a conta ganhou datas (criação e último login), o
  * bloqueio (quando e por quê) e o papel na hierarquia

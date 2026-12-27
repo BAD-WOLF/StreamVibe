@@ -26,11 +26,11 @@ use Symfony\Component\HttpKernel\Attribute\AsController;
  *   extra em "/".
  * - O corpo é lido pelo JsonBody: tipo errado no JSON ({"agreeTerms":
  *   "sim"}) responde 400 em vez de TypeError (500).
- * - Status fixo 201: o UseCase só devolve resposta de sucesso (erros são
- *   exceções). O `isSuccess() ? 201 : 400` saiu junto com o isSuccess()
- *   do DTO.
  * - A resposta sai pelo auto-mapping (RegisterUserOutput), não mais pelo
  *   fallback toArray().
+ *
+ * NOTA (dez/2026): 202 (o pedido foi aceito e o resto vai por email) no
+ * lugar do 201, que só cabia quando a conta era criada.
  */
 #[AsController]
 final class RegisterUserController extends AbstractController
@@ -56,6 +56,6 @@ final class RegisterUserController extends AbstractController
             ),
         );
 
-        return $this->mapToJsonResponse(dto: $response, status: 201);
+        return $this->mapToJsonResponse(dto: $response, status: 202);
     }
 }

@@ -13,6 +13,10 @@ parameters:
   app.mailer.sender_address: 'noreply@streamvibe.com'
   app.mailer.sender_name: 'StreamVibe'
 
+  # NOTA (dez/2026): quantos segundos o link de confirmação do email vale
+  # (config/packages/verify_email.yaml e o EmailVerifier).
+  app.verify_email.lifetime: 3600
+
   # NOTA (nov/2026): nível mínimo do log em arquivo (var/log/<ambiente>.log,
   # App\Infrastructure\Logging\FileLogger), o que o painel do sistema lê:
   # info em dev e test, warning em prod (when@prod no fim deste arquivo). A
@@ -94,9 +98,21 @@ services:
   App\Application\Authentication\Port\RefreshTokenRevokerInterface:
     alias: App\Infrastructure\Security\RefreshTokenRevoker
 
+  # NOTA (dez/2026): o limite e o envio (depois da resposta) dos emails das
+  # rotas públicas de conta.
+  App\Application\Authentication\Port\AccountRequestLimiterInterface:
+    alias: App\Infrastructure\Security\AccountRequestLimiter
+
+  App\Application\Authentication\Port\AccountEmailQueueInterface:
+    alias: App\Infrastructure\Security\AfterResponseEmailQueue
+
   # NOTA (nov/2026): administração de contas.
   App\Application\Admin\Port\UserSessionsInterface:
     alias: App\Infrastructure\Security\RefreshTokenSessions
+
+  # NOTA (dez/2026): a senha de quem troca as chaves da API ou confirma o email.
+  App\Application\Shared\Port\PasswordConfirmationInterface:
+    alias: App\Infrastructure\Security\PasswordConfirmation
 
   # NOTA (nov/2026): painel do sistema (ROLE_DEV). O TmdbApiService é
   # também a porta de conferência do TMDB: o HttpClient continua só nele.
@@ -150,9 +166,6 @@ services:
   App\Application\KeyPair\Port\VaultKeyPairStoreInterface:
     alias: App\Infrastructure\KeyPair\SodiumVaultKeyPairStore
 
-  App\Application\KeyPair\Port\PasswordConfirmationInterface:
-    alias: App\Infrastructure\Security\PasswordConfirmation
-
   # SymfonyCasts ResetPassword bundle interface binding
   SymfonyCasts\Bundle\ResetPassword\Persistence\ResetPasswordRequestRepositoryInterface:
     alias: App\Infrastructure\Persistence\Repository\ResetPasswordSolicitationRepository
@@ -168,18 +181,17 @@ services:
     arguments:
       $tmdbToken: "%env(setting:TMDB_TOKEN)%"
 
+  App\Infrastructure\Security\AccountMailer:
+    arguments:
+      $senderAddress: "%app.mailer.sender_address%"
+      $senderName: "%app.mailer.sender_name%"
+
   # NOTA (nov/2026): $frontendDomain — o link de confirmação leva ao front.
   # NOTA (dez/2026): setting:, como o TMDB_TOKEN acima.
   App\Infrastructure\Security\EmailVerifier:
     arguments:
-      $senderAddress: "%app.mailer.sender_address%"
-      $senderName: "%app.mailer.sender_name%"
       $frontendDomain: "%env(setting:FRONTEND_UI_DOMAIN)%"
-
-  App\Infrastructure\Security\PasswordResetManager:
-    arguments:
-      $senderAddress: "%app.mailer.sender_address%"
-      $senderName: "%app.mailer.sender_name%"
+      $linkLifetime: "%app.verify_email.lifetime%"
 
   # NOTA (dez/2026): a sessão (o refresh token no cookie). O gesdinet segue
   # com o autenticador da renovação, o logout e os comandos; a procura do
@@ -321,6 +333,10 @@ services:
   App\Infrastructure\Security\LoginAttemptLimiter:
     arguments:
       $cache: "@cache.login_throttling"
+
+  App\Infrastructure\Security\AccountRequestLimiter:
+    arguments:
+      $cache: "@cache.account_requests"
 
   # Exception Listener configuration
   App\Infrastructure\Http\EventListener\ExceptionListener:

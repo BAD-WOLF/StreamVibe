@@ -4,17 +4,12 @@ declare(strict_types = 1);
 namespace App\Infrastructure\Security;
 
 use App\Application\Authentication\Port\EmailVerificationInterface;
-use App\Domain\Exception\EmailDeliveryException;
 use App\Domain\Exception\InvalidVerificationLinkException;
 use App\Domain\User\Entity\User;
 use App\Infrastructure\ApiPlatform\Authentication\EmailVerification\Verify\VerifyEmailEntryPoint;
-use Psr\Log\LoggerInterface;
-use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
-use Symfony\Component\Mailer\MailerInterface;
-use Symfony\Component\Mime\Address;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use SymfonyCasts\Bundle\VerifyEmail\Exception\ExpiredSignatureException;
 use SymfonyCasts\Bundle\VerifyEmail\Exception\VerifyEmailExceptionInterface;
 use SymfonyCasts\Bundle\VerifyEmail\VerifyEmailHelperInterface;
 
@@ -53,29 +48,30 @@ use SymfonyCasts\Bundle\VerifyEmail\VerifyEmailHelperInterface;
  * confirma chamando a API com os mesmos parâmetros e o mesmo idioma: a
  * assinatura cobre a URL da API inteira, idioma incluído. O mesmo
  * FRONTEND_UI_DOMAIN do link de troca de senha.
+ *
+ * NOTA (dez/2026): entrou o email de quem já tem conta
+ * (sendAccountExistsEmail()), e o envio foi para o AccountMailer.
  */
 final readonly class EmailVerifier implements EmailVerificationInterface {
     private const string CONFIRMATION_TEMPLATE = 'registration/confirmation_email.html.twig';
 
     private const string RESEND_TEMPLATE = 'registration/resend_confirmation_email.html.twig';
 
+    private const string ACCOUNT_EXISTS_TEMPLATE = 'registration/account_exists_email.html.twig';
+
     /**
      * @param \SymfonyCasts\Bundle\VerifyEmail\VerifyEmailHelperInterface $verifyEmailHelper
-     * @param \Symfony\Component\Mailer\MailerInterface                   $mailer
+     * @param \App\Infrastructure\Security\AccountMailer                 $mailer
      * @param \Symfony\Contracts\Translation\TranslatorInterface          $translator
-     * @param \Psr\Log\LoggerInterface                                    $logger
-     * @param string                                                      $senderAddress
-     * @param string                                                      $senderName
      * @param string                                                      $frontendDomain FRONTEND_UI_DOMAIN (ex.: https://app.example.com)
+     * @param int                                                         $linkLifetime   segundos (o mesmo do VerifyEmailBundle)
      */
     public function __construct(
         private VerifyEmailHelperInterface $verifyEmailHelper,
-        private MailerInterface $mailer,
+        private AccountMailer $mailer,
         private TranslatorInterface $translator,
-        private LoggerInterface $logger,
-        private string $senderAddress,
-        private string $senderName,
         private string $frontendDomain,
+        private int $linkLifetime,
     ) {
     }
 
@@ -90,34 +86,35 @@ final readonly class EmailVerifier implements EmailVerificationInterface {
             extraParams: ['id' => $user->getId()],
         );
 
-        $email = new TemplatedEmail()
-            ->from(new Address($this->senderAddress, $this->senderName))
-            ->to((string) $user->getEmail())
-            ->subject($this->translator->trans('Please confirm your email address'))
-            ->htmlTemplate($isResend ? self::RESEND_TEMPLATE : self::CONFIRMATION_TEMPLATE)
-            ->context([
-                'user' => $user,
-                'app_name' => $this->senderName,
+        $this->mailer->send(
+            $user,
+            $this->translator->trans('Please confirm your email address'),
+            $isResend ? self::RESEND_TEMPLATE : self::CONFIRMATION_TEMPLATE,
+            [
                 'confirmationUrl' => $this->frontendLink($signature->getSignedUrl()),
                 'expiresAtMessageKey' => $signature->getExpirationMessageKey(),
                 'expiresAtMessageData' => $signature->getExpirationMessageData(),
-            ]);
+            ],
+        );
+    }
 
-        try {
-            $this->mailer->send($email);
-        } catch (TransportExceptionInterface $exception) {
-            $this->logger->error('Failed to send the email confirmation', [
-                'user_id' => $user->getId(),
-                'is_resend' => $isResend,
-                'error' => $exception->getMessage(),
-            ]);
+    /**
+     * {@inheritDoc}
+     */
+    public function sendAccountExistsEmail(User $user): void {
+        $this->mailer->send(
+            $user,
+            $this->translator->trans('You already have an account'),
+            self::ACCOUNT_EXISTS_TEMPLATE,
+            [],
+        );
+    }
 
-            throw new EmailDeliveryException(
-                message: 'Failed to send the email confirmation',
-                previous: $exception,
-                context: ['user_id' => $user->getId()],
-            );
-        }
+    /**
+     * {@inheritDoc}
+     */
+    public function linkLifetime(): int {
+        return $this->linkLifetime;
     }
 
     /**
@@ -135,6 +132,7 @@ final readonly class EmailVerifier implements EmailVerificationInterface {
                 $exception->getReason(),
                 (int) $user->getId(),
                 $exception instanceof \Exception ? $exception : null,
+                $exception instanceof ExpiredSignatureException,
             );
         }
     }

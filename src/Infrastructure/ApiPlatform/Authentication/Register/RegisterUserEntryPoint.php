@@ -40,20 +40,22 @@ use App\Infrastructure\Http\Controller\Authentication\Register\RegisterUserContr
  * - formats json e errors: [] como nas outras EntryPoints.
  * - Nome da rota e operationId mantidos (clientes gerados a partir do
  *   Swagger continuam com os mesmos nomes).
+ *
+ * NOTA (dez/2026): a mesma resposta (202) para qualquer email; saiu o 409.
  */
 #[
     ApiResource(
         operations: [
             new Post(
                 uriTemplate: '/register',
-                status: 201,
+                status: 202,
                 controller: RegisterUserController::class,
                 openapi: new Operation(
                     operationId: 'registerUser',
                     tags: ['Authentication'],
                     responses: [
-                        201 => new Response(
-                            description: 'Created — account created and confirmation email sent. Registering again an email whose account is not verified yet only resends the email (same answer, no second account).',
+                        202 => new Response(
+                            description: 'Accepted — the rest goes by email: the confirmation link, or, when the address already has an account, a message saying so. The answer is the same for every address.',
                         ),
                         400 => new Response(
                             description: 'Bad Request — invalid fields (email, password rules, terms not accepted) or a body that is not a JSON object',
@@ -63,15 +65,15 @@ use App\Infrastructure\Http\Controller\Authentication\Register\RegisterUserContr
                                 errors: ['Password: Password must be at least 12 characters long'],
                             ),
                         ),
-                        409 => new Response(
-                            description: 'Conflict — the email belongs to an account that is already verified',
+                        429 => new Response(
+                            description: 'Too Many Requests — too many emails asked for this address, or from this IP, in the last hour (the Retry-After header tells how many seconds to wait)',
                             content: new ErrorResponseSchema(
-                                type: 'user_already_exists_error',
-                                message: 'A user with this email already exists',
+                                type: 'rate_limit_exceeded_error',
+                                message: 'Too many emails requested. Wait a while and try again.',
                             ),
                         ),
                         503 => new Response(
-                            description: 'Service Unavailable — the confirmation email could not be sent (the account is created; ask for a new email with POST /resend-verification)',
+                            description: 'Service Unavailable — the mail server is not answering (for any address)',
                             content: new ErrorResponseSchema(
                                 type: 'email_delivery_error',
                                 message: 'Email delivery failed. Please try again later or contact support.',
@@ -79,7 +81,7 @@ use App\Infrastructure\Http\Controller\Authentication\Register\RegisterUserContr
                         ),
                     ],
                     summary: 'Register a new user',
-                    description: 'Creates an unverified account and sends the email with the confirmation link (GET /verify/email). The account can log in only after the email is confirmed.',
+                    description: 'Creates an unverified account and sends the email with the confirmation link. The account can log in only after the email is confirmed. Neither the answer nor its timing tells whether the address already had an account.',
                     parameters: [
                         new Parameter(
                             name: '_locale',

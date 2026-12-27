@@ -27,6 +27,12 @@ framework:
             cache.login_throttling:
                 adapter: cache.app
 
+            # NOTA (dez/2026): contagem dos emails pedidos nas rotas públicas de
+            # conta (App\Infrastructure\Security\AccountRequestLimiter): só
+            # números com prazo de uma hora, em chaves com hash.
+            cache.account_requests:
+                adapter: cache.app
+
             # NOTA (dez/2026): os overrides das configurações do owner
             # (App\Infrastructure\Setting\SettingOverrideStore): as linhas da
             # tabela setting_override, com os segredos ainda cifrados. A
@@ -37,13 +43,15 @@ framework:
                 adapter: cache.app
                 default_lifetime: 60
 
-# NOTA (dez/2026): nos testes, os overrides em memória: cada requisição do
-# KernelBrowser é um kernel novo e lê do banco — um override de um teste não
-# sobra para o próximo (o banco volta ao fim de cada teste; um cache em
+# NOTA (dez/2026): nos testes, os overrides e a contagem dos pedidos de email
+# em memória: cada requisição do KernelBrowser é um kernel novo, e um teste
+# não deixa nada para o próximo (o banco volta ao fim de cada um; um cache em
 # arquivo, não).
 when@test:
     framework:
         cache:
             pools:
                 cache.app_settings:
+                    adapter: cache.adapter.array
+                cache.account_requests:
                     adapter: cache.adapter.array

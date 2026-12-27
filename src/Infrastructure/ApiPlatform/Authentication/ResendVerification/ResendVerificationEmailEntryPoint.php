@@ -31,20 +31,22 @@ use App\Infrastructure\Http\Controller\Authentication\ResendVerification\ResendV
  *   link de verificação na resposta HTTP).
  * - input: o próprio ResendVerificationEmailRequest, no lugar do
  *   Model/ResendVerificationInput (que repetia o campo).
+ *
+ * NOTA (dez/2026): a mesma resposta (202) para qualquer email; saiu o 409.
  */
 #[
     ApiResource(
         operations: [
             new Post(
                 uriTemplate: '/resend-verification',
-                status: 200,
+                status: 202,
                 controller: ResendVerificationEmailController::class,
                 openapi: new Operation(
                     operationId: 'ResendVerificationEmail',
                     tags: ['Authentication'],
                     responses: [
-                        200 => new Response(
-                            description: 'OK — email_sent is true when the email was sent, and false when no account uses this email (generic message, so the answer does not tell whether the email is registered)',
+                        202 => new Response(
+                            description: 'Accepted — the rest goes by email: a new confirmation link, or, when the account is already verified, a message saying so. The answer is the same for every address, with or without an account.',
                         ),
                         400 => new Response(
                             description: 'Bad Request — invalid email or a body that is not a JSON object',
@@ -54,15 +56,15 @@ use App\Infrastructure\Http\Controller\Authentication\ResendVerification\ResendV
                                 errors: ['Email: Please provide a valid email address'],
                             ),
                         ),
-                        409 => new Response(
-                            description: 'Conflict — the account is already verified',
+                        429 => new Response(
+                            description: 'Too Many Requests — too many emails asked for this address, or from this IP, in the last hour (the Retry-After header tells how many seconds to wait)',
                             content: new ErrorResponseSchema(
-                                type: 'user_already_exists_error',
-                                message: 'This account is already verified',
+                                type: 'rate_limit_exceeded_error',
+                                message: 'Too many emails requested. Wait a while and try again.',
                             ),
                         ),
                         503 => new Response(
-                            description: 'Service Unavailable — the email could not be sent',
+                            description: 'Service Unavailable — the mail server is not answering (for any address)',
                             content: new ErrorResponseSchema(
                                 type: 'email_delivery_error',
                                 message: 'Email delivery failed. Please try again later or contact support.',

@@ -40,7 +40,7 @@ use App\Infrastructure\Http\Controller\Authentication\EmailVerification\Validate
                     tags: ['Authentication'],
                     responses: [
                         200 => new Response(
-                            description: 'OK — valid tells whether the link still works (an invalid or expired link is not an error here)',
+                            description: 'OK — valid tells whether the link still works (an invalid or expired link is not an error here); email is the address of its account, only when it does',
                         ),
                         400 => new Response(
                             description: 'Bad Request — id is not a positive integer',
@@ -50,16 +50,9 @@ use App\Infrastructure\Http\Controller\Authentication\EmailVerification\Validate
                                 errors: ['User ID: User ID must be a positive integer'],
                             ),
                         ),
-                        404 => new Response(
-                            description: 'Not Found — no user with this id',
-                            content: new ErrorResponseSchema(
-                                type: 'user_not_found_error',
-                                message: 'User with ID 42 not found',
-                            ),
-                        ),
                     ],
                     summary: 'Check a confirmation link without verifying the email',
-                    description: 'Receives the query parameters of the confirmation link (the link of GET /verify/email) and tells whether it is still valid, without verifying the email. Call it with the same locale prefix as the link: the signature covers the whole link.',
+                    description: 'Receives the query parameters of the confirmation link (the one POST /verify/email receives) and tells whether it is still valid, without verifying the email. Call it with the same locale prefix as the link: the signature covers the whole link.',
                     parameters: [
                         new Parameter(
                             name: '_locale',

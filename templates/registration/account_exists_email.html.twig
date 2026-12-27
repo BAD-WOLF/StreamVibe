@@ -1,0 +1,11 @@
+{# NOTA (dez/2026): vai no lugar do link de confirmação quando o email já tem
+   uma conta pronta (EmailVerifier::sendAccountExistsEmail()). A tela não diz
+   isso: quem está nela pode não ser o dono do endereço. #}
+{% extends 'email/layout.html.twig' %}
+
+{% set url = FRONTEND_UI_DOMAIN|trim('/', 'right') ~ '/' ~ app.locale ~ '/auth' %}
+{% set button = 'Log in'|trans %}
+
+{% block title %}{{ 'You already have an account'|trans }}{% endblock %}
+{% block text %}{{ 'Someone asked to create or confirm a StreamVibe account with this email, and it already has one. If it was you, just log in. Forgot the password? The login page has a link to choose another.'|trans }}{% endblock %}
+{% block note %}{{ 'If it was not you, ignore this email: nothing changed in your account.'|trans }}{% endblock %}

@@ -11,28 +11,27 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
  * Resposta do ResendVerificationEmailUseCase: o `data` de
  * POST /resend-verification.
  *
- *     {"email_sent": true}
+ *     {"expires_in": 3600}
  *
- * email_sent é false quando não existe conta com o email (a mensagem é a
- * genérica "If an account with this email exists..."), igual ao pedido
- * de troca de senha (RequestPasswordResetResponse).
+ * O mesmo formato do cadastro (RegisterUserResponse) e do pedido de troca
+ * de senha (RequestPasswordResetResponse): por quantos segundos o link do
+ * email funciona. É a mesma resposta para qualquer email, com ou sem conta.
  *
- * NOTA (out/2026): este DTO já existia (com success/error/errors e
- * toArray()) mas ninguém o usava — o reenvio devolvia o
- * RegisterUserResponse. Agora é a resposta do UseCase próprio de
- * reenvio, só com o que é dado de fato.
+ * NOTA (out/2026): é a resposta do UseCase próprio de reenvio.
+ *
+ * NOTA (dez/2026): saiu o email_sent: era ele que dizia se o email tem conta.
  */
 final class ResendVerificationEmailResponse {
     /**
-     * @param bool        $emailSent
+     * @param int         $expiresIn
      * @param string|null $message
      */
     public function __construct(
-        #[SerializedName('email_sent')]
-        public private(set) bool $emailSent {
+        #[SerializedName('expires_in')]
+        public private(set) int $expiresIn {
             /**
-             * @return bool
-             */ get => $this->emailSent;
+             * @return int
+             */ get => $this->expiresIn;
         },
         #[Ignore]
         public private(set) ?string $message = null {
@@ -44,12 +43,12 @@ final class ResendVerificationEmailResponse {
     }
 
     /**
-     * @param bool        $emailSent
+     * @param int         $expiresIn
      * @param string|null $message
      *
      * @return self
      */
-    public static function success(bool $emailSent, ?string $message = null): self {
-        return new self(emailSent: $emailSent, message: $message);
+    public static function success(int $expiresIn, ?string $message = null): self {
+        return new self(expiresIn: $expiresIn, message: $message);
     }
 }

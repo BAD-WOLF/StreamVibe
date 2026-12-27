@@ -12,8 +12,8 @@ use App\Infrastructure\ApiPlatform\Shared\Attribute\AutoMapFromDto;
  *
  *     {
  *       "success": true,
- *       "data": {"email_sent": true},
- *       "message": "Verification email has been sent. Please check your inbox."
+ *       "data": {"expires_in": 3600},
+ *       "message": "If an account with this email exists and is not verified, a verification email has been sent."
  *     }
  *
  * Mapeado do ResendVerificationEmailResponse pelo auto-mapping

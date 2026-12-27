@@ -1,7 +1,7 @@
 {# NOTA (dez/2026): o corpo dos emails do StreamVibe, com as cores do front. Os
    programas de email só entendem tabelas e estilo dentro de cada tag. Quem usa
-   define os blocos `title`, `text` e `note` e os valores `url`, `button` e
-   `expiry`. O texto puro, para quem não vê HTML, o Symfony tira daqui: por isso
+   define os blocos `title`, `text` e `note` e os valores `url`, `button` e, se
+   o link vence, `expiry`. O texto puro, para quem não vê HTML, o Symfony tira daqui: por isso
    o `raw` no endereço, que é montado pela API (com ele, o & não vira &amp;). #}
 {% set font = 'font-family: Segoe UI, Roboto, Helvetica, Arial, sans-serif' %}
 <!doctype html>
@@ -33,7 +33,7 @@
                 </tr>
                 <tr>
                     <td style="padding: 0 32px 32px; {{ font }}; font-size: 13px; line-height: 1.6; color: #a99ca6;">
-                        <p style="margin: 0 0 16px;">{{ 'This link expires in {time}.'|trans({'{time}': expiry}) }} {% block note %}{% endblock %}</p>
+                        <p style="margin: 0 0 16px;">{% if expiry is defined %}{{ 'This link expires in {time}.'|trans({'{time}': expiry}) }} {% endif %}{% block note %}{% endblock %}</p>
                         <p style="margin: 0;">{{ 'If the button does not work, copy this address into the browser:'|trans }}<br>
                             <a href="{{ url|raw }}" style="color: #f78fb3; word-break: break-all;">{{ url|raw }}</a>
                         </p>

@@ -50,9 +50,8 @@ final class ParameterSchema {
     ];
 
     /**
-     * Id de usuário da aplicação (verify/email/status/{userId},
-     * reset-password/requests/{userId} e o `id` do link de verificação):
-     * mesmo Positive dos Request DTOs de autenticação.
+     * Id de usuário da aplicação (reset-password/requests/{userId} e o `id`
+     * do link de verificação): mesmo Positive dos Request DTOs de autenticação.
      */
     public const array USER_ID = [
         'type' => 'integer',

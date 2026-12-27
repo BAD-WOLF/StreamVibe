@@ -40,7 +40,7 @@ use App\Infrastructure\Http\Controller\Authentication\ResetPassword\Confirm\Conf
                     tags: ['Authentication'],
                     responses: [
                         200 => new Response(
-                            description: 'OK — password changed. The link stops working and every refresh token of the user is revoked (other sessions must log in again once their access token expires).',
+                            description: 'OK — password changed and email verified (the link only reached its inbox). Every reset link of the account stops working and all of its sessions end.',
                         ),
                         400 => new Response(
                             description: 'Bad Request — password that breaks the rules (same as POST /register), missing fields, invalid or already used token',

@@ -6,8 +6,8 @@ namespace App\Tests\Application\Api\Authentication;
 
 use App\Domain\User\Entity\User;
 use App\Infrastructure\Persistence\Repository\UserRepository;
+use App\Tests\Helper\ApiRequestTrait;
 use App\Tests\Helper\DatabaseTestTrait;
-use App\Tests\Helper\UserTestBuilder;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\Response;
@@ -23,10 +23,10 @@ use Symfony\Component\HttpFoundation\Response;
  * (config/services.yaml), usados pelo EmailVerifier — antes era texto
  * fixo no RegisterUserUseCase.
  *
- * NOTA 3: UserAlreadyExistsException só é lançada quando o usuário
- * existente JÁ está verificado (409 Conflict). Se o usuário existe mas não
- * está verificado, RegisterUserUseCase reenvia o email de verificação e
- * retorna sucesso (201) — comportamento real do UseCase, não bug de teste.
+ * NOTA 3 (dez/2026): cadastrar de novo um email responde o mesmo que da
+ * primeira vez (202). Sem confirmar, a conta passa a ter a senha do último
+ * cadastro e o link vai de novo; já confirmada, ela não muda e o dono recebe
+ * o aviso de que ela existe.
  *
  * NOTA 4: templates/registration/confirmation_email.html.twig não contém
  * "StreamVibe" em lugar nenhum, e o texto de expiração do link vem de
@@ -55,6 +55,7 @@ use Symfony\Component\HttpFoundation\Response;
 final class UserRegistrationFlowTest extends WebTestCase
 {
     use DatabaseTestTrait;
+    use ApiRequestTrait;
 
     private UserRepository $userRepository;
     private KernelBrowser $client;
@@ -98,13 +99,7 @@ final class UserRegistrationFlowTest extends WebTestCase
             json_encode($registrationData),
         );
 
-        $this->assertResponseStatusCodeSame(Response::HTTP_CREATED);
-        $responseData = json_decode($client->getResponse()->getContent(), true);
-        $this->assertArrayHasKey("message", $responseData);
-        $this->assertStringContainsString(
-            "registered successfully",
-            $responseData["message"],
-        );
+        $this->assertResponseStatusCodeSame(Response::HTTP_ACCEPTED);
 
         $this->assertEntityCount(User::class, 1);
 
@@ -132,15 +127,9 @@ final class UserRegistrationFlowTest extends WebTestCase
         $verificationUrl = $this->extractVerificationUrlFromEmail(
             $confirmationEmail,
         );
-        $client->request("GET", $verificationUrl);
+        $this->postJson($client, $verificationUrl, ["password" => $userPassword]);
         $this->assertResponseIsSuccessful();
-
-        $verificationData = json_decode($client->getResponse()->getContent(), true);
-        $this->assertTrue($verificationData["success"]);
-        $this->assertSame(
-            ["user_id" => $user->getId(), "already_verified" => false, "verified" => true],
-            $verificationData["data"],
-        );
+        $this->assertSame(["already_verified" => false], $this->responseData($client)["data"]);
 
         // Ver NOTA 7: buscamos o usuário do zero via o container atual em
         // vez de refreshEntity($user), que quebra após o reboot do kernel.
@@ -153,39 +142,35 @@ final class UserRegistrationFlowTest extends WebTestCase
         $this->assertTrue($verifiedUser->isVerified());
     }
 
-    public function testRegistrationWithExistingEmailFails(): void
+    /**
+     * NOTA (dez/2026): alguém cadastra o email de outra pessoa e espera ela
+     * confirmar. Quando ela se cadastra, vale a senha dela, e a do primeiro
+     * cadastro não entra.
+     */
+    public function testAnAccountMadeInTheNameOfSomeoneElseIsNotTakenOver(): void
     {
-        $existingEmail = "existing@streamvibe.com";
-        $existingUser = UserTestBuilder::create()
-                                       ->withEmail($existingEmail)
-                                       ->withPassword("existing_password_hash")
-                                       ->verified()
-                                       ->build();
-
-        $this->userRepository->save($existingUser);
-
-        $client = $this->client;
-        $registrationData = [
-            "email" => $existingEmail,
-            "password" => "NewPassword123!",
+        $email = "victim@streamvibe.com";
+        $register = fn (string $password) => $this->postJson($this->client, "/en/api/register", [
+            "email" => $email,
+            "password" => $password,
             "agreeTerms" => true,
-        ];
+        ]);
 
-        $client->request(
-            "POST",
-            "/en/api/register",
-            [],
-            [],
-            ["CONTENT_TYPE" => "application/json"],
-            json_encode($registrationData),
-        );
+        $register("PasswordOfTheAttacker1!");
+        $register("PasswordOfTheVictim2!");
+        $link = $this->extractVerificationUrlFromEmail($this->getMailerMessages()[0]);
 
-        $this->assertResponseStatusCodeSame(Response::HTTP_CONFLICT);
-        $this->assertEntityCount(User::class, 1);
+        $this->postJson($this->client, $link, ["password" => "PasswordOfTheAttacker1!"]);
+        $this->assertResponseStatusCodeSame(Response::HTTP_BAD_REQUEST);
 
-        $users = $this->userRepository->findAll();
-        $this->assertTrue($users[0]->isVerified());
-        $this->assertEmailCount(0);
+        $this->postJson($this->client, $link, ["password" => "PasswordOfTheVictim2!"]);
+        $this->assertResponseIsSuccessful();
+
+        $this->postJson($this->client, "/api/login_check", ["email" => $email, "password" => "PasswordOfTheAttacker1!"]);
+        $this->assertResponseStatusCodeSame(Response::HTTP_UNAUTHORIZED);
+
+        $this->postJson($this->client, "/api/login_check", ["email" => $email, "password" => "PasswordOfTheVictim2!"]);
+        $this->assertResponseIsSuccessful();
     }
 
     public function testRegistrationValidationHandlesInvalidData(): void
@@ -278,7 +263,7 @@ final class UserRegistrationFlowTest extends WebTestCase
      * Como o usuário criado na primeira chamada nunca é verificado, a
      * segunda tentativa não é um "conflito de email duplicado" — é o
      * fluxo de reenvio de verificação do RegisterUserUseCase. Ambas as
-     * chamadas devem suceder (201), sem criar um segundo registro no
+     * chamadas devem suceder (202), sem criar um segundo registro no
      * banco. assertEmailCount(1) é checado após CADA requisição
      * individualmente, não como total acumulado.
      */
@@ -301,7 +286,7 @@ final class UserRegistrationFlowTest extends WebTestCase
             json_encode($registrationData),
         );
 
-        $this->assertResponseStatusCodeSame(Response::HTTP_CREATED);
+        $this->assertResponseStatusCodeSame(Response::HTTP_ACCEPTED);
         $this->assertEmailCount(1);
         $this->assertEntityCount(User::class, 1);
 
@@ -316,7 +301,7 @@ final class UserRegistrationFlowTest extends WebTestCase
             json_encode($registrationData),
         );
 
-        $this->assertResponseStatusCodeSame(Response::HTTP_CREATED);
+        $this->assertResponseStatusCodeSame(Response::HTTP_ACCEPTED);
         $this->assertEntityCount(User::class, 1); // não duplica o usuário
         $this->assertEmailCount(1); // email desta segunda requisição (reenvio)
     }
@@ -363,7 +348,7 @@ final class UserRegistrationFlowTest extends WebTestCase
     }
 
     /**
-     * Sem verificação entre as tentativas, todas sucedem (201) via reenvio.
+     * Sem verificação entre as tentativas, todas sucedem (202) via reenvio.
      * Validamos que não há duplicação de registro no banco, que é a
      * garantia de integridade real que importa aqui.
      */
@@ -394,7 +379,7 @@ final class UserRegistrationFlowTest extends WebTestCase
         $successCount = count(
             array_filter(
                 $responses,
-                fn($code) => $code === Response::HTTP_CREATED,
+                fn($code) => $code === Response::HTTP_ACCEPTED,
             ),
         );
 

@@ -8,11 +8,11 @@ use App\Application\Authentication\DTO\EmailVerification\Verify\Response\VerifyE
 use App\Infrastructure\ApiPlatform\Shared\Attribute\AutoMapFromDto;
 
 /**
- * Corpo de sucesso de GET /{_locale}/api/verify/email:
+ * Corpo de sucesso de POST /{_locale}/api/verify/email:
  *
  *     {
  *       "success": true,
- *       "data": {"user_id": 42, "already_verified": false, "verified": true},
+ *       "data": {"already_verified": false},
  *       "message": "Email verified successfully"
  *     }
  *
@@ -22,8 +22,7 @@ use App\Infrastructure\ApiPlatform\Shared\Attribute\AutoMapFromDto;
  * serializa e que o Swagger documenta.
  *
  * NOTA (out/2026): criado quando a verificação saiu do
- * EmailVerificationController, que montava esse JSON na mão (mesmos
- * campos em `data`).
+ * EmailVerificationController, que montava esse JSON na mão.
  */
 #[AutoMapFromDto(VerifyEmailResponse::class)]
 final readonly class VerifyEmailOutput {

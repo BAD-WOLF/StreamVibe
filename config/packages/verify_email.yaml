@@ -1,0 +1,4 @@
+# NOTA (dez/2026): por quanto tempo o link de confirmação do email funciona
+# (era o padrão do bundle; o número vai também na resposta do cadastro).
+symfonycasts_verify_email:
+  lifetime: '%app.verify_email.lifetime%'

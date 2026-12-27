@@ -12,8 +12,8 @@ use App\Infrastructure\ApiPlatform\Shared\Attribute\AutoMapFromDto;
  *
  *     {
  *       "success": true,
- *       "data": {"email_sent": true, "expires_at": "2026-10-28T15:04:05+00:00"},
- *       "message": "A password reset link has been sent to your email address."
+ *       "data": {"expires_in": 3600},
+ *       "message": "If an account with this email exists, a password reset link has been sent."
  *     }
  *
  * Mapeado do RequestPasswordResetResponse pelo auto-mapping

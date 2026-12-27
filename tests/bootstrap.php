@@ -3,12 +3,21 @@
 declare(strict_types=1);
 
 use Symfony\Component\Dotenv\Dotenv;
+use Symfony\Component\Filesystem\Filesystem;
 
 require dirname(__DIR__) . "/vendor/autoload.php";
 
 if (method_exists(Dotenv::class, "bootEnv")) {
     new Dotenv()->bootEnv(dirname(__DIR__) . "/.env");
 }
+
+/*
+ * NOTA (dez/2026): a contagem dos logins errados fica num cache em arquivo,
+ * que sobrevive de uma execução para a outra. Sem isto, rodar a suíte de API
+ * algumas vezes seguidas passava do limite do IP, e testes que não têm nada a
+ * ver com ele respondiam 429.
+ */
+new Filesystem()->remove(dirname(__DIR__) . "/var/cache/test/pools/app");
 
 /*
  * NOTA (out/2026): par de chaves JWT só para os testes.
