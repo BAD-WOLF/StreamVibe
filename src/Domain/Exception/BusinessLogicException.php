@@ -124,4 +124,28 @@ class BusinessLogicException extends DomainException {
     public static function noChange(string $reason): self {
         return new self($reason, 409, null, ['rule' => 'no_change']);
     }
+
+    /**
+     * NOTA (dez/2026): par de chaves do JWT — o disco do servidor não deixa
+     * gravar (em produção, no Platform.sh, ele é só leitura).
+     *
+     * @param string $reason
+     *
+     * @return self
+     */
+    public static function readOnlyServer(string $reason): self {
+        return new self($reason, 409, null, ['rule' => 'read_only_server']);
+    }
+
+    /**
+     * NOTA (dez/2026): confirmação da senha — erros demais.
+     *
+     * @param string $reason
+     * @param int    $retryAfter segundos (vai também no header Retry-After)
+     *
+     * @return self
+     */
+    public static function tooManyAttempts(string $reason, int $retryAfter): self {
+        return new self($reason, 429, null, ['rule' => 'too_many_attempts', 'retry_after' => $retryAfter]);
+    }
 }

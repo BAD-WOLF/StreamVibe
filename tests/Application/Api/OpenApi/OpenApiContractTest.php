@@ -242,6 +242,12 @@ final class OpenApiContractTest extends WebTestCase
 
         $this->client->request("GET", "/pt_BR/api/settings/front");
         $this->assertResponseMatchesDocumentation("get", "/{_locale}/api/settings/front", 200);
+
+        // NOTA (dez/2026): o par de chaves do JWT. As trocas de verdade estão no OwnerJwtKeyPairApiTest.
+        $this->client->request("GET", "/pt_BR/api/owner/jwt-keys");
+        $this->assertResponseMatchesDocumentation("get", "/{_locale}/api/owner/jwt-keys", 200);
+        $this->assertDocumentedBody("post", "/{_locale}/api/owner/jwt-keys/generate", ["password"]);
+        $this->assertDocumentedBody("post", "/{_locale}/api/owner/jwt-keys/upload", ["password", "private_key", "public_key", "passphrase"]);
     }
 
     public function testImageRoutesWithoutTmdbMatchTheirDocumentation(): void

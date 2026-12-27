@@ -124,6 +124,13 @@ services:
   App\Application\Setting\Port\SettingOverrideCacheInterface:
     alias: App\Infrastructure\Setting\SettingOverrideStore
 
+  # NOTA (dez/2026): o par de chaves do JWT no painel do owner.
+  App\Application\KeyPair\Port\JwtKeyPairStoreInterface:
+    alias: App\Infrastructure\KeyPair\OpenSslJwtKeyPairStore
+
+  App\Application\KeyPair\Port\PasswordConfirmationInterface:
+    alias: App\Infrastructure\Security\PasswordConfirmation
+
   # SymfonyCasts ResetPassword bundle interface binding
   SymfonyCasts\Bundle\ResetPassword\Persistence\ResetPasswordRequestRepositoryInterface:
     alias: App\Infrastructure\Persistence\Repository\ResetPasswordSolicitationRepository
@@ -220,6 +227,15 @@ services:
       $vault: "@?secrets.vault"
       $defaults:
         LOG_LEVEL: "%app.log.level%"
+
+  # NOTA (dez/2026): os mesmos valores do lexik_jwt_authentication.yaml.
+  App\Infrastructure\KeyPair\OpenSslJwtKeyPairStore:
+    arguments:
+      $privateKey: "%env(resolve:JWT_SECRET_KEY)%"
+      $publicKey: "%env(resolve:JWT_PUBLIC_KEY)%"
+      $passphrase: "%env(JWT_PASSPHRASE)%"
+      $environment: "%kernel.environment%"
+      $backupDirectory: "%kernel.project_dir%/var/backups/jwt"
 
   # NOTA (nov/2026): contagem das tentativas de login no pool próprio
   # (config/packages/cache.yaml), separada do cache.app de uso geral. Os

@@ -17,6 +17,9 @@ namespace App\Domain\Audit\ValueObject;
  * NOTA (dez/2026): SettingChanged e SettingReset — o owner grava ou remove
  * o override de uma configuração. Sem conta afetada (target null); a
  * configuração vai em details.setting.
+ *
+ * JwtKeysGenerated e JwtKeysUploaded — o owner troca o par de chaves do JWT;
+ * details leva o ambiente e as impressões digitais (nunca as chaves).
  */
 enum AuditAction: string {
     case UserVerified = 'user_verified';
@@ -28,6 +31,8 @@ enum AuditAction: string {
     case UserDeleted = 'user_deleted';
     case SettingChanged = 'setting_changed';
     case SettingReset = 'setting_reset';
+    case JwtKeysGenerated = 'jwt_keys_generated';
+    case JwtKeysUploaded = 'jwt_keys_uploaded';
 
     /**
      * Os valores (para o Choice dos Request DTOs).
