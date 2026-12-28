@@ -269,6 +269,31 @@ final class SessionApiTest extends WebTestCase
         }
     }
 
+    /**
+     * A sessão guarda o email da conta. Uma conta apagada direto no banco deixa
+     * as sessões dela lá, e uma conta nova com o mesmo email não as herda.
+     */
+    public function testANewAccountStartsWithoutTheSessionsOfAnOldOne(): void
+    {
+        $this->makeUser('again@example.com');
+        $this->login('again@example.com');
+        $old = (string) $this->responseData($this->client)['token'];
+        static::getContainer()->get(Connection::class)->executeStatement('DELETE FROM "user"');
+
+        $this->postJson($this->client, '/en/api/register', [
+            'email' => 'again@example.com',
+            'password' => 'AnotherSecurePassword1!',
+            'agreeTerms' => true,
+        ]);
+        $this->assertResponseStatusCodeSame(Response::HTTP_ACCEPTED);
+
+        $this->client->request('GET', '/en/api/me', server: ['HTTP_AUTHORIZATION' => "Bearer {$old}"]);
+        $this->assertResponseStatusCodeSame(Response::HTTP_UNAUTHORIZED);
+        $this->client->request('POST', '/en/api/token/refresh');
+        $this->assertResponseStatusCodeSame(Response::HTTP_UNAUTHORIZED);
+        $this->assertSame([], $this->sessionCodesFor('again@example.com'));
+    }
+
     public function testTheLoginRecordsWhereItCameFrom(): void
     {
         $this->makeUser('ana@example.com');
