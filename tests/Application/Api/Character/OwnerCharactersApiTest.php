@@ -97,6 +97,24 @@ final class OwnerCharactersApiTest extends WebTestCase
         $this->assertApiError($this->client, Response::HTTP_NOT_FOUND, 'business_logic_error');
     }
 
+    /**
+     * NOTA (dez/2026): saía com 200, sem nenhum byte, e o navegador a guardava
+     * por um ano: a imagem ficava quebrada até depois de enviada de novo.
+     */
+    public function testAnEmptyImageIsNeitherListedNorSent(): void
+    {
+        $this->owner();
+        $this->upload($this->makeZip(['one.png' => $this->makePng(40, 40)]), 'one.zip');
+        [$name] = $this->names();
+        file_put_contents(static::getContainer()->getParameter('app.characters.directory') . '/' . $name, '');
+
+        $this->assertSame([], $this->names());
+
+        $this->client->request('GET', self::CHARACTERS . '/' . $name);
+        $this->assertApiError($this->client, Response::HTTP_NOT_FOUND, 'business_logic_error');
+        $this->assertStringNotContainsString('immutable', (string) $this->client->getResponse()->headers->get('Cache-Control'));
+    }
+
     public function testAWrongFileIsRefused(): void
     {
         $this->owner();

@@ -7,6 +7,7 @@ namespace App\Infrastructure\Character;
 use App\Application\Character\Port\CharacterStoreInterface;
 use App\Application\Character\Shared\UnpackedCharacters;
 use App\Domain\Exception\UserValidationException;
+use App\Infrastructure\File\FlushedFile;
 use GdImage;
 use RuntimeException;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -28,6 +29,8 @@ use ZipArchive;
  * - Os limites por arquivo, em bytes e em pixels, são conferidos antes de
  *   abrir: um zip pequeno pode guardar algo enorme.
  * - De uma imagem animada fica o primeiro quadro.
+ * - Uma imagem vazia ou cortada (a máquina desligou durante o envio) é como se
+ *   não existisse: não vai para as telas, e enviar o zip de novo a refaz.
  *
  * NOTA (dez/2026): criado com o envio das personagens pelo painel do owner.
  */
@@ -73,9 +76,7 @@ final readonly class ZipCharacterStore implements CharacterStoreInterface {
      * {@inheritDoc}
      */
     public function names(): array {
-        $files = is_dir($this->directory) ? scandir($this->directory) : [];
-
-        return array_values(array_filter($files === false ? [] : $files, self::isName(...)));
+        return array_values(array_filter($this->files(), fn(string $name): bool => $this->path($name) !== null));
     }
 
     /**
@@ -84,7 +85,7 @@ final readonly class ZipCharacterStore implements CharacterStoreInterface {
     public function path(string $name): ?string {
         $path = $this->directory . '/' . $name;
 
-        return self::isName($name) && is_file($path) ? $path : null;
+        return self::isName($name) && self::isWhole($path) ? $path : null;
     }
 
     /**
@@ -131,15 +132,15 @@ final readonly class ZipCharacterStore implements CharacterStoreInterface {
      * {@inheritDoc}
      */
     public function clear(): int {
-        $names = $this->names();
+        $files = $this->files();
 
-        foreach ($names as $name) {
+        foreach ($files as $name) {
             if (!@unlink($this->directory . '/' . $name)) {
                 throw new RuntimeException('Could not delete a character');
             }
         }
 
-        return count($names);
+        return count($files);
     }
 
     /**
@@ -164,7 +165,7 @@ final readonly class ZipCharacterStore implements CharacterStoreInterface {
 
         $name = substr(hash('sha256', $content), 0, 32) . '.webp';
 
-        if (is_file($this->directory . '/' . $name)) {
+        if ($this->path($name) !== null) {
             return 'repeated';
         }
 
@@ -273,7 +274,8 @@ final readonly class ZipCharacterStore implements CharacterStoreInterface {
     }
 
     /**
-     * Grava de uma vez (temporário e rename()): ninguém lê meia imagem.
+     * Grava de uma vez (temporário, já no disco, e rename()): ninguém lê meia
+     * imagem, nem com a máquina desligando no meio.
      *
      * @param string $name
      * @param string $content
@@ -283,7 +285,7 @@ final readonly class ZipCharacterStore implements CharacterStoreInterface {
     private function write(string $name, string $content): void {
         $temporary = $this->directory . '/.' . $name;
 
-        if (@file_put_contents($temporary, $content) !== strlen($content) || !rename($temporary, $this->directory . '/' . $name)) {
+        if (!FlushedFile::write($temporary, $content) || !rename($temporary, $this->directory . '/' . $name)) {
             @unlink($temporary);
 
             throw new RuntimeException('Could not save a character');
@@ -324,11 +326,35 @@ final readonly class ZipCharacterStore implements CharacterStoreInterface {
     }
 
     /**
+     * Tudo que foi guardado, até o que se estragou depois.
+     *
+     * @return list<string>
+     */
+    private function files(): array {
+        $files = is_dir($this->directory) ? scandir($this->directory) : [];
+
+        return array_values(array_filter($files === false ? [] : $files, self::isName(...)));
+    }
+
+    /**
      * @param string $name
      *
      * @return bool
      */
     private static function isName(string $name): bool {
         return preg_match('/^[0-9a-f]{32}\.webp$/D', $name) === 1;
+    }
+
+    /**
+     * Um WebP diz no começo quantos bytes tem: "RIFF" e o tamanho do resto.
+     *
+     * @param string $path
+     *
+     * @return bool
+     */
+    private static function isWhole(string $path): bool {
+        $start = is_file($path) ? (string) @file_get_contents($path, length: 8) : '';
+
+        return strlen($start) === 8 && str_starts_with($start, 'RIFF') && unpack('V', $start, 4)[1] + 8 <= filesize($path);
     }
 }
