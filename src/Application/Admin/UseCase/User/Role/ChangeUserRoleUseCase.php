@@ -32,6 +32,9 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * conta é lida do banco, e o papel junto.
  *
  * NOTA (nov/2026): criado com a hierarquia de papéis.
+ *
+ * NOTA (dez/2026): uma mudança de conta por vez, com a conta lida depois que a
+ * vez dela chega (AccountAdministration::change()).
  */
 final readonly class ChangeUserRoleUseCase
 {
@@ -67,6 +70,16 @@ final readonly class ChangeUserRoleUseCase
     {
         $this->requestValidator->validate($request, 'admin_change_user_role_request', ['user_id' => $request->userId]);
 
+        return $this->accounts->change(fn (): ChangeUserRoleResponse => $this->changeRole($request));
+    }
+
+    /**
+     * @param \App\Application\Admin\DTO\User\Role\Request\ChangeUserRoleRequest $request
+     *
+     * @return \App\Application\Admin\DTO\User\Role\Response\ChangeUserRoleResponse
+     */
+    private function changeRole(ChangeUserRoleRequest $request): ChangeUserRoleResponse
+    {
         $role = Role::from($request->role);
 
         if ($request->actorId === null) {

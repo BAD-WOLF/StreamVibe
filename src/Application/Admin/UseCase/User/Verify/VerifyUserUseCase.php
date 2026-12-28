@@ -22,6 +22,9 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * 409 quando a conta já está confirmada (nada muda, nada entra no log).
  *
  * NOTA (nov/2026): criado com a administração de contas.
+ *
+ * NOTA (dez/2026): uma mudança de conta por vez, com a conta lida depois que a
+ * vez dela chega (AccountAdministration::change()).
  */
 final readonly class VerifyUserUseCase
 {
@@ -55,6 +58,16 @@ final readonly class VerifyUserUseCase
     {
         $this->requestValidator->validate($request, 'admin_verify_user_request', ['user_id' => $request->userId]);
 
+        return $this->accounts->change(fn (): VerifyUserResponse => $this->verify($request));
+    }
+
+    /**
+     * @param \App\Application\Admin\DTO\User\Verify\Request\VerifyUserRequest $request
+     *
+     * @return \App\Application\Admin\DTO\User\Verify\Response\VerifyUserResponse
+     */
+    private function verify(VerifyUserRequest $request): VerifyUserResponse
+    {
         $actor = $this->accounts->actor($request->actorId);
         $user = $this->accounts->managedAccount($actor, $request->userId);
 

@@ -23,11 +23,15 @@ use App\Domain\User\ValueObject\Role;
  * - Sempre fica pelo menos um owner ativo (não bloqueado): o último não
  *   perde o papel, não é bloqueado nem excluído. Pela API isso já não
  *   acontece (só um owner mexe num owner, e não em si mesmo, então há
- *   dois); a regra vale para o console e como garantia.
+ *   dois); a regra vale para o console e para dois owners que se rebaixam
+ *   no mesmo instante.
  *
  * Ver qualquer conta (a lista e o detalhe) é de todo ROLE_ADMIN.
  *
  * NOTA (nov/2026): criado com a administração de contas.
+ *
+ * NOTA (dez/2026): uma conta bloqueada não administra nenhuma. O login já a
+ * recusa; aqui é para quem é bloqueado com um pedido a caminho.
  */
 final readonly class UserAdministrationPolicy
 {
@@ -45,7 +49,7 @@ final readonly class UserAdministrationPolicy
 
         $actorRole = $actor->getRole();
 
-        if (!$actorRole->includes(Role::Admin)) {
+        if ($actor->isBlocked() || !$actorRole->includes(Role::Admin)) {
             return false;
         }
 

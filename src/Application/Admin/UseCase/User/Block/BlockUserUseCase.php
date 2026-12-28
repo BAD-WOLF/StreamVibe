@@ -26,11 +26,12 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  *
  * 409 quando a conta já está bloqueada, ou quando é o último owner ativo.
  *
- * As sessões são encerradas antes de gravar o bloqueio: se a gravação
- * falhar, a pessoa só precisa entrar de novo — o contrário deixaria uma
- * conta bloqueada com sessões abertas.
+ * As sessões são encerradas junto com o bloqueio, na mesma transação.
  *
  * NOTA (nov/2026): criado com a administração de contas.
+ *
+ * NOTA (dez/2026): uma mudança de conta por vez, com a conta lida depois que a
+ * vez dela chega (AccountAdministration::change()).
  */
 final readonly class BlockUserUseCase
 {
@@ -68,6 +69,16 @@ final readonly class BlockUserUseCase
     {
         $this->requestValidator->validate($request, 'admin_block_user_request', ['user_id' => $request->userId]);
 
+        return $this->accounts->change(fn (): BlockUserResponse => $this->block($request));
+    }
+
+    /**
+     * @param \App\Application\Admin\DTO\User\Block\Request\BlockUserRequest $request
+     *
+     * @return \App\Application\Admin\DTO\User\Block\Response\BlockUserResponse
+     */
+    private function block(BlockUserRequest $request): BlockUserResponse
+    {
         $actor = $this->accounts->actor($request->actorId);
         $user = $this->accounts->managedAccount($actor, $request->userId);
 
