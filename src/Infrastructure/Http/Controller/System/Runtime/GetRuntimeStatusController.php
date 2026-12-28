@@ -29,7 +29,8 @@ final class GetRuntimeStatusController extends AbstractController
      */
     public function __construct(
         private readonly GetRuntimeStatusUseCase $getRuntimeStatusUseCase,
-    ) {}
+    ) {
+    }
 
     /**
      * @return \Symfony\Component\HttpFoundation\JsonResponse

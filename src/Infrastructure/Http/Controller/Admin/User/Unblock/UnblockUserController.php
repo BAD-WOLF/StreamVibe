@@ -33,7 +33,8 @@ final class UnblockUserController extends AbstractController
      */
     public function __construct(
         private readonly UnblockUserUseCase $unblockUserUseCase,
-    ) {}
+    ) {
+    }
 
     /**
      * @param int                          $userId a conta (URL)

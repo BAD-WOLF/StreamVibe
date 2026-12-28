@@ -32,7 +32,8 @@ final class GenerateVaultKeyPairController extends AbstractController
      */
     public function __construct(
         private readonly GenerateVaultKeyPairUseCase $generateVaultKeyPairUseCase,
-    ) {}
+    ) {
+    }
 
     /**
      * @param \Symfony\Component\HttpFoundation\Request $request

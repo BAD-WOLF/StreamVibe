@@ -71,5 +71,6 @@ use App\Infrastructure\Http\Controller\Admin\User\Overview\GetUsersOverviewContr
         formats: ['json' => ['application/json']],
     ),
 ]
-final class GetUsersOverviewEntryPoint {
+final class GetUsersOverviewEntryPoint
+{
 }

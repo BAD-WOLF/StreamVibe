@@ -28,7 +28,8 @@ use App\Infrastructure\ApiPlatform\Shared\Attribute\AutoMapFromDto;
  * davam o id interno da conta para quem só sabe o email.
  */
 #[AutoMapFromDto(RequestPasswordResetResponse::class)]
-final readonly class RequestPasswordResetOutput {
+final readonly class RequestPasswordResetOutput
+{
     /**
      * Sempre true nesta classe (erros saem do ExceptionListener).
      */

@@ -118,5 +118,6 @@ use App\Infrastructure\Http\Controller\Person\TvCredits\GetPersonTvCreditsContro
         formats: ['json' => ['application/json']],
     ),
 ]
-final class GetPersonTvCreditsEntryPoint {
+final class GetPersonTvCreditsEntryPoint
+{
 }

@@ -40,7 +40,8 @@ final class ResendVerificationEmailController extends AbstractController
      */
     public function __construct(
         private readonly ResendVerificationEmailUseCase $resendVerificationEmailUseCase,
-    ) {}
+    ) {
+    }
 
     public function __invoke(Request $request): JsonResponse
     {

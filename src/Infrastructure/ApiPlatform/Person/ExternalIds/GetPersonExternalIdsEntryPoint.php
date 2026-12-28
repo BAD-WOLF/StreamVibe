@@ -110,5 +110,6 @@ use App\Infrastructure\Http\Controller\Person\ExternalIds\GetPersonExternalIdsCo
         formats: ['json' => ['application/json']],
     ),
 ]
-final class GetPersonExternalIdsEntryPoint {
+final class GetPersonExternalIdsEntryPoint
+{
 }

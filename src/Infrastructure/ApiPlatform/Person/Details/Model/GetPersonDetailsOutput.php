@@ -43,7 +43,8 @@ use App\Infrastructure\ApiPlatform\Shared\Attribute\AutoMapFromDto;
  * array onde o construtor exige o DTO).
  */
 #[AutoMapFromDto(GetPersonDetailsResponse::class)]
-final readonly class GetPersonDetailsOutput {
+final readonly class GetPersonDetailsOutput
+{
     /**
      * Sempre true nesta classe (erros saem do ExceptionListener).
      */

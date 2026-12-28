@@ -21,7 +21,8 @@ use App\Infrastructure\ApiPlatform\Shared\Attribute\AutoMapFromDto;
  * NOTA (nov/2026): criado com a administração de contas.
  */
 #[AutoMapFromDto(BlockUserResponse::class)]
-final readonly class BlockUserOutput {
+final readonly class BlockUserOutput
+{
     /**
      * Sempre true nesta classe (erros saem do ExceptionListener).
      */

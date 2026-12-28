@@ -24,11 +24,13 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * "login" tem o UserCheckerAuthLogin, que também recusa a conta
  * bloqueada, mas só depois da senha certa.
  */
-final readonly class UserCheckerApi implements UserCheckerInterface {
+final readonly class UserCheckerApi implements UserCheckerInterface
+{
     /**
      * @param \Symfony\Contracts\Translation\TranslatorInterface $translator
      */
-    public function __construct(private TranslatorInterface $translator) {
+    public function __construct(private TranslatorInterface $translator)
+    {
     }
 
     /**
@@ -40,7 +42,8 @@ final readonly class UserCheckerApi implements UserCheckerInterface {
      * @return void
      */
     #[\Override]
-    public function checkPreAuth(UserInterface $user): void {
+    public function checkPreAuth(UserInterface $user): void
+    {
         if ($user instanceof User && $user->isBlocked()) {
             throw new CustomUserMessageAccountStatusException(
                 $this->translator->trans('This account has been blocked.'),
@@ -57,6 +60,7 @@ final readonly class UserCheckerApi implements UserCheckerInterface {
      * @return void
      */
     #[\Override]
-    public function checkPostAuth(UserInterface $user, ?TokenInterface $token = null): void {
+    public function checkPostAuth(UserInterface $user, ?TokenInterface $token = null): void
+    {
     }
 }

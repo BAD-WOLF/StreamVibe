@@ -33,7 +33,8 @@ final class ResendUserVerificationController extends AbstractController
      */
     public function __construct(
         private readonly ResendUserVerificationUseCase $resendUserVerificationUseCase,
-    ) {}
+    ) {
+    }
 
     /**
      * @param int                          $userId a conta (URL)

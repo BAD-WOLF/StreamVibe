@@ -30,7 +30,8 @@ use App\Infrastructure\ApiPlatform\Shared\Attribute\AutoMapFromDto;
  * NOTA (nov/2026): criado com a administração de contas.
  */
 #[AutoMapFromDto(ListAuditLogResponse::class)]
-final readonly class ListAuditLogOutput {
+final readonly class ListAuditLogOutput
+{
     /**
      * Sempre true nesta classe (erros saem do ExceptionListener).
      */

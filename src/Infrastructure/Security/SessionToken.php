@@ -10,7 +10,8 @@ namespace App\Infrastructure\Security;
  *
  * NOTA (dez/2026): criado com o RefreshTokenCodec.
  */
-final readonly class SessionToken {
+final readonly class SessionToken
+{
     /**
      * @param string $sessionCode o código da sessão (RefreshToken::getRefreshToken())
      * @param int    $generation  o número da troca (RefreshToken::$generation)

@@ -24,7 +24,8 @@ use App\Infrastructure\ApiPlatform\Shared\Attribute\AutoMapFromDto;
  * NOTA (out/2026): criado com o endpoint de troca de senha.
  */
 #[AutoMapFromDto(ConfirmPasswordResetResponse::class)]
-final readonly class ConfirmPasswordResetOutput {
+final readonly class ConfirmPasswordResetOutput
+{
     /**
      * Sempre true nesta classe (erros saem do ExceptionListener).
      */

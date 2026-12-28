@@ -29,7 +29,8 @@ use App\Application\Shared\Port\SecretMaskerInterface;
  * logs e mensagens de erro saem por ele. Os segredos nunca vão para o JSON
  * da API — nem para quem tem ROLE_DEV.
  */
-final readonly class SecretMasker implements SecretMaskerInterface {
+final readonly class SecretMasker implements SecretMaskerInterface
+{
     public const string MASK = '***';
 
     private const int MIN_SECRET_LENGTH = 6;
@@ -59,7 +60,8 @@ final readonly class SecretMasker implements SecretMaskerInterface {
     /**
      * @param array<string, mixed> $secrets nome => valor dos segredos da aplicação (null = não definido)
      */
-    public function __construct(array $secrets) {
+    public function __construct(array $secrets)
+    {
         $values = [];
 
         foreach ($secrets as $secret) {
@@ -84,7 +86,8 @@ final readonly class SecretMasker implements SecretMaskerInterface {
      * {@inheritDoc}
      */
     #[\Override]
-    public function mask(string $text): string {
+    public function mask(string $text): string
+    {
         if ($text === '') {
             return $text;
         }
@@ -108,7 +111,8 @@ final readonly class SecretMasker implements SecretMaskerInterface {
      *
      * @return list<string>
      */
-    private static function sensitivePartsOf(string $secret): array {
+    private static function sensitivePartsOf(string $secret): array
+    {
         if (preg_match('~^[a-z][a-z0-9+.-]*://~i', $secret) === 1) {
             $url = parse_url($secret);
 
@@ -134,7 +138,8 @@ final readonly class SecretMasker implements SecretMaskerInterface {
      *
      * @return list<string>
      */
-    private static function variantsOf(string $value): array {
+    private static function variantsOf(string $value): array
+    {
         $variants = [$value, rawurlencode($value)];
 
         foreach ([JSON_UNESCAPED_UNICODE, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES] as $flags) {

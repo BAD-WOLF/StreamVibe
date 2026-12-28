@@ -42,6 +42,7 @@ abstract class AbstractImageController extends AbstractController
      * @param \Symfony\Component\HttpFoundation\Request                    $request  para ler ?cache=
      *
      * @return \Symfony\Component\HttpFoundation\Response
+     *
      * @psalm-suppress TaintedHtml só saem JPEG, PNG, WebP e GIF (GetImageUseCase confere o conteúdo), com nosniff
      * @psalm-suppress TaintedUrlComponent sempre o endereço do TMDB; o tamanho e o nome já foram conferidos (GetImageRequest)
      */

@@ -105,6 +105,7 @@ use App\Infrastructure\Http\Controller\Image\Info\GetImageInfoController;
         formats: ['json' => ['application/json']],
     ),
 ]
-final class GetImageInfoEntryPoint {
+final class GetImageInfoEntryPoint
+{
     public const string ROUTE_NAME = 'get_image_info';
 }

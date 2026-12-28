@@ -100,7 +100,7 @@ use App\Infrastructure\Http\Controller\Setting\Update\UpdateSettingController;
                             in: 'path',
                             description: 'Name of the environment variable (LOG_LEVEL, FRONT_API_URL...)',
                             required: true,
-                            schema: ['type' => 'string', 'pattern' => '^' . RouteRequirement::ENV_NAME . '$'],
+                            schema: ['type' => 'string', 'pattern' => '^'.RouteRequirement::ENV_NAME.'$'],
                         ),
                     ],
                 ),
@@ -113,5 +113,6 @@ use App\Infrastructure\Http\Controller\Setting\Update\UpdateSettingController;
         formats: ['json' => ['application/json']],
     ),
 ]
-final class UpdateSettingEntryPoint {
+final class UpdateSettingEntryPoint
+{
 }

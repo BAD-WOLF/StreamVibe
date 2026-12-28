@@ -64,5 +64,6 @@ use App\Infrastructure\Http\Controller\Account\CurrentUser\GetCurrentUserControl
         formats: ['json' => ['application/json']],
     ),
 ]
-final class GetCurrentUserEntryPoint {
+final class GetCurrentUserEntryPoint
+{
 }

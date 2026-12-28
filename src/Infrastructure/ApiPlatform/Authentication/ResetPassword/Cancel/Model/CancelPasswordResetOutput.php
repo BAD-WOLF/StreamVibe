@@ -26,7 +26,8 @@ use App\Infrastructure\ApiPlatform\Shared\Attribute\AutoMapFromDto;
  * JSON real trazia request_id, expires_at, email_sent e user_id vazios.
  */
 #[AutoMapFromDto(CancelPasswordResetResponse::class)]
-final readonly class CancelPasswordResetOutput {
+final readonly class CancelPasswordResetOutput
+{
     /**
      * Sempre true nesta classe (erros saem do ExceptionListener).
      */

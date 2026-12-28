@@ -36,7 +36,8 @@ final class ChangeUserRoleController extends AbstractController
      */
     public function __construct(
         private readonly ChangeUserRoleUseCase $changeUserRoleUseCase,
-    ) {}
+    ) {
+    }
 
     /**
      * @param int                                       $userId  a conta (URL)

@@ -108,5 +108,6 @@ use App\Infrastructure\Http\Controller\Admin\User\Verify\VerifyUserController;
         formats: ['json' => ['application/json']],
     ),
 ]
-final class VerifyUserEntryPoint {
+final class VerifyUserEntryPoint
+{
 }

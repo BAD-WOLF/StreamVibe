@@ -120,5 +120,6 @@ use App\Infrastructure\Http\Controller\Person\MovieCredits\GetPersonMovieCredits
         formats: ['json' => ['application/json']],
     ),
 ]
-final class GetPersonMovieCreditsEntryPoint {
+final class GetPersonMovieCreditsEntryPoint
+{
 }

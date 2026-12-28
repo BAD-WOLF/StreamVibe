@@ -40,7 +40,8 @@ use SymfonyCasts\Bundle\ResetPassword\ResetPasswordHelperInterface;
  * isso dizia quem tem. Quem limita é o AccountRequestLimiter. O envio foi
  * para o AccountMailer.
  */
-final readonly class PasswordResetManager implements PasswordResetInterface {
+final readonly class PasswordResetManager implements PasswordResetInterface
+{
     /**
      * Tamanho do "selector" no começo do token (ResetPasswordHelper::SELECTOR_LENGTH,
      * que é privado no bundle).
@@ -67,7 +68,8 @@ final readonly class PasswordResetManager implements PasswordResetInterface {
      * {@inheritDoc}
      */
     #[\Override]
-    public function generateToken(User $user): PasswordResetToken {
+    public function generateToken(User $user): PasswordResetToken
+    {
         $resetToken = $this->resetPasswordHelper->generateResetToken($user);
 
         return new PasswordResetToken(
@@ -82,7 +84,8 @@ final readonly class PasswordResetManager implements PasswordResetInterface {
      * {@inheritDoc}
      */
     #[\Override]
-    public function sendResetEmail(User $user, PasswordResetToken $token): void {
+    public function sendResetEmail(User $user, PasswordResetToken $token): void
+    {
         $this->mailer->send(
             $user,
             $this->translator->trans('Password Reset Request - StreamVibe'),
@@ -95,7 +98,8 @@ final readonly class PasswordResetManager implements PasswordResetInterface {
      * {@inheritDoc}
      */
     #[\Override]
-    public function linkLifetime(): int {
+    public function linkLifetime(): int
+    {
         return $this->resetPasswordHelper->getTokenLifetime();
     }
 
@@ -103,7 +107,8 @@ final readonly class PasswordResetManager implements PasswordResetInterface {
      * {@inheritDoc}
      */
     #[\Override]
-    public function validateToken(string $token): ValidatedPasswordResetToken {
+    public function validateToken(string $token): ValidatedPasswordResetToken
+    {
         try {
             $user = $this->resetPasswordHelper->validateTokenAndFetchUser($token);
         } catch (ExpiredResetPasswordTokenException $exception) {
@@ -138,7 +143,8 @@ final readonly class PasswordResetManager implements PasswordResetInterface {
      * {@inheritDoc}
      */
     #[\Override]
-    public function removeToken(string $token): void {
+    public function removeToken(string $token): void
+    {
         try {
             $this->resetPasswordHelper->removeResetRequest($token);
         } catch (ResetPasswordExceptionInterface $exception) {

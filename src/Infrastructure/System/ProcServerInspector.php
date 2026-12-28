@@ -37,7 +37,8 @@ use App\Application\System\Port\ServerInspectorInterface;
  *
  * NOTA (nov/2026): criado com o painel do sistema (ROLE_DEV).
  */
-final readonly class ProcServerInspector implements ServerInspectorInterface {
+final readonly class ProcServerInspector implements ServerInspectorInterface
+{
     private const array VIRTUAL_FILESYSTEMS = [
         'autofs', 'binfmt_misc', 'bpf', 'cgroup', 'cgroup2', 'configfs', 'debugfs', 'devpts', 'devtmpfs',
         'efivarfs', 'fusectl', 'hugetlbfs', 'mqueue', 'nsfs', 'proc', 'pstore', 'rpc_pipefs', 'securityfs',
@@ -80,13 +81,14 @@ final readonly class ProcServerInspector implements ServerInspectorInterface {
      * {@inheritDoc}
      */
     #[\Override]
-    public function host(): HostInfo {
-        $hostname = $this->firstLine($this->procRoot . '/sys/kernel/hostname') ?? gethostname();
+    public function host(): HostInfo
+    {
+        $hostname = $this->firstLine($this->procRoot.'/sys/kernel/hostname') ?? gethostname();
 
         return new HostInfo(
             hostname: mb_scrub($hostname === false ? php_uname('n') : $hostname, 'UTF-8'),
             os: $this->osName(),
-            kernel: mb_scrub($this->firstLine($this->procRoot . '/sys/kernel/osrelease') ?? php_uname('r'), 'UTF-8'),
+            kernel: mb_scrub($this->firstLine($this->procRoot.'/sys/kernel/osrelease') ?? php_uname('r'), 'UTF-8'),
             architecture: php_uname('m'),
             cpus: $this->cpus(),
             cpuModel: $this->cpuModel(),
@@ -101,8 +103,9 @@ final readonly class ProcServerInspector implements ServerInspectorInterface {
      * {@inheritDoc}
      */
     #[\Override]
-    public function container(): ?ContainerInfo {
-        $cgroups = $this->read($this->procRoot . '/self/cgroup');
+    public function container(): ?ContainerInfo
+    {
+        $cgroups = $this->read($this->procRoot.'/self/cgroup');
 
         if ($cgroups === null) {
             return null;
@@ -144,8 +147,9 @@ final readonly class ProcServerInspector implements ServerInspectorInterface {
      * {@inheritDoc}
      */
     #[\Override]
-    public function disks(): array {
-        $mountInfo = $this->read($this->procRoot . '/self/mountinfo');
+    public function disks(): array
+    {
+        $mountInfo = $this->read($this->procRoot.'/self/mountinfo');
 
         if ($mountInfo === null) {
             return [];
@@ -213,11 +217,12 @@ final readonly class ProcServerInspector implements ServerInspectorInterface {
      * {@inheritDoc}
      */
     #[\Override]
-    public function network(): array {
+    public function network(): array
+    {
         $interfaces = [];
 
         // "  eth0: 73400320 52000 0 0 0 0 0 0 1048576 9000 ...": recebidos no 1º número, enviados no 9º
-        foreach (explode("\n", $this->read($this->procRoot . '/net/dev') ?? '') as $line) {
+        foreach (explode("\n", $this->read($this->procRoot.'/net/dev') ?? '') as $line) {
             if (preg_match('/^\s*([^\s:]+):\s*(\d+)(?:\s+\d+){7}\s+(\d+)/', $line, $match) === 1 && $match[1] !== 'lo') {
                 $interfaces[] = new NetworkInterfaceInfo(
                     name: mb_scrub($match[1], 'UTF-8'),
@@ -235,7 +240,8 @@ final readonly class ProcServerInspector implements ServerInspectorInterface {
      *
      * @return string|null
      */
-    private function osName(): ?string {
+    private function osName(): ?string
+    {
         $release = $this->read($this->osReleaseFile);
 
         if ($release === null || preg_match('/^PRETTY_NAME=(.*)$/m', $release, $match) !== 1) {
@@ -250,8 +256,9 @@ final readonly class ProcServerInspector implements ServerInspectorInterface {
     /**
      * @return int|null
      */
-    private function cpus(): ?int {
-        $cpuInfo = $this->read($this->procRoot . '/cpuinfo');
+    private function cpus(): ?int
+    {
+        $cpuInfo = $this->read($this->procRoot.'/cpuinfo');
         $count = $cpuInfo === null ? 0 : (int) preg_match_all('/^processor\s*:/m', $cpuInfo);
 
         return $count > 0 ? $count : null;
@@ -260,8 +267,9 @@ final readonly class ProcServerInspector implements ServerInspectorInterface {
     /**
      * @return string|null
      */
-    private function cpuModel(): ?string {
-        $cpuInfo = $this->read($this->procRoot . '/cpuinfo');
+    private function cpuModel(): ?string
+    {
+        $cpuInfo = $this->read($this->procRoot.'/cpuinfo');
 
         // "model name" no x86; o ARM não tem
         return $cpuInfo !== null && preg_match('/^model name\s*:\s*(.+)$/m', $cpuInfo, $match) === 1
@@ -275,8 +283,9 @@ final readonly class ProcServerInspector implements ServerInspectorInterface {
      *
      * @return \App\Application\System\DTO\Server\Response\Model\CpuTimes|null
      */
-    private function cpuTimes(): ?CpuTimes {
-        $line = $this->firstLine($this->procRoot . '/stat');
+    private function cpuTimes(): ?CpuTimes
+    {
+        $line = $this->firstLine($this->procRoot.'/stat');
 
         if ($line === null || preg_match('/^cpu\s+(.*)$/', $line, $match) !== 1) {
             return null;
@@ -300,8 +309,9 @@ final readonly class ProcServerInspector implements ServerInspectorInterface {
     /**
      * @return int|null
      */
-    private function uptime(): ?int {
-        $uptime = $this->firstLine($this->procRoot . '/uptime');
+    private function uptime(): ?int
+    {
+        $uptime = $this->firstLine($this->procRoot.'/uptime');
         $seconds = $uptime === null ? '' : explode(' ', $uptime)[0];
 
         return is_numeric($seconds) ? (int) $seconds : null;
@@ -310,8 +320,9 @@ final readonly class ProcServerInspector implements ServerInspectorInterface {
     /**
      * @return list<float>|null
      */
-    private function loadAverage(): ?array {
-        $load = $this->firstLine($this->procRoot . '/loadavg');
+    private function loadAverage(): ?array
+    {
+        $load = $this->firstLine($this->procRoot.'/loadavg');
         $values = $load === null ? [] : array_slice(explode(' ', $load), 0, 3);
 
         if (count($values) !== 3 || !is_numeric($values[0]) || !is_numeric($values[1]) || !is_numeric($values[2])) {
@@ -324,8 +335,9 @@ final readonly class ProcServerInspector implements ServerInspectorInterface {
     /**
      * @return \App\Application\System\DTO\Server\Response\Model\MemoryInfo|null
      */
-    private function memory(): ?MemoryInfo {
-        $memInfo = $this->read($this->procRoot . '/meminfo');
+    private function memory(): ?MemoryInfo
+    {
+        $memInfo = $this->read($this->procRoot.'/meminfo');
 
         if ($memInfo === null || preg_match_all('/^(\w+):\s+(\d+)/m', $memInfo, $matches, PREG_SET_ORDER) === 0) {
             return null;
@@ -356,10 +368,11 @@ final readonly class ProcServerInspector implements ServerInspectorInterface {
      *
      * @return \App\Application\System\DTO\Server\Response\Model\ContainerInfo|null
      */
-    private function cgroupV2(string $directory): ?ContainerInfo {
-        $memoryUsage = $this->integer($directory . '/memory.current');
-        $processes = $this->integer($directory . '/pids.current');
-        $cpuMax = $this->firstLine($directory . '/cpu.max');
+    private function cgroupV2(string $directory): ?ContainerInfo
+    {
+        $memoryUsage = $this->integer($directory.'/memory.current');
+        $processes = $this->integer($directory.'/pids.current');
+        $cpuMax = $this->firstLine($directory.'/cpu.max');
 
         // a raiz do cgroup do host não tem estes arquivos: não há o que mostrar
         if ($memoryUsage === null && $processes === null && $cpuMax === null) {
@@ -375,10 +388,10 @@ final readonly class ProcServerInspector implements ServerInspectorInterface {
 
         return new ContainerInfo(
             cgroupVersion: 2,
-            memoryLimitBytes: $this->integer($directory . '/memory.max'),
+            memoryLimitBytes: $this->integer($directory.'/memory.max'),
             memoryUsageBytes: $memoryUsage,
             cpuLimit: $cpuLimit,
-            processesLimit: $this->integer($directory . '/pids.max'),
+            processesLimit: $this->integer($directory.'/pids.max'),
             processes: $processes,
         );
     }
@@ -388,7 +401,8 @@ final readonly class ProcServerInspector implements ServerInspectorInterface {
      *
      * @return \App\Application\System\DTO\Server\Response\Model\ContainerInfo|null
      */
-    private function cgroupV1(array $paths): ?ContainerInfo {
+    private function cgroupV1(array $paths): ?ContainerInfo
+    {
         $memory = isset($paths['memory']) ? $this->cgroupDirectory('/memory', $paths['memory'], 'memory.usage_in_bytes') : null;
         $cpu = isset($paths['cpu'])
             ? $this->cgroupDirectory('/cpu', $paths['cpu'], 'cpu.cfs_quota_us') ?? $this->cgroupDirectory('/cpu,cpuacct', $paths['cpu'], 'cpu.cfs_quota_us')
@@ -399,17 +413,17 @@ final readonly class ProcServerInspector implements ServerInspectorInterface {
             return null;
         }
 
-        $memoryLimit = $memory === null ? null : $this->integer($memory . '/memory.limit_in_bytes');
-        $quota = $cpu === null ? null : $this->integer($cpu . '/cpu.cfs_quota_us');
-        $period = $cpu === null ? null : $this->integer($cpu . '/cpu.cfs_period_us');
+        $memoryLimit = $memory === null ? null : $this->integer($memory.'/memory.limit_in_bytes');
+        $quota = $cpu === null ? null : $this->integer($cpu.'/cpu.cfs_quota_us');
+        $period = $cpu === null ? null : $this->integer($cpu.'/cpu.cfs_period_us');
 
         return new ContainerInfo(
             cgroupVersion: 1,
             memoryLimitBytes: $memoryLimit !== null && $memoryLimit < self::UNLIMITED_V1 ? $memoryLimit : null,
-            memoryUsageBytes: $memory === null ? null : $this->integer($memory . '/memory.usage_in_bytes'),
+            memoryUsageBytes: $memory === null ? null : $this->integer($memory.'/memory.usage_in_bytes'),
             cpuLimit: $quota !== null && $quota > 0 && $period !== null && $period > 0 ? round($quota / $period, 2) : null,
-            processesLimit: $pids === null ? null : $this->integer($pids . '/pids.max'),
-            processes: $pids === null ? null : $this->integer($pids . '/pids.current'),
+            processesLimit: $pids === null ? null : $this->integer($pids.'/pids.max'),
+            processes: $pids === null ? null : $this->integer($pids.'/pids.current'),
         );
     }
 
@@ -424,11 +438,12 @@ final readonly class ProcServerInspector implements ServerInspectorInterface {
      *
      * @return string|null
      */
-    private function cgroupDirectory(string $mount, string $path, string $marker): ?string {
-        $base = rtrim($this->cgroupRoot, '/') . $mount;
+    private function cgroupDirectory(string $mount, string $path, string $marker): ?string
+    {
+        $base = rtrim($this->cgroupRoot, '/').$mount;
 
-        foreach ([rtrim($base . $path, '/'), $base] as $directory) {
-            if (is_file($directory . '/' . $marker)) {
+        foreach ([rtrim($base.$path, '/'), $base] as $directory) {
+            if (is_file($directory.'/'.$marker)) {
                 return $directory;
             }
         }
@@ -444,7 +459,8 @@ final readonly class ProcServerInspector implements ServerInspectorInterface {
      *
      * @return int|null
      */
-    private function integer(string $path): ?int {
+    private function integer(string $path): ?int
+    {
         $value = $this->firstLine($path);
 
         return $value !== null && preg_match('/^-?\d+$/', $value) === 1 ? (int) $value : null;
@@ -455,7 +471,8 @@ final readonly class ProcServerInspector implements ServerInspectorInterface {
      *
      * @return string|null a primeira linha, sem espaços nas pontas; null se vazio ou ilegível
      */
-    private function firstLine(string $path): ?string {
+    private function firstLine(string $path): ?string
+    {
         $content = $this->read($path);
         $line = $content === null ? '' : trim(explode("\n", $content, 2)[0]);
 
@@ -472,7 +489,8 @@ final readonly class ProcServerInspector implements ServerInspectorInterface {
      *
      * @return string|null
      */
-    private function read(string $path): ?string {
+    private function read(string $path): ?string
+    {
         $content = is_file($path) && is_readable($path) ? @file_get_contents($path) : false;
 
         return is_string($content) ? $content : null;
@@ -486,7 +504,8 @@ final readonly class ProcServerInspector implements ServerInspectorInterface {
      *
      * @return string
      */
-    private static function unescape(string $path): string {
+    private static function unescape(string $path): string
+    {
         return (string) preg_replace_callback('/\\\\([0-7]{3})/', static fn(array $match): string => chr((int) octdec($match[1])), $path);
     }
 
@@ -495,9 +514,10 @@ final readonly class ProcServerInspector implements ServerInspectorInterface {
      *
      * @return bool
      */
-    private static function isVirtualPath(string $mountPoint): bool {
+    private static function isVirtualPath(string $mountPoint): bool
+    {
         foreach (self::VIRTUAL_PATHS as $virtual) {
-            if ($mountPoint === $virtual || str_starts_with($mountPoint, $virtual . '/')) {
+            if ($mountPoint === $virtual || str_starts_with($mountPoint, $virtual.'/')) {
                 return true;
             }
         }

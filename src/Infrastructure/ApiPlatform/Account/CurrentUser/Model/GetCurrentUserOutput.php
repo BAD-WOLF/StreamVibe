@@ -24,7 +24,8 @@ use App\Infrastructure\ApiPlatform\Shared\Attribute\AutoMapFromDto;
  * NOTA (nov/2026): criado com o GET /me.
  */
 #[AutoMapFromDto(GetCurrentUserResponse::class)]
-final readonly class GetCurrentUserOutput {
+final readonly class GetCurrentUserOutput
+{
     /**
      * Sempre true nesta classe (erros saem do ExceptionListener).
      */

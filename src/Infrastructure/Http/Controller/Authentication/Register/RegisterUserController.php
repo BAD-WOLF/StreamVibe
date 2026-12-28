@@ -42,7 +42,8 @@ final class RegisterUserController extends AbstractController
      */
     public function __construct(
         private readonly RegisterUserUseCase $registerUserUseCase,
-    ) {}
+    ) {
+    }
 
     public function __invoke(Request $request): JsonResponse
     {

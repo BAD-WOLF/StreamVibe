@@ -29,7 +29,8 @@ final class GetDependenciesStatusController extends AbstractController
      */
     public function __construct(
         private readonly GetDependenciesStatusUseCase $getDependenciesStatusUseCase,
-    ) {}
+    ) {
+    }
 
     /**
      * @return \Symfony\Component\HttpFoundation\JsonResponse

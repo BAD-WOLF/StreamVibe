@@ -127,5 +127,6 @@ use App\Infrastructure\Http\Controller\Movie\Details\GetMovieDetailsController;
         formats: ['json' => ['application/json']],
     ),
 ]
-final class GetMovieDetailsEntryPoint {
+final class GetMovieDetailsEntryPoint
+{
 }

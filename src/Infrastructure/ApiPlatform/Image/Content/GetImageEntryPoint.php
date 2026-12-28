@@ -168,6 +168,7 @@ use App\Infrastructure\Http\Controller\Image\Content\GetImageController;
         formats: ['json' => ['application/json']],
     ),
 ]
-final class GetImageEntryPoint {
+final class GetImageEntryPoint
+{
     public const string ROUTE_NAME = 'get_image_with_size';
 }

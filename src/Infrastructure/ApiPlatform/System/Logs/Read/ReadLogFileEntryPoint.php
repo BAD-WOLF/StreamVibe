@@ -118,5 +118,6 @@ use App\Infrastructure\Http\Controller\System\Logs\Read\ReadLogFileController;
         formats: ['json' => ['application/json']],
     ),
 ]
-final class ReadLogFileEntryPoint {
+final class ReadLogFileEntryPoint
+{
 }

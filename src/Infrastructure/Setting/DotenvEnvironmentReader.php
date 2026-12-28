@@ -37,7 +37,8 @@ use Throwable;
  *
  * NOTA (dez/2026): criado com as configurações do owner.
  */
-final class DotenvEnvironmentReader implements EnvironmentReaderInterface, ResetInterface {
+final class DotenvEnvironmentReader implements EnvironmentReaderInterface, ResetInterface
+{
     /**
      * Os arquivos que o Dotenv leu, do que vale mais para o que vale menos
      * (nome do arquivo => variáveis).
@@ -76,7 +77,8 @@ final class DotenvEnvironmentReader implements EnvironmentReaderInterface, Reset
      * {@inheritDoc}
      */
     #[\Override]
-    public function layers(string $name): array {
+    public function layers(string $name): array
+    {
         $current = self::current($name);
         $fromServer = $current !== null && !in_array($name, self::dotenvNames(), true);
         $found = [];
@@ -137,7 +139,8 @@ final class DotenvEnvironmentReader implements EnvironmentReaderInterface, Reset
      * {@inheritDoc}
      */
     #[\Override]
-    public function names(): array {
+    public function names(): array
+    {
         $names = [];
 
         foreach ($this->files() as $variables) {
@@ -159,7 +162,8 @@ final class DotenvEnvironmentReader implements EnvironmentReaderInterface, Reset
      * {@inheritDoc}
      */
     #[\Override]
-    public function reset(): void {
+    public function reset(): void
+    {
         $this->files = null;
         $this->vaultList = null;
         $this->vaultVars = null;
@@ -172,7 +176,8 @@ final class DotenvEnvironmentReader implements EnvironmentReaderInterface, Reset
      *
      * @return string|null null = não está no ambiente
      */
-    private static function current(string $name): ?string {
+    private static function current(string $name): ?string
+    {
         $value = $_ENV[$name] ?? (str_starts_with($name, 'HTTP_') ? null : ($_SERVER[$name] ?? null));
 
         if ($value === null) {
@@ -188,7 +193,8 @@ final class DotenvEnvironmentReader implements EnvironmentReaderInterface, Reset
      *
      * @return list<string>
      */
-    private static function dotenvNames(): array {
+    private static function dotenvNames(): array
+    {
         $names = self::current('SYMFONY_DOTENV_VARS');
 
         return $names === null || $names === '' ? [] : explode(',', $names);
@@ -196,15 +202,17 @@ final class DotenvEnvironmentReader implements EnvironmentReaderInterface, Reset
 
     /**
      * @return array<string, array<string, string>>
+     *
      * @psalm-suppress UnresolvableInclude o .env.local.php do "composer dump-env"
      */
-    private function files(): array {
+    private function files(): array
+    {
         if ($this->files !== null) {
             return $this->files;
         }
 
-        $base = rtrim($this->projectDir, '/') . '/.env';
-        $compiled = is_file($base . '.local.php') ? include $base . '.local.php' : null;
+        $base = rtrim($this->projectDir, '/').'/.env';
+        $compiled = is_file($base.'.local.php') ? include $base.'.local.php' : null;
 
         if (
             is_array($compiled)
@@ -219,11 +227,11 @@ final class DotenvEnvironmentReader implements EnvironmentReaderInterface, Reset
             $names[] = '.env.local';
         }
 
-        $names[] = is_file($base) || !is_file($base . '.dist') ? '.env' : '.env.dist';
+        $names[] = is_file($base) || !is_file($base.'.dist') ? '.env' : '.env.dist';
         $files = [];
 
         foreach ($names as $file) {
-            $path = dirname($base) . '/' . $file;
+            $path = dirname($base).'/'.$file;
 
             if (!is_file($path) || !is_readable($path)) {
                 continue;
@@ -247,7 +255,8 @@ final class DotenvEnvironmentReader implements EnvironmentReaderInterface, Reset
      *
      * @return string|false|null
      */
-    private function vaultValue(string $name): string|false|null {
+    private function vaultValue(string $name): string|false|null
+    {
         if ($this->vault === null) {
             return false;
         }
@@ -278,7 +287,8 @@ final class DotenvEnvironmentReader implements EnvironmentReaderInterface, Reset
      *
      * @return array<string, string>
      */
-    private static function strings(array $variables): array {
+    private static function strings(array $variables): array
+    {
         $strings = [];
 
         foreach ($variables as $name => $value) {

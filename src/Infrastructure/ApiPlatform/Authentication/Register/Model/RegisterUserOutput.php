@@ -28,7 +28,8 @@ use App\Infrastructure\ApiPlatform\Shared\Attribute\AutoMapFromDto;
  * ExceptionListener).
  */
 #[AutoMapFromDto(RegisterUserResponse::class)]
-final readonly class RegisterUserOutput {
+final readonly class RegisterUserOutput
+{
     /**
      * Sempre true nesta classe (erros saem do ExceptionListener).
      */

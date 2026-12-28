@@ -15,7 +15,8 @@ use App\Infrastructure\ApiPlatform\Shared\Attribute\AutoMapFromDto;
  * NOTA (dez/2026): criado com o par de chaves do cofre no painel do owner.
  */
 #[AutoMapFromDto(UploadVaultKeyPairResponse::class)]
-final readonly class UploadVaultKeyPairOutput {
+final readonly class UploadVaultKeyPairOutput
+{
     /**
      * Sempre true nesta classe (erros saem do ExceptionListener).
      */

@@ -42,7 +42,8 @@ use App\Infrastructure\ApiPlatform\Shared\Attribute\AutoMapFromDto;
  * error() saíram (ninguém chamava; erro sai do ExceptionListener).
  */
 #[AutoMapFromDto(GetImageResponse::class)]
-final readonly class GetImageOutput {
+final readonly class GetImageOutput
+{
     /**
      * Sempre true nesta classe (erros saem do ExceptionListener).
      */

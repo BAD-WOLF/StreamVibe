@@ -33,7 +33,8 @@ final class ListUsersController extends AbstractController
      */
     public function __construct(
         private readonly ListUsersUseCase $listUsersUseCase,
-    ) {}
+    ) {
+    }
 
     /**
      * @param \Symfony\Component\HttpFoundation\Request $request

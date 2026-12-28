@@ -40,7 +40,8 @@ use App\Infrastructure\ApiPlatform\Shared\Attribute\AutoMapFromDto;
  * getters de envelope e fromArray(); `success` virou fixo (true).
  */
 #[AutoMapFromDto(GetMovieRecommendationsResponse::class)]
-final readonly class GetMovieRecommendationsOutput {
+final readonly class GetMovieRecommendationsOutput
+{
     /**
      * Sempre true nesta classe (erros saem do ExceptionListener).
      */

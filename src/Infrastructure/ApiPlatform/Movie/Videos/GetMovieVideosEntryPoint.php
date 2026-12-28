@@ -123,5 +123,6 @@ use App\Infrastructure\Http\Controller\Movie\Videos\GetMovieVideosController;
         formats: ['json' => ['application/json']],
     ),
 ]
-final class GetMovieVideosEntryPoint {
+final class GetMovieVideosEntryPoint
+{
 }

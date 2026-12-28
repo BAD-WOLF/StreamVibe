@@ -36,7 +36,8 @@ final class BlockUserController extends AbstractController
      */
     public function __construct(
         private readonly BlockUserUseCase $blockUserUseCase,
-    ) {}
+    ) {
+    }
 
     /**
      * @param int                                       $userId  a conta (URL)

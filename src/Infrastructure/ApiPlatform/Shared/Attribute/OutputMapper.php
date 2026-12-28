@@ -27,5 +27,6 @@ final readonly class OutputMapper
     public function __construct(
         public int $priority = 0,
         public bool $enabled = true,
-    ) {}
+    ) {
+    }
 }

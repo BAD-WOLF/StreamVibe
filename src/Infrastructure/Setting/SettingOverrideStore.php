@@ -36,7 +36,8 @@ use Throwable;
  *
  * NOTA (dez/2026): criado com as configurações do owner.
  */
-final class SettingOverrideStore implements SettingOverrideCacheInterface, ResetInterface {
+final class SettingOverrideStore implements SettingOverrideCacheInterface, ResetInterface
+{
     private const string CACHE_KEY = 'setting_overrides';
 
     private const string TABLE = 'setting_override';
@@ -68,7 +69,8 @@ final class SettingOverrideStore implements SettingOverrideCacheInterface, Reset
      * {@inheritDoc}
      */
     #[\Override]
-    public function value(string $name): ?string {
+    public function value(string $name): ?string
+    {
         if ($this->loading) {
             return null;
         }
@@ -82,7 +84,8 @@ final class SettingOverrideStore implements SettingOverrideCacheInterface, Reset
      * {@inheritDoc}
      */
     #[\Override]
-    public function clear(): void {
+    public function clear(): void
+    {
         $this->values = null;
         $this->cache->deleteItem(self::CACHE_KEY);
     }
@@ -91,14 +94,16 @@ final class SettingOverrideStore implements SettingOverrideCacheInterface, Reset
      * {@inheritDoc}
      */
     #[\Override]
-    public function reset(): void {
+    public function reset(): void
+    {
         $this->values = null;
     }
 
     /**
      * @return array<string, string>
      */
-    private function load(): array {
+    private function load(): array
+    {
         $this->loading = true;
 
         try {
@@ -129,7 +134,8 @@ final class SettingOverrideStore implements SettingOverrideCacheInterface, Reset
      *
      * @return array<string, array{0: string, 1: bool}>
      */
-    private function rows(): array {
+    private function rows(): array
+    {
         try {
             $item = $this->cache->getItem(self::CACHE_KEY);
 
@@ -148,7 +154,7 @@ final class SettingOverrideStore implements SettingOverrideCacheInterface, Reset
 
             if ($connection->createSchemaManager()->tableExists(self::TABLE)) {
                 /** @var list<array{name: string, value: string, encrypted: mixed}> $found */
-                $found = $connection->fetchAllAssociative('SELECT name, value, encrypted FROM ' . self::TABLE);
+                $found = $connection->fetchAllAssociative('SELECT name, value, encrypted FROM '.self::TABLE);
 
                 foreach ($found as $row) {
                     $rows[$row['name']] = [

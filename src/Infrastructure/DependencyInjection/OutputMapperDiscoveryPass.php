@@ -24,9 +24,11 @@ use Symfony\Component\Finder\Finder;
  *
  * NOTA (out/2026): saiu o import de Reference, que não era usado.
  */
-final class OutputMapperDiscoveryPass implements CompilerPassInterface {
+final class OutputMapperDiscoveryPass implements CompilerPassInterface
+{
     #[\Override]
-    public function process(ContainerBuilder $container): void {
+    public function process(ContainerBuilder $container): void
+    {
         // Get the project root directory
         $projectDir = $container->getParameter('kernel.project_dir');
 
@@ -35,7 +37,7 @@ final class OutputMapperDiscoveryPass implements CompilerPassInterface {
         $finder
             ->files()
             ->name('*.php')
-            ->in($projectDir . '/src/Infrastructure/ApiPlatform')
+            ->in($projectDir.'/src/Infrastructure/ApiPlatform')
             ->path('#/(Model|Mapper)/#')
             ->ignoreUnreadableDirs()
             ->exclude(['Trait', 'Interface', 'Abstract']);
@@ -190,7 +192,8 @@ final class OutputMapperDiscoveryPass implements CompilerPassInterface {
     /**
      * Extracts the fully qualified class name from a PHP file
      */
-    private function getClassNameFromFile(string $filePath): ?string {
+    private function getClassNameFromFile(string $filePath): ?string
+    {
         $content = file_get_contents($filePath);
 
         if ($content === false) {

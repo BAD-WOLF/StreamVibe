@@ -31,7 +31,8 @@ final class GetPersonImagesController extends AbstractController
      */
     public function __construct(
         private readonly GetPersonImagesUseCase $getPersonImagesUseCase,
-    ) {}
+    ) {
+    }
 
     public function __invoke(int $personId): JsonResponse
     {

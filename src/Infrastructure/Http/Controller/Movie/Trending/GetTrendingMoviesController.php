@@ -41,7 +41,8 @@ final class GetTrendingMoviesController extends AbstractController
      */
     public function __construct(
         private readonly GetTrendingMoviesUseCase $getTrendingMoviesUseCase,
-    ) {}
+    ) {
+    }
 
     /**
      * @psalm-taint-source input $timeWindow

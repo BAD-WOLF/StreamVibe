@@ -88,5 +88,6 @@ use App\Infrastructure\Http\Controller\Authentication\ResetPassword\CheckStatus\
         formats: ['json' => ['application/json']],
     ),
 ]
-final class CheckPasswordResetStatusEntryPoint {
+final class CheckPasswordResetStatusEntryPoint
+{
 }

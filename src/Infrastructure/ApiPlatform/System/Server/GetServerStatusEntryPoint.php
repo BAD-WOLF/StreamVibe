@@ -71,5 +71,6 @@ use App\Infrastructure\Http\Controller\System\Server\GetServerStatusController;
         formats: ['json' => ['application/json']],
     ),
 ]
-final class GetServerStatusEntryPoint {
+final class GetServerStatusEntryPoint
+{
 }

@@ -42,7 +42,8 @@ final class SearchMoviesController extends AbstractController
      */
     public function __construct(
         private readonly SearchMoviesUseCase $searchMoviesUseCase,
-    ) {}
+    ) {
+    }
 
     /**
      * @psalm-taint-source input $query

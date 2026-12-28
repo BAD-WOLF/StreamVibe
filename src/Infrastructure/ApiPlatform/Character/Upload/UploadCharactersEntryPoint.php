@@ -102,5 +102,6 @@ use ArrayObject;
         formats: ['json' => ['application/json']],
     ),
 ]
-final class UploadCharactersEntryPoint {
+final class UploadCharactersEntryPoint
+{
 }

@@ -20,7 +20,8 @@ use App\Infrastructure\ApiPlatform\Shared\Attribute\AutoMapFromDto;
  * NOTA (nov/2026): criado com o painel do sistema (ROLE_DEV).
  */
 #[AutoMapFromDto(ListLogFilesResponse::class)]
-final readonly class ListLogFilesOutput {
+final readonly class ListLogFilesOutput
+{
     /**
      * Sempre true nesta classe (erros saem do ExceptionListener).
      */

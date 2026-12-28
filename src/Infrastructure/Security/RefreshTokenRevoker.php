@@ -17,7 +17,8 @@ use Doctrine\ORM\EntityManagerInterface;
  * DELETE em DQL resolve com uma query só; o RefreshTokenManager do
  * gesdinet não tem "apagar todos de um usuário".
  */
-final readonly class RefreshTokenRevoker implements RefreshTokenRevokerInterface {
+final readonly class RefreshTokenRevoker implements RefreshTokenRevokerInterface
+{
     /**
      * @param \Doctrine\ORM\EntityManagerInterface $entityManager
      */
@@ -30,7 +31,8 @@ final readonly class RefreshTokenRevoker implements RefreshTokenRevokerInterface
      * {@inheritDoc}
      */
     #[\Override]
-    public function revokeAllFor(User $user): int {
+    public function revokeAllFor(User $user): int
+    {
         return $this->entityManager
             ->createQueryBuilder()
             ->delete(RefreshToken::class, 'token')

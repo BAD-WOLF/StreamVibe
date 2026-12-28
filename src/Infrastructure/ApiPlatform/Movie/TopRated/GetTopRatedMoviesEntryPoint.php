@@ -106,5 +106,6 @@ use App\Infrastructure\Http\Controller\Movie\TopRated\GetTopRatedMoviesControlle
         formats: ['json' => ['application/json']],
     ),
 ]
-final class GetTopRatedMoviesEntryPoint {
+final class GetTopRatedMoviesEntryPoint
+{
 }

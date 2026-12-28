@@ -71,5 +71,6 @@ use App\Infrastructure\Http\Controller\System\Processes\ListProcessesController;
         formats: ['json' => ['application/json']],
     ),
 ]
-final class ListProcessesEntryPoint {
+final class ListProcessesEntryPoint
+{
 }

@@ -25,7 +25,8 @@ use Symfony\Contracts\Service\ResetInterface;
  *
  * NOTA (dez/2026): criada na revisão de segurança da fase 6.
  */
-final class AfterResponseEmailQueue implements AccountEmailQueueInterface, ResetInterface {
+final class AfterResponseEmailQueue implements AccountEmailQueueInterface, ResetInterface
+{
     /**
      * @var list<array{locale: string, send: Closure(): void}>
      */
@@ -47,7 +48,8 @@ final class AfterResponseEmailQueue implements AccountEmailQueueInterface, Reset
      * {@inheritDoc}
      */
     #[\Override]
-    public function ensureAvailable(): void {
+    public function ensureAvailable(): void
+    {
         $status = $this->mailServer->probe();
 
         if ($status->reachable !== false) {
@@ -63,7 +65,8 @@ final class AfterResponseEmailQueue implements AccountEmailQueueInterface, Reset
      * {@inheritDoc}
      */
     #[\Override]
-    public function sendAfterResponse(Closure $send): void {
+    public function sendAfterResponse(Closure $send): void
+    {
         $this->pending[] = ['locale' => $this->localeSwitcher->getLocale(), 'send' => $send];
     }
 
@@ -71,7 +74,8 @@ final class AfterResponseEmailQueue implements AccountEmailQueueInterface, Reset
      * @return void
      */
     #[AsEventListener(event: KernelEvents::TERMINATE)]
-    public function onTerminate(): void {
+    public function onTerminate(): void
+    {
         $pending = $this->pending;
         $this->pending = [];
 
@@ -90,7 +94,8 @@ final class AfterResponseEmailQueue implements AccountEmailQueueInterface, Reset
      * @return void
      */
     #[\Override]
-    public function reset(): void {
+    public function reset(): void
+    {
         $this->pending = [];
     }
 }

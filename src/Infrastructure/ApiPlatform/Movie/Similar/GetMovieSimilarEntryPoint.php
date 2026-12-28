@@ -133,5 +133,6 @@ use App\Infrastructure\Http\Controller\Movie\Similar\GetMovieSimilarController;
         formats: ['json' => ['application/json']],
     ),
 ]
-final class GetMovieSimilarEntryPoint {
+final class GetMovieSimilarEntryPoint
+{
 }

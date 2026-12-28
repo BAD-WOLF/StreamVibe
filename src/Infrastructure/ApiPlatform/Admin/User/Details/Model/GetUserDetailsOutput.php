@@ -20,7 +20,8 @@ use App\Infrastructure\ApiPlatform\Shared\Attribute\AutoMapFromDto;
  * NOTA (nov/2026): criado com a administração de contas.
  */
 #[AutoMapFromDto(GetUserDetailsResponse::class)]
-final readonly class GetUserDetailsOutput {
+final readonly class GetUserDetailsOutput
+{
     /**
      * Sempre true nesta classe (erros saem do ExceptionListener).
      */

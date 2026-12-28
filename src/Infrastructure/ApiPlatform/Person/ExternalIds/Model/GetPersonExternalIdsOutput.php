@@ -37,7 +37,8 @@ use App\Infrastructure\ApiPlatform\Shared\Attribute\AutoMapFromDto;
  * placeholder sempre null).
  */
 #[AutoMapFromDto(GetPersonExternalIdsResponse::class)]
-final readonly class GetPersonExternalIdsOutput {
+final readonly class GetPersonExternalIdsOutput
+{
     /**
      * Sempre true nesta classe (erros saem do ExceptionListener).
      */

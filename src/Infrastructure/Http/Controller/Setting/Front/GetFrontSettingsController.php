@@ -30,7 +30,8 @@ final class GetFrontSettingsController extends AbstractController
      */
     public function __construct(
         private readonly GetFrontSettingsUseCase $getFrontSettingsUseCase,
-    ) {}
+    ) {
+    }
 
     /**
      * @return \Symfony\Component\HttpFoundation\JsonResponse

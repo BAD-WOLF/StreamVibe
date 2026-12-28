@@ -28,6 +28,7 @@ final class QueryText
      * @param string                                    $name
      *
      * @return string|null
+     *
      * @throws \Symfony\Component\HttpFoundation\Exception\BadRequestException uma lista no lugar do texto (?language[]=)
      */
     public static function optional(Request $request, string $name): ?string

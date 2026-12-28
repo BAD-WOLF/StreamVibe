@@ -39,7 +39,8 @@ final class GetOriginalImageController extends AbstractImageController
      */
     public function __construct(
         private readonly GetImageUseCase $getImageUseCase,
-    ) {}
+    ) {
+    }
 
     /**
      * @psalm-taint-source input $endpoint
@@ -48,7 +49,7 @@ final class GetOriginalImageController extends AbstractImageController
     {
         $response = $this->getImageUseCase->execute(
             new GetImageRequest(
-                endpoint: '/' . ltrim($endpoint, '/'),
+                endpoint: '/'.ltrim($endpoint, '/'),
                 size: ImageSize::ORIGINAL,
                 format: $request->query->getString('format', ImageFormat::BINARY),
                 quality: $this->qualityFrom($request),

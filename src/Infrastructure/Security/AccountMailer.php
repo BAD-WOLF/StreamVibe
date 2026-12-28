@@ -19,7 +19,8 @@ use Symfony\Component\Mime\Address;
  * NOTA (dez/2026): o remetente, o envio e a tradução da falha se repetiam no
  * EmailVerifier e no PasswordResetManager.
  */
-final readonly class AccountMailer {
+final readonly class AccountMailer
+{
     /**
      * @param \Symfony\Component\Mailer\MailerInterface $mailer
      * @param \Psr\Log\LoggerInterface                  $logger
@@ -41,9 +42,11 @@ final readonly class AccountMailer {
      * @param array<string, mixed>         $context  os valores do template
      *
      * @return void
+     *
      * @throws \App\Domain\Exception\EmailDeliveryException
      */
-    public function send(User $user, string $subject, string $template, array $context): void {
+    public function send(User $user, string $subject, string $template, array $context): void
+    {
         $email = new TemplatedEmail()
             ->from(new Address($this->senderAddress, $this->senderName))
             ->to((string) $user->getEmail())

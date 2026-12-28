@@ -20,7 +20,8 @@ use App\Infrastructure\ApiPlatform\Shared\Attribute\AutoMapFromDto;
  * NOTA (nov/2026): criado com a administração de contas.
  */
 #[AutoMapFromDto(RevokeUserSessionsResponse::class)]
-final readonly class RevokeUserSessionsOutput {
+final readonly class RevokeUserSessionsOutput
+{
     /**
      * Sempre true nesta classe (erros saem do ExceptionListener).
      */

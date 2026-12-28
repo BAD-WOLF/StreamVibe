@@ -27,7 +27,8 @@ final class GetUsersOverviewController extends AbstractController
      */
     public function __construct(
         private readonly GetUsersOverviewUseCase $getUsersOverviewUseCase,
-    ) {}
+    ) {
+    }
 
     /**
      * @return \Symfony\Component\HttpFoundation\JsonResponse

@@ -34,7 +34,8 @@ use App\Infrastructure\ApiPlatform\Shared\Attribute\AutoMapFromDto;
  * (true).
  */
 #[AutoMapFromDto(GetPersonMovieCreditsResponse::class)]
-final readonly class GetPersonMovieCreditsOutput {
+final readonly class GetPersonMovieCreditsOutput
+{
     /**
      * Sempre true nesta classe (erros saem do ExceptionListener).
      */

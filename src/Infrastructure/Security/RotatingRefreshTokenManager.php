@@ -31,7 +31,8 @@ use Symfony\Component\Security\Core\User\UserInterface;
  * NOTA (dez/2026): criado para a sessão aguentar várias abas e o F5, e para
  * perceber um token copiado.
  */
-final readonly class RotatingRefreshTokenManager implements RefreshTokenManagerInterface {
+final readonly class RotatingRefreshTokenManager implements RefreshTokenManagerInterface
+{
     /**
      * @param \Gesdinet\JWTRefreshTokenBundle\Model\RefreshTokenManagerInterface $inner
      * @param \Doctrine\ORM\EntityManagerInterface                               $entityManager
@@ -60,7 +61,8 @@ final readonly class RotatingRefreshTokenManager implements RefreshTokenManagerI
      * @return \App\Domain\Authentication\Entity\RefreshToken|null
      */
     #[\Override]
-    public function get($refreshToken): ?RefreshToken {
+    public function get($refreshToken): ?RefreshToken
+    {
         $token = $this->codec->read($refreshToken);
         $session = $this->sessionOf($token);
 
@@ -95,7 +97,8 @@ final readonly class RotatingRefreshTokenManager implements RefreshTokenManagerI
      *
      * @return \App\Infrastructure\Security\SessionCredentials
      */
-    public function open(UserInterface $user, SessionClient $client): SessionCredentials {
+    public function open(UserInterface $user, SessionClient $client): SessionCredentials
+    {
         $this->deleteExpiredOf($user);
 
         $code = $this->codec->newSessionCode();
@@ -114,7 +117,8 @@ final readonly class RotatingRefreshTokenManager implements RefreshTokenManagerI
      *
      * @return bool
      */
-    public function isOpen(int $sessionId): bool {
+    public function isOpen(int $sessionId): bool
+    {
         return $this->entityManager
             ->createQueryBuilder()
             ->select('session.id')
@@ -140,7 +144,8 @@ final readonly class RotatingRefreshTokenManager implements RefreshTokenManagerI
      *
      * @return \App\Infrastructure\Security\SessionCredentials|null
      */
-    public function rotate(#[\SensitiveParameter] string $refreshToken, SessionClient $client): ?SessionCredentials {
+    public function rotate(#[\SensitiveParameter] string $refreshToken, SessionClient $client): ?SessionCredentials
+    {
         $session = $this->get($refreshToken);
 
         if ($session === null) {
@@ -192,7 +197,8 @@ final readonly class RotatingRefreshTokenManager implements RefreshTokenManagerI
      *
      * @return void
      */
-    public function close(#[\SensitiveParameter] string $refreshToken): void {
+    public function close(#[\SensitiveParameter] string $refreshToken): void
+    {
         $session = $this->sessionOf($this->codec->read($refreshToken));
 
         if ($session !== null) {
@@ -206,7 +212,8 @@ final readonly class RotatingRefreshTokenManager implements RefreshTokenManagerI
      * @psalm-suppress DeprecatedMethod a interface do bundle ainda pede o método
      */
     #[\Override]
-    public function create(): RefreshTokenInterface {
+    public function create(): RefreshTokenInterface
+    {
         return $this->inner->create();
     }
 
@@ -214,7 +221,8 @@ final readonly class RotatingRefreshTokenManager implements RefreshTokenManagerI
      * {@inheritDoc}
      */
     #[\Override]
-    public function getLastFromUsername($username): ?RefreshTokenInterface {
+    public function getLastFromUsername($username): ?RefreshTokenInterface
+    {
         return $this->inner->getLastFromUsername($username);
     }
 
@@ -222,7 +230,8 @@ final readonly class RotatingRefreshTokenManager implements RefreshTokenManagerI
      * {@inheritDoc}
      */
     #[\Override]
-    public function save(RefreshTokenInterface $refreshToken): void {
+    public function save(RefreshTokenInterface $refreshToken): void
+    {
         $this->inner->save($refreshToken);
     }
 
@@ -230,7 +239,8 @@ final readonly class RotatingRefreshTokenManager implements RefreshTokenManagerI
      * {@inheritDoc}
      */
     #[\Override]
-    public function delete(RefreshTokenInterface $refreshToken): void {
+    public function delete(RefreshTokenInterface $refreshToken): void
+    {
         $this->inner->delete($refreshToken);
     }
 
@@ -238,7 +248,8 @@ final readonly class RotatingRefreshTokenManager implements RefreshTokenManagerI
      * {@inheritDoc}
      */
     #[\Override]
-    public function revokeAllInvalid($datetime = null): array {
+    public function revokeAllInvalid($datetime = null): array
+    {
         return $this->inner->revokeAllInvalid($datetime);
     }
 
@@ -246,7 +257,8 @@ final readonly class RotatingRefreshTokenManager implements RefreshTokenManagerI
      * {@inheritDoc}
      */
     #[\Override]
-    public function getClass(): string {
+    public function getClass(): string
+    {
         return $this->inner->getClass();
     }
 
@@ -255,7 +267,8 @@ final readonly class RotatingRefreshTokenManager implements RefreshTokenManagerI
      *
      * @return \App\Domain\Authentication\Entity\RefreshToken|null
      */
-    private function sessionOf(?SessionToken $token): ?RefreshToken {
+    private function sessionOf(?SessionToken $token): ?RefreshToken
+    {
         $session = $token === null ? null : $this->inner->get($token->sessionCode);
 
         return $session instanceof RefreshToken ? $session : null;
@@ -266,7 +279,8 @@ final readonly class RotatingRefreshTokenManager implements RefreshTokenManagerI
      *
      * @return void
      */
-    private function deleteExpiredOf(UserInterface $user): void {
+    private function deleteExpiredOf(UserInterface $user): void
+    {
         $this->entityManager
             ->createQueryBuilder()
             ->delete(RefreshToken::class, 'session')

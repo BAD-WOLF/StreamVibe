@@ -103,23 +103,26 @@ use App\Infrastructure\Http\Controller\Admin\AuditLog\List\ListAuditLogControlle
                             in: 'query',
                             description: 'Only the entries of this action.',
                             required: false,
-                            schema: ['type' => 'string', 'enum' => [
-                                'user_verified',
-                                'verification_resent',
-                                'user_blocked',
-                                'user_unblocked',
-                                'role_changed',
-                                'sessions_revoked',
-                                'user_deleted',
-                                'setting_changed',
-                                'setting_reset',
-                                'jwt_keys_generated',
-                                'jwt_keys_uploaded',
-                                'vault_keys_generated',
-                                'vault_keys_uploaded',
-                                'characters_uploaded',
-                                'characters_cleared',
-                            ]],
+                            schema: [
+                                'type' => 'string',
+                                'enum' => [
+                                    'user_verified',
+                                    'verification_resent',
+                                    'user_blocked',
+                                    'user_unblocked',
+                                    'role_changed',
+                                    'sessions_revoked',
+                                    'user_deleted',
+                                    'setting_changed',
+                                    'setting_reset',
+                                    'jwt_keys_generated',
+                                    'jwt_keys_uploaded',
+                                    'vault_keys_generated',
+                                    'vault_keys_uploaded',
+                                    'characters_uploaded',
+                                    'characters_cleared',
+                                ],
+                            ],
                         ),
                     ],
                 ),
@@ -131,5 +134,6 @@ use App\Infrastructure\Http\Controller\Admin\AuditLog\List\ListAuditLogControlle
         formats: ['json' => ['application/json']],
     ),
 ]
-final class ListAuditLogEntryPoint {
+final class ListAuditLogEntryPoint
+{
 }

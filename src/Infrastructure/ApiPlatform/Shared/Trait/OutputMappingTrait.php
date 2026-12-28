@@ -58,6 +58,7 @@ trait OutputMappingTrait
      * @param array<string, mixed> $context Serialization context
      *
      * @return JsonResponse The JSON response with mapped output
+     *
      * @throws RuntimeException If no mapper registry is available or DTO cannot be mapped
      */
     protected function mapToJsonResponse(
@@ -95,12 +96,13 @@ trait OutputMappingTrait
      * @param object $dto The DTO to map and return
      *
      * @return JsonResponse The JSON response with mapped output
+     *
      * @throws RuntimeException If no mapper registry is available or DTO cannot be mapped
      */
     protected function mapToContentResponse(object $dto): JsonResponse
     {
         return $this->mapToJsonResponse(dto: $dto, headers: [
-            'Cache-Control' => 'private, max-age=' . self::CONTENT_MAX_AGE,
+            'Cache-Control' => 'private, max-age='.self::CONTENT_MAX_AGE,
             'Vary' => 'Authorization, Origin',
         ]);
     }
@@ -111,6 +113,7 @@ trait OutputMappingTrait
      * @param object $dto The DTO to map
      *
      * @return object The mapped output model
+     *
      * @throws RuntimeException If no mapper registry is available or DTO cannot be mapped
      */
     protected function mapDto(object $dto): object
@@ -140,6 +143,7 @@ trait OutputMappingTrait
      * @param class-string $dtoClass The DTO class
      *
      * @return class-string The corresponding output class
+     *
      * @throws RuntimeException If no mapper registry is available or no mapping exists
      */
     protected function getOutputClass(string $dtoClass): string
@@ -151,6 +155,7 @@ trait OutputMappingTrait
      * The mapper registry, which must have been injected
      *
      * @return OutputMapperRegistry
+     *
      * @throws RuntimeException If no mapper registry is set
      */
     private function outputMapperRegistry(): OutputMapperRegistry

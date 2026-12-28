@@ -30,7 +30,8 @@ final class GetPersonExternalIdsController extends AbstractController
      */
     public function __construct(
         private readonly GetPersonExternalIdsUseCase $getPersonExternalIdsUseCase,
-    ) {}
+    ) {
+    }
 
     public function __invoke(int $personId): JsonResponse
     {

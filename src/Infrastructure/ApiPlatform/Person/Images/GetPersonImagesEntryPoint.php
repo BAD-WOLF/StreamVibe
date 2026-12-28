@@ -109,5 +109,6 @@ use App\Infrastructure\Http\Controller\Person\Images\GetPersonImagesController;
         formats: ['json' => ['application/json']],
     ),
 ]
-final class GetPersonImagesEntryPoint {
+final class GetPersonImagesEntryPoint
+{
 }

@@ -34,7 +34,8 @@ use ZipArchive;
  *
  * NOTA (dez/2026): criado com o envio das personagens pelo painel do owner.
  */
-final readonly class ZipCharacterStore implements CharacterStoreInterface {
+final readonly class ZipCharacterStore implements CharacterStoreInterface
+{
     private const int MAX_FILES = 5000;
 
     private const int MAX_BYTES = 30 * 1024 * 1024;
@@ -63,7 +64,8 @@ final readonly class ZipCharacterStore implements CharacterStoreInterface {
      * {@inheritDoc}
      */
     #[\Override]
-    public function writable(): bool {
+    public function writable(): bool
+    {
         $directory = $this->directory;
 
         while (!is_dir($directory) && dirname($directory) !== $directory) {
@@ -77,7 +79,8 @@ final readonly class ZipCharacterStore implements CharacterStoreInterface {
      * {@inheritDoc}
      */
     #[\Override]
-    public function names(): array {
+    public function names(): array
+    {
         return array_values(array_filter($this->files(), fn(string $name): bool => $this->path($name) !== null));
     }
 
@@ -85,8 +88,9 @@ final readonly class ZipCharacterStore implements CharacterStoreInterface {
      * {@inheritDoc}
      */
     #[\Override]
-    public function path(string $name): ?string {
-        $path = $this->directory . '/' . $name;
+    public function path(string $name): ?string
+    {
+        $path = $this->directory.'/'.$name;
 
         return self::isName($name) && self::isWhole($path) ? $path : null;
     }
@@ -95,7 +99,8 @@ final readonly class ZipCharacterStore implements CharacterStoreInterface {
      * {@inheritDoc}
      */
     #[\Override]
-    public function unpack(string $zip): UnpackedCharacters {
+    public function unpack(string $zip): UnpackedCharacters
+    {
         $archive = new ZipArchive();
 
         if ($archive->open($zip, ZipArchive::RDONLY) !== true) {
@@ -137,11 +142,12 @@ final readonly class ZipCharacterStore implements CharacterStoreInterface {
      * {@inheritDoc}
      */
     #[\Override]
-    public function clear(): int {
+    public function clear(): int
+    {
         $files = $this->files();
 
         foreach ($files as $name) {
-            if (!@unlink($this->directory . '/' . $name)) {
+            if (!@unlink($this->directory.'/'.$name)) {
                 throw new RuntimeException('Could not delete a character');
             }
         }
@@ -158,7 +164,8 @@ final readonly class ZipCharacterStore implements CharacterStoreInterface {
      *
      * @return 'added'|'repeated'|'damaged'|'ignored'
      */
-    private function save(ZipArchive $archive, int $index, array $entry): string {
+    private function save(ZipArchive $archive, int $index, array $entry): string
+    {
         if ($entry['size'] > self::MAX_BYTES) {
             return 'ignored';
         }
@@ -171,7 +178,7 @@ final readonly class ZipCharacterStore implements CharacterStoreInterface {
             return 'damaged';
         }
 
-        $name = substr(hash('sha256', $content), 0, 32) . '.webp';
+        $name = substr(hash('sha256', $content), 0, 32).'.webp';
 
         if ($this->path($name) !== null) {
             return 'repeated';
@@ -207,7 +214,8 @@ final readonly class ZipCharacterStore implements CharacterStoreInterface {
      *
      * @return string|null
      */
-    private static function toWebp(string $content): ?string {
+    private static function toWebp(string $content): ?string
+    {
         $image = @imagecreatefromstring($content);
 
         if ($image === false) {
@@ -236,7 +244,8 @@ final readonly class ZipCharacterStore implements CharacterStoreInterface {
      *
      * @return string|null
      */
-    private static function firstFrame(string $content): ?string {
+    private static function firstFrame(string $content): ?string
+    {
         if (!str_starts_with($content, 'RIFF') || substr($content, 8, 4) !== 'WEBP') {
             return null;
         }
@@ -247,9 +256,9 @@ final readonly class ZipCharacterStore implements CharacterStoreInterface {
             if (substr($content, $at, 4) === 'ANMF' && $size > 16) {
                 $frame = substr($content, $at + 8, $size);
                 // VP8X: o cabeçalho, com o aviso de que há transparência e o tamanho do quadro
-                $image = 'VP8X' . pack('V', 10) . "\x10\0\0\0" . substr($frame, 6, 6) . substr($frame, 16);
+                $image = 'VP8X'.pack('V', 10)."\x10\0\0\0".substr($frame, 6, 6).substr($frame, 16);
 
-                return 'RIFF' . pack('V', strlen($image) + 4) . 'WEBP' . $image;
+                return 'RIFF'.pack('V', strlen($image) + 4).'WEBP'.$image;
             }
         }
 
@@ -263,7 +272,8 @@ final readonly class ZipCharacterStore implements CharacterStoreInterface {
      *
      * @return \GdImage
      */
-    private static function shrink(GdImage $image): GdImage {
+    private static function shrink(GdImage $image): GdImage
+    {
         [$width, $height] = [imagesx($image), imagesy($image)];
         $scale = min(1.0, (float) self::SIDE / (float) max($width, $height));
         $newWidth = max(1, (int) round((float) $width * $scale));
@@ -290,10 +300,11 @@ final readonly class ZipCharacterStore implements CharacterStoreInterface {
      *
      * @return void
      */
-    private function write(string $name, string $content): void {
-        $temporary = $this->directory . '/.' . $name;
+    private function write(string $name, string $content): void
+    {
+        $temporary = $this->directory.'/.'.$name;
 
-        if (!FlushedFile::write($temporary, $content) || !rename($temporary, $this->directory . '/' . $name)) {
+        if (!FlushedFile::write($temporary, $content) || !rename($temporary, $this->directory.'/'.$name)) {
             @unlink($temporary);
 
             throw new RuntimeException('Could not save a character');
@@ -303,7 +314,8 @@ final readonly class ZipCharacterStore implements CharacterStoreInterface {
     /**
      * @return void
      */
-    private function makeDirectory(): void {
+    private function makeDirectory(): void
+    {
         if (!is_dir($this->directory) && !@mkdir($this->directory, 0755, true) && !is_dir($this->directory)) {
             throw new RuntimeException('Could not create the directory of the characters');
         }
@@ -314,7 +326,8 @@ final readonly class ZipCharacterStore implements CharacterStoreInterface {
      *
      * @return \App\Domain\Exception\UserValidationException
      */
-    private function rejected(string $message): UserValidationException {
+    private function rejected(string $message): UserValidationException
+    {
         return UserValidationException::multipleValidationErrors(['file' => $this->translator->trans($message)]);
     }
 
@@ -326,7 +339,8 @@ final readonly class ZipCharacterStore implements CharacterStoreInterface {
      *
      * @return bool
      */
-    private static function isJunk(string $entry): bool {
+    private static function isJunk(string $entry): bool
+    {
         return str_ends_with($entry, '/')
             || str_starts_with($entry, '__MACOSX/')
             || str_starts_with(basename($entry), '.')
@@ -338,7 +352,8 @@ final readonly class ZipCharacterStore implements CharacterStoreInterface {
      *
      * @return list<string>
      */
-    private function files(): array {
+    private function files(): array
+    {
         $files = is_dir($this->directory) ? scandir($this->directory) : [];
 
         return array_values(array_filter($files === false ? [] : $files, self::isName(...)));
@@ -349,7 +364,8 @@ final readonly class ZipCharacterStore implements CharacterStoreInterface {
      *
      * @return bool
      */
-    private static function isName(string $name): bool {
+    private static function isName(string $name): bool
+    {
         return preg_match('/^[0-9a-f]{32}\.webp$/D', $name) === 1;
     }
 
@@ -359,9 +375,11 @@ final readonly class ZipCharacterStore implements CharacterStoreInterface {
      * @param string $path
      *
      * @return bool
+     *
      * @psalm-suppress TaintedFile, TaintedSSRF isName() já conferiu o nome: 32 letras e números, sem barra
      */
-    private static function isWhole(string $path): bool {
+    private static function isWhole(string $path): bool
+    {
         $start = is_file($path) ? (string) @file_get_contents($path, length: 8) : '';
 
         return strlen($start) === 8 && str_starts_with($start, 'RIFF') && self::number($start, 4) + 8 <= filesize($path);
@@ -375,7 +393,8 @@ final readonly class ZipCharacterStore implements CharacterStoreInterface {
      *
      * @return int
      */
-    private static function number(string $content, int $at): int {
+    private static function number(string $content, int $at): int
+    {
         /** @var array{1: int}|false $bytes */
         $bytes = unpack('V', $content, $at);
 

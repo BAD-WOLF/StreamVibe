@@ -22,12 +22,14 @@ use ArrayObject;
  *
  * @extends ArrayObject<array-key, mixed>
  */
-final class SuccessResponseSchema extends ArrayObject {
+final class SuccessResponseSchema extends ArrayObject
+{
     /**
      * @param array<string, array<string, mixed>> $data    as propriedades de `data` (o schema de cada uma)
      * @param string                              $message exemplo de `message`
      */
-    public function __construct(array $data, string $message) {
+    public function __construct(array $data, string $message)
+    {
         parent::__construct([
             'application/json' => [
                 'schema' => [

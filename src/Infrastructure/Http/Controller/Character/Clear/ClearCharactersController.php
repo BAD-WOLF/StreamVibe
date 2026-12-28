@@ -30,7 +30,8 @@ final class ClearCharactersController extends AbstractController
      */
     public function __construct(
         private readonly ClearCharactersUseCase $clearCharactersUseCase,
-    ) {}
+    ) {
+    }
 
     /**
      * @param \App\Domain\User\Entity\User $owner o usuário do JWT

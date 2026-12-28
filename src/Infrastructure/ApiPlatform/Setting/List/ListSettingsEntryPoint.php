@@ -71,5 +71,6 @@ use App\Infrastructure\Http\Controller\Setting\List\ListSettingsController;
         formats: ['json' => ['application/json']],
     ),
 ]
-final class ListSettingsEntryPoint {
+final class ListSettingsEntryPoint
+{
 }

@@ -20,7 +20,8 @@ use App\Infrastructure\ApiPlatform\Shared\Attribute\AutoMapFromDto;
  * NOTA (nov/2026): criado com o painel do sistema (ROLE_DEV).
  */
 #[AutoMapFromDto(GetServerStatusResponse::class)]
-final readonly class GetServerStatusOutput {
+final readonly class GetServerStatusOutput
+{
     /**
      * Sempre true nesta classe (erros saem do ExceptionListener).
      */

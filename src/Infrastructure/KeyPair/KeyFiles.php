@@ -23,13 +23,15 @@ use Throwable;
  * NOTA (dez/2026): saiu do OpenSslJwtKeyPairStore quando o cofre passou a
  * precisar do mesmo.
  */
-final class KeyFiles {
+final class KeyFiles
+{
     /**
      * @param string $path
      *
      * @return string|null
      */
-    public static function read(string $path): ?string {
+    public static function read(string $path): ?string
+    {
         $content = is_file($path) && is_readable($path) ? file_get_contents($path) : false;
 
         return $content === false ? null : $content;
@@ -42,7 +44,8 @@ final class KeyFiles {
      *
      * @return bool
      */
-    public static function writable(array $directories): bool {
+    public static function writable(array $directories): bool
+    {
         foreach ($directories as $directory) {
             while (!is_dir($directory) && dirname($directory) !== $directory) {
                 $directory = dirname($directory);
@@ -65,7 +68,8 @@ final class KeyFiles {
      *
      * @return void
      */
-    public static function replace(#[SensitiveParameter] array $files, string $backupDirectory, callable $onReplaced): void {
+    public static function replace(#[SensitiveParameter] array $files, string $backupDirectory, callable $onReplaced): void
+    {
         $previous = [];
 
         foreach (array_keys($files) as $path) {
@@ -99,18 +103,19 @@ final class KeyFiles {
      *
      * @return void
      */
-    private static function backup(#[SensitiveParameter] array $files, string $backupDirectory): void {
+    private static function backup(#[SensitiveParameter] array $files, string $backupDirectory): void
+    {
         $files = array_filter($files, static fn(?string $content): bool => $content !== null);
 
         if ($files === []) {
             return;
         }
 
-        $directory = $backupDirectory . '/' . (new DateTimeImmutable())->format('Ymd-His-u');
+        $directory = $backupDirectory.'/'.(new DateTimeImmutable())->format('Ymd-His-u');
         self::makeDirectory($directory, 0700);
 
         foreach ($files as $path => $content) {
-            self::write($directory . '/' . basename($path), $content, 0600);
+            self::write($directory.'/'.basename($path), $content, 0600);
         }
     }
 
@@ -123,7 +128,8 @@ final class KeyFiles {
      *
      * @return void
      */
-    private static function write(string $path, #[SensitiveParameter] string $content, int $mode): void {
+    private static function write(string $path, #[SensitiveParameter] string $content, int $mode): void
+    {
         clearstatcache();
         $current = is_file($path) ? stat($path) : false;
         self::makeDirectory(dirname($path), 0755);
@@ -164,7 +170,8 @@ final class KeyFiles {
      *
      * @return void
      */
-    private static function makeDirectory(string $directory, int $mode): void {
+    private static function makeDirectory(string $directory, int $mode): void
+    {
         if (!is_dir($directory) && !@mkdir($directory, $mode, true) && !is_dir($directory)) {
             throw new RuntimeException('Could not create the directory of the key files');
         }

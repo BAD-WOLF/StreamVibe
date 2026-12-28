@@ -105,5 +105,6 @@ use App\Infrastructure\Http\Controller\Authentication\ResetPassword\UserRequests
         formats: ['json' => ['application/json']],
     ),
 ]
-final class GetUserPasswordResetRequestsEntryPoint {
+final class GetUserPasswordResetRequestsEntryPoint
+{
 }

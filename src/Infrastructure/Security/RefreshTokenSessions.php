@@ -21,7 +21,8 @@ use Doctrine\ORM\QueryBuilder;
  *
  * NOTA (nov/2026): criado com a administração de contas.
  */
-final readonly class RefreshTokenSessions implements UserSessionsInterface {
+final readonly class RefreshTokenSessions implements UserSessionsInterface
+{
     /**
      * @param \Doctrine\ORM\EntityManagerInterface            $entityManager
      * @param \App\Infrastructure\Security\RefreshTokenRevoker $refreshTokenRevoker
@@ -36,7 +37,8 @@ final readonly class RefreshTokenSessions implements UserSessionsInterface {
      * {@inheritDoc}
      */
     #[\Override]
-    public function activeOf(User $user): array {
+    public function activeOf(User $user): array
+    {
         /** @var list<\App\Domain\Authentication\Entity\RefreshToken> $sessions */
         $sessions = $this->activeOfAccount($user)
                          ->select('session')
@@ -53,7 +55,8 @@ final readonly class RefreshTokenSessions implements UserSessionsInterface {
      * {@inheritDoc}
      */
     #[\Override]
-    public function revoke(User $user, int $sessionId): bool {
+    public function revoke(User $user, int $sessionId): bool
+    {
         return $this->entityManager
             ->createQueryBuilder()
             ->delete(RefreshToken::class, 'session')
@@ -69,7 +72,8 @@ final readonly class RefreshTokenSessions implements UserSessionsInterface {
      * {@inheritDoc}
      */
     #[\Override]
-    public function revokeAllFor(User $user): int {
+    public function revokeAllFor(User $user): int
+    {
         $active = (int) $this->activeOfAccount($user)
                              ->select('COUNT(session.id)')
                              ->getQuery()
@@ -84,7 +88,8 @@ final readonly class RefreshTokenSessions implements UserSessionsInterface {
      * {@inheritDoc}
      */
     #[\Override]
-    public function countActive(): int {
+    public function countActive(): int
+    {
         return (int) $this->active()
                           ->select('COUNT(session.id)')
                           ->getQuery()
@@ -98,7 +103,8 @@ final readonly class RefreshTokenSessions implements UserSessionsInterface {
      *
      * @return \Doctrine\ORM\QueryBuilder
      */
-    private function activeOfAccount(User $user): QueryBuilder {
+    private function activeOfAccount(User $user): QueryBuilder
+    {
         return $this->active()
                     ->andWhere('session.username = :username')
                     ->setParameter('username', $user->getUserIdentifier());
@@ -109,7 +115,8 @@ final readonly class RefreshTokenSessions implements UserSessionsInterface {
      *
      * @return \Doctrine\ORM\QueryBuilder
      */
-    private function active(): QueryBuilder {
+    private function active(): QueryBuilder
+    {
         return $this->entityManager
             ->createQueryBuilder()
             ->from(RefreshToken::class, 'session')

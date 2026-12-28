@@ -27,7 +27,8 @@ namespace App\Infrastructure\ApiPlatform\Shared\OpenApi;
  * sem a lista de locales aceitos), e nenhuma documentava `language` ou os
  * limites de `page`.
  */
-final class ParameterSchema {
+final class ParameterSchema
+{
     /**
      * Locales aceitos no prefixo /{_locale}/api (mesma lista do requirement
      * em config/routes/api_platform.yaml e config/routes.yaml).

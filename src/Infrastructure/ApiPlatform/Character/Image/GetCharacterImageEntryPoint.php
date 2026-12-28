@@ -74,5 +74,6 @@ use App\Infrastructure\Http\Controller\Character\Image\GetCharacterImageControll
         formats: ['json' => ['application/json']],
     ),
 ]
-final class GetCharacterImageEntryPoint {
+final class GetCharacterImageEntryPoint
+{
 }

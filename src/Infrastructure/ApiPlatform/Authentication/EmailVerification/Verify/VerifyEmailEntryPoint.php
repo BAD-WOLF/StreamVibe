@@ -117,7 +117,8 @@ use App\Infrastructure\Http\Controller\Authentication\EmailVerification\Verify\V
         formats: ['json' => ['application/json']],
     ),
 ]
-final class VerifyEmailEntryPoint {
+final class VerifyEmailEntryPoint
+{
     public const string ROUTE_NAME = 'api_verify_email';
 
     /**

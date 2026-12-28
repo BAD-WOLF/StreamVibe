@@ -21,7 +21,8 @@ use Psr\Log\LoggerInterface;
  * - imagedestroy() saiu: desde o PHP 8.0 a imagem é um objeto GdImage
  *   liberado sozinho, e a função não faz mais nada.
  */
-final readonly class GdImageProcessor implements ImageProcessorInterface {
+final readonly class GdImageProcessor implements ImageProcessorInterface
+{
     /**
      * @param \Psr\Log\LoggerInterface $logger
      */
@@ -34,7 +35,8 @@ final readonly class GdImageProcessor implements ImageProcessorInterface {
      * {@inheritDoc}
      */
     #[\Override]
-    public function detectMimeType(string $content): ?string {
+    public function detectMimeType(string $content): ?string
+    {
         if ($content === '') {
             return null;
         }
@@ -61,7 +63,8 @@ final readonly class GdImageProcessor implements ImageProcessorInterface {
      * {@inheritDoc}
      */
     #[\Override]
-    public function recompressJpeg(string $content, int $quality): string {
+    public function recompressJpeg(string $content, int $quality): string
+    {
         if (!function_exists('imagecreatefromstring') || !function_exists('imagejpeg')) {
             $this->logger->warning('GD extension not available; image returned without recompression', [
                 'quality' => $quality,

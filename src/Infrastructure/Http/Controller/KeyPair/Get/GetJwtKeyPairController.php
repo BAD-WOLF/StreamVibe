@@ -27,7 +27,8 @@ final class GetJwtKeyPairController extends AbstractController
      */
     public function __construct(
         private readonly GetJwtKeyPairUseCase $getJwtKeyPairUseCase,
-    ) {}
+    ) {
+    }
 
     /**
      * @return \Symfony\Component\HttpFoundation\JsonResponse

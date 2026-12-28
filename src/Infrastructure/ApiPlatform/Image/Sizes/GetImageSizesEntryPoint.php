@@ -67,5 +67,6 @@ use App\Infrastructure\Http\Controller\Image\Sizes\GetImageSizesController;
         formats: ['json' => ['application/json']],
     ),
 ]
-final class GetImageSizesEntryPoint {
+final class GetImageSizesEntryPoint
+{
 }

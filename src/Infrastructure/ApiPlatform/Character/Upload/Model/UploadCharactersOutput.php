@@ -15,7 +15,8 @@ use App\Infrastructure\ApiPlatform\Shared\Attribute\AutoMapFromDto;
  * NOTA (dez/2026): criado com o envio das personagens pelo painel do owner.
  */
 #[AutoMapFromDto(UploadCharactersResponse::class)]
-final readonly class UploadCharactersOutput {
+final readonly class UploadCharactersOutput
+{
     /**
      * Sempre true nesta classe (erros saem do ExceptionListener).
      */

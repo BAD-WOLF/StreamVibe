@@ -109,5 +109,6 @@ use App\Infrastructure\Http\Controller\Admin\User\Block\BlockUserController;
         formats: ['json' => ['application/json']],
     ),
 ]
-final class BlockUserEntryPoint {
+final class BlockUserEntryPoint
+{
 }

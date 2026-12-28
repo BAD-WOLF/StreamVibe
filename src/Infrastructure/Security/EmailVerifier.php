@@ -52,7 +52,8 @@ use SymfonyCasts\Bundle\VerifyEmail\VerifyEmailHelperInterface;
  * NOTA (dez/2026): entrou o email de quem já tem conta
  * (sendAccountExistsEmail()), e o envio foi para o AccountMailer.
  */
-final readonly class EmailVerifier implements EmailVerificationInterface {
+final readonly class EmailVerifier implements EmailVerificationInterface
+{
     private const string CONFIRMATION_TEMPLATE = 'registration/confirmation_email.html.twig';
 
     private const string RESEND_TEMPLATE = 'registration/resend_confirmation_email.html.twig';
@@ -79,7 +80,8 @@ final readonly class EmailVerifier implements EmailVerificationInterface {
      * {@inheritDoc}
      */
     #[\Override]
-    public function sendConfirmationEmail(User $user, bool $isResend = false): void {
+    public function sendConfirmationEmail(User $user, bool $isResend = false): void
+    {
         $signature = $this->verifyEmailHelper->generateSignature(
             routeName: VerifyEmailEntryPoint::ROUTE_NAME,
             userId: (string) $user->getId(),
@@ -103,7 +105,8 @@ final readonly class EmailVerifier implements EmailVerificationInterface {
      * {@inheritDoc}
      */
     #[\Override]
-    public function sendAccountExistsEmail(User $user): void {
+    public function sendAccountExistsEmail(User $user): void
+    {
         $this->mailer->send(
             $user,
             $this->translator->trans('You already have an account'),
@@ -116,7 +119,8 @@ final readonly class EmailVerifier implements EmailVerificationInterface {
      * {@inheritDoc}
      */
     #[\Override]
-    public function linkLifetime(): int {
+    public function linkLifetime(): int
+    {
         return $this->linkLifetime;
     }
 
@@ -124,7 +128,8 @@ final readonly class EmailVerifier implements EmailVerificationInterface {
      * {@inheritDoc}
      */
     #[\Override]
-    public function validateLink(string $signedUrl, User $user): void {
+    public function validateLink(string $signedUrl, User $user): void
+    {
         try {
             $this->verifyEmailHelper->validateEmailConfirmationFromRequest(
                 Request::create($signedUrl),
@@ -150,7 +155,8 @@ final readonly class EmailVerifier implements EmailVerificationInterface {
      *
      * @return string
      */
-    private function frontendLink(string $signedUrl): string {
+    private function frontendLink(string $signedUrl): string
+    {
         $path = (string) parse_url($signedUrl, PHP_URL_PATH);
         $locale = explode('/', ltrim($path, '/'))[0];
 

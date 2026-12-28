@@ -119,5 +119,6 @@ use App\Infrastructure\Http\Controller\Admin\User\Delete\DeleteUserController;
         formats: ['json' => ['application/json']],
     ),
 ]
-final class DeleteUserEntryPoint {
+final class DeleteUserEntryPoint
+{
 }

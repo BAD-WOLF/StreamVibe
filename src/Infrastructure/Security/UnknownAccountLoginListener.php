@@ -22,7 +22,8 @@ use Symfony\Component\Security\Http\Event\LoginFailureEvent;
  *
  * NOTA (dez/2026): criado na revisão da fase 1.
  */
-final readonly class UnknownAccountLoginListener {
+final readonly class UnknownAccountLoginListener
+{
     private const string LOGIN_FIREWALL_DISPATCHER = 'security.event_dispatcher.login';
 
     /**
@@ -42,7 +43,8 @@ final readonly class UnknownAccountLoginListener {
      * @return void
      */
     #[AsEventListener(event: LoginFailureEvent::class, dispatcher: self::LOGIN_FIREWALL_DISPATCHER)]
-    public function onLoginFailure(LoginFailureEvent $event): void {
+    public function onLoginFailure(LoginFailureEvent $event): void
+    {
         if ($event->getException()->getPrevious() instanceof UserNotFoundException) {
             $this->hasherFactory->getPasswordHasher(User::class)->hash('streamvibe');
         }

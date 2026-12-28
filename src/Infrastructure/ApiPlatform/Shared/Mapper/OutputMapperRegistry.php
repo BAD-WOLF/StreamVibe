@@ -62,6 +62,7 @@ final class OutputMapperRegistry
      * @param object $dto The DTO to map
      *
      * @return object The mapped output model
+     *
      * @throws RuntimeException If no mapper is found for the DTO type
      */
     public function map(object $dto): object
@@ -78,6 +79,7 @@ final class OutputMapperRegistry
      * @param class-string $dtoClass The DTO class to get mapper for
      *
      * @return OutputMapperInterface<object, object> The mapper instance
+     *
      * @throws RuntimeException If no mapper is found for the DTO class
      */
     public function getMapper(string $dtoClass): OutputMapperInterface
@@ -101,6 +103,7 @@ final class OutputMapperRegistry
      * @param class-string $dtoClass The DTO class
      *
      * @return class-string The corresponding output class
+     *
      * @throws RuntimeException If no mapper is found for the DTO class
      */
     public function getOutputClass(string $dtoClass): string

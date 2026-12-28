@@ -35,5 +35,6 @@ final readonly class AutoMapFromDto
         public string $strategy = 'auto',
         public int $priority = 0,
         public bool $enabled = true,
-    ) {}
+    ) {
+    }
 }

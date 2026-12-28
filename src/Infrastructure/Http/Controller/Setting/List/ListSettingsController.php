@@ -29,7 +29,8 @@ final class ListSettingsController extends AbstractController
      */
     public function __construct(
         private readonly ListSettingsUseCase $listSettingsUseCase,
-    ) {}
+    ) {
+    }
 
     /**
      * @return \Symfony\Component\HttpFoundation\JsonResponse

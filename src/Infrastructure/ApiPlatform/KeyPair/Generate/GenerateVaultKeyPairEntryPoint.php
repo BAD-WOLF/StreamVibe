@@ -94,5 +94,6 @@ use App\Infrastructure\Http\Controller\KeyPair\Generate\GenerateVaultKeyPairCont
         formats: ['json' => ['application/json']],
     ),
 ]
-final class GenerateVaultKeyPairEntryPoint {
+final class GenerateVaultKeyPairEntryPoint
+{
 }

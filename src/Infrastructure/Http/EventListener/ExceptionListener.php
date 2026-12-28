@@ -88,7 +88,8 @@ final readonly class ExceptionListener
         private LoggerInterface $logger,
         private TranslatorInterface $translator,
         private bool $debug = false,
-    ) {}
+    ) {
+    }
 
     /**
      * @param \Symfony\Component\HttpKernel\Event\ExceptionEvent $event

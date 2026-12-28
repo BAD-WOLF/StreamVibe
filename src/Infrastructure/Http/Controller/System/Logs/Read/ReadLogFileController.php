@@ -33,13 +33,15 @@ final class ReadLogFileController extends AbstractController
      */
     public function __construct(
         private readonly ReadLogFileUseCase $readLogFileUseCase,
-    ) {}
+    ) {
+    }
 
     /**
      * @param string                                    $file    o nome do arquivo (URL)
      * @param \Symfony\Component\HttpFoundation\Request $request
      *
      * @return \Symfony\Component\HttpFoundation\JsonResponse
+     *
      * @psalm-taint-source input $file
      */
     public function __invoke(

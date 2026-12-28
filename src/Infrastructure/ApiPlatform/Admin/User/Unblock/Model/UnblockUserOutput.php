@@ -20,7 +20,8 @@ use App\Infrastructure\ApiPlatform\Shared\Attribute\AutoMapFromDto;
  * NOTA (nov/2026): criado com a administração de contas.
  */
 #[AutoMapFromDto(UnblockUserResponse::class)]
-final readonly class UnblockUserOutput {
+final readonly class UnblockUserOutput
+{
     /**
      * Sempre true nesta classe (erros saem do ExceptionListener).
      */

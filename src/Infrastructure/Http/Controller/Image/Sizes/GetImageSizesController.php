@@ -43,7 +43,8 @@ final class GetImageSizesController extends AbstractController
      */
     public function __construct(
         private readonly GetImageSizesUseCase $getImageSizesUseCase,
-    ) {}
+    ) {
+    }
 
     public function __invoke(Request $request): JsonResponse
     {

@@ -94,5 +94,6 @@ use App\Infrastructure\Http\Controller\KeyPair\Upload\UploadJwtKeyPairController
         formats: ['json' => ['application/json']],
     ),
 ]
-final class UploadJwtKeyPairEntryPoint {
+final class UploadJwtKeyPairEntryPoint
+{
 }

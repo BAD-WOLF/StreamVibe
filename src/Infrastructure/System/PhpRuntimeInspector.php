@@ -22,7 +22,8 @@ use Symfony\Component\HttpKernel\Kernel;
  *
  * NOTA (nov/2026): criado com o painel do sistema (ROLE_DEV).
  */
-final readonly class PhpRuntimeInspector implements RuntimeInspectorInterface {
+final readonly class PhpRuntimeInspector implements RuntimeInspectorInterface
+{
     /**
      * @param string                $environment %kernel.environment%
      * @param bool                  $debug       %kernel.debug%
@@ -39,7 +40,8 @@ final readonly class PhpRuntimeInspector implements RuntimeInspectorInterface {
      * {@inheritDoc}
      */
     #[\Override]
-    public function php(): PhpInfo {
+    public function php(): PhpInfo
+    {
         $extensions = get_loaded_extensions();
         sort($extensions, SORT_NATURAL | SORT_FLAG_CASE);
         $iniFile = php_ini_loaded_file();
@@ -64,7 +66,8 @@ final readonly class PhpRuntimeInspector implements RuntimeInspectorInterface {
      * {@inheritDoc}
      */
     #[\Override]
-    public function opcache(): ?OpcacheInfo {
+    public function opcache(): ?OpcacheInfo
+    {
         if (!function_exists('opcache_get_status')) {
             return null;
         }
@@ -105,7 +108,8 @@ final readonly class PhpRuntimeInspector implements RuntimeInspectorInterface {
      * {@inheritDoc}
      */
     #[\Override]
-    public function symfony(): SymfonyInfo {
+    public function symfony(): SymfonyInfo
+    {
         $bundles = array_map('strval', array_keys($this->bundles));
         sort($bundles, SORT_NATURAL | SORT_FLAG_CASE);
 
@@ -127,7 +131,8 @@ final readonly class PhpRuntimeInspector implements RuntimeInspectorInterface {
      *
      * @return int|null
      */
-    private static function bytes(string|false $value): ?int {
+    private static function bytes(string|false $value): ?int
+    {
         $value = trim((string) $value);
 
         return $value === '' ? null : @ini_parse_quantity($value);
@@ -138,7 +143,8 @@ final readonly class PhpRuntimeInspector implements RuntimeInspectorInterface {
      *
      * @return int|null
      */
-    private static function integer(mixed $value): ?int {
+    private static function integer(mixed $value): ?int
+    {
         return is_int($value) || is_float($value) ? (int) $value : null;
     }
 
@@ -149,7 +155,8 @@ final readonly class PhpRuntimeInspector implements RuntimeInspectorInterface {
      *
      * @return string
      */
-    private static function yearMonth(string $monthYear): string {
+    private static function yearMonth(string $monthYear): string
+    {
         return preg_match('/^(\d{1,2})\/(\d{4})$/', $monthYear, $match) === 1
             ? sprintf('%s-%02d', $match[2], (int) $match[1])
             : $monthYear;

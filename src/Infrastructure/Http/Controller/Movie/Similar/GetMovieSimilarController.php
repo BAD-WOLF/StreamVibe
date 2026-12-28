@@ -40,7 +40,8 @@ final class GetMovieSimilarController extends AbstractController
      */
     public function __construct(
         private readonly GetMovieSimilarUseCase $getMovieSimilarUseCase,
-    ) {}
+    ) {
+    }
 
     public function __invoke(int $movieId, Request $request): JsonResponse
     {

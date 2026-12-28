@@ -21,7 +21,8 @@ use Symfony\Component\Security\Http\Event\LoginSuccessEvent;
  *
  * NOTA (nov/2026): criado com a administração de contas.
  */
-final readonly class LastLoginListener {
+final readonly class LastLoginListener
+{
     private const string LOGIN_FIREWALL_DISPATCHER = 'security.event_dispatcher.login';
 
     /**
@@ -38,7 +39,8 @@ final readonly class LastLoginListener {
      * @return void
      */
     #[AsEventListener(event: LoginSuccessEvent::class, dispatcher: self::LOGIN_FIREWALL_DISPATCHER)]
-    public function onLoginSuccess(LoginSuccessEvent $event): void {
+    public function onLoginSuccess(LoginSuccessEvent $event): void
+    {
         $user = $event->getUser();
 
         if (!$user instanceof User) {

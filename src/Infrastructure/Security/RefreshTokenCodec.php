@@ -24,7 +24,8 @@ use LogicException;
  *
  * NOTA (dez/2026): criado com a troca de token que aguenta várias abas.
  */
-final readonly class RefreshTokenCodec {
+final readonly class RefreshTokenCodec
+{
     private const int SESSION_CODE_BYTES = 16;
 
     private const string FORMAT = '/^(?<code>[0-9a-f]{32})\.(?<generation>[1-9][0-9]{0,8})\.(?<signature>[0-9a-f]{96})$/D';
@@ -43,7 +44,8 @@ final readonly class RefreshTokenCodec {
      *
      * @return string
      */
-    public function newSessionCode(): string {
+    public function newSessionCode(): string
+    {
         return bin2hex(random_bytes(self::SESSION_CODE_BYTES));
     }
 
@@ -55,8 +57,9 @@ final readonly class RefreshTokenCodec {
      *
      * @return string
      */
-    public function write(string $sessionCode, int $generation): string {
-        return "{$sessionCode}.{$generation}." . $this->sign($sessionCode, $generation);
+    public function write(string $sessionCode, int $generation): string
+    {
+        return "{$sessionCode}.{$generation}.".$this->sign($sessionCode, $generation);
     }
 
     /**
@@ -66,7 +69,8 @@ final readonly class RefreshTokenCodec {
      *
      * @return \App\Infrastructure\Security\SessionToken|null
      */
-    public function read(#[\SensitiveParameter] string $token): ?SessionToken {
+    public function read(#[\SensitiveParameter] string $token): ?SessionToken
+    {
         if (preg_match(self::FORMAT, $token, $parts) !== 1) {
             return null;
         }
@@ -84,14 +88,16 @@ final readonly class RefreshTokenCodec {
      *
      * @return string
      */
-    private function sign(string $sessionCode, int $generation): string {
+    private function sign(string $sessionCode, int $generation): string
+    {
         return hash_hmac('sha384', "{$sessionCode}.{$generation}", $this->key());
     }
 
     /**
      * @return string
      */
-    private function key(): string {
+    private function key(): string
+    {
         if ($this->appSecret === '') {
             throw new LogicException('APP_SECRET is empty: the refresh tokens cannot be signed');
         }

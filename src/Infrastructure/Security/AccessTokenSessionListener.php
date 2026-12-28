@@ -30,7 +30,8 @@ use Symfony\Component\HttpFoundation\RequestStack;
  * NOTA (dez/2026): criado na revisão da fase 2. Antes, o access token valia
  * até vencer (15 minutos), mesmo com a sessão encerrada.
  */
-final readonly class AccessTokenSessionListener {
+final readonly class AccessTokenSessionListener
+{
     public const string CLAIM = 'sid';
 
     private const string LOGIN_ROUTE = 'api_login_check';
@@ -55,7 +56,8 @@ final readonly class AccessTokenSessionListener {
      * @return void
      */
     #[AsEventListener(event: Events::JWT_CREATED)]
-    public function onJwtCreated(JWTCreatedEvent $event): void {
+    public function onJwtCreated(JWTCreatedEvent $event): void
+    {
         $request = $this->requestStack->getCurrentRequest();
 
         if ($request === null) {
@@ -78,7 +80,8 @@ final readonly class AccessTokenSessionListener {
      * @return void
      */
     #[AsEventListener(event: Events::JWT_DECODED)]
-    public function onJwtDecoded(JWTDecodedEvent $event): void {
+    public function onJwtDecoded(JWTDecodedEvent $event): void
+    {
         $sessionId = $event->getPayload()[self::CLAIM] ?? null;
 
         if ($sessionId !== null && (!is_int($sessionId) || !$this->sessions->isOpen($sessionId))) {
@@ -95,7 +98,8 @@ final readonly class AccessTokenSessionListener {
      *
      * @return \App\Infrastructure\Security\SessionCredentials|null
      */
-    private function credentialsFor(Request $request, JWTCreatedEvent $event): ?SessionCredentials {
+    private function credentialsFor(Request $request, JWTCreatedEvent $event): ?SessionCredentials
+    {
         $route = $request->attributes->get('_route');
         $presented = $request->cookies->getString($this->cookieName);
 

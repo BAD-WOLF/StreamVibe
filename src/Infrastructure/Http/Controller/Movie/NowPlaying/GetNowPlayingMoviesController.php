@@ -41,7 +41,8 @@ final class GetNowPlayingMoviesController extends AbstractController
      */
     public function __construct(
         private readonly GetNowPlayingMoviesUseCase $getNowPlayingMoviesUseCase,
-    ) {}
+    ) {
+    }
 
     public function __invoke(Request $request): JsonResponse
     {

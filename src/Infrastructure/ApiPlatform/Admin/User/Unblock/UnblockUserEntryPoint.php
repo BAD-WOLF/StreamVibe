@@ -108,5 +108,6 @@ use App\Infrastructure\Http\Controller\Admin\User\Unblock\UnblockUserController;
         formats: ['json' => ['application/json']],
     ),
 ]
-final class UnblockUserEntryPoint {
+final class UnblockUserEntryPoint
+{
 }

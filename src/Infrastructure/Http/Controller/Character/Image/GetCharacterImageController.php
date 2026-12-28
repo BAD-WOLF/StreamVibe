@@ -24,12 +24,14 @@ final class GetCharacterImageController extends AbstractController
      */
     public function __construct(
         private readonly GetCharacterImageUseCase $getCharacterImageUseCase,
-    ) {}
+    ) {
+    }
 
     /**
      * @param string $name
      *
      * @return \Symfony\Component\HttpFoundation\BinaryFileResponse
+     *
      * @psalm-taint-source input $name
      */
     public function __invoke(string $name): BinaryFileResponse

@@ -37,7 +37,8 @@ use Psr\Clock\ClockInterface;
  * mesmo tempo liam a mesma contagem e passavam juntos (40 de uma vez: 8
  * senhas conferidas, com o limite em 5).
  */
-final readonly class LoginAttemptLimiter {
+final readonly class LoginAttemptLimiter
+{
     /**
      * Falhas de um IP numa mesma conta, por janela.
      */
@@ -59,7 +60,8 @@ final readonly class LoginAttemptLimiter {
      * @param \Psr\Cache\CacheItemPoolInterface $cache pool cache.login_throttling (config/packages/cache.yaml)
      * @param \Psr\Clock\ClockInterface         $clock
      */
-    public function __construct(CacheItemPoolInterface $cache, ClockInterface $clock) {
+    public function __construct(CacheItemPoolInterface $cache, ClockInterface $clock)
+    {
         $this->counter = new AttemptCounter($cache, $clock, self::WINDOW_SECONDS);
     }
 
@@ -72,7 +74,8 @@ final readonly class LoginAttemptLimiter {
      *
      * @return int
      */
-    public function secondsUntilAllowed(string $ip, ?string $email): int {
+    public function secondsUntilAllowed(string $ip, ?string $email): int
+    {
         return $this->counter->secondsUntilAllowed($this->limits($ip, $email));
     }
 
@@ -86,7 +89,8 @@ final readonly class LoginAttemptLimiter {
      *
      * @return int
      */
-    public function attempt(string $ip, ?string $email): int {
+    public function attempt(string $ip, ?string $email): int
+    {
         return $this->counter->attempt($this->group($ip), $this->limits($ip, $email));
     }
 
@@ -99,7 +103,8 @@ final readonly class LoginAttemptLimiter {
      *
      * @return void
      */
-    public function recordSuccess(string $ip, string $email): void {
+    public function recordSuccess(string $ip, string $email): void
+    {
         $this->counter->release($this->group($ip), $this->accountKey($ip, $email), $this->ipKey($ip));
     }
 
@@ -111,7 +116,8 @@ final readonly class LoginAttemptLimiter {
      *
      * @return array<string, int>
      */
-    private function limits(string $ip, ?string $email): array {
+    private function limits(string $ip, ?string $email): array
+    {
         $limits = [$this->ipKey($ip) => self::MAX_FAILURES_PER_IP];
 
         if ($email !== null) {
@@ -126,8 +132,9 @@ final readonly class LoginAttemptLimiter {
      *
      * @return string
      */
-    private function group(string $ip): string {
-        return 'login-' . AttemptCounter::networkOf($ip);
+    private function group(string $ip): string
+    {
+        return 'login-'.AttemptCounter::networkOf($ip);
     }
 
     /**
@@ -135,8 +142,9 @@ final readonly class LoginAttemptLimiter {
      *
      * @return string
      */
-    private function ipKey(string $ip): string {
-        return 'ip_' . hash('sha256', AttemptCounter::networkOf($ip));
+    private function ipKey(string $ip): string
+    {
+        return 'ip_'.hash('sha256', AttemptCounter::networkOf($ip));
     }
 
     /**
@@ -145,7 +153,8 @@ final readonly class LoginAttemptLimiter {
      *
      * @return string
      */
-    private function accountKey(string $ip, string $email): string {
-        return 'account_' . hash('sha256', AttemptCounter::networkOf($ip) . '|' . mb_strtolower(trim($email)));
+    private function accountKey(string $ip, string $email): string
+    {
+        return 'account_'.hash('sha256', AttemptCounter::networkOf($ip).'|'.mb_strtolower(trim($email)));
     }
 }

@@ -32,7 +32,8 @@ use Throwable;
  *
  * NOTA (dez/2026): criado com as configurações do owner.
  */
-final readonly class SettingEnvVarProcessor implements EnvVarProcessorInterface {
+final readonly class SettingEnvVarProcessor implements EnvVarProcessorInterface
+{
     /**
      * @param \Closure(): \App\Application\Setting\Port\SettingOverrideCacheInterface $overrides
      */
@@ -46,7 +47,8 @@ final readonly class SettingEnvVarProcessor implements EnvVarProcessorInterface 
      * {@inheritDoc}
      */
     #[\Override]
-    public function getEnv(string $prefix, string $name, Closure $getEnv): mixed {
+    public function getEnv(string $prefix, string $name, Closure $getEnv): mixed
+    {
         try {
             $override = ($this->overrides)()->value($name);
         } catch (Throwable) {
@@ -60,7 +62,8 @@ final readonly class SettingEnvVarProcessor implements EnvVarProcessorInterface 
      * {@inheritDoc}
      */
     #[\Override]
-    public static function getProvidedTypes(): array {
+    public static function getProvidedTypes(): array
+    {
         return ['setting' => 'string'];
     }
 }

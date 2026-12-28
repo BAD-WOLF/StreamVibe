@@ -24,11 +24,13 @@ use Symfony\Contracts\Translation\TranslatorInterface;
         description: 'Lists all environment variables loaded by Dotenv in the format VAR=VALUE.',
     ),
 ]
-final class DotenvShowCommand extends Command {
+final class DotenvShowCommand extends Command
+{
     /**
      * @param \Symfony\Contracts\Translation\TranslatorInterface $translator
      */
-    public function __construct(private TranslatorInterface $translator) {
+    public function __construct(private TranslatorInterface $translator)
+    {
         parent::__construct();
     }
 
@@ -36,7 +38,8 @@ final class DotenvShowCommand extends Command {
      * @return void
      */
     #[\Override]
-    protected function configure(): void {
+    protected function configure(): void
+    {
         $this->addArgument(
             'filter',
             InputArgument::OPTIONAL,
