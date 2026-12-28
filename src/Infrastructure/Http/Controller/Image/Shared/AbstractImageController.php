@@ -61,7 +61,7 @@ abstract class AbstractImageController extends AbstractController
                     'X-Content-Type-Options' => 'nosniff',
                 ],
             ),
-            default => $this->mapToJsonResponse(dto: $response, status: Response::HTTP_OK),
+            default => $this->mapToContentResponse($response),
         };
     }
 

@@ -71,6 +71,6 @@ final class SearchMoviesController extends AbstractController
             ),
         );
 
-        return $this->mapToJsonResponse(dto: $response, status: 200);
+        return $this->mapToContentResponse($response);
     }
 }

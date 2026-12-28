@@ -33,6 +33,9 @@ use Symfony\Contracts\Service\Attribute\Required;
  */
 trait OutputMappingTrait
 {
+    /** Por quanto tempo o navegador guarda o conteúdo do TMDB, em segundos. */
+    private const int CONTENT_MAX_AGE = 300;
+
     private ?OutputMapperRegistry $outputMapperRegistry = null;
 
     /**
@@ -77,6 +80,31 @@ trait OutputMappingTrait
         $mappedOutput = $this->outputMapperRegistry->map($dto);
 
         return $this->json($mappedOutput, $status, $headers, $context);
+    }
+
+    /**
+     * Maps a DTO of TMDB content (movies, people, images) to a JSON response
+     * that the browser of the person keeps for a few minutes
+     *
+     * NOTA (dez/2026): criado para a volta de um filme para a lista ser na hora:
+     * ela pedia tudo de novo à API e ao TMDB. Nada fica guardado no servidor.
+     * - private: só o navegador de quem pediu guarda;
+     * - Vary: Authorization: recarregar a página ou entrar de novo traz outro
+     *   JWT, e com ele uma resposta nova;
+     * - Vary: Origin: a resposta diz a que endereço do front ela serve (CORS);
+     * - um erro não passa por aqui: nunca é guardado.
+     *
+     * @param object $dto The DTO to map and return
+     *
+     * @return JsonResponse The JSON response with mapped output
+     * @throws RuntimeException If no mapper registry is available or DTO cannot be mapped
+     */
+    protected function mapToContentResponse(object $dto): JsonResponse
+    {
+        return $this->mapToJsonResponse(dto: $dto, headers: [
+            'Cache-Control' => 'private, max-age=' . self::CONTENT_MAX_AGE,
+            'Vary' => 'Authorization, Origin',
+        ]);
     }
 
     /**

@@ -41,6 +41,6 @@ final class GetPersonImagesController extends AbstractController
             ),
         );
 
-        return $this->mapToJsonResponse(dto: $response, status: 200);
+        return $this->mapToContentResponse($response);
     }
 }

@@ -31,7 +31,7 @@ use Symfony\Component\HttpKernel\Attribute\AsController;
  *   mesmos de antes, mais "original_binary" e "info_w500" (as duas rotas
  *   que não tinham exemplo).
  * - Sem #[Route] e sem try/catch; resposta pelo auto-mapping estrito
- *   (mapToJsonResponse()).
+ *   (mapToContentResponse()).
  */
 #[AsController]
 final class GetImageSizesController extends AbstractController
@@ -88,6 +88,6 @@ final class GetImageSizesController extends AbstractController
             ),
         );
 
-        return $this->mapToJsonResponse(dto: $response, status: 200);
+        return $this->mapToContentResponse($response);
     }
 }

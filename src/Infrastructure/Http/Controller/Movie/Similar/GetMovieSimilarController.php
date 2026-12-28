@@ -25,7 +25,7 @@ use Symfony\Component\HttpKernel\Attribute\AsController;
  *   do TMDB) segue para o ExceptionListener, que responde com o status
  *   certo (400/404/502/503). O catch (Exception) devolvia 500 para tudo,
  *   com a mensagem crua da exceção.
- * - A resposta sai pelo auto-mapping (mapToJsonResponse -> GetMovieSimilarOutput),
+ * - A resposta sai pelo auto-mapping (mapToContentResponse -> GetMovieSimilarOutput),
  *   o mesmo modelo que o Swagger documenta.
  * - Aceita ?page= (antes a lista era sempre a página 1 do TMDB).
  */
@@ -51,6 +51,6 @@ final class GetMovieSimilarController extends AbstractController
             ),
         );
 
-        return $this->mapToJsonResponse(dto: $response, status: 200);
+        return $this->mapToContentResponse($response);
     }
 }
