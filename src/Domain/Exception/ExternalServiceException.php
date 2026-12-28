@@ -72,23 +72,6 @@ class ExternalServiceException extends DomainException {
 
     /**
      * @param string $service
-     * @param array  $context
-     *
-     * @return self
-     */
-    public static function timeout(string $service, array $context = []): self {
-        $message = sprintf('Timeout error from %s', $service);
-
-        return new self(
-            $message, 504, null, array_merge($context, [
-            'service' => $service,
-            'error_type' => 'timeout',
-        ])
-        );
-    }
-
-    /**
-     * @param string $service
      * @param string $reason
      * @param array  $context
      *
@@ -139,8 +122,8 @@ class ExternalServiceException extends DomainException {
      * NOTA (out/2026): criado para o adaptador do TMDB
      * (Infrastructure\ExternalServices\TmdbApiService). Antes o
      * GetImageUseCase tentava detectar "429" no texto da mensagem e lançava
-     * RateLimitExceededException::apiKeyLimitExceeded(), que fala de limite
-     * da NOSSA API — mensagem errada para o cliente.
+     * RateLimitExceededException, que fala de limite da NOSSA API — mensagem
+     * errada para o cliente.
      *
      * @param string   $service
      * @param int|null $retryAfter segundos sugeridos pelo serviço (Retry-After)
@@ -156,17 +139,5 @@ class ExternalServiceException extends DomainException {
             'retry_after' => $retryAfter,
         ])
         );
-    }
-
-    /**
-     * @return array
-     */
-    public function toArray(): array {
-        return [
-            'type' => $this->getErrorType(),
-            'message' => $this->getMessage(),
-            'code' => $this->getCode(),
-            'context' => $this->context,
-        ];
     }
 }

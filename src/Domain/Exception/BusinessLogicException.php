@@ -59,36 +59,6 @@ class BusinessLogicException extends DomainException {
     }
 
     /**
-     * @param string $service
-     * @param string $reason
-     *
-     * @return self
-     */
-    public static function serviceUnavailable(string $service, string $reason = ''): self {
-        $message = sprintf('Service "%s" is temporarily unavailable', $service);
-        if ($reason) {
-            $message .= sprintf(': %s', $reason);
-        }
-
-        return new self($message, 503, null, [
-            'service' => $service,
-            'reason' => $reason,
-        ]);
-    }
-
-    /**
-     * @return array
-     */
-    public function toArray(): array {
-        return [
-            'type' => $this->getErrorType(),
-            'message' => $this->getMessage(),
-            'code' => $this->getCode(),
-            'context' => $this->context,
-        ];
-    }
-
-    /**
      * NOTA (nov/2026): administração de contas — a ação tiraria o último
      * owner (papel, bloqueio ou exclusão).
      *
