@@ -1,3 +1,6 @@
 api_login_check:
   path: /api/login_check
   methods: [POST]
+  # NOTA (dez/2026): quem faz o login é o firewall; o controller só responde ao
+  # pedido que não é JSON.
+  controller: App\Infrastructure\Http\Controller\Authentication\Login\LoginController
