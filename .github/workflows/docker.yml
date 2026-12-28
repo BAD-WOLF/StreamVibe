@@ -11,6 +11,8 @@ on:
       - '.env*'
       - '.github/pebble/**'
       - '.github/workflows/docker.yml'
+      # o ponteiro do front: a produção constrói as páginas a partir dele
+      - 'assets/react'
       - 'compose*.yaml'
       - 'composer.*'
       - 'docker/**'
