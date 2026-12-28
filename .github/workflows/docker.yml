@@ -92,7 +92,7 @@ jobs:
 
       - name: Deploy
         run: |
-          printf '%s\n' APP_DOMAIN=streamvibe.test APP_SECRET=only-for-this-run POSTGRES_PASSWORD=only-for-this-run > .env.prod.local
+          printf '%s\n' APP_DOMAIN=streamvibe.test JWT_PASSPHRASE=only-for-this-run SENTRY_DSN=http://nobody@localhost/1 APP_SECRET=only-for-this-run POSTGRES_PASSWORD=only-for-this-run > .env.prod.local
           ./docker/deploy-prod.sh deploy
 
       - name: Open the site with HTTPS
@@ -116,8 +116,12 @@ jobs:
           /tmp/visit -c /tmp/cookies -H 'Content-Type: application/json' -d "$account" https://streamvibe.test/api/login_check | cut -c 1-200
           /tmp/visit -b /tmp/cookies -c /tmp/cookies -X POST https://streamvibe.test/en/api/token/refresh | cut -c 1-200
 
+      - name: Check that the settings of .env.prod.local reach the API
+        run: docker compose exec -T app sh -ec 'test "$JWT_PASSPHRASE" = only-for-this-run && test "$SENTRY_DSN" = http://nobody@localhost/1'
+
       - name: Check that the API is not root and cannot change its own code
         run: |
+          docker compose exec -T front sh -ec 'test "$(id -u)" != 0'
           docker compose exec -T app sh -ec '
             test "$(id -u)" != 0
             test -w var && test -w var/characters && test -O config/jwt/private.pem
