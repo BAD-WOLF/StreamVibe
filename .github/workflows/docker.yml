@@ -143,6 +143,30 @@ jobs:
           /tmp/visit -c /tmp/cookies -H 'Content-Type: application/json' -d "$account" https://streamvibe.test/api/login_check | cut -c 1-200
           /tmp/visit -b /tmp/cookies -c /tmp/cookies -X POST https://streamvibe.test/en/api/token/refresh | cut -c 1-200
 
+      # NOTA (dez/2026): o nginx recebia tudo antes de a API dizer quem pode enviar.
+      - name: Refuse a large body before receiving it
+        run: |
+          status() { /tmp/visit -o /dev/null -w '%{http_code}' "$@" || true; }
+          head -c 30M /dev/zero > /tmp/large
+          test "$(status -F file=@/tmp/large https://streamvibe.test/en/api/owner/characters)" = 401
+          test "$(status -H 'Content-Type: application/json' --data-binary @/tmp/large https://streamvibe.test/en/api/register)" = 413
+          # o owner envia o zip dele, maior que o limite das outras rotas
+          docker compose exec -T app php bin/console app:user:role someone@example.com owner
+          docker compose exec -T app php -r '
+            $image = imagecreatetruecolor(400, 400);
+            for ($pixel = 0; $pixel < 160000; $pixel++) { imagesetpixel($image, $pixel % 400, intdiv($pixel, 400), random_int(0, 0xFFFFFF)); }
+            imagepng($image, "/tmp/character.png");
+            $zip = new ZipArchive();
+            $zip->open("/tmp/characters.zip", ZipArchive::CREATE);
+            $zip->addFile("/tmp/character.png", "character.png");
+            $zip->close();
+            readfile("/tmp/characters.zip");
+          ' > /tmp/characters.zip
+          test "$(stat -c %s /tmp/characters.zip)" -gt 131072
+          account='{"email":"someone@example.com","password":"only-for-this-run-7a1c"}'
+          token="$(/tmp/visit -H 'Content-Type: application/json' -d "$account" https://streamvibe.test/api/login_check | jq -r .token)"
+          /tmp/visit -H "Authorization: Bearer $token" -F file=@/tmp/characters.zip https://streamvibe.test/en/api/owner/characters | jq -e '.data.added == 1'
+
       - name: Check that the settings of .env.prod.local reach the API
         run: docker compose exec -T app sh -ec 'test "$JWT_PASSPHRASE" = only-for-this-run && test "$SENTRY_DSN" = http://nobody@localhost/1'
 
