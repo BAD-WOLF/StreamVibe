@@ -5,8 +5,8 @@ declare(strict_types = 1);
 namespace App\Infrastructure\KeyPair;
 
 use App\Infrastructure\File\FlushedFile;
+use App\Infrastructure\File\StorageException;
 use DateTimeImmutable;
-use RuntimeException;
 use SensitiveParameter;
 use Throwable;
 
@@ -140,7 +140,7 @@ final class KeyFiles
                 @unlink($temporary);
             }
 
-            throw new RuntimeException('Could not write in the directory of the key files');
+            throw new StorageException('Could not write in the directory of the key files');
         }
 
         if ($current !== false) {
@@ -155,7 +155,7 @@ final class KeyFiles
         ) {
             @unlink($temporary);
 
-            throw new RuntimeException('Could not write a key file');
+            throw new StorageException('Could not write a key file');
         }
 
         // Os do cofre são arquivos PHP: o OPcache ainda serviria o anterior.
@@ -173,7 +173,7 @@ final class KeyFiles
     private static function makeDirectory(string $directory, int $mode): void
     {
         if (!is_dir($directory) && !@mkdir($directory, $mode, true) && !is_dir($directory)) {
-            throw new RuntimeException('Could not create the directory of the key files');
+            throw new StorageException('Could not create the directory of the key files');
         }
     }
 }

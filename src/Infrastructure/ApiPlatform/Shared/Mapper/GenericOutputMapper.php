@@ -6,10 +6,10 @@ namespace App\Infrastructure\ApiPlatform\Shared\Mapper;
 
 use App\Infrastructure\ApiPlatform\Shared\Attribute\AutoMapFromDto;
 use InvalidArgumentException;
+use LogicException;
 use ReflectionClass;
 use ReflectionException;
 use ReflectionNamedType;
-use RuntimeException;
 
 /**
  * Generic mapper that automatically maps DTOs to Output Models using reflection
@@ -57,7 +57,7 @@ final class GenericOutputMapper implements OutputMapperInterface
         try {
             return $this->performMapping($dto);
         } catch (ReflectionException $e) {
-            throw new RuntimeException(
+            throw new LogicException(
                 sprintf(
                     "Failed to map %s to %s: %s",
                     $this->dtoClass,
@@ -120,7 +120,7 @@ final class GenericOutputMapper implements OutputMapperInterface
                 strategy: $attribute->strategy,
             );
         } catch (ReflectionException $e) {
-            throw new RuntimeException(
+            throw new LogicException(
                 sprintf("Failed to create mapper for %s: %s", $outputClass, $e->getMessage()),
                 0,
                 $e,
@@ -174,7 +174,7 @@ final class GenericOutputMapper implements OutputMapperInterface
         // Get constructor parameters for the output class
         $constructor = $outputReflection->getConstructor();
         if ($constructor === null) {
-            throw new RuntimeException(
+            throw new LogicException(
                 sprintf("Output class %s has no constructor", $this->outputClass),
             );
         }
@@ -272,7 +272,7 @@ final class GenericOutputMapper implements OutputMapperInterface
 
         // Strategy 3: If strict mode, throw exception
         if ($this->strategy === 'strict') {
-            throw new RuntimeException(
+            throw new LogicException(
                 sprintf(
                     "Cannot extract field '%s' from DTO %s in strict mode",
                     $fieldName,

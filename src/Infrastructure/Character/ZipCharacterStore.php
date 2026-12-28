@@ -8,9 +8,10 @@ use App\Application\Character\Port\CharacterStoreInterface;
 use App\Application\Character\Shared\UnpackedCharacters;
 use App\Domain\Exception\UserValidationException;
 use App\Infrastructure\File\FlushedFile;
+use App\Infrastructure\File\StorageException;
 use GdImage;
-use RuntimeException;
 use Symfony\Contracts\Translation\TranslatorInterface;
+use UnexpectedValueException;
 use ZipArchive;
 
 /**
@@ -148,7 +149,7 @@ final readonly class ZipCharacterStore implements CharacterStoreInterface
 
         foreach ($files as $name) {
             if (!@unlink($this->directory.'/'.$name)) {
-                throw new RuntimeException('Could not delete a character');
+                throw new StorageException('Could not delete a character');
             }
         }
 
@@ -281,7 +282,7 @@ final readonly class ZipCharacterStore implements CharacterStoreInterface
         $copy = imagecreatetruecolor($newWidth, $newHeight);
 
         if ($copy === false) {
-            throw new RuntimeException('GD could not create an image');
+            throw new UnexpectedValueException('GD could not create an image');
         }
 
         imagealphablending($copy, false);
@@ -307,7 +308,7 @@ final readonly class ZipCharacterStore implements CharacterStoreInterface
         if (!FlushedFile::write($temporary, $content) || !rename($temporary, $this->directory.'/'.$name)) {
             @unlink($temporary);
 
-            throw new RuntimeException('Could not save a character');
+            throw new StorageException('Could not save a character');
         }
     }
 
@@ -317,7 +318,7 @@ final readonly class ZipCharacterStore implements CharacterStoreInterface
     private function makeDirectory(): void
     {
         if (!is_dir($this->directory) && !@mkdir($this->directory, 0755, true) && !is_dir($this->directory)) {
-            throw new RuntimeException('Could not create the directory of the characters');
+            throw new StorageException('Could not create the directory of the characters');
         }
     }
 
