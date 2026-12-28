@@ -304,7 +304,7 @@ case "${1:-}" in
         print_status "HEADER" "Running Comprehensive Health Checks"
 
         # Check services
-        services=("app" "front" "database" "nginx" "mailer")
+        services=("app" "front" "database" "redis" "nginx" "mailer")
         for service in "${services[@]}"; do
             if $COMPOSE_CMD ps --services --filter "status=running" | grep -q "$service"; then
                 print_status "SUCCESS" "$service service is running"
@@ -449,7 +449,7 @@ case "${1:-}" in
 
         # Check for exposed ports
         print_status "STEP" "Checking exposed ports..."
-        netstat -tlnp 2>/dev/null | grep -E ":(80|443|5432|1025|8000|8025)" || true
+        netstat -tlnp 2>/dev/null | grep -E ":(80|443|5432|6379|1025|8000|8025)" || true
 
         # Check Docker security
         print_status "STEP" "Checking Docker security..."

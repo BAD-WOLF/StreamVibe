@@ -139,8 +139,8 @@ services:
       start_period: 60s
 
   # NOTA (dez/2026): guarda as respostas do TMDB por alguns minutos, para todo mundo
-  # (MOVIE_CACHE_SECONDS, que o owner troca no painel). Só na memória: um deploy começa
-  # do zero, e sem ele a API continua, perguntando ao TMDB. Só a API fala com ele.
+  # (MOVIE_CACHE_SECONDS, que o owner troca no painel). Só na memória: ao reiniciar ele
+  # começa vazio, e sem ele a API continua, perguntando ao TMDB. Só a API fala com ele.
   redis:
     container_name: streamvibe_redis_prod
     image: redis:8-alpine
