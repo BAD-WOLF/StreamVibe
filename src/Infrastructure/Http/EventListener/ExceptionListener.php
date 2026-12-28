@@ -4,13 +4,12 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\Http\EventListener;
 
-use App\Domain\Exception\BusinessLogicException;
 use App\Domain\Exception\DomainException;
 use App\Domain\Exception\EmailDeliveryException;
 use App\Domain\Exception\ExpiredResetTokenException;
 use App\Domain\Exception\ExternalServiceException;
-use App\Domain\Exception\RateLimitExceededException;
 use App\Domain\Exception\ValidationException;
+use App\Infrastructure\Http\ErrorStatus;
 use Psr\Log\LoggerInterface;
 use Psr\Log\LogLevel;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -145,7 +144,7 @@ final readonly class ExceptionListener
      */
     private function domainErrorResponse(DomainException $exception): JsonResponse
     {
-        $status = $this->statusFor($exception);
+        $status = ErrorStatus::of($exception);
 
         // Detalhe de infraestrutura (SMTP, TMDB) não vai para o cliente.
         $publicMessage = match (true) {
@@ -338,32 +337,6 @@ final readonly class ExceptionListener
         }
 
         return new JsonResponse($data, $status, $headers);
-    }
-
-    /**
-     * Status HTTP de uma exceção de domínio: o código dela, ou o padrão do
-     * tipo se o código não for um status HTTP de erro (4xx/5xx).
-     *
-     * @param \App\Domain\Exception\DomainException $exception
-     *
-     * @return int
-     */
-    private function statusFor(DomainException $exception): int
-    {
-        $code = $exception->getCode();
-
-        if ($code >= 400 && $code <= 599) {
-            return $code;
-        }
-
-        return match (true) {
-            $exception instanceof ValidationException => 400,
-            $exception instanceof BusinessLogicException => 422,
-            $exception instanceof RateLimitExceededException => 429,
-            $exception instanceof ExternalServiceException => 502,
-            $exception instanceof EmailDeliveryException => 503,
-            default => 500,
-        };
     }
 
     /**

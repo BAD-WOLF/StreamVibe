@@ -1,3 +1,9 @@
+# Para onde vão os erros do servidor (SENTRY_DSN; null = para lugar nenhum).
+#
+# NOTA (dez/2026):
+# - max_request_body_size: o corpo do pedido não vai. É nele que andam as senhas,
+#   e o padrão do Sentry é mandar;
+# - before_send: o que o SentryEventFilter deixa passar, e sem os segredos.
 when@prod:
   sentry:
     dsn: '%env(SENTRY_DSN)%'
@@ -5,6 +11,8 @@ when@prod:
       # Add request headers, cookies, IP address and the authenticated user
       # see https://docs.sentry.io/platforms/php/data-management/data-collected/ for more info
       # send_default_pii: true
+      max_request_body_size: 'none'
+      before_send: 'App\Infrastructure\Logging\SentryEventFilter'
       ignore_exceptions:
         - 'Symfony\Component\ErrorHandler\Error\FatalError'
         - 'Symfony\Component\Debug\Exception\FatalErrorException'
@@ -42,5 +50,8 @@ when@dev:
   sentry:
     dsn: '%env(SENTRY_DSN)%'
     options:
+      max_request_body_size: 'none'
+      before_send: 'App\Infrastructure\Logging\SentryEventFilter'
+      before_send_transaction: 'App\Infrastructure\Logging\SentryEventFilter'
       # Specify a fixed sample rate
       traces_sample_rate: 1.0

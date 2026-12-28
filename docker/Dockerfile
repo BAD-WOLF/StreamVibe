@@ -35,6 +35,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 COPY docker/php/uploads.ini /usr/local/etc/php/conf.d/zz-uploads.ini
 COPY docker/php/security.ini /usr/local/etc/php/conf.d/zz-security.ini
+COPY docker/php/security-prod.ini /usr/local/etc/php/conf.d/zz-security-prod.ini
 COPY docker/php/opcache.ini /usr/local/etc/php/conf.d/zz-opcache.ini
 
 # Copy composer from official image
