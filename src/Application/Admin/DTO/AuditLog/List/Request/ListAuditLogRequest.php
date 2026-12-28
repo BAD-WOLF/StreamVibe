@@ -4,6 +4,7 @@ declare(strict_types = 1);
 
 namespace App\Application\Admin\DTO\AuditLog\List\Request;
 
+use App\Application\Shared\Validation\RecordId;
 use App\Domain\Audit\ValueObject\AuditAction;
 use Symfony\Component\Validator\Constraints as Assert;
 
@@ -32,13 +33,13 @@ final class ListAuditLogRequest
      * @param string|null $action
      */
     public function __construct(
-        #[Assert\Positive(message: 'Page must be a positive integer')]
+        #[Assert\Range(notInRangeMessage: 'Page must be between {{ min }} and {{ max }}', min: 1, max: 1_000_000)]
         public private(set) int $page = 1 {
             /**
              * @return int
              */ get => $this->page;
         },
-        #[Assert\Positive(message: 'User ID must be a positive integer')]
+        #[RecordId(message: 'User ID must be between {{ min }} and {{ max }}')]
         public private(set) ?int $userId = null {
             /**
              * @return int|null

@@ -4,7 +4,7 @@ declare(strict_types = 1);
 
 namespace App\Application\Authentication\DTO\ResetPassword\UserRequests\Request;
 
-use Symfony\Component\Validator\Constraints as Assert;
+use App\Application\Shared\Validation\RecordId;
 
 /**
  * Entrada do GetUserPasswordResetRequestsUseCase
@@ -25,7 +25,7 @@ final class GetUserPasswordResetRequestsRequest
      * @param bool $requesterIsAdmin
      */
     public function __construct(
-        #[Assert\Positive(message: 'User ID must be a positive integer')]
+        #[RecordId(message: 'User ID must be between {{ min }} and {{ max }}')]
         public private(set) int $userId {
             /**
              * @return int

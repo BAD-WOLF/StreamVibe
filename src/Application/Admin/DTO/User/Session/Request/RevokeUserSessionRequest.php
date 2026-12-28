@@ -4,6 +4,7 @@ declare(strict_types = 1);
 
 namespace App\Application\Admin\DTO\User\Session\Request;
 
+use App\Application\Shared\Validation\RecordId;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
@@ -24,13 +25,13 @@ final class RevokeUserSessionRequest
      * @param int $actorId   o admin (usuário do JWT)
      */
     public function __construct(
-        #[Assert\Positive(message: 'User ID must be a positive integer')]
+        #[RecordId(message: 'User ID must be between {{ min }} and {{ max }}')]
         public private(set) int $userId {
             /**
              * @return int
              */ get => $this->userId;
         },
-        #[Assert\Positive(message: 'Session ID must be a positive integer')]
+        #[RecordId(message: 'Session ID must be between {{ min }} and {{ max }}')]
         public private(set) int $sessionId {
             /**
              * @return int

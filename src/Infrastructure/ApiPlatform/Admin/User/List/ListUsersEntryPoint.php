@@ -77,7 +77,7 @@ use App\Infrastructure\Http\Controller\Admin\User\List\ListUsersController;
                             in: 'query',
                             description: 'Result page (from 1).',
                             required: false,
-                            schema: ['type' => 'integer', 'minimum' => 1, 'default' => 1],
+                            schema: ['type' => 'integer', 'minimum' => 1, 'maximum' => 1_000_000, 'default' => 1],
                         ),
                         new Parameter(
                             name: 'search',

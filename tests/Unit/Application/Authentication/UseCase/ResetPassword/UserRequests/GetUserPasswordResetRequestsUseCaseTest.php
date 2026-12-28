@@ -104,7 +104,7 @@ final class GetUserPasswordResetRequestsUseCaseTest extends TestCase
             self::fail("userId 0 should be rejected");
         } catch (UserValidationException $exception) {
             self::assertSame(400, $exception->getCode());
-            self::assertSame(["User_id: User ID must be a positive integer"], $exception->getErrors());
+            self::assertSame(["User_id: User ID must be between 1 and 2147483647"], $exception->getErrors());
         }
     }
 
