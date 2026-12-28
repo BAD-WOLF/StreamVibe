@@ -57,6 +57,10 @@ yarn-error.log
 /.phpunit.cache/
 ###< phpunit/phpunit ###
 
+###> phpstan/phpstan ###
+/phpstan.neon
+###< phpstan/phpstan ###
+
 ###> development files ###
 /docker/db/data/
 /docker/ssl/
@@ -85,6 +89,7 @@ Thumbs.db
 /compose*.yml
 /qodana.yaml
 /run-tests.sh
+/run-quality.sh
 /start.sh
 docker-health-check.sh
 pre-build-check.sh

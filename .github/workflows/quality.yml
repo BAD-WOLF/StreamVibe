@@ -1,0 +1,46 @@
+# NOTA (dez/2026): os testes estáticos: o código é lido, e não rodado. Cada
+# conferência aparece no PR com o nome dela, e os erros vão para a linha do
+# código na aba "Files changed". Na sua máquina: ./run-quality.sh
+
+name: Quality
+
+on:
+  push:
+    branches: [ "*" ]
+  pull_request:
+    branches: [ "*" ]
+
+permissions:
+  contents: read
+
+jobs:
+  phpstan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: intl, gd, pdo_pgsql, sodium, zip
+          coverage: none
+
+      - name: Cache Composer packages
+        uses: actions/cache@v6
+        with:
+          path: vendor
+          key: ${{ runner.os }}-php-${{ hashFiles('**/composer.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-php-
+
+      - name: Install Dependencies
+        run: composer install -q --no-ansi --no-interaction --no-scripts --no-progress --prefer-dist
+
+      # o PHPStan lê os serviços daqui
+      - name: Compile the container
+        run: php bin/console cache:warmup --env=test
+
+      - name: PHPStan
+        run: composer qa:phpstan
