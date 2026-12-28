@@ -8,6 +8,7 @@ use App\Application\Authentication\DTO\Register\Request\RegisterUserRequest;
 use App\Application\Authentication\Port\AccountEmailQueueInterface;
 use App\Application\Authentication\Port\AccountRequestLimiterInterface;
 use App\Application\Authentication\Port\EmailVerificationInterface;
+use App\Application\Authentication\Port\RefreshTokenRevokerInterface;
 use App\Application\Authentication\UseCase\Register\RegisterUserUseCase;
 use App\Application\Shared\RequestValidator;
 use App\Domain\Exception\EmailDeliveryException;
@@ -219,6 +220,7 @@ final class RegisterUserUseCaseTest extends TestCase
             emailVerification: $emails,
             emailQueue: $queue ?? $this->queue,
             requestLimiter: $limiter ?? $this->createStub(AccountRequestLimiterInterface::class),
+            refreshTokenRevoker: $this->createStub(RefreshTokenRevokerInterface::class),
             requestValidator: new RequestValidator($validator, new NullLogger()),
             logger: new NullLogger(),
             translator: new IdentityTranslator(),

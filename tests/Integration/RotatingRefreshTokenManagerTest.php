@@ -185,8 +185,8 @@ final class RotatingRefreshTokenManagerTest extends KernelTestCase
     }
 
     /**
-     * Cada renovação empurra o fim da sessão; as que venceram saem no
-     * próximo login da conta, e as de outra conta ficam.
+     * Cada renovação empurra o fim da sessão; as que venceram saem no próximo
+     * login, de quem quer que seja, e as que ainda valem ficam.
      */
     public function testTheSessionLastsWhileItIsUsedAndTheExpiredOnesLeave(): void
     {
@@ -202,12 +202,16 @@ final class RotatingRefreshTokenManagerTest extends KernelTestCase
         $session = $this->entityManager->getRepository(RefreshToken::class)->findOneBy(['username' => 'ana@example.com']);
         self::assertTrue($session?->isValid());
 
-        $this->entityManager->createQuery('UPDATE '.RefreshToken::class.' s SET s.valid = :past')
-            ->execute(['past' => new DateTime('-1 day')]);
+        $caio = new User();
+        $caio->setEmail('caio@example.com');
+        $this->open($caio);
+        $this->entityManager->createQuery('UPDATE '.RefreshToken::class.' s SET s.valid = :past WHERE s.username <> :caio')
+            ->execute(['past' => new DateTime('-1 day'), 'caio' => 'caio@example.com']);
         $this->open($this->user);
 
         self::assertSame(1, $this->sessionCount('ana@example.com'));
-        self::assertSame(1, $this->sessionCount('bia@example.com'));
+        self::assertSame(0, $this->sessionCount('bia@example.com'));
+        self::assertSame(1, $this->sessionCount('caio@example.com'));
     }
 
     /**
