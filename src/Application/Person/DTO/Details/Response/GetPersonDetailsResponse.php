@@ -34,6 +34,15 @@ use Symfony\Component\Serializer\Attribute\Ignore;
  * - Saíram as propriedades virtuais (personName, personAge, isPersonAlive,
  *   asArray...) e os getters de compatibilidade: repetiam campos que já
  *   estão em `data`.
+ *
+ * @phpstan-type PersonDetails array{
+ *     id: int, name: string, biography: string, birthday: string|null, deathday: string|null,
+ *     place_of_birth: string|null, profile_path: string|null, known_for_department: string|null, popularity: float,
+ *     gender: int, adult: bool, also_known_as: list<string>, homepage: string|null, imdb_id: string|null,
+ *     profile_url: string|null, profile_large_url: string|null, profile_original_url: string|null,
+ *     formatted_biography: string|null, age: int|null, is_alive: bool, gender_display: string, birth_year: int|null,
+ *     death_year: int|null, formatted_birth_date: string|null, formatted_death_date: string|null
+ * }
  */
 final class GetPersonDetailsResponse {
     /**
@@ -202,8 +211,11 @@ final class GetPersonDetailsResponse {
     }
 
     /**
-     * @param array<string, mixed> $personDetails campos do TMDB + os derivados calculados pelo UseCase
-     * @param string|null          $message
+     * NOTA (dez/2026): os campos chegam prontos do UseCase, com o tipo de cada
+     * um (PersonDetails, no topo da classe), e entram pelo nome.
+     *
+     * @param PersonDetails $personDetails
+     * @param string|null   $message
      *
      * @return self
      */
@@ -211,33 +223,6 @@ final class GetPersonDetailsResponse {
         array $personDetails,
         ?string $message = null,
     ): self {
-        return new self(
-            id: (int) ($personDetails['id'] ?? 0),
-            name: (string) ($personDetails['name'] ?? ''),
-            biography: (string) ($personDetails['biography'] ?? ''),
-            birthday: $personDetails['birthday'] ?? null,
-            deathday: $personDetails['deathday'] ?? null,
-            place_of_birth: $personDetails['place_of_birth'] ?? null,
-            profile_path: $personDetails['profile_path'] ?? null,
-            known_for_department: $personDetails['known_for_department'] ?? null,
-            popularity: (float) ($personDetails['popularity'] ?? 0.0),
-            gender: (int) ($personDetails['gender'] ?? 0),
-            adult: (bool) ($personDetails['adult'] ?? false),
-            also_known_as: $personDetails['also_known_as'] ?? [],
-            homepage: $personDetails['homepage'] ?? null,
-            imdb_id: $personDetails['imdb_id'] ?? null,
-            profile_url: $personDetails['profile_url'] ?? null,
-            profile_large_url: $personDetails['profile_large_url'] ?? null,
-            profile_original_url: $personDetails['profile_original_url'] ?? null,
-            formatted_biography: $personDetails['formatted_biography'] ?? null,
-            age: $personDetails['age'] ?? null,
-            is_alive: (bool) ($personDetails['is_alive'] ?? true),
-            gender_display: (string) ($personDetails['gender_display'] ?? ''),
-            birth_year: $personDetails['birth_year'] ?? null,
-            death_year: $personDetails['death_year'] ?? null,
-            formatted_birth_date: $personDetails['formatted_birth_date'] ?? null,
-            formatted_death_date: $personDetails['formatted_death_date'] ?? null,
-            message: $message,
-        );
+        return new self(...$personDetails, message: $message);
     }
 }

@@ -4,6 +4,8 @@ declare(strict_types = 1);
 
 namespace App\Application\Shared\Gateway;
 
+use App\Application\Shared\TmdbData;
+
 /**
  * Porta da camada Application para a base de filmes externa (TMDB — The
  * Movie Database). A implementação fica na Infrastructure
@@ -24,8 +26,8 @@ namespace App\Application\Shared\Gateway;
  * - JSON inválido                   -> ExternalServiceException::invalidResponse() (502)
  * - rede/DNS/timeout                -> ExternalServiceException::connectionFailed() (503)
  *
- * Os retornos são os arrays no formato do próprio TMDB; cada UseCase
- * transforma no DTO de resposta dele. $language é o código opcional do
+ * Os retornos são o JSON do próprio TMDB (TmdbData lê cada campo com o tipo
+ * dele); cada UseCase transforma no DTO de resposta dele. $language é o código opcional do
  * TMDB (ex.: "pt-BR"); null deixa o TMDB usar o padrão dele (en-US).
  *
  * @throws \App\Domain\Exception\BusinessLogicException  em todos os métodos (recurso inexistente)
@@ -33,7 +35,7 @@ namespace App\Application\Shared\Gateway;
  */
 interface MovieDatabaseGatewayInterface {
     /**
-     * @return array<string, mixed>
+     * @return \App\Application\Shared\TmdbData
      */
     public function searchMovies(
         string $query,
@@ -43,96 +45,96 @@ interface MovieDatabaseGatewayInterface {
         ?string $region = null,
         ?int $year = null,
         ?int $primaryReleaseYear = null,
-    ): array;
+    ): TmdbData;
 
     /**
      * @param string $timeWindow "day" ou "week"
      *
-     * @return array<string, mixed>
+     * @return \App\Application\Shared\TmdbData
      */
     public function getTrendingMovies(
         string $timeWindow,
         int $page = 1,
         ?string $language = null,
-    ): array;
+    ): TmdbData;
 
     /**
-     * @return array<string, mixed>
+     * @return \App\Application\Shared\TmdbData
      */
-    public function getPopularMovies(int $page = 1, ?string $language = null): array;
+    public function getPopularMovies(int $page = 1, ?string $language = null): TmdbData;
 
     /**
-     * @return array<string, mixed>
+     * @return \App\Application\Shared\TmdbData
      */
-    public function getTopRatedMovies(int $page = 1, ?string $language = null): array;
+    public function getTopRatedMovies(int $page = 1, ?string $language = null): TmdbData;
 
     /**
-     * @return array<string, mixed>
+     * @return \App\Application\Shared\TmdbData
      */
-    public function getNowPlayingMovies(int $page = 1, ?string $language = null): array;
+    public function getNowPlayingMovies(int $page = 1, ?string $language = null): TmdbData;
 
     /**
-     * @return array<string, mixed>
+     * @return \App\Application\Shared\TmdbData
      */
-    public function getMovieDetails(int $movieId, ?string $language = null): array;
+    public function getMovieDetails(int $movieId, ?string $language = null): TmdbData;
 
     /**
-     * @return array<string, mixed>
+     * @return \App\Application\Shared\TmdbData
      */
-    public function getMovieCredits(int $movieId, ?string $language = null): array;
+    public function getMovieCredits(int $movieId, ?string $language = null): TmdbData;
 
     /**
-     * @return array<string, mixed>
+     * @return \App\Application\Shared\TmdbData
      */
-    public function getMovieImages(int $movieId, ?string $language = null): array;
+    public function getMovieImages(int $movieId, ?string $language = null): TmdbData;
 
     /**
-     * @return array<string, mixed>
+     * @return \App\Application\Shared\TmdbData
      */
-    public function getMovieVideos(int $movieId, ?string $language = null): array;
+    public function getMovieVideos(int $movieId, ?string $language = null): TmdbData;
 
     /**
-     * @return array<string, mixed>
+     * @return \App\Application\Shared\TmdbData
      */
     public function getSimilarMovies(
         int $movieId,
         int $page = 1,
         ?string $language = null,
-    ): array;
+    ): TmdbData;
 
     /**
-     * @return array<string, mixed>
+     * @return \App\Application\Shared\TmdbData
      */
     public function getMovieRecommendations(
         int $movieId,
         int $page = 1,
         ?string $language = null,
-    ): array;
+    ): TmdbData;
 
     /**
-     * @return array<string, mixed>
+     * @return \App\Application\Shared\TmdbData
      */
-    public function getPersonDetails(int $personId, ?string $language = null): array;
+    public function getPersonDetails(int $personId, ?string $language = null): TmdbData;
 
     /**
-     * @return array<string, mixed>
+     * @return \App\Application\Shared\TmdbData
      */
-    public function getPersonMovieCredits(int $personId, ?string $language = null): array;
+    public function getPersonMovieCredits(int $personId, ?string $language = null): TmdbData;
 
     /**
-     * @return array<string, mixed>
+     * @return \App\Application\Shared\TmdbData
      */
-    public function getPersonTvCredits(int $personId, ?string $language = null): array;
+    public function getPersonTvCredits(int $personId, ?string $language = null): TmdbData;
 
     /**
-     * @return array<string, mixed>
+     * @return \App\Application\Shared\TmdbData
      */
-    public function getPersonImages(int $personId): array;
+    public function getPersonImages(int $personId): TmdbData;
 
     /**
-     * @return array<string, mixed>
+     * @return \App\Application\Shared\TmdbData
      */
-    public function getPersonExternalIds(int $personId): array;
+    public function getPersonExternalIds(int $personId): TmdbData;
 
     /**
      * Baixa uma imagem da CDN do TMDB (image.tmdb.org).

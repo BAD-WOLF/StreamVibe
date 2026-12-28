@@ -15,6 +15,7 @@ use App\Application\Shared\DateYearExtractor;
 use App\Application\Shared\Gateway\MovieDatabaseGatewayInterface;
 use App\Application\Shared\RatingPercentageCalculator;
 use App\Application\Shared\RequestValidator;
+use App\Application\Shared\TmdbData;
 use App\Application\Shared\TmdbImageUrlBuilder;
 use App\Domain\Exception\BusinessLogicException;
 use Psr\Log\LoggerInterface;
@@ -43,6 +44,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * converte genres, belongs_to_collection, production_companies,
  * production_countries e spoken_languages nas classes de
  * DTO/Details/Response/Model — o mesmo JSON, agora tipado.
+ *
+ * @phpstan-import-type MovieDetails from GetMovieDetailsResponse
  */
 final readonly class GetMovieDetailsUseCase
 {
@@ -87,10 +90,10 @@ final readonly class GetMovieDetailsUseCase
             $request->language,
         );
 
-        if (!isset($movieDetails["id"])) {
+        if (!$movieDetails->has("id")) {
             $this->logger->warning("Movie not found in TMDB API", [
                 "movie_id" => $request->movieId,
-                "response_keys" => array_keys($movieDetails),
+                "response_keys" => $movieDetails->names(),
             ]);
 
             throw BusinessLogicException::notFound("Movie", $request->movieId);
@@ -100,7 +103,7 @@ final readonly class GetMovieDetailsUseCase
 
         $this->logger->info("Movie details retrieved successfully", [
             "movie_id" => $request->movieId,
-            "movie_title" => $processedDetails["title"] ?? "Unknown",
+            "movie_title" => $processedDetails["title"],
         ]);
 
         return GetMovieDetailsResponse::success(
@@ -112,80 +115,87 @@ final readonly class GetMovieDetailsUseCase
     }
 
     /**
-     * Mantém os campos do TMDB, converte as listas/objetos aninhados nas
-     * classes de DTO/Details/Response/Model e acrescenta os derivados
-     * expostos pelo DTO.
+     * Os campos do TMDB, com as listas e os objetos aninhados nas classes de
+     * DTO/Details/Response/Model, e os derivados expostos pelo DTO.
      *
-     * @param array<string, mixed> $movieDetails filme no formato do TMDB
+     * @param \App\Application\Shared\TmdbData $movie
      *
-     * @return array<string, mixed>
+     * @return MovieDetails
      */
-    private function processMovieDetails(array $movieDetails): array
+    private function processMovieDetails(TmdbData $movie): array
     {
-        $collection = $movieDetails["belongs_to_collection"] ?? null;
+        $collection = $movie->object("belongs_to_collection");
+        $posterPath = $movie->nullableString("poster_path");
+        $backdropPath = $movie->nullableString("backdrop_path");
+        $runtime = $movie->nullableInt("runtime");
+        $voteAverage = $movie->float("vote_average");
 
         return [
-            "belongs_to_collection" => is_array($collection)
-                ? new BelongsToCollection(
-                    id: (int) ($collection["id"] ?? 0),
-                    name: (string) ($collection["name"] ?? ""),
-                    poster_path: $collection["poster_path"] ?? null,
-                    backdrop_path: $collection["backdrop_path"] ?? null,
-                )
-                : null,
-            "genres" => array_map(
-                static fn(array $genre): Genre => new Genre(
-                    id: (int) ($genre["id"] ?? 0),
-                    name: (string) ($genre["name"] ?? ""),
-                ),
-                $movieDetails["genres"] ?? [],
+            "adult" => $movie->bool("adult"),
+            "backdrop_path" => $backdropPath,
+            "belongs_to_collection" => $collection === null ? null : new BelongsToCollection(
+                id: $collection->int("id"),
+                name: $collection->string("name"),
+                poster_path: $collection->nullableString("poster_path"),
+                backdrop_path: $collection->nullableString("backdrop_path"),
             ),
-            "production_companies" => array_map(
-                static fn(array $company): ProductionCompany => new ProductionCompany(
-                    id: (int) ($company["id"] ?? 0),
-                    logo_path: $company["logo_path"] ?? null,
-                    name: (string) ($company["name"] ?? ""),
-                    origin_country: (string) ($company["origin_country"] ?? ""),
+            "budget" => $movie->int("budget"),
+            "genres" => array_map(
+                static fn(TmdbData $genre): Genre => new Genre(
+                    id: $genre->int("id"),
+                    name: $genre->string("name"),
                 ),
-                $movieDetails["production_companies"] ?? [],
+                $movie->objects("genres"),
+            ),
+            "homepage" => $movie->nullableString("homepage"),
+            "id" => $movie->int("id"),
+            "imdb_id" => $movie->nullableString("imdb_id"),
+            "origin_country" => $movie->strings("origin_country"),
+            "original_language" => $movie->string("original_language"),
+            "original_title" => $movie->string("original_title"),
+            "overview" => $movie->string("overview"),
+            "popularity" => $movie->float("popularity"),
+            "poster_path" => $posterPath,
+            "production_companies" => array_map(
+                static fn(TmdbData $company): ProductionCompany => new ProductionCompany(
+                    id: $company->int("id"),
+                    logo_path: $company->nullableString("logo_path"),
+                    name: $company->string("name"),
+                    origin_country: $company->string("origin_country"),
+                ),
+                $movie->objects("production_companies"),
             ),
             "production_countries" => array_map(
-                static fn(array $country): ProductionCountry => new ProductionCountry(
-                    iso_3166_1: (string) ($country["iso_3166_1"] ?? ""),
-                    name: (string) ($country["name"] ?? ""),
+                static fn(TmdbData $country): ProductionCountry => new ProductionCountry(
+                    iso_3166_1: $country->string("iso_3166_1"),
+                    name: $country->string("name"),
                 ),
-                $movieDetails["production_countries"] ?? [],
+                $movie->objects("production_countries"),
             ),
+            "release_date" => $movie->string("release_date"),
+            "revenue" => $movie->int("revenue"),
+            "runtime" => $runtime,
             "spoken_languages" => array_map(
-                static fn(array $language): SpokenLanguage => new SpokenLanguage(
-                    english_name: (string) ($language["english_name"] ?? ""),
-                    iso_639_1: (string) ($language["iso_639_1"] ?? ""),
-                    name: (string) ($language["name"] ?? ""),
+                static fn(TmdbData $language): SpokenLanguage => new SpokenLanguage(
+                    english_name: $language->string("english_name"),
+                    iso_639_1: $language->string("iso_639_1"),
+                    name: $language->string("name"),
                 ),
-                $movieDetails["spoken_languages"] ?? [],
+                $movie->objects("spoken_languages"),
             ),
-            "poster_url" => $this->imageUrlBuilder->build(
-                $movieDetails["poster_path"] ?? null,
-                "w500",
-            ),
-            "backdrop_url" => $this->imageUrlBuilder->build(
-                $movieDetails["backdrop_path"] ?? null,
-                "w1280",
-            ),
-            "thumbnail_url" => $this->imageUrlBuilder->build(
-                $movieDetails["poster_path"] ?? null,
-                "w342",
-            ),
-            "release_year" => $this->yearExtractor->extractYear(
-                $movieDetails["release_date"] ?? null,
-            ),
-            "rating_percentage" => $this->ratingCalculator->calculatePercentage(
-                (float) ($movieDetails["vote_average"] ?? 0),
-            ),
-            "formatted_runtime" => $this->formatRuntime(
-                isset($movieDetails["runtime"]) ? (int) $movieDetails["runtime"] : null,
-            ),
-        ] + $movieDetails;
+            "status" => $movie->string("status"),
+            "tagline" => $movie->nullableString("tagline"),
+            "title" => $movie->string("title"),
+            "video" => $movie->bool("video"),
+            "vote_average" => $voteAverage,
+            "vote_count" => $movie->int("vote_count"),
+            "poster_url" => $this->imageUrlBuilder->build($posterPath, "w500"),
+            "backdrop_url" => $this->imageUrlBuilder->build($backdropPath, "w1280"),
+            "thumbnail_url" => $this->imageUrlBuilder->build($posterPath, "w342"),
+            "release_year" => $this->yearExtractor->extractYear($movie->nullableString("release_date")),
+            "rating_percentage" => $this->ratingCalculator->calculatePercentage($voteAverage),
+            "formatted_runtime" => $this->formatRuntime($runtime),
+        ];
     }
 
     /**

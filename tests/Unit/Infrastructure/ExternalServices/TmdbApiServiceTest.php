@@ -34,7 +34,7 @@ final class TmdbApiServiceTest extends TestCase
 
         $data = $this->service($response)->getMovieDetails(550, "pt-BR");
 
-        self::assertSame(["id" => 550, "title" => "Fight Club"], $data);
+        self::assertSame([550, "Fight Club"], [$data->int("id"), $data->string("title")]);
         self::assertSame("GET", $response->getRequestMethod());
         self::assertSame("https://api.themoviedb.org/3/movie/550?language=pt-BR", $response->getRequestUrl());
         self::assertContains("Authorization: Bearer test-token", $response->getRequestOptions()["headers"]);

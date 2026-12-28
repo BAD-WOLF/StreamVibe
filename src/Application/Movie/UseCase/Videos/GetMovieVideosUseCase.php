@@ -9,6 +9,7 @@ use App\Application\Movie\DTO\Videos\Response\GetMovieVideosResponse;
 use App\Application\Movie\DTO\Videos\Response\Model\MovieVideo;
 use App\Application\Shared\Gateway\MovieDatabaseGatewayInterface;
 use App\Application\Shared\RequestValidator;
+use App\Application\Shared\TmdbData;
 use App\Domain\Exception\BusinessLogicException;
 use Psr\Log\LoggerInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -61,7 +62,7 @@ final readonly class GetMovieVideosUseCase {
             $request->language,
         );
 
-        if (!isset($response['id'])) {
+        if (!$response->has('id')) {
             $this->logger->warning('Movie not found for videos lookup', [
                 'movie_id' => $request->movieId,
             ]);
@@ -69,7 +70,7 @@ final readonly class GetMovieVideosUseCase {
             throw BusinessLogicException::notFound('Movie', $request->movieId);
         }
 
-        $videos = array_map($this->processVideo(...), $response['results'] ?? []);
+        $videos = array_map($this->processVideo(...), $response->objects('results'));
 
         $this->logger->info('Movie videos retrieved successfully', [
             'movie_id' => $request->movieId,
@@ -78,7 +79,7 @@ final readonly class GetMovieVideosUseCase {
 
         return GetMovieVideosResponse::success(
             movieId: $request->movieId,
-            videos: array_values($videos),
+            videos: $videos,
             message: $this->translator->trans(
                 'Movie videos retrieved successfully',
             ),
@@ -86,24 +87,24 @@ final readonly class GetMovieVideosUseCase {
     }
 
     /**
-     * @param array<string, mixed> $video vídeo no formato do TMDB
+     * @param \App\Application\Shared\TmdbData $video
      *
      * @return \App\Application\Movie\DTO\Videos\Response\Model\MovieVideo
      */
-    private function processVideo(array $video): MovieVideo {
-        $key = (string) ($video['key'] ?? '');
-        $site = (string) ($video['site'] ?? '');
+    private function processVideo(TmdbData $video): MovieVideo {
+        $key = $video->string('key');
+        $site = $video->string('site');
         $isYoutube = $site === 'YouTube' && $key !== '';
 
         return new MovieVideo(
-            id: (string) ($video['id'] ?? ''),
+            id: $video->string('id'),
             key: $key,
-            name: (string) ($video['name'] ?? ''),
+            name: $video->string('name'),
             site: $site,
-            type: (string) ($video['type'] ?? ''),
-            size: (int) ($video['size'] ?? 0),
-            official: (bool) ($video['official'] ?? false),
-            published_at: $video['published_at'] ?? null,
+            type: $video->string('type'),
+            size: $video->int('size'),
+            official: $video->bool('official'),
+            published_at: $video->nullableString('published_at'),
             youtube_url: $isYoutube ? "https://www.youtube.com/watch?v={$key}" : null,
             youtube_embed_url: $isYoutube ? "https://www.youtube.com/embed/{$key}" : null,
         );

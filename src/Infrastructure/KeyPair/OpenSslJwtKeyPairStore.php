@@ -173,7 +173,7 @@ final readonly class OpenSslJwtKeyPairStore implements JwtKeyPairStoreInterface 
         ]);
         $details = self::rsaDetails($key);
 
-        if (!$exported || $details === null) {
+        if (!$exported || !is_string($privateKey) || $details === null) {
             throw self::openSslFailure('export the key pair');
         }
 
@@ -248,9 +248,11 @@ final readonly class OpenSslJwtKeyPairStore implements JwtKeyPairStoreInterface 
     private static function rsaDetails(OpenSSLAsymmetricKey $key): ?array {
         $details = openssl_pkey_get_details($key);
 
-        return $details === false || $details['type'] !== OPENSSL_KEYTYPE_RSA
-            ? null
-            : ['bits' => $details['bits'], 'key' => $details['key']];
+        if ($details === false || $details['type'] !== OPENSSL_KEYTYPE_RSA || !is_int($details['bits']) || !is_string($details['key'])) {
+            return null;
+        }
+
+        return ['bits' => $details['bits'], 'key' => $details['key']];
     }
 
     /**

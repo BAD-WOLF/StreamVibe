@@ -408,7 +408,7 @@ final class UserRepositoryTest extends KernelTestCase
     public function testFindPageFiltersNewestFirst(): void
     {
         $plain = $this->saveUser("plain@example.com", [], verified: true);
-        $this->saveUser("legacy_1%@example.com", ["ROLE_USER"], verified: true);
+        $this->saveUser("legacy_x%@example.com", ["ROLE_USER"], verified: true);
         $this->saveUser("dev@example.com", ["ROLE_DEV"], verified: false);
         $this->saveUser("admin@example.com", ["ROLE_ADMIN", "ROLE_DEV"], verified: true);
         $blockedOwner = $this->saveUser("owner@example.com", ["ROLE_OWNER"], verified: true, blocked: true);
@@ -417,21 +417,22 @@ final class UserRepositoryTest extends KernelTestCase
         $emails = fn(array $page): array => array_map(static fn(User $user): string => (string) $user->getEmail(), $page["users"]);
 
         $all = $this->userRepository->findPage(1, 20, null, null, null, null);
-        $this->assertSame(["owner@example.com", "admin@example.com", "dev@example.com", "legacy_1%@example.com", "plain@example.com"], $emails($all));
+        $this->assertSame(["owner@example.com", "admin@example.com", "dev@example.com", "legacy_x%@example.com", "plain@example.com"], $emails($all));
         $this->assertSame(5, $all["total"]);
 
-        $this->assertSame(["legacy_1%@example.com", "plain@example.com"], $emails($this->userRepository->findPage(1, 20, null, Role::User, null, null)));
+        $this->assertSame(["legacy_x%@example.com", "plain@example.com"], $emails($this->userRepository->findPage(1, 20, null, Role::User, null, null)));
         $this->assertSame(["dev@example.com"], $emails($this->userRepository->findPage(1, 20, null, Role::Dev, null, null)));
         $this->assertSame(["admin@example.com"], $emails($this->userRepository->findPage(1, 20, null, Role::Admin, null, null)));
         $this->assertSame(["dev@example.com"], $emails($this->userRepository->findPage(1, 20, null, null, false, null)));
         $this->assertSame(["owner@example.com"], $emails($this->userRepository->findPage(1, 20, null, null, null, true)));
-        $this->assertSame(["legacy_1%@example.com"], $emails($this->userRepository->findPage(1, 20, "_1%", null, null, null)), "% and _ are text");
+        $this->assertSame(["legacy_x%@example.com"], $emails($this->userRepository->findPage(1, 20, "_x%", null, null, null)), "% and _ are text");
+        // Nenhum email daqui tem número: num banco novo este id é 1, e a busca acharia também o email com "1".
         $this->assertSame(["plain@example.com"], $emails($this->userRepository->findPage(1, 20, (string) $plain->getId(), null, null, null)));
         $this->assertSame(5, $this->userRepository->findPage(1, 20, "EXAMPLE.COM", null, null, null)["total"]);
         $this->assertSame(0, $this->userRepository->findPage(1, 20, "99999999999999999999", null, null, null)["total"]);
 
         $page = $this->userRepository->findPage(2, 2, null, null, null, null);
-        $this->assertSame(["dev@example.com", "legacy_1%@example.com"], $emails($page));
+        $this->assertSame(["dev@example.com", "legacy_x%@example.com"], $emails($page));
         $this->assertSame(5, $page["total"]);
 
         $found = $this->userRepository->findPage(1, 1, null, Role::Owner, null, null)["users"][0];

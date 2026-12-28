@@ -8,6 +8,7 @@ use App\Application\Person\DTO\ExternalIds\Request\GetPersonExternalIdsRequest;
 use App\Application\Person\DTO\ExternalIds\Response\GetPersonExternalIdsResponse;
 use App\Application\Shared\Gateway\MovieDatabaseGatewayInterface;
 use App\Application\Shared\RequestValidator;
+use App\Application\Shared\TmdbData;
 use App\Domain\Exception\BusinessLogicException;
 use Psr\Log\LoggerInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -57,7 +58,7 @@ final readonly class GetPersonExternalIdsUseCase {
             $request->personId,
         );
 
-        if (!isset($externalIds['id'])) {
+        if (!$externalIds->has('id')) {
             $this->logger->warning('Person not found for external IDs lookup', [
                 'person_id' => $request->personId,
             ]);
@@ -70,7 +71,7 @@ final readonly class GetPersonExternalIdsUseCase {
         ]);
 
         return GetPersonExternalIdsResponse::success(
-            personId: (int) $externalIds['id'],
+            personId: $externalIds->int('id'),
             externalIds: $externalIds,
             message: $this->translator->trans(
                 'Person external IDs retrieved successfully',

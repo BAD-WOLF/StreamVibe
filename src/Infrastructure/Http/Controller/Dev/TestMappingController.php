@@ -6,6 +6,7 @@ namespace App\Infrastructure\Http\Controller\Dev;
 
 use App\Application\Movie\DTO\Search\Response\SearchMoviesResponse;
 use App\Application\Movie\Shared\MovieListItemMapper;
+use App\Application\Shared\TmdbData;
 use App\Infrastructure\ApiPlatform\Shared\Mapper\OutputMapperRegistry;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\When;
@@ -88,7 +89,7 @@ final class TestMappingController extends AbstractController
         ksort($mappings);
 
         $sample = SearchMoviesResponse::success(
-            movies: $this->movieListItemMapper->mapList(self::SAMPLE_TMDB_MOVIES),
+            movies: $this->movieListItemMapper->mapList(array_map(static fn(array $movie): TmdbData => new TmdbData($movie), self::SAMPLE_TMDB_MOVIES)),
             page: 1,
             totalPages: 1,
             totalResults: count(self::SAMPLE_TMDB_MOVIES),

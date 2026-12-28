@@ -10,7 +10,6 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Contracts\Translation\TranslatorInterface;
-use function array_key_exists;
 
 /**
  * NOTA (out/2026): os parâmetros do translator usavam 'filter' e 'count'
@@ -56,7 +55,9 @@ class DotenvShowCommand extends Command {
     ): int {
         $io = new SymfonyStyle($input, $output);
 
-        if (!array_key_exists('SYMFONY_DOTENV_VARS', $_SERVER)) {
+        $loaded = $_SERVER['SYMFONY_DOTENV_VARS'] ?? null;
+
+        if (!is_string($loaded)) {
             $io->error(
                 $this->translator->trans(
                     'Dotenv not initialized (missing SYMFONY_DOTENV_VARS).',
@@ -67,7 +68,7 @@ class DotenvShowCommand extends Command {
         }
 
         $filter = (string) $input->getArgument('filter');
-        $dotenvVars = array_filter(explode(',', (string) $_SERVER['SYMFONY_DOTENV_VARS']), static fn(string $var): bool => $var !== '');
+        $dotenvVars = array_filter(explode(',', $loaded), static fn(string $var): bool => $var !== '');
 
         if ($dotenvVars === []) {
             $io->warning(
@@ -84,7 +85,7 @@ class DotenvShowCommand extends Command {
             }
 
             $value = $_SERVER[$var] ?? '';
-            $matchedVars[] = $var.'='.$value;
+            $matchedVars[] = $var.'='.(is_scalar($value) ? $value : '');
         }
 
         if ($matchedVars === []) {
