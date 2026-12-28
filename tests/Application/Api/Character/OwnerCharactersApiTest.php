@@ -115,6 +115,19 @@ final class OwnerCharactersApiTest extends WebTestCase
         $this->assertStringNotContainsString('immutable', (string) $this->client->getResponse()->headers->get('Cache-Control'));
     }
 
+    /**
+     * NOTA (dez/2026): em dev o Symfony transforma os avisos do PHP em erro, e
+     * uma imagem estragada dentro do zip derrubava o envio inteiro com um 500.
+     */
+    public function testADamagedImageDoesNotStopTheOthers(): void
+    {
+        $this->owner();
+        $this->upload($this->makeDamagedZip(), 'damaged.zip');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSame(['added' => 1, 'repeated' => 0, 'damaged' => 1, 'ignored' => 0, 'total' => 1], $this->responseData($this->client)['data']);
+    }
+
     public function testAWrongFileIsRefused(): void
     {
         $this->owner();

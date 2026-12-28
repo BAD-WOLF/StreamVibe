@@ -33,6 +33,23 @@ trait CharacterZipTrait
     }
 
     /**
+     * Um zip com uma imagem boa e outra em que um bit trocou no caminho: ele
+     * abre, mas a soma da segunda não bate.
+     */
+    private function makeDamagedZip(): string
+    {
+        $bad = $this->makePng(41, 41, 20);
+        $path = $this->makeZip(['good.png' => $this->makePng(40, 40, 10), 'bad.png' => $bad], compress: false);
+        $bytes = (string) file_get_contents($path);
+        $position = strpos($bytes, $bad);
+        $this->assertNotFalse($position);
+        $bytes[$position + 60] = chr(ord($bytes[$position + 60]) ^ 1);
+        file_put_contents($path, $bytes);
+
+        return $path;
+    }
+
+    /**
      * Um PNG com o fundo transparente e um quadrado da cor pedida no meio.
      */
     private function makePng(int $width, int $height, int $red = 255): string

@@ -97,21 +97,9 @@ final class ZipCharacterStoreTest extends TestCase
         $this->assertEqualsWithDelta(200, imagecolorsforindex($image, (int) imagecolorat($image, 40, 20))['red'], 8);
     }
 
-    /**
-     * Um bit trocado no caminho: o zip abre, mas a soma não bate.
-     */
     public function testADamagedFileIsCountedAndNotSaved(): void
     {
-        $good = $this->makePng(40, 40, 10);
-        $bad = $this->makePng(41, 41, 20);
-        $path = $this->makeZip(['good.png' => $good, 'bad.png' => $bad], compress: false);
-        $bytes = (string) file_get_contents($path);
-        $position = strpos($bytes, $bad);
-        $this->assertNotFalse($position);
-        $bytes[$position + 60] = chr(ord($bytes[$position + 60]) ^ 1);
-        file_put_contents($path, $bytes);
-
-        $unpacked = $this->store->unpack($path);
+        $unpacked = $this->store->unpack($this->makeDamagedZip());
 
         $this->assertSame([1, 1], [$unpacked->added, $unpacked->damaged]);
         $this->assertCount(1, $this->store->names());
