@@ -50,6 +50,8 @@ final readonly class PasswordResetManager implements PasswordResetInterface
 
     private const string EMAIL_TEMPLATE = 'reset_password/email.html.twig';
 
+    private const string PASSWORD_CHANGED_TEMPLATE = 'reset_password/password_changed_email.html.twig';
+
     /**
      * @param \SymfonyCasts\Bundle\ResetPassword\ResetPasswordHelperInterface                    $resetPasswordHelper
      * @param \App\Domain\Authentication\Repository\ResetPasswordSolicitationRepositoryInterface $resetRequestRepository
@@ -91,6 +93,20 @@ final readonly class PasswordResetManager implements PasswordResetInterface
             $this->translator->trans('Password Reset Request - StreamVibe'),
             self::EMAIL_TEMPLATE,
             ['resetToken' => $token],
+        );
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[\Override]
+    public function sendPasswordChangedEmail(User $user): void
+    {
+        $this->mailer->send(
+            $user,
+            $this->translator->trans('Your password was changed'),
+            self::PASSWORD_CHANGED_TEMPLATE,
+            [],
         );
     }
 

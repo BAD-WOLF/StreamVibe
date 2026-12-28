@@ -136,6 +136,38 @@ final class ResetPasswordApiTest extends WebTestCase
         $this->assertResponseIsSuccessful();
     }
 
+    /**
+     * Quem não trocou a senha descobre pelo aviso, que chega no idioma do
+     * pedido e não leva nenhum link que dê acesso à conta.
+     */
+    public function testTheOwnerIsToldThatThePasswordChanged(): void
+    {
+        $token = $this->resetPasswordHelper->generateResetToken($this->makeVerifiedUser('told@example.com'))->getToken();
+
+        $this->postJson($this->client, '/pt_BR/api/reset-password/confirm', ['token' => $token, 'password' => self::NEW_PASSWORD]);
+
+        $this->assertResponseIsSuccessful();
+        $this->assertEmailCount(1);
+        $email = $this->getMailerMessages()[0];
+        $this->assertInstanceOf(Email::class, $email);
+        $this->assertSame('A sua senha foi trocada', $email->getSubject());
+        $this->assertSame('told@example.com', $email->getTo()[0]->getAddress());
+        $this->assertEmailHtmlBodyContains($email, '/pt_BR/auth"');
+        $this->assertEmailHtmlBodyNotContains($email, $token);
+        $this->assertEmailHtmlBodyNotContains($email, self::NEW_PASSWORD);
+    }
+
+    /**
+     * Um link que não vale não muda nada, e não avisa ninguém.
+     */
+    public function testARefusedLinkSendsNoWarning(): void
+    {
+        $this->postJson($this->client, '/en/api/reset-password/confirm', ['token' => str_repeat('a', 40), 'password' => self::NEW_PASSWORD]);
+
+        $this->assertResponseStatusCodeSame(Response::HTTP_BAD_REQUEST);
+        $this->assertEmailCount(0);
+    }
+
     public function testSolicitationFailsWithMissingEmail(): void
     {
         $this->postJson($this->client, '/en/api/reset-password', []);

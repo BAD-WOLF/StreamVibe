@@ -6,6 +6,7 @@ namespace App\Application\Authentication\UseCase\ResetPassword\Confirm;
 
 use App\Application\Authentication\DTO\ResetPassword\Confirm\Request\ConfirmPasswordResetRequest;
 use App\Application\Authentication\DTO\ResetPassword\Confirm\Response\ConfirmPasswordResetResponse;
+use App\Application\Authentication\Port\AccountEmailQueueInterface;
 use App\Application\Authentication\Port\PasswordResetInterface;
 use App\Application\Authentication\Port\RefreshTokenRevokerInterface;
 use App\Application\Shared\RequestValidator;
@@ -24,7 +25,9 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * 4. grava a senha nova e confirma o email: o link só chegou na caixa de
  *    entrada dele;
  * 5. invalida os refresh tokens do usuário — quem estava logado com a
- *    senha antiga não renova mais o JWT.
+ *    senha antiga não renova mais o JWT;
+ * 6. avisa o dono da conta por email, depois da resposta: quem não trocou a
+ *    senha descobre.
  *
  * O token é invalidado antes de gravar a senha: se a gravação falhar, o
  * usuário pede outro link, em vez de ficar com um link usado e ainda
@@ -37,7 +40,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  *
  * NOTA (dez/2026): confirma o email junto. Uma conta sem confirmar também
  * recebe o link: é a saída de quem descobre que outra pessoa cadastrou o seu
- * email com uma senha que não é a sua.
+ * email com uma senha que não é a sua. E entrou o aviso (6).
  */
 final readonly class ConfirmPasswordResetUseCase
 {
@@ -45,6 +48,7 @@ final readonly class ConfirmPasswordResetUseCase
      * @param \App\Domain\User\Repository\UserRepositoryInterface                  $userRepository
      * @param \App\Application\Authentication\Port\PasswordResetInterface          $passwordReset
      * @param \App\Application\Authentication\Port\RefreshTokenRevokerInterface    $refreshTokenRevoker
+     * @param \App\Application\Authentication\Port\AccountEmailQueueInterface      $emailQueue
      * @param \Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface $passwordHasher
      * @param \App\Application\Shared\RequestValidator                             $requestValidator
      * @param \Psr\Log\LoggerInterface                                             $logger
@@ -54,6 +58,7 @@ final readonly class ConfirmPasswordResetUseCase
         private UserRepositoryInterface $userRepository,
         private PasswordResetInterface $passwordReset,
         private RefreshTokenRevokerInterface $refreshTokenRevoker,
+        private AccountEmailQueueInterface $emailQueue,
         private UserPasswordHasherInterface $passwordHasher,
         private RequestValidator $requestValidator,
         private LoggerInterface $logger,
@@ -85,6 +90,7 @@ final readonly class ConfirmPasswordResetUseCase
         $this->userRepository->save($user, flush: true);
 
         $revokedTokens = $this->refreshTokenRevoker->revokeAllFor($user);
+        $this->emailQueue->sendAfterResponse(fn () => $this->passwordReset->sendPasswordChangedEmail($user));
 
         $this->logger->info('Password reset completed', [
             'user_id' => $user->getId(),
