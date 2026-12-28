@@ -170,7 +170,7 @@ final class OpenSslJwtKeyPairStoreTest extends TestCase
             $this->store()->import($private, $public, null);
             self::fail("Expected {$field} to be refused");
         } catch (UserValidationException $exception) {
-            self::assertStringContainsString($field, (string) json_encode($exception->toArray()));
+            self::assertStringContainsString($field, (string) json_encode($exception->getContext()));
         }
     }
 

@@ -63,29 +63,4 @@ class ValidationException extends DomainException {
     public function getErrorType(): string {
         return 'validation_error';
     }
-
-    /**
-     * @param array  $errors
-     * @param string $message
-     *
-     * @return self
-     */
-    public static function withErrors(
-        array $errors,
-        string $message = 'Validation failed',
-    ): self {
-        return new self($message, $errors);
-    }
-
-    /**
-     * @return array
-     */
-    public function toArray(): array {
-        return [
-            'type' => $this->getErrorType(),
-            'message' => $this->getMessage(),
-            'errors' => $this->errors,
-            'context' => $this->context,
-        ];
-    }
 }
