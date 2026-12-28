@@ -148,7 +148,8 @@ jobs:
         run: |
           status() { /tmp/visit -o /dev/null -w '%{http_code}' "$@" || true; }
           head -c 30M /dev/zero > /tmp/large
-          test "$(status -F file=@/tmp/large https://streamvibe.test/en/api/owner/characters)" = 401
+          { /tmp/visit -w ' %{http_code}' -F file=@/tmp/large https://streamvibe.test/en/api/owner/characters || true; } \
+            | grep -x '{"code":401,"message":"JWT Token not found"} 401'
           test "$(status -H 'Content-Type: application/json' --data-binary @/tmp/large https://streamvibe.test/en/api/register)" = 413
           # o owner envia o zip dele, maior que o limite das outras rotas
           docker compose exec -T app php bin/console app:user:role someone@example.com owner
