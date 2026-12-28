@@ -42,23 +42,4 @@ final class ExpiredResetTokenException extends DomainException
             ['{date}' => $expiredAt->format('Y-m-d H:i:s')],
         );
     }
-
-    /**
-     * @param \DateTimeInterface $expiresAt
-     *
-     * @return self
-     */
-    public static function create(\DateTimeInterface $expiresAt): self
-    {
-        return new self(
-            sprintf(
-                'Token expired at %s (current time: %s)',
-                $expiresAt->format('Y-m-d H:i:s'),
-                (new \DateTime())->format('Y-m-d H:i:s')
-            ),
-            410,
-            null,
-            ['expired_at' => $expiresAt->format('c')]
-        );
-    }
 }

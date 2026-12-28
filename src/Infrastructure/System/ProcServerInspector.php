@@ -6,7 +6,6 @@ namespace App\Infrastructure\System;
 
 use App\Application\System\DTO\Server\Response\Model\ContainerInfo;
 use App\Application\System\DTO\Server\Response\Model\CpuTimes;
-use App\Application\System\DTO\Server\Response\Model\DiskInfo;
 use App\Application\System\DTO\Server\Response\Model\HostInfo;
 use App\Application\System\DTO\Server\Response\Model\MemoryInfo;
 use App\Application\System\DTO\Server\Response\Model\NetworkInterfaceInfo;
@@ -25,11 +24,7 @@ use App\Application\System\Port\ServerInspectorInterface;
  *   no v1, os arquivos equivalentes de cada controlador. No Docker a pasta
  *   do cgroup é a raiz do /sys/fs/cgroup (cgroupns privado) ou o caminho
  *   do /proc/self/cgroup (cgroupns do host) — as duas são tentadas;
- * - disks: /proc/self/mountinfo, sem os sistemas de arquivos virtuais,
- *   sem o que está em /proc, /sys, /dev e /run, e sem as montagens de um
- *   arquivo só (o Docker monta /etc/hosts, /etc/hostname...). As pastas
- *   montadas do mesmo disco (o mesmo dispositivo, "maior:menor") saem
- *   juntas;
+ * - disks: /proc/self/mountinfo (MountedDisks);
  * - network: /proc/net/dev.
  *
  * Arquivo que não existe ou não pode ser lido vira null no campo, nunca
@@ -39,20 +34,6 @@ use App\Application\System\Port\ServerInspectorInterface;
  */
 final readonly class ProcServerInspector implements ServerInspectorInterface
 {
-    private const array VIRTUAL_FILESYSTEMS = [
-        'autofs', 'binfmt_misc', 'bpf', 'cgroup', 'cgroup2', 'configfs', 'debugfs', 'devpts', 'devtmpfs',
-        'efivarfs', 'fusectl', 'hugetlbfs', 'mqueue', 'nsfs', 'proc', 'pstore', 'rpc_pipefs', 'securityfs',
-        'selinuxfs', 'sysfs', 'tracefs',
-        // memória, e não disco
-        'ramfs', 'tmpfs',
-        // imagens só de leitura (os snaps, um CD): sempre 100% cheias
-        'cramfs', 'erofs', 'iso9660', 'squashfs',
-    ];
-
-    private const array VIRTUAL_PATHS = ['/proc', '/sys', '/dev', '/run'];
-
-    private const int MAX_DISKS = 50;
-
     /**
      * Quantos ticks o kernel conta por segundo nos arquivos do /proc
      * (USER_HZ): 100 em todo Linux de x86 e ARM.
@@ -149,68 +130,7 @@ final readonly class ProcServerInspector implements ServerInspectorInterface
     #[\Override]
     public function disks(): array
     {
-        $mountInfo = $this->read($this->procRoot.'/self/mountinfo');
-
-        if ($mountInfo === null) {
-            return [];
-        }
-
-        // ponto de montagem => [dispositivo, tipo] (a última montagem num ponto é a que vale)
-        $mounts = [];
-
-        foreach (explode("\n", trim($mountInfo)) as $line) {
-            $separator = strpos($line, ' - ');
-
-            if ($separator === false) {
-                continue;
-            }
-
-            $fields = explode(' ', substr($line, 0, $separator));
-            $type = explode(' ', substr($line, $separator + 3))[0];
-
-            if (count($fields) < 5 || in_array($type, self::VIRTUAL_FILESYSTEMS, true)) {
-                continue;
-            }
-
-            $mountPoint = self::unescape($fields[4]);
-
-            if (!self::isVirtualPath($mountPoint)) {
-                $mounts[$mountPoint] = [$fields[2], $type];
-            }
-        }
-
-        ksort($mounts, SORT_STRING);
-
-        // dispositivo e tipo => as pastas dele
-        $byDevice = [];
-        $types = [];
-
-        foreach ($mounts as $mountPoint => [$device, $type]) {
-            if (is_dir($mountPoint)) {
-                $byDevice["{$device} {$type}"][] = $mountPoint;
-                $types["{$device} {$type}"] = $type;
-            }
-        }
-
-        $disks = [];
-
-        foreach (array_slice($byDevice, 0, self::MAX_DISKS) as $device => $mountPoints) {
-            $total = @disk_total_space($mountPoints[0]);
-            $free = @disk_free_space($mountPoints[0]);
-
-            if (!is_float($total) || !is_float($free) || $total <= 0) {
-                continue;
-            }
-
-            $disks[] = new DiskInfo(
-                mountPoints: array_map(static fn(string $mountPoint): string => mb_scrub($mountPoint, 'UTF-8'), $mountPoints),
-                filesystem: mb_scrub($types[$device], 'UTF-8'),
-                totalBytes: (int) $total,
-                freeBytes: (int) $free,
-            );
-        }
-
-        return $disks;
+        return new MountedDisks($this->read($this->procRoot.'/self/mountinfo') ?? '')->all();
     }
 
     /**
@@ -494,34 +414,5 @@ final readonly class ProcServerInspector implements ServerInspectorInterface
         $content = is_file($path) && is_readable($path) ? @file_get_contents($path) : false;
 
         return is_string($content) ? $content : null;
-    }
-
-    /**
-     * O mountinfo escapa espaço, tab, quebra de linha e barra invertida em
-     * octal (\040, \011, \012, \134).
-     *
-     * @param string $path
-     *
-     * @return string
-     */
-    private static function unescape(string $path): string
-    {
-        return (string) preg_replace_callback('/\\\\([0-7]{3})/', static fn(array $match): string => chr((int) octdec($match[1])), $path);
-    }
-
-    /**
-     * @param string $mountPoint
-     *
-     * @return bool
-     */
-    private static function isVirtualPath(string $mountPoint): bool
-    {
-        foreach (self::VIRTUAL_PATHS as $virtual) {
-            if ($mountPoint === $virtual || str_starts_with($mountPoint, $virtual.'/')) {
-                return true;
-            }
-        }
-
-        return false;
     }
 }

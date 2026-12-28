@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Infrastructure\ApiPlatform\Shared\Mapper;
 
 use InvalidArgumentException;
-use RuntimeException;
+use LogicException;
 
 /**
  * Registry for managing output mappers
@@ -63,7 +63,7 @@ final class OutputMapperRegistry
      *
      * @return object The mapped output model
      *
-     * @throws RuntimeException If no mapper is found for the DTO type
+     * @throws LogicException If no mapper is found for the DTO type
      */
     public function map(object $dto): object
     {
@@ -80,12 +80,12 @@ final class OutputMapperRegistry
      *
      * @return OutputMapperInterface<object, object> The mapper instance
      *
-     * @throws RuntimeException If no mapper is found for the DTO class
+     * @throws LogicException If no mapper is found for the DTO class
      */
     public function getMapper(string $dtoClass): OutputMapperInterface
     {
         if (!isset($this->mappers[$dtoClass])) {
-            throw new RuntimeException(
+            throw new LogicException(
                 sprintf(
                     'No mapper registered for DTO class %s. Available mappers: %s',
                     $dtoClass,
@@ -104,12 +104,12 @@ final class OutputMapperRegistry
      *
      * @return class-string The corresponding output class
      *
-     * @throws RuntimeException If no mapper is found for the DTO class
+     * @throws LogicException If no mapper is found for the DTO class
      */
     public function getOutputClass(string $dtoClass): string
     {
         if (!isset($this->dtoToOutputMap[$dtoClass])) {
-            throw new RuntimeException(
+            throw new LogicException(
                 sprintf(
                     'No output class mapping found for DTO class %s',
                     $dtoClass

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Infrastructure\ApiPlatform\Shared\Trait;
 
 use App\Infrastructure\ApiPlatform\Shared\Mapper\OutputMapperRegistry;
-use RuntimeException;
+use LogicException;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Contracts\Service\Attribute\Required;
 
@@ -59,7 +59,7 @@ trait OutputMappingTrait
      *
      * @return JsonResponse The JSON response with mapped output
      *
-     * @throws RuntimeException If no mapper registry is available or DTO cannot be mapped
+     * @throws LogicException If no mapper registry is available or DTO cannot be mapped
      */
     protected function mapToJsonResponse(
         object $dto,
@@ -70,7 +70,7 @@ trait OutputMappingTrait
         $registry = $this->outputMapperRegistry();
 
         if (!$registry->canMap($dto)) {
-            throw new RuntimeException(
+            throw new LogicException(
                 sprintf(
                     'Cannot map DTO of type %s. No mapper registered.',
                     get_class($dto)
@@ -97,7 +97,7 @@ trait OutputMappingTrait
      *
      * @return JsonResponse The JSON response with mapped output
      *
-     * @throws RuntimeException If no mapper registry is available or DTO cannot be mapped
+     * @throws LogicException If no mapper registry is available or DTO cannot be mapped
      */
     protected function mapToContentResponse(object $dto): JsonResponse
     {
@@ -114,7 +114,7 @@ trait OutputMappingTrait
      *
      * @return object The mapped output model
      *
-     * @throws RuntimeException If no mapper registry is available or DTO cannot be mapped
+     * @throws LogicException If no mapper registry is available or DTO cannot be mapped
      */
     protected function mapDto(object $dto): object
     {
@@ -144,7 +144,7 @@ trait OutputMappingTrait
      *
      * @return class-string The corresponding output class
      *
-     * @throws RuntimeException If no mapper registry is available or no mapping exists
+     * @throws LogicException If no mapper registry is available or no mapping exists
      */
     protected function getOutputClass(string $dtoClass): string
     {
@@ -156,11 +156,11 @@ trait OutputMappingTrait
      *
      * @return OutputMapperRegistry
      *
-     * @throws RuntimeException If no mapper registry is set
+     * @throws LogicException If no mapper registry is set
      */
     private function outputMapperRegistry(): OutputMapperRegistry
     {
-        return $this->outputMapperRegistry ?? throw new RuntimeException(
+        return $this->outputMapperRegistry ?? throw new LogicException(
             'OutputMapperRegistry is not available. Make sure it is injected into the controller.'
         );
     }
