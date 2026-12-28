@@ -6,7 +6,7 @@ namespace App\Domain\Exception;
 
 use Throwable;
 
-class InvalidResetTokenException extends DomainException
+final class InvalidResetTokenException extends DomainException
 {
     /**
      * @param string               $message
@@ -23,6 +23,7 @@ class InvalidResetTokenException extends DomainException
         parent::__construct($message, $code, $previous, $context);
     }
 
+    #[\Override]
     public function getErrorType(): string
     {
         return 'invalid_reset_token_error';

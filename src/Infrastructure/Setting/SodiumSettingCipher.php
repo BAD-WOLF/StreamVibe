@@ -39,6 +39,7 @@ final readonly class SodiumSettingCipher implements SettingCipherInterface {
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function encrypt(#[\SensitiveParameter] string $value): string {
         $nonce = random_bytes(SODIUM_CRYPTO_SECRETBOX_NONCEBYTES);
 
@@ -48,6 +49,7 @@ final readonly class SodiumSettingCipher implements SettingCipherInterface {
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function decrypt(string $encrypted): ?string {
         if (!str_starts_with($encrypted, self::PREFIX)) {
             return null;
@@ -75,6 +77,7 @@ final readonly class SodiumSettingCipher implements SettingCipherInterface {
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function fingerprint(#[\SensitiveParameter] string $value): string {
         return substr(hash_hmac('sha256', $value, $this->key('fingerprint')), 0, self::FINGERPRINT_LENGTH);
     }

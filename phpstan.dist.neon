@@ -56,5 +56,5 @@ parameters:
     strictRules:
         # $this->assertSame() é o jeito do projeto, e o do próprio PHPUnit
         dynamicCallOnStaticMethod: false
-        # $valor ?: null é comum nos controllers e no próprio Symfony
+        # scandir($pasta) ?: [] troca o false das funções do PHP por uma lista vazia
         disallowedShortTernary: false

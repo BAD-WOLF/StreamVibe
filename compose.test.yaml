@@ -76,6 +76,7 @@ services:
       - ./translations:/app/translations:rw
       - ./migrations:/app/migrations:ro
       - ./phpstan.dist.neon:/app/phpstan.dist.neon:ro
+      - ./psalm.xml:/app/psalm.xml:ro
     networks:
       - streamvibe_test
     depends_on:

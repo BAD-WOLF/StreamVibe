@@ -42,6 +42,7 @@ final readonly class LiveSettingValueTester implements SettingValueTesterInterfa
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function violation(SettingDefinition $definition, #[SensitiveParameter] string $value): ?SettingValueViolation {
         return match (true) {
             !$this->enabled => null,

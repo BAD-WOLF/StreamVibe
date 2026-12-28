@@ -28,7 +28,7 @@ use Symfony\Component\Security\Core\User\UserInterface;
  * roles guardados, e assignRole() guarda um papel só. Usados pela
  * administração de contas.
  */
-class User implements UserInterface, PasswordAuthenticatedUserInterface {
+final class User implements UserInterface, PasswordAuthenticatedUserInterface {
     public ?int $id = null {
         get {
             return $this->id;
@@ -82,10 +82,13 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface {
      * A visual identifier that represents this user.
      *
      * @see UserInterface
+     * @psalm-suppress LessSpecificReturnStatement, MoreSpecificReturnType
      */
+    #[\Override]
     public function getUserIdentifier(): string {
-        // Uma conta sem email só existe antes de ser gravada.
-        return (string)$this->email; // @phpstan-ignore return.type (vazio só nesse caso)
+        // Uma conta sem email só existe antes de ser gravada: o texto vazio, que o
+        // PHPStan e o Psalm apontam, é só desse caso.
+        return (string) $this->email; // @phpstan-ignore return.type
     }
 
     /**
@@ -108,6 +111,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface {
      * @see UserInterface
      *
      */
+    #[\Override]
     public function getRoles(): array {
         $roles = $this->roles;
         // guarantee every user at least has ROLE_USER
@@ -125,6 +129,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface {
      *
      * @see UserInterface
      */
+    #[\Override]
     #[Deprecated]
     public function eraseCredentials(): void {
     }
@@ -141,6 +146,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface {
     /**
      * @return string|null
      */
+    #[\Override]
     public function getPassword(): ?string {
         return $this->password;
     }

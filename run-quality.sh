@@ -18,6 +18,7 @@ show_usage() {
     echo ""
     echo "Conferências:"
     echo "  phpstan   Tipos, null e consultas do Doctrine (phpstan.dist.neon)"
+    echo "  psalm     Injeção de SQL e de comandos, e o que o PHPStan não vê (psalm.xml)"
     echo "  all       Todas, uma de cada vez (padrão)"
 }
 
@@ -30,7 +31,7 @@ run() {
 CHECK="${1:-all}"
 
 case "$CHECK" in
-    phpstan|all) ;;
+    phpstan|psalm|all) ;;
     -h|--help)
         show_usage
         exit 0
@@ -52,6 +53,10 @@ echo "📋 Subindo o stack de teste (compose.test.yaml)..."
 
 if [[ "$CHECK" == "phpstan" || "$CHECK" == "all" ]]; then
     run "PHPStan" qa:phpstan
+fi
+
+if [[ "$CHECK" == "psalm" || "$CHECK" == "all" ]]; then
+    run "Psalm" qa:psalm
 fi
 
 echo ""

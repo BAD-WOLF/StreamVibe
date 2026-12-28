@@ -37,6 +37,7 @@ final class ResetSettingController extends AbstractController
      * @param \App\Domain\User\Entity\User $owner o usuário do JWT
      *
      * @return \Symfony\Component\HttpFoundation\JsonResponse
+     * @psalm-taint-source input $name
      */
     public function __invoke(
         string $name,

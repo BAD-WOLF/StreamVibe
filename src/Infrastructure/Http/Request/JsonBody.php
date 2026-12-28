@@ -76,6 +76,7 @@ final readonly class JsonBody
      *
      * @return string
      * @throws \App\Domain\Exception\UserValidationException valor que não é string
+     * @psalm-taint-source input
      */
     public function string(string $key): string
     {
@@ -103,6 +104,7 @@ final readonly class JsonBody
      *
      * @return string|null
      * @throws \App\Domain\Exception\UserValidationException valor que não é string
+     * @psalm-taint-source input
      */
     public function nullableString(string $key): ?string
     {

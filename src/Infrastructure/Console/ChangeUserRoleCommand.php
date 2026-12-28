@@ -52,6 +52,7 @@ final class ChangeUserRoleCommand extends Command {
     /**
      * @return void
      */
+    #[\Override]
     protected function configure(): void {
         $this
             ->addArgument('email', InputArgument::REQUIRED, 'Email of the account')
@@ -64,6 +65,7 @@ final class ChangeUserRoleCommand extends Command {
      *
      * @return int
      */
+    #[\Override]
     protected function execute(InputInterface $input, OutputInterface $output): int {
         $io = new SymfonyStyle($input, $output);
         $email = trim($input->getArgument('email'));

@@ -45,6 +45,7 @@ final readonly class SettingEnvVarProcessor implements EnvVarProcessorInterface 
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function getEnv(string $prefix, string $name, Closure $getEnv): mixed {
         try {
             $override = ($this->overrides)()->value($name);
@@ -58,6 +59,7 @@ final readonly class SettingEnvVarProcessor implements EnvVarProcessorInterface 
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public static function getProvidedTypes(): array {
         return ['setting' => 'string'];
     }

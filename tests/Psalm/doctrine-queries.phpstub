@@ -1,0 +1,63 @@
+<?php
+
+namespace Doctrine\ORM;
+
+use Doctrine\ORM\Query\ResultSetMapping;
+use Doctrine\Persistence\ObjectManager;
+
+interface EntityManagerInterface extends ObjectManager
+{
+    /** @psalm-taint-sink sql $dql */
+    public function createQuery(string $dql = ''): Query;
+
+    /** @psalm-taint-sink sql $sql */
+    public function createNativeQuery(string $sql, ResultSetMapping $rsm): NativeQuery;
+}
+
+class QueryBuilder
+{
+    /** @psalm-taint-sink sql $select */
+    public function select(mixed ...$select): static {}
+
+    /** @psalm-taint-sink sql $select */
+    public function addSelect(mixed ...$select): static {}
+
+    /** @psalm-taint-sink sql $key */
+    public function set(string $key, mixed $value): static {}
+
+    /** @psalm-taint-sink sql $predicates */
+    public function where(mixed ...$predicates): static {}
+
+    /** @psalm-taint-sink sql $where */
+    public function andWhere(mixed ...$where): static {}
+
+    /** @psalm-taint-sink sql $where */
+    public function orWhere(mixed ...$where): static {}
+
+    /** @psalm-taint-sink sql $groupBy */
+    public function groupBy(string ...$groupBy): static {}
+
+    /** @psalm-taint-sink sql $groupBy */
+    public function addGroupBy(string ...$groupBy): static {}
+
+    /** @psalm-taint-sink sql $having */
+    public function having(mixed ...$having): static {}
+
+    /** @psalm-taint-sink sql $having */
+    public function andHaving(mixed ...$having): static {}
+
+    /** @psalm-taint-sink sql $having */
+    public function orHaving(mixed ...$having): static {}
+
+    /**
+     * @psalm-taint-sink sql $sort
+     * @psalm-taint-sink sql $order
+     */
+    public function orderBy(string|Query\Expr\OrderBy $sort, ?string $order = null): static {}
+
+    /**
+     * @psalm-taint-sink sql $sort
+     * @psalm-taint-sink sql $order
+     */
+    public function addOrderBy(string|Query\Expr\OrderBy $sort, ?string $order = null): static {}
+}

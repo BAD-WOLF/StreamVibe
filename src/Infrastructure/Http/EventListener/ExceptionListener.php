@@ -133,8 +133,8 @@ final readonly class ExceptionListener
         return str_starts_with($pathInfo, "/api")
             || str_contains($pathInfo, "/api/")
             || $request->attributes->get("_api_resource_class") !== null
-            || str_contains($request->headers->get("Content-Type", ""), "application/json")
-            || str_contains($request->headers->get("Accept", ""), "application/json");
+            || str_contains((string) $request->headers->get("Content-Type"), "application/json")
+            || str_contains((string) $request->headers->get("Accept"), "application/json");
     }
 
     /**

@@ -38,6 +38,7 @@ final readonly class PhpRuntimeInspector implements RuntimeInspectorInterface {
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function php(): PhpInfo {
         $extensions = get_loaded_extensions();
         sort($extensions, SORT_NATURAL | SORT_FLAG_CASE);
@@ -62,6 +63,7 @@ final readonly class PhpRuntimeInspector implements RuntimeInspectorInterface {
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function opcache(): ?OpcacheInfo {
         if (!function_exists('opcache_get_status')) {
             return null;
@@ -102,6 +104,7 @@ final readonly class PhpRuntimeInspector implements RuntimeInspectorInterface {
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function symfony(): SymfonyInfo {
         $bundles = array_map('strval', array_keys($this->bundles));
         sort($bundles, SORT_NATURAL | SORT_FLAG_CASE);
@@ -125,11 +128,9 @@ final readonly class PhpRuntimeInspector implements RuntimeInspectorInterface {
      * @return int|null
      */
     private static function bytes(string|false $value): ?int {
-        if ($value === false || trim($value) === '') {
-            return null;
-        }
+        $value = trim((string) $value);
 
-        return @ini_parse_quantity($value);
+        return $value === '' ? null : @ini_parse_quantity($value);
     }
 
     /**

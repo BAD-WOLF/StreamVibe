@@ -26,7 +26,7 @@ use InvalidArgumentException;
  * usuário, com uma query). Os métodos do bundle saíram da interface do
  * Domain, mas continuam aqui.
  */
-class ResetPasswordSolicitationRepository extends ServiceEntityRepository implements
+final class ResetPasswordSolicitationRepository extends ServiceEntityRepository implements
     ResetPasswordSolicitationRepositoryInterface,
     SymfonyResetPasswordRequestRepositoryInterface {
     use ResetPasswordRequestRepositoryTrait;
@@ -44,6 +44,7 @@ class ResetPasswordSolicitationRepository extends ServiceEntityRepository implem
      *
      * @return void
      */
+    #[\Override]
     public function save(
         ResetPasswordSolicitation $resetPasswordRequest,
         bool $flush = false,
@@ -60,6 +61,7 @@ class ResetPasswordSolicitationRepository extends ServiceEntityRepository implem
      *
      * @return \App\Domain\Authentication\Entity\ResetPasswordSolicitation|null
      */
+    #[\Override]
     public function findByUser(User $user): ?ResetPasswordSolicitation {
         return $this->findOneBy(['user' => $user], ['id' => 'DESC']);
     }
@@ -69,6 +71,7 @@ class ResetPasswordSolicitationRepository extends ServiceEntityRepository implem
      *
      * @return \App\Domain\Authentication\Entity\ResetPasswordSolicitation|null
      */
+    #[\Override]
     public function findBySelector(string $selector): ?ResetPasswordSolicitation {
         return $this->findOneBy(['selector' => $selector]);
     }
@@ -84,6 +87,7 @@ class ResetPasswordSolicitationRepository extends ServiceEntityRepository implem
      *
      * @return \App\Domain\Authentication\Entity\ResetPasswordSolicitation
      */
+    #[\Override]
     public function createResetPasswordRequest(
         object $user,
         DateTimeInterface $expiresAt,
@@ -107,6 +111,7 @@ class ResetPasswordSolicitationRepository extends ServiceEntityRepository implem
      *
      * @return list<\App\Domain\Authentication\Entity\ResetPasswordSolicitation>
      */
+    #[\Override]
     public function findActiveRequestsForUser(User $user): array {
         return $this->createQueryBuilder('r')
                     ->andWhere('r.user = :user')
@@ -123,6 +128,7 @@ class ResetPasswordSolicitationRepository extends ServiceEntityRepository implem
      *
      * @return void
      */
+    #[\Override]
     public function persistResetPasswordRequest(
         ResetPasswordRequestInterface $resetPasswordRequest,
     ): void {
@@ -135,6 +141,7 @@ class ResetPasswordSolicitationRepository extends ServiceEntityRepository implem
      *
      * @return \App\Domain\Authentication\Entity\ResetPasswordSolicitation|null
      */
+    #[\Override]
     public function findResetPasswordRequest(
         string $selector,
     ): ?ResetPasswordSolicitation {
@@ -148,6 +155,7 @@ class ResetPasswordSolicitationRepository extends ServiceEntityRepository implem
      *
      * @return \DateTimeInterface|null
      */
+    #[\Override]
     public function getMostRecentNonExpiredRequestDate(
         object $user,
     ): ?DateTimeInterface {
@@ -177,6 +185,7 @@ class ResetPasswordSolicitationRepository extends ServiceEntityRepository implem
      *
      * @return void
      */
+    #[\Override]
     public function removeResetPasswordRequest(
         ResetPasswordRequestInterface $resetPasswordRequest,
     ): void {
@@ -194,6 +203,7 @@ class ResetPasswordSolicitationRepository extends ServiceEntityRepository implem
      *
      * @return void
      */
+    #[\Override]
     public function remove(
         ResetPasswordSolicitation $resetPasswordRequest,
         bool $flush = false,
@@ -208,6 +218,7 @@ class ResetPasswordSolicitationRepository extends ServiceEntityRepository implem
     /**
      * @return int
      */
+    #[\Override]
     public function removeExpiredResetPasswordRequests(): int {
         return $this->removeExpiredRequests();
     }
@@ -215,6 +226,7 @@ class ResetPasswordSolicitationRepository extends ServiceEntityRepository implem
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function removeExpiredRequestsFor(User $user): int {
         return $this->createQueryBuilder('r')
                     ->delete()
@@ -229,6 +241,7 @@ class ResetPasswordSolicitationRepository extends ServiceEntityRepository implem
     /**
      * @return int
      */
+    #[\Override]
     public function removeExpiredRequests(): int {
         return $this->createQueryBuilder('r')
                     ->delete()

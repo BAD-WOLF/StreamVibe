@@ -29,6 +29,7 @@ final readonly class RefreshTokenRevoker implements RefreshTokenRevokerInterface
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function revokeAllFor(User $user): int {
         return $this->entityManager
             ->createQueryBuilder()

@@ -20,7 +20,7 @@ use Throwable;
  * esta exceção chega ao cliente pelo ExceptionListener como 403
  * {"type": "permission_denied_error"}.
  */
-class PermissionDeniedException extends DomainException {
+final class PermissionDeniedException extends DomainException {
     /**
      * @param string               $message
      * @param int                  $code
@@ -39,6 +39,7 @@ class PermissionDeniedException extends DomainException {
     /**
      * @return string
      */
+    #[\Override]
     public function getErrorType(): string {
         return 'permission_denied_error';
     }

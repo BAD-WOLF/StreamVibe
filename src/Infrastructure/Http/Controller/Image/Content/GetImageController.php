@@ -43,6 +43,10 @@ final class GetImageController extends AbstractImageController
         private readonly GetImageUseCase $getImageUseCase,
     ) {}
 
+    /**
+     * @psalm-taint-source input $size
+     * @psalm-taint-source input $endpoint
+     */
     public function __invoke(
         string $size,
         string $endpoint,

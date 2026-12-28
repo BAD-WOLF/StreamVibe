@@ -138,6 +138,7 @@ final class FileLogger extends AbstractLogger implements DebugLoggerInterface {
      *
      * @return void
      */
+    #[\Override]
     public function log($level, string|Stringable $message, array $context = []): void {
         // um nível inválido faz o logger padrão lançar a exceção do PSR-3, como antes
         $this->inner->log($level, $message, $context);
@@ -152,6 +153,7 @@ final class FileLogger extends AbstractLogger implements DebugLoggerInterface {
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function getLogs(?Request $request = null): array {
         return $this->inner instanceof DebugLoggerInterface ? $this->inner->getLogs($request) : [];
     }
@@ -159,6 +161,7 @@ final class FileLogger extends AbstractLogger implements DebugLoggerInterface {
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function countErrors(?Request $request = null): int {
         return $this->inner instanceof DebugLoggerInterface ? $this->inner->countErrors($request) : 0;
     }
@@ -166,6 +169,7 @@ final class FileLogger extends AbstractLogger implements DebugLoggerInterface {
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function clear(): void {
         if ($this->inner instanceof DebugLoggerInterface) {
             $this->inner->clear();

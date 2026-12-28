@@ -7,6 +7,7 @@ namespace App\Infrastructure\Http\Controller\Movie\Images;
 use App\Application\Movie\DTO\Images\Request\GetMovieImagesRequest;
 use App\Application\Movie\UseCase\Images\GetMovieImagesUseCase;
 use App\Infrastructure\ApiPlatform\Shared\Trait\OutputMappingTrait;
+use App\Infrastructure\Http\Request\QueryText;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -46,7 +47,7 @@ final class GetMovieImagesController extends AbstractController
         $response = $this->getMovieImagesUseCase->execute(
             new GetMovieImagesRequest(
                 movieId: $movieId,
-                language: $request->query->get("language") ?: null,
+                language: QueryText::optional($request, "language"),
             ),
         );
 

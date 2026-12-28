@@ -35,6 +35,9 @@ final class CheckPasswordResetStatusController extends AbstractController
         private readonly CheckPasswordResetStatusUseCase $checkPasswordResetStatusUseCase,
     ) {}
 
+    /**
+     * @psalm-taint-source input $token
+     */
     public function __invoke(string $token): JsonResponse
     {
         $response = $this->checkPasswordResetStatusUseCase->execute(

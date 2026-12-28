@@ -35,7 +35,7 @@ use Gesdinet\JWTRefreshTokenBundle\Model\AbstractRefreshToken as BaseRefreshToke
  * navegador, que o admin vê no detalhe da conta. Sai tudo junto com a linha,
  * quando a sessão acaba.
  */
-class RefreshToken extends BaseRefreshToken {
+final class RefreshToken extends BaseRefreshToken {
     /**
      * Por quantos segundos o token anterior ainda vale depois de trocado.
      */
@@ -131,6 +131,7 @@ class RefreshToken extends BaseRefreshToken {
     /**
      * @return int|null
      */
+    #[\Override]
     public function getId(): ?int {
         return $this->id === null ? null : (int) $this->id;
     }

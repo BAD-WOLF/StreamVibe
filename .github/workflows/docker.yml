@@ -16,6 +16,7 @@ on:
       - 'patches/**'
       - 'phpstan.dist.neon'
       - 'phpunit.dist.xml'
+      - 'psalm.xml'
       - 'run-*.sh'
       - 'start.sh'
 

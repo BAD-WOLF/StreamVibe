@@ -68,7 +68,7 @@ final class AuditLogEntrySummary {
         },
         public private(set) array $details {
             /**
-             * @return array<string, string|int|bool|null>
+             * @return array<string, scalar|null>
              */ get => $this->details;
         },
     ) {

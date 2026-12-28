@@ -46,6 +46,7 @@ final class AfterResponseEmailQueue implements AccountEmailQueueInterface, Reset
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function ensureAvailable(): void {
         $status = $this->mailServer->probe();
 
@@ -61,6 +62,7 @@ final class AfterResponseEmailQueue implements AccountEmailQueueInterface, Reset
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function sendAfterResponse(Closure $send): void {
         $this->pending[] = ['locale' => $this->localeSwitcher->getLocale(), 'send' => $send];
     }
@@ -87,6 +89,7 @@ final class AfterResponseEmailQueue implements AccountEmailQueueInterface, Reset
     /**
      * @return void
      */
+    #[\Override]
     public function reset(): void {
         $this->pending = [];
     }

@@ -75,6 +75,7 @@ final class DotenvEnvironmentReader implements EnvironmentReaderInterface, Reset
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function layers(string $name): array {
         $current = self::current($name);
         $fromServer = $current !== null && !in_array($name, self::dotenvNames(), true);
@@ -135,6 +136,7 @@ final class DotenvEnvironmentReader implements EnvironmentReaderInterface, Reset
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function names(): array {
         $names = [];
 
@@ -156,6 +158,7 @@ final class DotenvEnvironmentReader implements EnvironmentReaderInterface, Reset
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function reset(): void {
         $this->files = null;
         $this->vaultList = null;
@@ -193,6 +196,7 @@ final class DotenvEnvironmentReader implements EnvironmentReaderInterface, Reset
 
     /**
      * @return array<string, array<string, string>>
+     * @psalm-suppress UnresolvableInclude o .env.local.php do "composer dump-env"
      */
     private function files(): array {
         if ($this->files !== null) {

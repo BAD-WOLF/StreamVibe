@@ -20,7 +20,7 @@ use ArrayObject;
  * NOTA (nov/2026): criado com a administração de contas
  * (DELETE /admin/users/{userId} e DELETE /admin/users/{userId}/sessions).
  *
- * @extends ArrayObject<string, mixed>
+ * @extends ArrayObject<array-key, mixed>
  */
 final class SuccessResponseSchema extends ArrayObject {
     /**

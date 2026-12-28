@@ -6,7 +6,7 @@ namespace App\Domain\Exception;
 
 use Throwable;
 
-class UserNotFoundException extends DomainException
+final class UserNotFoundException extends DomainException
 {
     /**
      * @param string               $message
@@ -23,6 +23,7 @@ class UserNotFoundException extends DomainException
         parent::__construct($message, $code, $previous, $context);
     }
 
+    #[\Override]
     public function getErrorType(): string
     {
         return 'user_not_found_error';

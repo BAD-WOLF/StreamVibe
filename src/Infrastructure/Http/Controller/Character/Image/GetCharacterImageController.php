@@ -30,6 +30,7 @@ final class GetCharacterImageController extends AbstractController
      * @param string $name
      *
      * @return \Symfony\Component\HttpFoundation\BinaryFileResponse
+     * @psalm-taint-source input $name
      */
     public function __invoke(string $name): BinaryFileResponse
     {

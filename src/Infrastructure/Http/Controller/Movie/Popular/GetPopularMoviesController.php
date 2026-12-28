@@ -7,6 +7,7 @@ namespace App\Infrastructure\Http\Controller\Movie\Popular;
 use App\Application\Movie\DTO\Popular\Request\GetPopularMoviesRequest;
 use App\Application\Movie\UseCase\Popular\GetPopularMoviesUseCase;
 use App\Infrastructure\ApiPlatform\Shared\Trait\OutputMappingTrait;
+use App\Infrastructure\Http\Request\QueryText;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -47,7 +48,7 @@ final class GetPopularMoviesController extends AbstractController
         $response = $this->getPopularMoviesUseCase->execute(
             new GetPopularMoviesRequest(
                 page: $request->query->getInt("page", 1),
-                language: $request->query->get("language") ?: null,
+                language: QueryText::optional($request, "language"),
             ),
         );
 

@@ -25,6 +25,7 @@ use Symfony\Component\Finder\Finder;
  * NOTA (out/2026): saiu o import de Reference, que não era usado.
  */
 final class OutputMapperDiscoveryPass implements CompilerPassInterface {
+    #[\Override]
     public function process(ContainerBuilder $container): void {
         // Get the project root directory
         $projectDir = $container->getParameter('kernel.project_dir');

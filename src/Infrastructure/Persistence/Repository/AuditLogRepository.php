@@ -17,7 +17,7 @@ use Doctrine\Persistence\ManagerRegistry;
  *
  * NOTA (nov/2026): criado com a administração de contas.
  */
-class AuditLogRepository extends ServiceEntityRepository implements AuditLogRepositoryInterface {
+final class AuditLogRepository extends ServiceEntityRepository implements AuditLogRepositoryInterface {
     /**
      * @param \Doctrine\Persistence\ManagerRegistry $registry
      */
@@ -28,6 +28,7 @@ class AuditLogRepository extends ServiceEntityRepository implements AuditLogRepo
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function save(AuditLogEntry $entry, bool $flush = true): void {
         $this->getEntityManager()->persist($entry);
 
@@ -39,6 +40,7 @@ class AuditLogRepository extends ServiceEntityRepository implements AuditLogRepo
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function findPage(int $page, int $perPage, ?int $userId, ?string $search, ?AuditAction $action): array {
         $filtered = $this->createQueryBuilder('entry');
 

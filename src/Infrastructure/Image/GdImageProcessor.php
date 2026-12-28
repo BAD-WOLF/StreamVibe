@@ -33,6 +33,7 @@ final readonly class GdImageProcessor implements ImageProcessorInterface {
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function detectMimeType(string $content): ?string {
         if ($content === '') {
             return null;
@@ -59,6 +60,7 @@ final readonly class GdImageProcessor implements ImageProcessorInterface {
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function recompressJpeg(string $content, int $quality): string {
         if (!function_exists('imagecreatefromstring') || !function_exists('imagejpeg')) {
             $this->logger->warning('GD extension not available; image returned without recompression', [

@@ -9,7 +9,7 @@ use Throwable;
 /**
  *
  */
-class ExternalServiceException extends DomainException {
+final class ExternalServiceException extends DomainException {
     /**
      * @param string               $message
      * @param int                  $code
@@ -28,6 +28,7 @@ class ExternalServiceException extends DomainException {
     /**
      * @return string
      */
+    #[\Override]
     public function getErrorType(): string {
         return 'external_service_error';
     }

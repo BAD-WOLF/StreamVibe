@@ -88,6 +88,7 @@ class ValidationException extends DomainException {
     /**
      * @return string
      */
+    #[\Override]
     public function getErrorType(): string {
         return 'validation_error';
     }

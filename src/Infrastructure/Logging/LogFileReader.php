@@ -30,7 +30,7 @@ use Exception;
  * NOTA (nov/2026): criado com o painel do sistema (ROLE_DEV).
  */
 final readonly class LogFileReader implements LogReaderInterface {
-    private const string NAME_PATTERN = '/^[A-Za-z0-9][A-Za-z0-9._-]*\.log(\.\d+)?$/';
+    private const string NAME_PATTERN = '/^[A-Za-z0-9][A-Za-z0-9._-]*\.log(\.\d+)?$/D';
 
     private const string LINE_PATTERN = '/^\[(?<datetime>\d[^\]]*)\]\s+(?:(?<channel>[A-Za-z0-9_-]+)\.)?(?<level>[A-Za-z]+):\s?(?<message>.*)$/s';
 
@@ -49,6 +49,7 @@ final readonly class LogFileReader implements LogReaderInterface {
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function directory(): string {
         return $this->logsDir;
     }
@@ -56,6 +57,7 @@ final readonly class LogFileReader implements LogReaderInterface {
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function files(): array {
         $names = is_dir($this->logsDir) ? @scandir($this->logsDir) : false;
         $files = [];
@@ -79,6 +81,7 @@ final readonly class LogFileReader implements LogReaderInterface {
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function file(string $name): ?LogFileSummary {
         $path = $this->pathOf($name);
 
@@ -103,7 +106,10 @@ final readonly class LogFileReader implements LogReaderInterface {
 
     /**
      * {@inheritDoc}
+     *
+     * @psalm-suppress TaintedFile, TaintedSSRF pathOf() só aceita o nome de um arquivo da pasta, sem barra
      */
+    #[\Override]
     public function entries(string $name): iterable {
         $path = $this->pathOf($name);
         $handle = $path === null ? false : @fopen($path, 'rb');
@@ -176,14 +182,14 @@ final readonly class LogFileReader implements LogReaderInterface {
     private function parse(string $line): LogEntry {
         $line = mb_scrub(substr($line, 0, self::MAX_LINE_BYTES), 'UTF-8');
 
-        if (preg_match(self::LINE_PATTERN, $line, $match, PREG_UNMATCHED_AS_NULL) === 1) {
+        if (preg_match(self::LINE_PATTERN, $line, $match) === 1) {
             $level = LogLevel::fromName($match['level']);
             $datetime = self::datetime($match['datetime']);
 
             if ($level !== null && $datetime !== null) {
                 return new LogEntry(
                     datetime: $datetime,
-                    channel: $match['channel'],
+                    channel: $match['channel'] === '' ? null : $match['channel'],
                     level: $level->value,
                     message: $match['message'],
                 );

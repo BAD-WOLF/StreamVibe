@@ -56,6 +56,7 @@ final readonly class OpenSslJwtKeyPairStore implements JwtKeyPairStoreInterface 
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function summary(): JwtKeyPairSummary {
         clearstatcache();
         $private = self::read($this->privateKey);
@@ -77,6 +78,7 @@ final readonly class OpenSslJwtKeyPairStore implements JwtKeyPairStoreInterface 
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function generate(): JwtKeyPair {
         $key = openssl_pkey_new([
             'digest_alg' => 'sha256',
@@ -94,6 +96,7 @@ final readonly class OpenSslJwtKeyPairStore implements JwtKeyPairStoreInterface 
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function import(
         #[SensitiveParameter] string $privateKey,
         string $publicKey,
@@ -119,6 +122,7 @@ final readonly class OpenSslJwtKeyPairStore implements JwtKeyPairStoreInterface 
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function replace(JwtKeyPair $keyPair, callable $onReplaced): void {
         KeyFiles::replace([
             $this->privateKey => ['content' => $keyPair->privateKey, 'mode' => 0600],
@@ -165,6 +169,7 @@ final readonly class OpenSslJwtKeyPairStore implements JwtKeyPairStoreInterface 
      * @param \OpenSSLAsymmetricKey $key
      *
      * @return \App\Application\KeyPair\Shared\JwtKeyPair
+     * @psalm-suppress TypeDoesNotContainType o Psalm sabe que a função escreve um texto; o PHPStan não
      */
     private function pack(OpenSSLAsymmetricKey $key): JwtKeyPair {
         $exported = openssl_pkey_export($key, $privateKey, $this->passphrase === '' ? null : $this->passphrase, [

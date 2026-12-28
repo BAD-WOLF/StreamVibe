@@ -42,6 +42,9 @@ final class GetImageInfoController extends AbstractController
         private readonly GetImageInfoUseCase $getImageInfoUseCase,
     ) {}
 
+    /**
+     * @psalm-taint-source input $endpoint
+     */
     public function __invoke(string $endpoint, Request $request): JsonResponse
     {
         $response = $this->getImageInfoUseCase->execute(

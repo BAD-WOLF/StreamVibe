@@ -6,7 +6,7 @@ namespace App\Domain\Exception;
 
 use Throwable;
 
-class ResetTokenNotFoundException extends DomainException
+final class ResetTokenNotFoundException extends DomainException
 {
     /**
      * @param string               $message
@@ -23,6 +23,7 @@ class ResetTokenNotFoundException extends DomainException
         parent::__construct($message, $code, $previous, $context);
     }
 
+    #[\Override]
     public function getErrorType(): string
     {
         return 'reset_token_not_found_error';

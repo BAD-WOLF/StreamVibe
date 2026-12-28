@@ -7,6 +7,7 @@ namespace App\Infrastructure\Http\Controller\Movie\Recommendations;
 use App\Application\Movie\DTO\Recommendations\Request\GetMovieRecommendationsRequest;
 use App\Application\Movie\UseCase\Recommendations\GetMovieRecommendationsUseCase;
 use App\Infrastructure\ApiPlatform\Shared\Trait\OutputMappingTrait;
+use App\Infrastructure\Http\Request\QueryText;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -47,7 +48,7 @@ final class GetMovieRecommendationsController extends AbstractController
             new GetMovieRecommendationsRequest(
                 movieId: $movieId,
                 page: $request->query->getInt("page", 1),
-                language: $request->query->get("language") ?: null,
+                language: QueryText::optional($request, "language"),
             ),
         );
 

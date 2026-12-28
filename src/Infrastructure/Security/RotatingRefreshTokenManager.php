@@ -59,6 +59,7 @@ final readonly class RotatingRefreshTokenManager implements RefreshTokenManagerI
      *
      * @return \App\Domain\Authentication\Entity\RefreshToken|null
      */
+    #[\Override]
     public function get($refreshToken): ?RefreshToken {
         $token = $this->codec->read($refreshToken);
         $session = $this->sessionOf($token);
@@ -201,7 +202,10 @@ final readonly class RotatingRefreshTokenManager implements RefreshTokenManagerI
 
     /**
      * {@inheritDoc}
+     *
+     * @psalm-suppress DeprecatedMethod a interface do bundle ainda pede o método
      */
+    #[\Override]
     public function create(): RefreshTokenInterface {
         return $this->inner->create();
     }
@@ -209,6 +213,7 @@ final readonly class RotatingRefreshTokenManager implements RefreshTokenManagerI
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function getLastFromUsername($username): ?RefreshTokenInterface {
         return $this->inner->getLastFromUsername($username);
     }
@@ -216,6 +221,7 @@ final readonly class RotatingRefreshTokenManager implements RefreshTokenManagerI
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function save(RefreshTokenInterface $refreshToken): void {
         $this->inner->save($refreshToken);
     }
@@ -223,6 +229,7 @@ final readonly class RotatingRefreshTokenManager implements RefreshTokenManagerI
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function delete(RefreshTokenInterface $refreshToken): void {
         $this->inner->delete($refreshToken);
     }
@@ -230,6 +237,7 @@ final readonly class RotatingRefreshTokenManager implements RefreshTokenManagerI
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function revokeAllInvalid($datetime = null): array {
         return $this->inner->revokeAllInvalid($datetime);
     }
@@ -237,6 +245,7 @@ final readonly class RotatingRefreshTokenManager implements RefreshTokenManagerI
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function getClass(): string {
         return $this->inner->getClass();
     }

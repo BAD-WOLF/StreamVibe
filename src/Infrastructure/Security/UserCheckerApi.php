@@ -39,6 +39,7 @@ final readonly class UserCheckerApi implements UserCheckerInterface {
      *
      * @return void
      */
+    #[\Override]
     public function checkPreAuth(UserInterface $user): void {
         if ($user instanceof User && $user->isBlocked()) {
             throw new CustomUserMessageAccountStatusException(
@@ -55,6 +56,7 @@ final readonly class UserCheckerApi implements UserCheckerInterface {
      *
      * @return void
      */
+    #[\Override]
     public function checkPostAuth(UserInterface $user, ?TokenInterface $token = null): void {
     }
 }

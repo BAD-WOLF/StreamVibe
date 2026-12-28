@@ -61,6 +61,7 @@ final readonly class AccountRequestLimiter implements AccountRequestLimiterInter
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function attempt(string $email): void {
         $ip = $this->requestStack->getMainRequest()?->getClientIp() ?? '';
 

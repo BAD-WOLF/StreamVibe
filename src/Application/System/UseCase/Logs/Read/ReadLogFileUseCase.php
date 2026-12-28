@@ -12,7 +12,6 @@ use App\Application\System\DTO\Logs\Read\Response\ReadLogFileResponse;
 use App\Application\System\Port\LogReaderInterface;
 use App\Application\System\Shared\LogLevel;
 use App\Domain\Exception\BusinessLogicException;
-use Generator;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
@@ -74,30 +73,22 @@ final readonly class ReadLogFileUseCase {
 
         $minimum = $request->level === null ? null : LogLevel::from($request->level);
         $search = trim((string) $request->search);
-        $lines = $this->linesOf($request->file);
         $entries = [];
         $scanned = 0;
         $complete = true;
 
-        while ($lines->valid()) {
-            if ($scanned === self::MAX_SCANNED_LINES) {
+        foreach ($this->logs->entries($request->file) as $line) {
+            // já deu, e ainda há esta linha: a resposta avisa que o arquivo continua
+            if ($scanned === self::MAX_SCANNED_LINES || count($entries) === $request->limit) {
                 $complete = false;
                 break;
             }
 
-            $entry = $this->matching($lines->current(), $minimum, $search);
+            $entry = $this->matching($line, $minimum, $search);
             $scanned++;
-            $lines->next();
 
-            if ($entry === null) {
-                continue;
-            }
-
-            $entries[] = $entry;
-
-            if (count($entries) === $request->limit) {
-                $complete = !$lines->valid();
-                break;
+            if ($entry !== null) {
+                $entries[] = $entry;
             }
         }
 
@@ -108,15 +99,6 @@ final readonly class ReadLogFileUseCase {
             complete: $complete,
             message: $this->translator->trans('Log file read successfully'),
         );
-    }
-
-    /**
-     * @param string $file
-     *
-     * @return \Generator<int, \App\Application\System\DTO\Logs\Read\Response\Model\LogEntry>
-     */
-    private function linesOf(string $file): Generator {
-        yield from $this->logs->entries($file);
     }
 
     /**
