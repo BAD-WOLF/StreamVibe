@@ -299,30 +299,12 @@ final class UserRepository extends ServiceEntityRepository implements
      */
     private function filters(?string $search, ?Role $role, ?bool $verified, ?bool $blocked): array
     {
-        $conditions = [];
-        $parameters = [];
-
-        if ($search !== null && $search !== '') {
-            $parameters['search'] = '%'.addcslashes($search, '%_\\').'%';
-            $conditions[] = 'u.email ILIKE :search';
-
-            if (ctype_digit($search)) {
-                $parameters['id'] = $search;
-                $conditions[] = '('.array_pop($conditions).' OR CAST(u.id AS TEXT) = :id)';
-            }
-        }
+        [$conditions, $parameters] = self::searchFilter($search ?? '');
 
         if ($role !== null) {
-            foreach (Role::cases() as $candidate) {
-                if ($candidate === Role::User || !$candidate->includes($role)) {
-                    continue;
-                }
-
-                $parameter = 'role_'.strtolower($candidate->name);
-                $parameters[$parameter] = json_encode([$candidate->value], JSON_THROW_ON_ERROR);
-                $contains = sprintf('CAST(u.roles AS JSONB) @> CAST(:%s AS JSONB)', $parameter);
-                $conditions[] = $candidate === $role ? $contains : sprintf('NOT (%s)', $contains);
-            }
+            [$roleConditions, $roleParameters] = self::roleFilter($role);
+            $conditions = [...$conditions, ...$roleConditions];
+            $parameters += $roleParameters;
         }
 
         if ($verified !== null) {
@@ -334,6 +316,48 @@ final class UserRepository extends ServiceEntityRepository implements
         }
 
         return [$conditions === [] ? '' : ' WHERE '.implode(' AND ', $conditions), $parameters];
+    }
+
+    /**
+     * @param string $search
+     *
+     * @return array{0: list<string>, 1: array<string, string>}
+     */
+    private static function searchFilter(string $search): array
+    {
+        if ($search === '') {
+            return [[], []];
+        }
+
+        $parameters = ['search' => '%'.addcslashes($search, '%_\\').'%'];
+
+        return ctype_digit($search)
+            ? [['(u.email ILIKE :search OR CAST(u.id AS TEXT) = :id)'], $parameters + ['id' => $search]]
+            : [['u.email ILIKE :search'], $parameters];
+    }
+
+    /**
+     * @param \App\Domain\User\ValueObject\Role $role
+     *
+     * @return array{0: list<string>, 1: array<string, string>}
+     */
+    private static function roleFilter(Role $role): array
+    {
+        $conditions = [];
+        $parameters = [];
+
+        foreach (Role::cases() as $candidate) {
+            if ($candidate === Role::User || !$candidate->includes($role)) {
+                continue;
+            }
+
+            $parameter = 'role_'.strtolower($candidate->name);
+            $parameters[$parameter] = json_encode([$candidate->value], JSON_THROW_ON_ERROR);
+            $contains = sprintf('CAST(u.roles AS JSONB) @> CAST(:%s AS JSONB)', $parameter);
+            $conditions[] = $candidate === $role ? $contains : sprintf('NOT (%s)', $contains);
+        }
+
+        return [$conditions, $parameters];
     }
 
     /**

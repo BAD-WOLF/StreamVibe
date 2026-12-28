@@ -210,7 +210,7 @@ final readonly class SettingDefinition
         }
 
         foreach ($hosts as $host) {
-            if ($host === '*' || preg_match('/^\.?(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*$/i', $host) !== 1) {
+            if ($host === '*' || preg_match('/^\.?[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*$/i', $host) !== 1) {
                 return new SettingValueViolation('Use host names separated by commas (.example.com covers the subdomains), or * alone');
             }
         }

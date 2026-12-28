@@ -7,6 +7,7 @@ namespace App\Infrastructure\Security;
 use App\Domain\Authentication\Entity\RefreshToken;
 use DateTime;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\QueryBuilder;
 use Gesdinet\JWTRefreshTokenBundle\Model\RefreshTokenInterface;
 use Gesdinet\JWTRefreshTokenBundle\Model\RefreshTokenManagerInterface;
 use Psr\Clock\ClockInterface;
@@ -119,13 +120,8 @@ final readonly class RotatingRefreshTokenManager implements RefreshTokenManagerI
      */
     public function isOpen(int $sessionId): bool
     {
-        return $this->entityManager
-            ->createQueryBuilder()
-            ->select('session.id')
-            ->from(RefreshToken::class, 'session')
-            ->where('session.id = :id')
+        return $this->inDatabase('session.id', $sessionId)
             ->andWhere('session.valid > :now')
-            ->setParameter('id', $sessionId)
             ->setParameter('now', DateTime::createFromImmutable($this->clock->now()))
             ->getQuery()
             ->getSingleColumnResult() !== [];
@@ -173,12 +169,7 @@ final readonly class RotatingRefreshTokenManager implements RefreshTokenManagerI
             ->getQuery()
             ->execute();
 
-        $generation = $this->entityManager
-            ->createQueryBuilder()
-            ->select('session.generation')
-            ->from(RefreshToken::class, 'session')
-            ->where('session.id = :id')
-            ->setParameter('id', $session->getId())
+        $generation = $this->inDatabase('session.generation', (int) $session->getId())
             ->getQuery()
             ->getSingleColumnResult()[0] ?? null;
 
@@ -260,6 +251,25 @@ final readonly class RotatingRefreshTokenManager implements RefreshTokenManagerI
     public function getClass(): string
     {
         return $this->inner->getClass();
+    }
+
+    /**
+     * Um campo da sessão como está no banco, e não na cópia que o Doctrine já
+     * leu nesta requisição.
+     *
+     * @param string $field
+     * @param int    $sessionId
+     *
+     * @return \Doctrine\ORM\QueryBuilder
+     */
+    private function inDatabase(string $field, int $sessionId): QueryBuilder
+    {
+        return $this->entityManager
+            ->createQueryBuilder()
+            ->select($field)
+            ->from(RefreshToken::class, 'session')
+            ->where('session.id = :id')
+            ->setParameter('id', $sessionId);
     }
 
     /**

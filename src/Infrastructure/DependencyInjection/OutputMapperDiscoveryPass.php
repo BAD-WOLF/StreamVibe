@@ -9,7 +9,6 @@ use App\Infrastructure\ApiPlatform\Shared\Attribute\OutputMapper;
 use App\Infrastructure\ApiPlatform\Shared\Mapper\GenericOutputMapper;
 use App\Infrastructure\ApiPlatform\Shared\Mapper\OutputMapperInterface;
 use ReflectionClass;
-use ReflectionException;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Definition;
@@ -23,105 +22,21 @@ use Symfony\Component\Finder\Finder;
  * This eliminates the need to manually register mappers in services.yaml.
  *
  * NOTA (out/2026): saiu o import de Reference, que não era usado.
+ *
+ * @phpstan-type ManualMapper array{class: class-string, priority: int, type: 'manual'}
+ * @phpstan-type AutoMapper array{class: class-string, priority: int, type: 'auto', dto_class: class-string, field_map: array<string, string>, exclude_fields: array<string>, strategy: string}
  */
 final class OutputMapperDiscoveryPass implements CompilerPassInterface
 {
     #[\Override]
     public function process(ContainerBuilder $container): void
     {
-        // Get the project root directory
-        $projectDir = $container->getParameter('kernel.project_dir');
-
-        // Find all PHP files in mapper directories and model directories
-        $finder = new Finder();
-        $finder
-            ->files()
-            ->name('*.php')
-            ->in($projectDir.'/src/Infrastructure/ApiPlatform')
-            ->path('#/(Model|Mapper)/#')
-            ->ignoreUnreadableDirs()
-            ->exclude(['Trait', 'Interface', 'Abstract']);
-
-        $discoveredMappers = [];
-
-        foreach ($finder as $file) {
-            try {
-                $className = $this->getClassNameFromFile($file->getPathname());
-
-                if ($className === null || !class_exists($className)) {
-                    continue;
-                }
-
-                $reflectionClass = new ReflectionClass($className);
-
-                // Skip if class is abstract or interface
-                if (
-                    $reflectionClass->isAbstract() ||
-                    $reflectionClass->isInterface()
-                ) {
-                    continue;
-                }
-
-                // Check for manual OutputMapper classes
-                if (
-                    $reflectionClass->implementsInterface(
-                        OutputMapperInterface::class,
-                    )
-                ) {
-                    $attributes = $reflectionClass->getAttributes(
-                        OutputMapper::class,
-                    );
-
-                    if ($attributes !== []) {
-                        $attribute = $attributes[0]->newInstance();
-
-                        // Skip if mapper is disabled
-                        if ($attribute->enabled) {
-                            $discoveredMappers[] = [
-                                'class' => $className,
-                                'priority' => $attribute->priority,
-                                'type' => 'manual',
-                            ];
-                        }
-                    }
-                    continue;
-                }
-
-                // Check for Output Models with AutoMapFromDto attribute
-                $autoMapAttributes = $reflectionClass->getAttributes(
-                    AutoMapFromDto::class,
-                );
-
-                if ($autoMapAttributes !== []) {
-                    $attribute = $autoMapAttributes[0]->newInstance();
-
-                    // Skip if mapping is disabled
-                    if ($attribute->enabled) {
-                        $discoveredMappers[] = [
-                            'class' => $className,
-                            'priority' => $attribute->priority,
-                            'type' => 'auto',
-                            'dto_class' => $attribute->dtoClass,
-                            'field_map' => $attribute->fieldMap,
-                            'exclude_fields' => $attribute->excludeFields,
-                            'strategy' => $attribute->strategy,
-                        ];
-                    }
-                }
-            } catch (ReflectionException $e) {
-                // Skip files that can't be reflected
-                continue;
-            }
-        }
+        $mappers = $this->discover($container->getParameter('kernel.project_dir').'/src/Infrastructure/ApiPlatform');
 
         // Sort by priority (higher priority first)
-        usort(
-            $discoveredMappers,
-            fn($a, $b) => $b['priority'] <=> $a['priority'],
-        );
+        usort($mappers, static fn(array $a, array $b): int => $b['priority'] <=> $a['priority']);
 
-        // Register discovered mappers
-        foreach ($discoveredMappers as $mapper) {
+        foreach ($mappers as $mapper) {
             if ($mapper['type'] === 'manual') {
                 $this->registerManualMapper(
                     $container,
@@ -132,6 +47,75 @@ final class OutputMapperDiscoveryPass implements CompilerPassInterface
                 $this->registerAutoMapper($container, $mapper);
             }
         }
+    }
+
+    /**
+     * Finds the mappers in the mapper and model directories
+     *
+     * @param string $directory
+     *
+     * @return list<ManualMapper|AutoMapper>
+     */
+    private function discover(string $directory): array
+    {
+        $finder = new Finder();
+        $finder
+            ->files()
+            ->name('*.php')
+            ->in($directory)
+            ->path('#/(Model|Mapper)/#')
+            ->ignoreUnreadableDirs()
+            ->exclude(['Trait', 'Interface', 'Abstract']);
+
+        $mappers = [];
+
+        foreach ($finder as $file) {
+            $className = $this->getClassNameFromFile($file->getPathname());
+
+            if ($className !== null && class_exists($className)) {
+                $mappers[] = $this->mapperOf(new ReflectionClass($className));
+            }
+        }
+
+        return array_values(array_filter($mappers));
+    }
+
+    /**
+     * The mapper that a class declares with its attribute; null = none, or disabled
+     *
+     * @param ReflectionClass<object> $class
+     *
+     * @return ManualMapper|AutoMapper|null
+     */
+    private function mapperOf(ReflectionClass $class): ?array
+    {
+        if ($class->isAbstract()) {
+            return null;
+        }
+
+        // Manual OutputMapper classes
+        if ($class->implementsInterface(OutputMapperInterface::class)) {
+            $attribute = ($class->getAttributes(OutputMapper::class)[0] ?? null)?->newInstance();
+
+            return $attribute?->enabled === true ? [
+                'class' => $class->getName(),
+                'priority' => $attribute->priority,
+                'type' => 'manual',
+            ] : null;
+        }
+
+        // Output Models with AutoMapFromDto attribute
+        $attribute = ($class->getAttributes(AutoMapFromDto::class)[0] ?? null)?->newInstance();
+
+        return $attribute?->enabled === true ? [
+            'class' => $class->getName(),
+            'priority' => $attribute->priority,
+            'type' => 'auto',
+            'dto_class' => $attribute->dtoClass,
+            'field_map' => $attribute->fieldMap,
+            'exclude_fields' => $attribute->excludeFields,
+            'strategy' => $attribute->strategy,
+        ] : null;
     }
 
     /**
@@ -158,7 +142,7 @@ final class OutputMapperDiscoveryPass implements CompilerPassInterface
     /**
      * Registers an auto mapper (from Output Model with AutoMapFromDto attribute)
      *
-     * @param array{class: class-string, priority: int, type: 'auto', dto_class: class-string, field_map: array<string, string>, exclude_fields: array<string>, strategy: string} $mapperConfig
+     * @param AutoMapper $mapperConfig
      */
     private function registerAutoMapper(
         ContainerBuilder $container,
@@ -207,29 +191,10 @@ final class OutputMapperDiscoveryPass implements CompilerPassInterface
         }
 
         // Extract class name
-        $className = null;
-        if (
-            preg_match(
-                '/^(?:final\s+|abstract\s+)?class\s+(\w+)/m',
-                $content,
-                $matches,
-            ) === 1
-        ) {
-            $className = $matches[1];
-        } elseif (
-            preg_match(
-                '/^(?:final\s+)?readonly\s+class\s+(\w+)/m',
-                $content,
-                $matches,
-            ) === 1
-        ) {
-            $className = $matches[1];
-        }
-
-        if ($className === null) {
+        if (preg_match('/^(?:(?:abstract|final|readonly)\s+)*class\s+(\w+)/m', $content, $matches) !== 1) {
             return null;
         }
 
-        return $namespace === null ? $className : $namespace."\\".$className;
+        return $namespace === null ? $matches[1] : $namespace."\\".$matches[1];
     }
 }

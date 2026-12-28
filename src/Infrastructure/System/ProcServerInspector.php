@@ -149,43 +149,11 @@ final readonly class ProcServerInspector implements ServerInspectorInterface
     #[\Override]
     public function disks(): array
     {
-        $mountInfo = $this->read($this->procRoot.'/self/mountinfo');
-
-        if ($mountInfo === null) {
-            return [];
-        }
-
-        // ponto de montagem => [dispositivo, tipo] (a última montagem num ponto é a que vale)
-        $mounts = [];
-
-        foreach (explode("\n", trim($mountInfo)) as $line) {
-            $separator = strpos($line, ' - ');
-
-            if ($separator === false) {
-                continue;
-            }
-
-            $fields = explode(' ', substr($line, 0, $separator));
-            $type = explode(' ', substr($line, $separator + 3))[0];
-
-            if (count($fields) < 5 || in_array($type, self::VIRTUAL_FILESYSTEMS, true)) {
-                continue;
-            }
-
-            $mountPoint = self::unescape($fields[4]);
-
-            if (!self::isVirtualPath($mountPoint)) {
-                $mounts[$mountPoint] = [$fields[2], $type];
-            }
-        }
-
-        ksort($mounts, SORT_STRING);
-
         // dispositivo e tipo => as pastas dele
         $byDevice = [];
         $types = [];
 
-        foreach ($mounts as $mountPoint => [$device, $type]) {
+        foreach ($this->mounts() as $mountPoint => [$device, $type]) {
             if (is_dir($mountPoint)) {
                 $byDevice["{$device} {$type}"][] = $mountPoint;
                 $types["{$device} {$type}"] = $type;
@@ -233,6 +201,42 @@ final readonly class ProcServerInspector implements ServerInspectorInterface
         }
 
         return $interfaces;
+    }
+
+    /**
+     * Ponto de montagem => [dispositivo, tipo], sem os do próprio Linux. Quando
+     * há mais de uma montagem num ponto, vale a última.
+     *
+     * @return array<string, array{string, string}>
+     */
+    private function mounts(): array
+    {
+        $mounts = [];
+
+        foreach (explode("\n", trim($this->read($this->procRoot.'/self/mountinfo') ?? '')) as $line) {
+            $separator = strpos($line, ' - ');
+
+            if ($separator === false) {
+                continue;
+            }
+
+            $fields = explode(' ', substr($line, 0, $separator));
+            $type = explode(' ', substr($line, $separator + 3))[0];
+
+            if (count($fields) < 5 || in_array($type, self::VIRTUAL_FILESYSTEMS, true)) {
+                continue;
+            }
+
+            $mountPoint = self::unescape($fields[4]);
+
+            if (!self::isVirtualPath($mountPoint)) {
+                $mounts[$mountPoint] = [$fields[2], $type];
+            }
+        }
+
+        ksort($mounts, SORT_STRING);
+
+        return $mounts;
     }
 
     /**

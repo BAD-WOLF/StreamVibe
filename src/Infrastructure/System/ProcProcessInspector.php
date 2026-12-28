@@ -146,13 +146,34 @@ final readonly class ProcProcessInspector implements ProcessInspectorInterface
             name: $name,
             command: $command === '' ? "[{$name}]" : mb_scrub($command, 'UTF-8'),
             state: self::STATES[$fields[0]] ?? 'unknown',
-            user: $uid === null ? '?' : (($apiContainer || $uid === 0 ? $users[$uid] ?? null : null) ?? (string) $uid),
+            user: self::userName($uid, $users, $apiContainer),
             memoryBytes: isset($status['VmRSS']) ? (int) $status['VmRSS'] * 1024 : 0,
             cpuSeconds: round(((int) $fields[11] + (int) $fields[12]) / self::TICKS_PER_SECOND, 2),
             threads: (int) $fields[17],
             startedAt: $bootTime === null ? null : new DateTimeImmutable('@'.($bootTime + intdiv($startTicks, self::TICKS_PER_SECOND))),
             apiContainer: $apiContainer,
         );
+    }
+
+    /**
+     * O nome do dono de um processo; sem ele, o número. Os nomes são os do
+     * contêiner da API: nos outros processos da máquina, só o 0 (root) é o mesmo.
+     *
+     * @param int|null           $uid
+     * @param array<int, string> $users        uid => nome
+     * @param bool               $apiContainer
+     *
+     * @return string
+     */
+    private static function userName(?int $uid, array $users, bool $apiContainer): string
+    {
+        if ($uid === null) {
+            return '?';
+        }
+
+        $isKnown = $apiContainer || $uid === 0;
+
+        return $isKnown && isset($users[$uid]) ? $users[$uid] : (string) $uid;
     }
 
     /**

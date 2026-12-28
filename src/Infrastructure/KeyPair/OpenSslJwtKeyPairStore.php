@@ -34,6 +34,9 @@ final readonly class OpenSslJwtKeyPairStore implements JwtKeyPairStoreInterface
 
     private const int MINIMUM_BITS = 2048;
 
+    /** Como começa uma chave em texto (PEM). */
+    private const string PEM_HEADER = '-----BEGIN';
+
     /**
      * @param string $privateKey JWT_SECRET_KEY: o caminho do PEM (ou o PEM)
      * @param string $publicKey JWT_PUBLIC_KEY
@@ -223,7 +226,7 @@ final readonly class OpenSslJwtKeyPairStore implements JwtKeyPairStoreInterface
      */
     private static function isPem(#[SensitiveParameter] string $value): bool
     {
-        return str_contains($value, '-----BEGIN');
+        return str_contains($value, self::PEM_HEADER);
     }
 
     /**
@@ -237,7 +240,7 @@ final readonly class OpenSslJwtKeyPairStore implements JwtKeyPairStoreInterface
      */
     private static function openPrivate(#[SensitiveParameter] string $pem, #[SensitiveParameter] string $passphrase): ?OpenSSLAsymmetricKey
     {
-        $key = str_starts_with(ltrim($pem), '-----BEGIN') ? openssl_pkey_get_private(ltrim($pem), $passphrase) : false;
+        $key = str_starts_with(ltrim($pem), self::PEM_HEADER) ? openssl_pkey_get_private(ltrim($pem), $passphrase) : false;
         self::clearErrors();
 
         return $key === false ? null : $key;
@@ -250,7 +253,7 @@ final readonly class OpenSslJwtKeyPairStore implements JwtKeyPairStoreInterface
      */
     private static function openPublic(string $pem): ?OpenSSLAsymmetricKey
     {
-        $key = str_starts_with(ltrim($pem), '-----BEGIN') ? openssl_pkey_get_public(ltrim($pem)) : false;
+        $key = str_starts_with(ltrim($pem), self::PEM_HEADER) ? openssl_pkey_get_public(ltrim($pem)) : false;
         self::clearErrors();
 
         return $key === false ? null : $key;
@@ -310,6 +313,7 @@ final readonly class OpenSslJwtKeyPairStore implements JwtKeyPairStoreInterface
     private static function clearErrors(): void
     {
         while (openssl_error_string() !== false) {
+            // cada chamada tira um erro da fila
         }
     }
 }

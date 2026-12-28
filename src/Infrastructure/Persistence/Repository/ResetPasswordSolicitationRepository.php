@@ -7,6 +7,7 @@ use App\Domain\Authentication\Entity\ResetPasswordSolicitation;
 use App\Domain\Authentication\Repository\ResetPasswordSolicitationRepositoryInterface;
 use App\Domain\User\Entity\User;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 use SymfonyCasts\Bundle\ResetPassword\Model\ResetPasswordRequestInterface;
 use SymfonyCasts\Bundle\ResetPassword\Persistence\Repository\ResetPasswordRequestRepositoryTrait;
@@ -118,10 +119,8 @@ final class ResetPasswordSolicitationRepository extends ServiceEntityRepository 
     #[\Override]
     public function findActiveRequestsForUser(User $user): array
     {
-        return $this->createQueryBuilder('r')
-                    ->andWhere('r.user = :user')
+        return $this->requestsOf($user)
                     ->andWhere('r.expiresAt > :now')
-                    ->setParameter('user', $user)
                     ->setParameter('now', new DateTime())
                     ->orderBy('r.requestedAt', 'DESC')
                     ->getQuery()
@@ -165,11 +164,9 @@ final class ResetPasswordSolicitationRepository extends ServiceEntityRepository 
         object $user,
     ): ?DateTimeInterface {
         /** @var array{requestedAt: \DateTimeInterface}|null $result */
-        $result = $this->createQueryBuilder('r')
+        $result = $this->requestsOf($user)
                        ->select('r.requestedAt')
-                       ->andWhere('r.user = :user')
                        ->andWhere('r.expiresAt > :now')
-                       ->setParameter('user', $user)
                        ->setParameter('now', new DateTime())
                        ->orderBy('r.requestedAt', 'DESC')
                        ->setMaxResults(1)
@@ -194,10 +191,8 @@ final class ResetPasswordSolicitationRepository extends ServiceEntityRepository 
     public function removeResetPasswordRequest(
         ResetPasswordRequestInterface $resetPasswordRequest,
     ): void {
-        $this->createQueryBuilder('r')
+        $this->requestsOf($resetPasswordRequest->getUser())
              ->delete()
-             ->where('r.user = :user')
-             ->setParameter('user', $resetPasswordRequest->getUser())
              ->getQuery()
              ->execute();
     }
@@ -235,11 +230,9 @@ final class ResetPasswordSolicitationRepository extends ServiceEntityRepository 
     #[\Override]
     public function removeExpiredRequestsFor(User $user): int
     {
-        return $this->createQueryBuilder('r')
+        return $this->requestsOf($user)
                     ->delete()
-                    ->where('r.user = :user')
                     ->andWhere('r.expiresAt < :now')
-                    ->setParameter('user', $user)
                     ->setParameter('now', new DateTime())
                     ->getQuery()
                     ->execute();
@@ -257,5 +250,17 @@ final class ResetPasswordSolicitationRepository extends ServiceEntityRepository 
                     ->setParameter('now', new DateTime())
                     ->getQuery()
                     ->execute();
+    }
+
+    /**
+     * @param object $user
+     *
+     * @return \Doctrine\ORM\QueryBuilder
+     */
+    private function requestsOf(object $user): QueryBuilder
+    {
+        return $this->createQueryBuilder('r')
+                    ->where('r.user = :user')
+                    ->setParameter('user', $user);
     }
 }
