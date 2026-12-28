@@ -9,6 +9,7 @@ use App\Application\Authentication\DTO\Register\Response\RegisterUserResponse;
 use App\Application\Authentication\Port\AccountEmailQueueInterface;
 use App\Application\Authentication\Port\AccountRequestLimiterInterface;
 use App\Application\Authentication\Port\EmailVerificationInterface;
+use App\Application\Authentication\Port\RefreshTokenRevokerInterface;
 use App\Application\Shared\RequestValidator;
 use App\Domain\Exception\UserAlreadyExistsException;
 use App\Domain\User\Entity\User;
@@ -50,7 +51,9 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  *
  * NOTA (dez/2026): respondia 409 para o email de uma conta pronta e devolvia
  * o user_id das outras. A entidade não passa mais pelo validador: a conta já
- * foi procurada aqui, e o índice único do banco cuida do cadastro duplo.
+ * foi procurada aqui, e o índice único do banco cuida do cadastro duplo. E uma
+ * conta nova começa sem sessão nenhuma: a sessão guarda o email, e a de uma
+ * conta apagada direto no banco valeria na nova.
  */
 final readonly class RegisterUserUseCase
 {
@@ -60,6 +63,7 @@ final readonly class RegisterUserUseCase
      * @param \App\Application\Authentication\Port\EmailVerificationInterface      $emailVerification
      * @param \App\Application\Authentication\Port\AccountEmailQueueInterface      $emailQueue
      * @param \App\Application\Authentication\Port\AccountRequestLimiterInterface  $requestLimiter
+     * @param \App\Application\Authentication\Port\RefreshTokenRevokerInterface    $refreshTokenRevoker
      * @param \App\Application\Shared\RequestValidator                             $requestValidator
      * @param \Psr\Log\LoggerInterface                                             $logger
      * @param \Symfony\Contracts\Translation\TranslatorInterface                   $translator
@@ -70,6 +74,7 @@ final readonly class RegisterUserUseCase
         private EmailVerificationInterface $emailVerification,
         private AccountEmailQueueInterface $emailQueue,
         private AccountRequestLimiterInterface $requestLimiter,
+        private RefreshTokenRevokerInterface $refreshTokenRevoker,
         private RequestValidator $requestValidator,
         private LoggerInterface $logger,
         private TranslatorInterface $translator,
@@ -126,6 +131,7 @@ final readonly class RegisterUserUseCase
             return;
         }
 
+        $this->refreshTokenRevoker->revokeAllFor($user);
         $this->logger->info('User registered', ['user_id' => $user->getId()]);
 
         $this->emailQueue->sendAfterResponse(function () use ($user): void {

@@ -90,8 +90,8 @@ final readonly class RotatingRefreshTokenManager implements RefreshTokenManagerI
     }
 
     /**
-     * Abre uma sessão, com o primeiro token dela. As sessões vencidas da
-     * conta saem do banco.
+     * Abre uma sessão, com o primeiro token dela. As vencidas saem do banco, as
+     * de todo mundo: quem nunca mais volta não deixa o IP e o navegador lá.
      *
      * @param \Symfony\Component\Security\Core\User\UserInterface $user
      * @param \App\Infrastructure\Security\SessionClient           $client
@@ -100,7 +100,7 @@ final readonly class RotatingRefreshTokenManager implements RefreshTokenManagerI
      */
     public function open(UserInterface $user, SessionClient $client): SessionCredentials
     {
-        $this->deleteExpiredOf($user);
+        $this->deleteExpired();
 
         $code = $this->codec->newSessionCode();
         /** @var \App\Domain\Authentication\Entity\RefreshToken $session */
@@ -285,18 +285,14 @@ final readonly class RotatingRefreshTokenManager implements RefreshTokenManagerI
     }
 
     /**
-     * @param \Symfony\Component\Security\Core\User\UserInterface $user
-     *
      * @return void
      */
-    private function deleteExpiredOf(UserInterface $user): void
+    private function deleteExpired(): void
     {
         $this->entityManager
             ->createQueryBuilder()
             ->delete(RefreshToken::class, 'session')
-            ->where('session.username = :username')
-            ->andWhere('session.valid < :now')
-            ->setParameter('username', $user->getUserIdentifier())
+            ->where('session.valid < :now')
             ->setParameter('now', DateTime::createFromImmutable($this->clock->now()))
             ->getQuery()
             ->execute();
