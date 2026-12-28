@@ -54,6 +54,14 @@ final class UserAdministrationPolicyTest extends TestCase
         self::assertSame($expected, $this->policy->canManage($this->user(1, $actor), $this->user(2, $target)));
     }
 
+    public function testABlockedAccountManagesNobody(): void
+    {
+        $owner = $this->user(1, Role::Owner);
+        $owner->block('reason', new DateTimeImmutable());
+
+        self::assertFalse($this->policy->canManage($owner, $this->user(2, Role::User)));
+    }
+
     public function testNobodyManagesTheirOwnAccount(): void
     {
         $owner = $this->user(1, Role::Owner);

@@ -4,10 +4,12 @@ declare(strict_types = 1);
 
 namespace App\Application\Admin\Shared;
 
+use App\Application\Admin\Port\AccountChangesInterface;
 use App\Domain\Exception\UserNotFoundException;
 use App\Domain\User\Entity\User;
 use App\Domain\User\Repository\UserRepositoryInterface;
 use App\Domain\User\Service\UserAdministrationPolicy;
+use Closure;
 
 /**
  * As contas de uma ação de administração: quem faz (o admin, usuário do
@@ -25,11 +27,28 @@ final readonly class AccountAdministration
     /**
      * @param \App\Domain\User\Repository\UserRepositoryInterface $userRepository
      * @param \App\Domain\User\Service\UserAdministrationPolicy   $policy
+     * @param \App\Application\Admin\Port\AccountChangesInterface $changes
      */
     public function __construct(
         private UserRepositoryInterface $userRepository,
         private UserAdministrationPolicy $policy,
+        private AccountChangesInterface $changes,
     ) {
+    }
+
+    /**
+     * Muda contas sem outra mudança ao mesmo tempo (veja a
+     * AccountChangesInterface). $change lê as contas dentro dela.
+     *
+     * @template T
+     *
+     * @param \Closure(): T $change
+     *
+     * @return T
+     */
+    public function change(Closure $change): mixed
+    {
+        return $this->changes->oneAtATime($change);
     }
 
     /**

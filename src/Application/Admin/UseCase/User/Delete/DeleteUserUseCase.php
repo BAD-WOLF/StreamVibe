@@ -20,7 +20,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * Exclui uma conta (DELETE /admin/users/{userId}, ROLE_ADMIN): a conta, os
  * pedidos de troca de senha dela (ON DELETE CASCADE) e as sessões.
  *
- * As sessões saem primeiro, de propósito: o refresh token guarda o email,
+ * As sessões saem junto, de propósito: o refresh token guarda o email,
  * e não o id — sem apagar, uma conta nova cadastrada depois com o mesmo
  * email herdaria as sessões da excluída.
  *
@@ -28,6 +28,9 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * (sem chave estrangeira para a conta).
  *
  * NOTA (nov/2026): criado com a administração de contas.
+ *
+ * NOTA (dez/2026): uma mudança de conta por vez, com a conta lida depois que a
+ * vez dela chega (AccountAdministration::change()).
  */
 final readonly class DeleteUserUseCase
 {
@@ -65,6 +68,16 @@ final readonly class DeleteUserUseCase
     {
         $this->requestValidator->validate($request, 'admin_delete_user_request', ['user_id' => $request->userId]);
 
+        return $this->accounts->change(fn (): DeleteUserResponse => $this->delete($request));
+    }
+
+    /**
+     * @param \App\Application\Admin\DTO\User\Delete\Request\DeleteUserRequest $request
+     *
+     * @return \App\Application\Admin\DTO\User\Delete\Response\DeleteUserResponse
+     */
+    private function delete(DeleteUserRequest $request): DeleteUserResponse
+    {
         $actor = $this->accounts->actor($request->actorId);
         $user = $this->accounts->managedAccount($actor, $request->userId);
 
