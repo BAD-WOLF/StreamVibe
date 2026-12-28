@@ -69,8 +69,6 @@ services:
       CORS_ALLOW_ORIGIN: ${CORS_ALLOW_ORIGIN:-(?!)}
       # Logging
       LOG_LEVEL: ${LOG_LEVEL:-warning}
-      # Cache configuration
-      CACHE_DSN: ${CACHE_DSN:-filesystem}
       # NOTA (out/2026): a chave do cofre de produção
       # (config/secrets/prod/prod.decrypt.private.php) não entra mais na
       # imagem (.dockerignore). Para o Symfony abrir o cofre, passe a chave
@@ -80,6 +78,8 @@ services:
       # NOTA (dez/2026): a senha das chaves do login. Sem ela vale a do .env, que
       # está no git. Defina antes da primeira subida, quando as chaves nascem.
       JWT_PASSPHRASE:
+      # NOTA (dez/2026): para onde vão os erros do servidor. Sem ela, só para o log.
+      SENTRY_DSN:
       # NOTA (out/2026): o twig.yaml usa FRONTEND_UI_DOMAIN (link do email de
       # troca de senha), e em prod ela só existia no .env.prod.local, que
       # nunca entra na imagem (.dockerignore). Sem ela o cache:clear do
@@ -146,6 +146,9 @@ services:
       target: prod
       args:
         VITE_BACKEND_API_DOMAIN: ""
+    # como a API: não roda como root (o Dockerfile dele) e não tem privilégio nenhum
+    cap_drop: [ ALL ]
+    security_opt: [ "no-new-privileges:true" ]
     networks:
       - streamvibe
     restart: unless-stopped

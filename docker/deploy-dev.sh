@@ -79,7 +79,6 @@ show_usage() {
     echo "  clean        Clean up containers, networks and volumes"
     echo "  health       Run health checks"
     echo "  migrate      Run database migrations"
-    echo "  fixtures     Load database fixtures"
     echo "  cache-clear  Clear application cache"
     echo "  test         Run tests in the isolated test stack (compose.test.yaml)"
     echo "  install      Install/update composer dependencies"
@@ -183,12 +182,13 @@ case "${1:-}" in
 
     "clean")
         print_status "HEADER" "Cleaning Up Docker Resources"
-        print_status "WARNING" "This will remove containers, networks and volumes"
+        print_status "WARNING" "This will remove the containers, networks, volumes and images of this project"
         read -p "Are you sure? (y/N): " -n 1 -r
         echo
         if [[ $REPLY =~ ^[Yy]$ ]]; then
-            $COMPOSE_CMD down -v --remove-orphans
-            docker system prune -f
+            # NOTA (dez/2026): era também um "docker system prune", que apagava coisas
+            # de todos os projetos desta máquina.
+            $COMPOSE_CMD down -v --remove-orphans --rmi local
             print_status "SUCCESS" "Cleanup completed"
         else
             print_status "INFO" "Cleanup cancelled"
@@ -228,12 +228,6 @@ case "${1:-}" in
         print_status "SUCCESS" "Migrations completed"
         ;;
 
-    "fixtures")
-        print_status "HEADER" "Loading Database Fixtures"
-        $COMPOSE_CMD exec app php bin/console doctrine:fixtures:load --no-interaction
-        print_status "SUCCESS" "Fixtures loaded"
-        ;;
-
     "cache-clear")
         print_status "HEADER" "Clearing Application Cache"
         $COMPOSE_CMD exec app php bin/console cache:clear
@@ -264,11 +258,8 @@ case "${1:-}" in
         read -p "Are you sure? (y/N): " -n 1 -r
         echo
         if [[ $REPLY =~ ^[Yy]$ ]]; then
-            print_status "STEP" "Stopping services..."
+            print_status "STEP" "Stopping services and cleaning up..."
             $COMPOSE_CMD down -v --remove-orphans
-
-            print_status "STEP" "Cleaning up..."
-            docker system prune -f
 
             print_status "STEP" "Rebuilding application..."
             $COMPOSE_CMD build --no-cache app
