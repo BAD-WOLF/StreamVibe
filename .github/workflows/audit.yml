@@ -1,0 +1,34 @@
+# NOTA (dez/2026): procura falhas de segurança conhecidas nas dependências
+# (composer.lock). Todo dia, porque uma falha pode ser descoberta depois do merge: o
+# GitHub avisa por email. Era o Platform.sh que fazia, e ele saiu. O front tem o
+# mesmo, com o yarn.lock.
+
+name: Audit
+
+on:
+  pull_request:
+    paths:
+      - 'composer.*'
+      - '.github/workflows/audit.yml'
+  schedule:
+    - cron: '23 9 * * *'
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+
+      # um pacote abandonado aparece na lista, mas não deixa a execução vermelha
+      - name: Known flaws in the packages
+        run: composer audit --locked --abandoned=report
