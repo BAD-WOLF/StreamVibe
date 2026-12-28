@@ -8,9 +8,14 @@
     "php": ">=8.4",
     "ext-ctype": "*",
     "ext-fileinfo": "*",
+    "ext-filter": "*",
+    "ext-gd": "*",
     "ext-iconv": "*",
     "ext-intl": "*",
-    "ext-gd": "*",
+    "ext-openssl": "*",
+    "ext-pdo_pgsql": "*",
+    "ext-sodium": "*",
+    "ext-zip": "*",
 
     "api-platform/core": "^4.4.7",
     "api-platform/doctrine-orm": "^4.1.9",
@@ -107,7 +112,8 @@
     "start": [
       "symfony serve:start"
     ],
-    "qa:phpstan": "phpstan analyse --memory-limit=1G"
+    "qa:phpstan": "phpstan analyse --memory-limit=1G",
+    "qa:psalm": "psalm"
   },
 
   "conflict": {
@@ -149,6 +155,7 @@
     "symfony/maker-bundle": "^1.68.0",
     "symfony/phpunit-bridge": "^8.1.10",
     "symfony/stopwatch": "^7.4 || ^8.1",
-    "symfony/web-profiler-bundle": "^7.4 || ^8.0.15"
+    "symfony/web-profiler-bundle": "^7.4 || ^8.0.15",
+    "vimeo/psalm": "^7.56"
   }
 }

@@ -1,0 +1,66 @@
+<?xml version="1.0"?>
+<!--
+    https://psalm.dev/docs/running_psalm/configuration/
+
+    NOTA (dez/2026): teste estático, par do PHPStan. O Psalm segue o que vem de
+    fora (a URL, o corpo, um cabeçalho, a resposta do TMDB) até onde é usado, e
+    avisa quando chega sem conferir a uma consulta, a um comando, a um arquivo ou
+    à página. Também pede #[\Override], "final" em quem ninguém estende e, no
+    composer.json, cada extensão do PHP que o código usa.
+    Rode com ./run-quality.sh psalm. O CI roda o mesmo em todo PR.
+
+    O nível 1 é o mais exigente, e não há lista de erros perdoados (baseline). Um
+    falso alarme leva a explicação no próprio método:
+      @psalm-suppress <Nome> por quê
+    Um texto que chega por um caminho novo (um parâmetro da rota) é marcado com
+      @psalm-taint-source input $parametro
+-->
+<psalm
+    errorLevel="1"
+    cacheDirectory="var/psalm"
+    findUnusedCode="false"
+    findUnusedPsalmSuppress="true"
+    findUnusedVariablesAndParams="true"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns="https://getpsalm.org/schema/config"
+    xsi:schemaLocation="https://getpsalm.org/schema/config vendor/vimeo/psalm/config.xsd"
+>
+    <projectFiles>
+        <directory name="src"/>
+        <ignoreFiles>
+            <directory name="vendor"/>
+        </ignoreFiles>
+    </projectFiles>
+
+    <!-- a ordem importa: ver tests/Psalm/DoctrineQueriesPlugin.php -->
+    <plugins>
+        <pluginClass class="Weirdan\DoctrinePsalmPlugin\Plugin"/>
+        <pluginClass class="App\Tests\Psalm\DoctrineQueriesPlugin"/>
+        <pluginClass class="Psalm\SymfonyPsalmPlugin\Plugin">
+            <!-- os serviços e os parâmetros de verdade (bin/console cache:warmup -e test) -->
+            <containerXml>var/cache/test/App_KernelTestDebugContainer.xml</containerXml>
+        </pluginClass>
+    </plugins>
+
+    <issueHandlers>
+        <!-- O PHPStan (nível 10) já não deixa usar um valor sem tipo. -->
+        <MixedAssignment errorLevel="suppress"/>
+        <!-- O que cada consulta do Doctrine devolve, só o PHPStan sabe. -->
+        <MixedReturnStatement errorLevel="suppress"/>
+        <MoreSpecificReturnType>
+            <errorLevel type="suppress">
+                <directory name="src/Infrastructure/Persistence"/>
+            </errorLevel>
+        </MoreSpecificReturnType>
+        <LessSpecificReturnStatement>
+            <errorLevel type="suppress">
+                <directory name="src/Infrastructure/Persistence"/>
+            </errorLevel>
+        </LessSpecificReturnStatement>
+        <!-- Pede o tipo de cada data em setParameter(). O Doctrine descobre sozinho. -->
+        <PluginIssue name="QueryBuilderSetParameter" errorLevel="suppress"/>
+        <!-- Só vale para quem marca as classes como imutáveis; aqui aparecia em
+             quem estende o ArrayObject do PHP. -->
+        <ImmutableDependency errorLevel="suppress"/>
+    </issueHandlers>
+</psalm>
