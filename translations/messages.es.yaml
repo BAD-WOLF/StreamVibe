@@ -11,6 +11,7 @@
 "Check your email to activate your account": "Confirma tu correo para activar la cuenta"
 "This account has been blocked.": "Esta cuenta fue bloqueada."
 "This session has ended.": "Esta sesión fue cerrada."
+"Send the email and the password as JSON, with the header Content-Type: application/json": "Envía el correo y la contraseña en JSON, con el header Content-Type: application/json"
 "This is not the password of your account": "Esta no es la contraseña de tu cuenta"
 "Too many wrong passwords: wait a few minutes and try again": "Demasiadas contraseñas incorrectas: espera unos minutos y vuelve a intentarlo"
 

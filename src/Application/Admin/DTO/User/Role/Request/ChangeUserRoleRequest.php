@@ -4,6 +4,7 @@ declare(strict_types = 1);
 
 namespace App\Application\Admin\DTO\User\Role\Request;
 
+use App\Application\Shared\Validation\RecordId;
 use App\Domain\User\ValueObject\Role;
 use Symfony\Component\Serializer\Attribute\Ignore;
 use Symfony\Component\Validator\Constraints as Assert;
@@ -34,7 +35,7 @@ final class ChangeUserRoleRequest
      */
     public function __construct(
         #[Ignore]
-        #[Assert\Positive(message: 'User ID must be a positive integer')]
+        #[RecordId(message: 'User ID must be between {{ min }} and {{ max }}')]
         public private(set) int $userId {
             /**
              * @return int

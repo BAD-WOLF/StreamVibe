@@ -52,7 +52,7 @@ use App\Infrastructure\Http\Controller\Admin\AuditLog\List\ListAuditLogControlle
                             content: new ErrorResponseSchema(
                                 type: 'user_validation_error',
                                 message: 'Multiple validation errors occurred',
-                                errors: ['User ID: User ID must be a positive integer'],
+                                errors: ['User ID: User ID must be between 1 and 2147483647'],
                             ),
                         ),
                         401 => new Response(
@@ -82,7 +82,7 @@ use App\Infrastructure\Http\Controller\Admin\AuditLog\List\ListAuditLogControlle
                             in: 'query',
                             description: 'Result page (from 1).',
                             required: false,
-                            schema: ['type' => 'integer', 'minimum' => 1, 'default' => 1],
+                            schema: ['type' => 'integer', 'minimum' => 1, 'maximum' => 1_000_000, 'default' => 1],
                         ),
                         new Parameter(
                             name: 'user_id',

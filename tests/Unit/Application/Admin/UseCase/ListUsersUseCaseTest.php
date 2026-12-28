@@ -73,7 +73,7 @@ final class ListUsersUseCaseTest extends AdminTestCase
             self::fail('page 0 and an unknown role should be rejected');
         } catch (UserValidationException $exception) {
             self::assertSame(
-                ['Page: Page must be a positive integer', 'Role: Role must be one of: ROLE_USER, ROLE_DEV, ROLE_ADMIN, ROLE_OWNER'],
+                ['Page: Page must be between 1 and 1000000', 'Role: Role must be one of: ROLE_USER, ROLE_DEV, ROLE_ADMIN, ROLE_OWNER'],
                 $exception->getErrors(),
             );
         }

@@ -4,7 +4,7 @@ declare(strict_types = 1);
 
 namespace App\Application\Account\DTO\CurrentUser\Request;
 
-use Symfony\Component\Validator\Constraints as Assert;
+use App\Application\Shared\Validation\RecordId;
 
 /**
  * Entrada do GetCurrentUserUseCase (GET /me): o id do usuário do JWT.
@@ -21,7 +21,7 @@ final class GetCurrentUserRequest
      * @param int $userId
      */
     public function __construct(
-        #[Assert\Positive(message: 'User ID must be a positive integer')]
+        #[RecordId(message: 'User ID must be between {{ min }} and {{ max }}')]
         public private(set) int $userId {
             /**
              * @return int

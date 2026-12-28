@@ -4,6 +4,8 @@ declare(strict_types = 1);
 
 namespace App\Infrastructure\ApiPlatform\Shared\OpenApi;
 
+use App\Application\Shared\Validation\RecordId;
+
 /**
  * Schemas (JSON Schema) dos parâmetros que se repetem nas operações do
  * API Platform: locale do prefixo da rota, ids do TMDB e de usuário,
@@ -51,12 +53,14 @@ final class ParameterSchema
     ];
 
     /**
-     * Id de usuário da aplicação (reset-password/requests/{userId} e o `id`
-     * do link de verificação): mesmo Positive dos Request DTOs de autenticação.
+     * Id de uma conta (nas rotas da administração, em
+     * reset-password/requests/{userId} e no link de verificação): mesmo
+     * RecordId dos Request DTOs.
      */
     public const array USER_ID = [
         'type' => 'integer',
         'minimum' => 1,
+        'maximum' => RecordId::MAX,
     ];
 
     /**
@@ -65,6 +69,7 @@ final class ParameterSchema
     public const array SESSION_ID = [
         'type' => 'integer',
         'minimum' => 1,
+        'maximum' => RecordId::MAX,
     ];
 
     /**

@@ -91,6 +91,18 @@ final class SessionApiTest extends WebTestCase
     }
 
     /**
+     * Sem o Content-Type o firewall não reconhece o login: a resposta diz o que
+     * falta, em vez de um 404.
+     */
+    public function testLoginWithoutTheJsonContentTypeSaysWhatIsMissing(): void
+    {
+        $this->client->request('POST', '/api/login_check', content: '{"email":"ana@example.com","password":"x"}');
+
+        $error = $this->assertApiError($this->client, Response::HTTP_UNSUPPORTED_MEDIA_TYPE, 'http_error');
+        $this->assertStringContainsString('Content-Type: application/json', $error['message']);
+    }
+
+    /**
      * O email com qualquer maiúscula: a conta (e o JWT dela) é uma só.
      */
     public function testLoginIgnoresTheCaseOfTheEmail(): void

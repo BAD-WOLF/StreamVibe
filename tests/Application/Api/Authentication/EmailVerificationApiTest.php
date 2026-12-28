@@ -181,7 +181,7 @@ final class EmailVerificationApiTest extends WebTestCase
         $this->postJson($this->client, "/en/api/verify/email", ["password" => self::PASSWORD]);
 
         $error = $this->assertApiError($this->client, Response::HTTP_BAD_REQUEST, "user_validation_error");
-        $this->assertSame(["User ID: User ID must be a positive integer"], $error["errors"]);
+        $this->assertSame(["User ID: User ID must be between 1 and 2147483647"], $error["errors"]);
     }
 
     public function testNonNumericIdIsA400(): void

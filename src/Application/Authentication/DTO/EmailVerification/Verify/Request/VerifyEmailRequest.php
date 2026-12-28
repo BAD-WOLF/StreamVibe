@@ -4,6 +4,7 @@ declare(strict_types = 1);
 
 namespace App\Application\Authentication\DTO\EmailVerification\Verify\Request;
 
+use App\Application\Shared\Validation\RecordId;
 use SensitiveParameter;
 use Symfony\Component\Serializer\Attribute\Ignore;
 use Symfony\Component\Validator\Constraints as Assert;
@@ -35,7 +36,7 @@ final class VerifyEmailRequest
      */
     public function __construct(
         #[Ignore]
-        #[Assert\Positive(message: 'User ID must be a positive integer')]
+        #[RecordId(message: 'User ID must be between {{ min }} and {{ max }}')]
         public private(set) int $userId {
             /**
              * @return int

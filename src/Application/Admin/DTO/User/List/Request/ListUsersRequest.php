@@ -28,7 +28,7 @@ final class ListUsersRequest
      * @param bool|null   $blocked
      */
     public function __construct(
-        #[Assert\Positive(message: 'Page must be a positive integer')]
+        #[Assert\Range(notInRangeMessage: 'Page must be between {{ min }} and {{ max }}', min: 1, max: 1_000_000)]
         public private(set) int $page = 1 {
             /**
              * @return int

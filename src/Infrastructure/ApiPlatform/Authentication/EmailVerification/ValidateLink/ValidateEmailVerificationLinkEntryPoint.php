@@ -47,7 +47,7 @@ use App\Infrastructure\Http\Controller\Authentication\EmailVerification\Validate
                             content: new ErrorResponseSchema(
                                 type: 'user_validation_error',
                                 message: 'Multiple validation errors occurred',
-                                errors: ['User ID: User ID must be a positive integer'],
+                                errors: ['User ID: User ID must be between 1 and 2147483647'],
                             ),
                         ),
                     ],

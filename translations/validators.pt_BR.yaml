@@ -13,10 +13,9 @@
 "Verification link cannot be blank": "Falta o link de confirmação"
 
 # Administração de contas
-"User ID must be a positive integer": "O número da conta precisa ser inteiro e maior que zero"
+"User ID must be between {{ min }} and {{ max }}": "O número da conta precisa ficar entre {{ min }} e {{ max }}"
 "Actor ID must be a positive integer": "O número da conta de quem pede precisa ser inteiro e maior que zero"
-"Session ID must be a positive integer": "O número da sessão precisa ser inteiro e maior que zero"
-"Page must be a positive integer": "A página precisa ser um número inteiro maior que zero"
+"Session ID must be between {{ min }} and {{ max }}": "O número da sessão precisa ficar entre {{ min }} e {{ max }}"
 "Search cannot be longer than {{ limit }} characters": "A busca não pode passar de {{ limit }} caracteres"
 "Action must be one of: {{ choices }}": "A ação precisa ser uma destas: {{ choices }}"
 "Reason cannot be blank": "O motivo é obrigatório"
