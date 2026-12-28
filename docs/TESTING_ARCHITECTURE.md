@@ -330,7 +330,7 @@ vendor/bin/phpunit tests/Integration/UserRepositoryTest.php
 ### Comandos Avançados
 ```bash
 # Com cobertura de código
-vendor/bin/phpunit --testsuite=Unit --coverage-html var/coverage/html
+./run-tests.sh unit --coverage
 
 # Com filtros específicos
 vendor/bin/phpunit --testsuite=Unit --filter testUserCreation
@@ -364,8 +364,8 @@ vendor/bin/phpunit --testsuite=Unit --stop-on-failure
 
 ### Cobertura de Código
 ```bash
-# Gerar relatório de cobertura
-vendor/bin/phpunit --testsuite=Unit --coverage-html var/coverage/html
+# Gerar relatório de cobertura das três suítes
+./run-tests.sh all --coverage
 
 # Visualizar no browser
 open var/coverage/html/index.html

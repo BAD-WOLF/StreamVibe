@@ -60,7 +60,6 @@ services:
       # Banco "app" de propósito: no ambiente test o Doctrine acrescenta o
       # sufixo _test (dbname_suffix), e quem existe aqui é o app_test.
       DATABASE_URL: postgresql://app:Gk7xRz92wM@database:5432/app?serverVersion=16&charset=utf8
-      XDEBUG_MODE: coverage
     volumes:
       - ./tests:/app/tests:rw
       # NOTA (out/2026): mesmo esquema do compose.override.yaml (dev).

@@ -122,8 +122,8 @@ docker compose -f compose.test.yaml exec app vendor/bin/phpunit tests/Unit/Appli
 
 ### Run with Coverage
 ```bash
-# one suite at a time: the report covers the suite that ran
-docker compose -f compose.test.yaml exec app vendor/bin/phpunit --testsuite=Unit --coverage-html var/coverage/html
+# the three suites, one at a time, in one report: var/coverage/html/index.html
+./run-tests.sh all --coverage
 ```
 
 ## Test Environment Setup

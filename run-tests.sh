@@ -29,6 +29,9 @@ cd "$(dirname "${BASH_SOURCE[0]}")"
 
 COMPOSE=(docker compose -f compose.test.yaml)
 
+# The coverage reports, in the container and, at the end, on this machine
+REPORTS=var/coverage
+
 # Default values
 SUITE=""
 COVERAGE=false
@@ -48,7 +51,7 @@ show_usage() {
     echo "  all          Run all tests (default)"
     echo ""
     echo "Options:"
-    echo "  -c, --coverage     Generate code coverage report (var/coverage in the container)"
+    echo "  -c, --coverage     Code coverage of the suites that ran, together (var/coverage/html)"
     echo "  -v, --verbose      Readable output, one line per test (--testdox)"
     echo "  -s, --stop         Stop on first failure"
     echo "  -h, --help         Show this help message"
@@ -63,9 +66,11 @@ show_usage() {
 run_phpunit() {
     local suite=$1
     local extra_args=()
+    local php_args=(-d memory_limit=512M)
 
     if [ "$COVERAGE" = true ]; then
-        extra_args+=(--coverage-html var/coverage --coverage-text)
+        php_args+=(-d pcov.enabled=1)
+        extra_args+=(--coverage-php "$REPORTS/php/$suite.cov")
     fi
 
     if [ "$VERBOSE" = true ]; then
@@ -78,9 +83,24 @@ run_phpunit() {
 
     echo -e "${BLUE}Running $suite tests...${NC}"
 
-    # NOTA (dez/2026): 512M só para o PHPUnit; o relatório de cobertura em HTML
-    # da suíte Application não cabe mais nos 128M padrão do PHP.
-    "${COMPOSE[@]}" exec -T app php -d memory_limit=512M vendor/bin/phpunit --testsuite="$suite" "${extra_args[@]}"
+    # NOTA (dez/2026): 512M só para o PHPUnit; a cobertura da suíte Application
+    # não cabe nos 128M padrão do PHP.
+    "${COMPOSE[@]}" exec -T app php "${php_args[@]}" vendor/bin/phpunit --testsuite="$suite" "${extra_args[@]}"
+}
+
+# Function to put the coverage of the suites that ran in one report
+#
+# NOTA (dez/2026): cada suíte escrevia o relatório dela por cima do da anterior,
+# e ele ficava dentro do contêiner. Agora sai um só, das três, nesta máquina.
+report_coverage() {
+    echo ""
+    echo -e "${BLUE}Joining the coverage of the suites...${NC}"
+    "${COMPOSE[@]}" exec -T app php -d memory_limit=512M vendor/bin/phpcov merge \
+        --html "$REPORTS/html" --text "$REPORTS/coverage.txt" "$REPORTS/php" > /dev/null
+    "${COMPOSE[@]}" exec -T app grep -m 3 -E "^  (Classes|Methods|Lines):" "$REPORTS/coverage.txt"
+    mkdir -p var
+    "${COMPOSE[@]}" cp "app:/app/$REPORTS" var/ > /dev/null 2>&1
+    echo -e "${GREEN}Open $REPORTS/html/index.html${NC}"
 }
 
 # Function to check if Docker is running
@@ -149,6 +169,11 @@ check_docker
 # Start the test stack
 start_test_stack
 
+# The coverage of an earlier run does not count
+if [ "$COVERAGE" = true ]; then
+    "${COMPOSE[@]}" exec -T app rm -rf "$REPORTS/php"
+fi
+
 # Run tests
 echo ""
 case $SUITE in
@@ -181,10 +206,8 @@ case $SUITE in
         ;;
 esac
 
-# Show coverage info if enabled
 if [ "$COVERAGE" = true ]; then
-    echo ""
-    echo -e "${GREEN}Coverage report generated in var/coverage/ (inside the test container)${NC}"
+    report_coverage
 fi
 
 echo ""
