@@ -6,10 +6,12 @@ namespace App\Tests\Unit\Infrastructure\ExternalServices;
 
 use App\Domain\Exception\BusinessLogicException;
 use App\Domain\Exception\ExternalServiceException;
+use App\Infrastructure\ExternalServices\TmdbAnswerCache;
 use App\Infrastructure\ExternalServices\TmdbApiService;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
@@ -50,6 +52,33 @@ final class TmdbApiServiceTest extends TestCase
             "https://api.themoviedb.org/3/search/movie?query=batman&page=1&include_adult=false",
             $response->getRequestUrl(),
         );
+    }
+
+    /**
+     * NOTA (dez/2026): a resposta fica no Redis (TmdbAnswerCache) por alguns
+     * minutos. O idioma e a página fazem parte da pergunta, e um erro não fica.
+     */
+    public function testTheSameQuestionIsAskedOnce(): void
+    {
+        $service = $this->service([
+            new MockResponse('{"page": 1, "results": [], "total_results": 1}'),
+            new MockResponse('{"page": 1, "results": [], "total_results": 2}'),
+            new MockResponse('{"page": 2, "results": [], "total_results": 3}'),
+            new MockResponse("{}", ["http_code" => 503]),
+            new MockResponse('{"id": 550}'),
+        ], "300");
+
+        self::assertSame(1, $service->getPopularMovies(1, "pt-BR")->int("total_results"));
+        self::assertSame(1, $service->getPopularMovies(1, "pt-BR")->int("total_results"), "the second time comes from the cache");
+        self::assertSame(2, $service->getPopularMovies(1, "en")->int("total_results"), "another language");
+        self::assertSame(3, $service->getPopularMovies(2, "pt-BR")->int("total_results"), "another page");
+
+        try {
+            $service->getMovieDetails(550);
+            self::fail("TMDB was down");
+        } catch (ExternalServiceException) {
+            self::assertSame(550, $service->getMovieDetails(550)->int("id"), "an error is not kept");
+        }
     }
 
     /**
@@ -218,14 +247,25 @@ final class TmdbApiServiceTest extends TestCase
         $client = $this->createStub(HttpClientInterface::class);
         $client->method("request")->willReturn($response);
 
-        $status = new TmdbApiService($client, new NullLogger(), "test-token")->probe();
+        $status = $this->service($client)->probe();
 
         self::assertFalse($status->reachable);
         self::assertSame([null, null, "No answer from TMDB"], [$status->latencyMs, $status->statusCode, $status->error]);
     }
 
-    private function service(MockResponse $response): TmdbApiService
+    /**
+     * @param HttpClientInterface|MockResponse|list<MockResponse> $tmdb           as respostas do TMDB, na ordem, ou o cliente
+     * @param string                                              $secondsInCache
+     */
+    private function service(HttpClientInterface|MockResponse|array $tmdb, string $secondsInCache = "0"): TmdbApiService
     {
-        return new TmdbApiService(new MockHttpClient($response), new NullLogger(), "test-token");
+        $pool = new ArrayAdapter();
+
+        return new TmdbApiService(
+            $tmdb instanceof HttpClientInterface ? $tmdb : new MockHttpClient($tmdb),
+            new NullLogger(),
+            new TmdbAnswerCache(static fn(): ArrayAdapter => $pool, new NullLogger(), $secondsInCache),
+            "test-token",
+        );
     }
 }

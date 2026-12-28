@@ -189,7 +189,7 @@ final class MovieApiTest extends WebTestCase
         $this->assertNotEmpty($data["genres"]);
         $this->assertSame(["id", "name"], array_keys($data["genres"][0]));
         $this->assertArrayNotHasKey("message", $data);
-        $this->assertResponseHeaderSame("Cache-Control", "max-age=300, private");
+        $this->assertResponseHeaderSame("Cache-Control", "max-age=60, private");
     }
 
     /**

@@ -61,8 +61,8 @@ final class SecurityHeadersListenerTest extends TestCase
     {
         self::assertSame('no-store, private', $this->dispatch(new JsonResponse([]))->headers->get('Cache-Control'));
 
-        $content = new JsonResponse([], 200, ['Cache-Control' => 'private, max-age=300']);
-        self::assertSame('max-age=300, private', $this->dispatch($content)->headers->get('Cache-Control'));
+        $content = new JsonResponse([], 200, ['Cache-Control' => 'private, max-age=60']);
+        self::assertSame('max-age=60, private', $this->dispatch($content)->headers->get('Cache-Control'));
 
         $page = new Response('<html></html>', 200, ['Content-Type' => 'text/html']);
         self::assertSame('no-cache, private', $this->dispatch($page)->headers->get('Cache-Control'));

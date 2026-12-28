@@ -101,7 +101,7 @@ final class ImageApiTest extends WebTestCase
     {
         $this->client->request("GET", "/en/api/images/sizes");
 
-        $this->assertResponseHeaderSame("Cache-Control", "max-age=300, private");
+        $this->assertResponseHeaderSame("Cache-Control", "max-age=60, private");
         $this->assertSame(["Authorization", "Origin"], $this->client->getResponse()->getVary());
 
         $this->client->request("GET", "/en/api/images/info/poster.jpg?size=w1");

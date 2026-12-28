@@ -49,6 +49,8 @@ services:
         condition: service_healthy
       mailer:
         condition: service_started
+      redis:
+        condition: service_started
 
   ###> Development tools ###
   # Uncomment the following services for additional development tools
@@ -63,12 +65,4 @@ services:
   #   depends_on:
   #     database:
   #       condition: service_healthy
-
-  # redis:
-  #   container_name: streamvibe_redis
-  #   image: redis:7-alpine
-  #   ports:
-  #     - "6379:6379"
-  #   networks:
-  #     - streamvibe
   ###< Development tools ###

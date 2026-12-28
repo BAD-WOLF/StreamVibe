@@ -24,6 +24,8 @@ use App\Domain\Setting\ValueObject\SettingType;
  * - CORS_ALLOW_ORIGIN: as origens que podem chamar a API (nelmio_cors);
  * - JWT_REFRESH_COOKIE_SECURE: o cookie da sessão só em HTTPS (gesdinet);
  * - MAILER_DSN e TMDB_TOKEN: o envio de email e a chave do TMDB;
+ * - MOVIE_CACHE_SECONDS: por quanto tempo o Redis guarda as respostas do TMDB
+ *   (0 = não guarda). No máximo uma hora: os filmes mudam lá;
  * - LOG_LEVEL: o nível mínimo do arquivo de log. Este não passa pelo
  *   processor: o logger existe antes do banco (a conexão registra as
  *   consultas nele). O override entra no começo de cada requisição
@@ -43,6 +45,8 @@ use App\Domain\Setting\ValueObject\SettingType;
  * - APP_SECRET: é a chave que cifra os overrides;
  * - JWT_SECRET_KEY, JWT_PUBLIC_KEY, JWT_PASSPHRASE: o par de chaves tem
  *   painel próprio;
+ * - REDIS_URL: o endereço do Redis do stack; quem não quer o Redis desliga no
+ *   MOVIE_CACHE_SECONDS;
  * - SENTRY_DSN: o Sentry nasce antes da conexão com o banco (ele
  *   acompanha as consultas) e tem que funcionar justamente quando o banco
  *   cai.
@@ -61,6 +65,11 @@ final readonly class SettingCatalog
     public const array LOG_LEVELS = ['debug', 'info', 'notice', 'warning', 'error', 'critical', 'alert', 'emergency'];
 
     /**
+     * Nada, um minuto, cinco, quinze e uma hora.
+     */
+    public const array MOVIE_CACHE_SECONDS = ['0', '60', '300', '900', '3600'];
+
+    /**
      * @return list<\App\Domain\Setting\ValueObject\SettingDefinition>
      */
     public function all(): array
@@ -77,6 +86,8 @@ final readonly class SettingCatalog
             new SettingDefinition('JWT_PASSPHRASE', SettingGroup::Security, SettingType::Text, secret: true),
             new SettingDefinition('MAILER_DSN', SettingGroup::Email, SettingType::Dsn, secret: true, overridable: true),
             new SettingDefinition('TMDB_TOKEN', SettingGroup::Integrations, SettingType::Text, secret: true, overridable: true),
+            new SettingDefinition('MOVIE_CACHE_SECONDS', SettingGroup::Integrations, SettingType::Choice, overridable: true, choices: self::MOVIE_CACHE_SECONDS),
+            new SettingDefinition('REDIS_URL', SettingGroup::Integrations, SettingType::Dsn, secret: true),
             new SettingDefinition('SENTRY_DSN', SettingGroup::Integrations, SettingType::Dsn, secret: true, allowsEmpty: true),
             new SettingDefinition('LOG_LEVEL', SettingGroup::Logging, SettingType::Choice, overridable: true, choices: self::LOG_LEVELS),
             new SettingDefinition('FRONT_API_URL', SettingGroup::Front, SettingType::Url, overridable: true, allowsEmpty: true),

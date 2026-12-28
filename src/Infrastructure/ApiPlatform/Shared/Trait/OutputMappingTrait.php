@@ -34,7 +34,7 @@ use Symfony\Contracts\Service\Attribute\Required;
 trait OutputMappingTrait
 {
     /** Por quanto tempo o navegador guarda o conteúdo do TMDB, em segundos. */
-    private const int CONTENT_MAX_AGE = 300;
+    private const int CONTENT_MAX_AGE = 60;
 
     private ?OutputMapperRegistry $outputMapperRegistry = null;
 
@@ -83,10 +83,11 @@ trait OutputMappingTrait
 
     /**
      * Maps a DTO of TMDB content (movies, people, images) to a JSON response
-     * that the browser of the person keeps for a few minutes
+     * that the browser of the person keeps for a minute
      *
      * NOTA (dez/2026): criado para a volta de um filme para a lista ser na hora:
-     * ela pedia tudo de novo à API e ao TMDB. Nada fica guardado no servidor.
+     * ela pedia tudo de novo. O navegador guarda só o último minuto; quem guarda
+     * por mais tempo, e para todo mundo, é o Redis (TmdbAnswerCache).
      * - private: só o navegador de quem pediu guarda;
      * - Vary: Authorization: recarregar a página ou entrar de novo traz outro
      *   JWT, e com ele uma resposta nova;

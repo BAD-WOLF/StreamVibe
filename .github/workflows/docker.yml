@@ -49,6 +49,21 @@ jobs:
         run: |
           docker compose exec -T app sh -c 'echo "<?php exit(opcache_get_status(false)[\"opcache_enabled\"] ? 0 : 1);" > /tmp/opcache.php && php-cgi -q -f /tmp/opcache.php'
 
+      - name: Check that Redis keeps the answers of TMDB, and that the API works without it
+        run: |
+          account='{"email":"someone@example.com","password":"only-for-this-run-7a1c","agreeTerms":true}'
+          ask() { curl -fsS -H 'Content-Type: application/json' "$@"; }
+          ask -d "$account" http://localhost:8000/en/api/register
+          docker compose exec -T database psql -U app app -c 'UPDATE "user" SET is_verified = true'
+          token="$(ask -d "$account" http://localhost:8000/api/login_check | jq -r .token)"
+          echo "::add-mask::$token"
+          popular() { ask -o /dev/null -w '%{http_code} in %{time_total}s\n' -H "Authorization: Bearer $token" http://localhost:8000/en/api/movies/popular; }
+          popular
+          popular
+          docker compose exec -T redis redis-cli dbsize | grep -x 1
+          docker compose stop redis
+          popular
+
       - name: Show the log
         if: failure()
         run: docker compose logs --tail=200
@@ -133,6 +148,11 @@ jobs:
             test -w var && test -w var/characters && test -O config/jwt/private.pem
             test -z "$(find . \( -path ./var -o -path ./config/jwt -o -path ./public/bundles \) -prune -o -writable -print)"
           '
+
+      - name: Check that only the API reaches Redis
+        run: |
+          docker compose exec -T app php -r 'exit((new Redis())->connect("redis", 6379, 2) ? 0 : 1);'
+          docker compose exec -T front node -e 'require("net").connect(6379, "redis").on("connect", () => process.exit(1)).on("error", () => process.exit(0))'
 
       - name: Check the extensions of composer.json, PHP-FPM and OPcache
         run: |

@@ -181,6 +181,11 @@ services:
     arguments:
       $tmdbToken: "%env(setting:TMDB_TOKEN)%"
 
+  # NOTA (dez/2026): por quanto tempo o Redis guarda as respostas do TMDB.
+  App\Infrastructure\ExternalServices\TmdbAnswerCache:
+    arguments:
+      $seconds: "%env(setting:MOVIE_CACHE_SECONDS)%"
+
   App\Infrastructure\Security\AccountMailer:
     arguments:
       $senderAddress: "%app.mailer.sender_address%"
@@ -276,6 +281,7 @@ services:
         DATABASE_URL: "%env(default::DATABASE_URL)%"
         JWT_PASSPHRASE: "%env(default::JWT_PASSPHRASE)%"
         MAILER_DSN: "%env(default::MAILER_DSN)%"
+        REDIS_URL: "%env(default::REDIS_URL)%"
         SENTRY_DSN: "%env(default::SENTRY_DSN)%"
         TMDB_TOKEN: "%env(default::TMDB_TOKEN)%"
         "MAILER_DSN (override)": "%env(default::setting:MAILER_DSN)%"
