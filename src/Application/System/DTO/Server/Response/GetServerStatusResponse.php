@@ -23,7 +23,8 @@ use Symfony\Component\Serializer\Attribute\Ignore;
  *
  * NOTA (nov/2026): criado com o painel do sistema (ROLE_DEV).
  */
-final class GetServerStatusResponse {
+final class GetServerStatusResponse
+{
     /**
      * @param \App\Application\System\DTO\Server\Response\Model\HostInfo           $host
      * @param \App\Application\System\DTO\Server\Response\Model\ContainerInfo|null $container

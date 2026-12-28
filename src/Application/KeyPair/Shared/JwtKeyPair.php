@@ -13,7 +13,8 @@ use SensitiveParameter;
  *
  * NOTA (dez/2026): criado com o par de chaves do JWT no painel do owner.
  */
-final readonly class JwtKeyPair {
+final readonly class JwtKeyPair
+{
     /**
      * @param string $privateKey
      * @param string $publicKey

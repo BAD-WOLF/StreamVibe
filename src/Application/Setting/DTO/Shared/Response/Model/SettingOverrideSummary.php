@@ -22,7 +22,8 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
  *
  * NOTA (dez/2026): criado com as configurações do owner.
  */
-final class SettingOverrideSummary {
+final class SettingOverrideSummary
+{
     /**
      * @param string|null        $value
      * @param string|null        $fingerprint

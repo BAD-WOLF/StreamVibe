@@ -18,7 +18,8 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
  *
  * NOTA (nov/2026): criado com o painel do sistema (ROLE_DEV).
  */
-final class MemoryInfo {
+final class MemoryInfo
+{
     /**
      * @param int $totalBytes
      * @param int $availableBytes

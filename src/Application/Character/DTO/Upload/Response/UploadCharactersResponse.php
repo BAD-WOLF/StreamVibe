@@ -13,7 +13,8 @@ use Symfony\Component\Serializer\Attribute\Ignore;
  *
  * NOTA (dez/2026): criado com o envio das personagens pelo painel do owner.
  */
-final class UploadCharactersResponse {
+final class UploadCharactersResponse
+{
     /**
      * @param int $added imagens novas
      * @param int $repeated imagens que já estavam guardadas (ou vieram duas vezes no zip)
@@ -67,7 +68,8 @@ final class UploadCharactersResponse {
      *
      * @return self
      */
-    public static function success(int $added, int $repeated, int $damaged, int $ignored, int $total, ?string $message = null): self {
+    public static function success(int $added, int $repeated, int $damaged, int $ignored, int $total, ?string $message = null): self
+    {
         return new self(added: $added, repeated: $repeated, damaged: $damaged, ignored: $ignored, total: $total, message: $message);
     }
 }

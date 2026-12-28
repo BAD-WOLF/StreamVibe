@@ -27,7 +27,8 @@ use Symfony\Component\Validator\Validator\ValidatorInterface;
  * a instância; o motivo para não usá-lo aqui é só que o contexto é de
  * diagnóstico (log), e não precisa ir no corpo de erro.
  */
-final readonly class RequestValidator {
+final readonly class RequestValidator
+{
     /**
      * @param \Symfony\Component\Validator\Validator\ValidatorInterface $validator
      * @param \Psr\Log\LoggerInterface                                  $logger
@@ -44,6 +45,7 @@ final readonly class RequestValidator {
      * @param array<string, mixed> $context           dados extras para o log (ex.: movie_id)
      *
      * @return void
+     *
      * @throws \App\Domain\Exception\UserValidationException
      */
     public function validate(
@@ -60,7 +62,7 @@ final readonly class RequestValidator {
         $this->logger->warning('Request validation failed', $context + [
                 'validation_context' => $validationContext,
                 'violations_count' => count($violations),
-            ]);
+        ]);
 
         $fieldErrors = [];
         foreach ($violations as $violation) {
@@ -68,7 +70,7 @@ final readonly class RequestValidator {
             $message = (string) $violation->getMessage();
 
             $fieldErrors[$field] = isset($fieldErrors[$field])
-                ? $fieldErrors[$field] . '; ' . $message
+                ? $fieldErrors[$field].'; '.$message
                 : $message;
         }
 
@@ -82,7 +84,8 @@ final readonly class RequestValidator {
      *
      * @return string
      */
-    private function toFieldName(string $propertyPath): string {
+    private function toFieldName(string $propertyPath): string
+    {
         if ($propertyPath === '') {
             return 'request';
         }

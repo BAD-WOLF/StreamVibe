@@ -18,7 +18,8 @@ use SensitiveParameter;
  *
  * NOTA (nov/2026): criada com o painel do sistema (ROLE_DEV).
  */
-interface MovieDatabaseProbeInterface {
+interface MovieDatabaseProbeInterface
+{
     /**
      * Uma requisição curta ao TMDB, agora. Nunca lança exceção: sem
      * resposta, reachable false; resposta que não é 2xx, o status e o

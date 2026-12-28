@@ -23,7 +23,8 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
  * NOTA (out/2026): criado com o endpoint de ids externos, que antes era só
  * um placeholder sempre null no GetPersonDetailsUseCase.
  */
-final class GetPersonExternalIdsResponse {
+final class GetPersonExternalIdsResponse
+{
     /**
      * @param int         $personId
      * @param string|null $imdb_id      ex.: "nm0000093"

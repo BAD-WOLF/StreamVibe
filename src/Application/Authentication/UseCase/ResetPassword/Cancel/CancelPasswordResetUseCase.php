@@ -23,7 +23,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * conferindo o token inteiro antes de apagar (só o "selector", os 20
  * primeiros caracteres, bastaria para o bundle achar o pedido).
  */
-final readonly class CancelPasswordResetUseCase {
+final readonly class CancelPasswordResetUseCase
+{
     /**
      * @param \App\Application\Authentication\Port\PasswordResetInterface $passwordReset
      * @param \App\Application\Shared\RequestValidator                    $requestValidator
@@ -42,6 +43,7 @@ final readonly class CancelPasswordResetUseCase {
      * @param \App\Application\Authentication\DTO\ResetPassword\Cancel\Request\CancelPasswordResetRequest $request
      *
      * @return \App\Application\Authentication\DTO\ResetPassword\Cancel\Response\CancelPasswordResetResponse
+     *
      * @throws \App\Domain\Exception\UserValidationException
      * @throws \App\Domain\Exception\ResetTokenNotFoundException
      */

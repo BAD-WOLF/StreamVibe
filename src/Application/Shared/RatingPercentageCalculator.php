@@ -14,13 +14,15 @@ namespace App\Application\Shared;
  * Saiu de Movie quando os créditos de TV de Person passaram a usá-lo (o
  * nome "Movie" deixou de descrever o que ele faz). Mesma conta.
  */
-final class RatingPercentageCalculator {
+final class RatingPercentageCalculator
+{
     /**
      * @param float $voteAverage 0 a 10
      *
      * @return int 0 a 100
      */
-    public function calculatePercentage(float $voteAverage): int {
+    public function calculatePercentage(float $voteAverage): int
+    {
         return (int) round(($voteAverage / 10.0) * 100.0);
     }
 }

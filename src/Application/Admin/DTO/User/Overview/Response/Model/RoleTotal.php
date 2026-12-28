@@ -11,7 +11,8 @@ namespace App\Application\Admin\DTO\User\Overview\Response\Model;
  *
  * NOTA (dez/2026): criada na revisão da fase 2.
  */
-final class RoleTotal {
+final class RoleTotal
+{
     /**
      * @param string $role
      * @param int    $total

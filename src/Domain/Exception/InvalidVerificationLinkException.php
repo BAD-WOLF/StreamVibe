@@ -73,7 +73,8 @@ final class InvalidVerificationLinkException extends DomainException
      *
      * @return self
      */
-    public static function unknownAccount(int $userId): self {
+    public static function unknownAccount(int $userId): self
+    {
         return self::fromReason('The link to verify your email is invalid. Please request a new link.', $userId);
     }
 
@@ -83,7 +84,8 @@ final class InvalidVerificationLinkException extends DomainException
      *
      * @return bool
      */
-    public function isExpired(): bool {
+    public function isExpired(): bool
+    {
         return ($this->getContext()['expired'] ?? false) === true;
     }
 }

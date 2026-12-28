@@ -19,7 +19,8 @@ namespace App\Application\Setting\Port;
  *
  * NOTA (dez/2026): criada com as configurações do owner.
  */
-interface EnvironmentReaderInterface {
+interface EnvironmentReaderInterface
+{
     /**
      * As fontes que definem a variável, da que vale mais para a que vale
      * menos (vazio = nenhuma).

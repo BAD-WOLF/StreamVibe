@@ -13,7 +13,8 @@ use App\Application\System\DTO\Dependencies\Response\Model\DatabaseStatus;
  *
  * NOTA (nov/2026): criada com o painel do sistema (ROLE_DEV).
  */
-interface DatabaseInspectorInterface {
+interface DatabaseInspectorInterface
+{
     /**
      * Confere o banco agora. Nunca lança exceção: uma falha de conexão
      * vem como reachable false, com o motivo em error.

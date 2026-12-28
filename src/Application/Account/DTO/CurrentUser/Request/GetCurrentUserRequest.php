@@ -15,7 +15,8 @@ use Symfony\Component\Validator\Constraints as Assert;
  *
  * NOTA (nov/2026): criado com o GET /me.
  */
-final class GetCurrentUserRequest {
+final class GetCurrentUserRequest
+{
     /**
      * @param int $userId
      */

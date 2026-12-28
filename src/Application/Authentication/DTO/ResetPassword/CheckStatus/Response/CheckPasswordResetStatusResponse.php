@@ -22,7 +22,8 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
  * NOTA (out/2026): era o DTO/Reset/Response/ResetPasswordStatusResponse.
  * expires_at sai em ISO 8601 (RFC 3339).
  */
-final class CheckPasswordResetStatusResponse {
+final class CheckPasswordResetStatusResponse
+{
     // Declaradas antes do construtor para saírem antes de expires_at no JSON.
     public bool $valid {
         /**
@@ -71,7 +72,8 @@ final class CheckPasswordResetStatusResponse {
      *
      * @return self
      */
-    public static function valid(DateTimeImmutable $expiresAt, ?string $message = null): self {
+    public static function valid(DateTimeImmutable $expiresAt, ?string $message = null): self
+    {
         return new self(expiresAt: $expiresAt, message: $message);
     }
 }

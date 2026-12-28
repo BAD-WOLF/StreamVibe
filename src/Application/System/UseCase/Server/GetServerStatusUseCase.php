@@ -17,7 +17,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  *
  * NOTA (nov/2026): criado com o painel do sistema (ROLE_DEV).
  */
-final readonly class GetServerStatusUseCase {
+final readonly class GetServerStatusUseCase
+{
     /**
      * @param \App\Application\System\Port\ServerInspectorInterface $server
      * @param \Symfony\Contracts\Translation\TranslatorInterface    $translator
@@ -31,7 +32,8 @@ final readonly class GetServerStatusUseCase {
     /**
      * @return \App\Application\System\DTO\Server\Response\GetServerStatusResponse
      */
-    public function execute(): GetServerStatusResponse {
+    public function execute(): GetServerStatusResponse
+    {
         return GetServerStatusResponse::success(
             host: $this->server->host(),
             container: $this->server->container(),

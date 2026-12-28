@@ -4,7 +4,7 @@ declare(strict_types = 1);
 
 namespace App\Application\Movie\DTO\Trending\Response;
 
-use App\Application\Movie\DTO\Shared\Response\PaginatedMovieListResponse;
+use App\Application\Movie\DTO\Shared\Response\AbstractPaginatedMovieListResponse;
 use Symfony\Component\Serializer\Attribute\SerializedName;
 
 /**
@@ -16,7 +16,8 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
  * janela foi usada (o bug do {timeWindow} ignorado era invisível na
  * resposta).
  */
-final class GetTrendingMoviesResponse extends PaginatedMovieListResponse {
+final class GetTrendingMoviesResponse extends AbstractPaginatedMovieListResponse
+{
     /**
      * @param string                                                               $timeWindow
      * @param list<\App\Application\Movie\DTO\Shared\Response\Model\MovieListItem> $movies

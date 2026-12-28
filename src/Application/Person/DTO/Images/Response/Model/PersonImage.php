@@ -14,7 +14,8 @@ namespace App\Application\Person\DTO\Images\Response\Model;
  * Espelha o MovieImage (mesmos campos do TMDB), com os tamanhos de foto
  * de perfil no lugar dos de pôster/backdrop.
  */
-final class PersonImage {
+final class PersonImage
+{
     /**
      * @param string      $file_path
      * @param int         $width

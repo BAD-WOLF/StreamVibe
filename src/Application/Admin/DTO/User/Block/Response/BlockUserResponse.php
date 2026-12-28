@@ -17,7 +17,8 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
  *
  * NOTA (nov/2026): criado com a administração de contas.
  */
-final class BlockUserResponse {
+final class BlockUserResponse
+{
     /**
      * @param int                $userId
      * @param \DateTimeImmutable $blockedAt

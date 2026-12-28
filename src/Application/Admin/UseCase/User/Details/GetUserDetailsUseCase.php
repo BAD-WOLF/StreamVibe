@@ -31,7 +31,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  *
  * NOTA (nov/2026): criado com a administração de contas.
  */
-final readonly class GetUserDetailsUseCase {
+final readonly class GetUserDetailsUseCase
+{
     /**
      * @param \App\Application\Admin\Shared\AccountAdministration                                $accounts
      * @param \App\Domain\User\Service\UserAdministrationPolicy                                  $policy
@@ -54,10 +55,12 @@ final readonly class GetUserDetailsUseCase {
      * @param \App\Application\Admin\DTO\User\Details\Request\GetUserDetailsRequest $request
      *
      * @return \App\Application\Admin\DTO\User\Details\Response\GetUserDetailsResponse
+     *
      * @throws \App\Domain\Exception\UserValidationException
      * @throws \App\Domain\Exception\UserNotFoundException
      */
-    public function execute(GetUserDetailsRequest $request): GetUserDetailsResponse {
+    public function execute(GetUserDetailsRequest $request): GetUserDetailsResponse
+    {
         $this->requestValidator->validate($request, 'admin_user_details_request', ['user_id' => $request->userId]);
 
         $actor = $this->accounts->actor($request->actorId);
@@ -101,7 +104,8 @@ final readonly class GetUserDetailsUseCase {
      *
      * @return list<\App\Application\Admin\DTO\Shared\Response\Model\SessionSummary>|null
      */
-    private function sessionsOf(User $actor, User $user): ?array {
+    private function sessionsOf(User $actor, User $user): ?array
+    {
         if ($actor->getId() !== $user->getId() && !$this->policy->canManage($actor, $user)) {
             return null;
         }

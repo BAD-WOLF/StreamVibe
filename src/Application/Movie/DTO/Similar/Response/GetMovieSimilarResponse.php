@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Application\Movie\DTO\Similar\Response;
 
-use App\Application\Movie\DTO\Shared\Response\PaginatedMovieListResponse;
+use App\Application\Movie\DTO\Shared\Response\AbstractPaginatedMovieListResponse;
 use Symfony\Component\Serializer\Attribute\SerializedName;
 
 /**
@@ -13,14 +13,14 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
  * It is automatically mapped to the GetMovieSimilarOutput ApiPlatform Output
  * Model via the auto-mapping system.
  *
- * NOTA (out/2026): passou a estender PaginatedMovieListResponse, o mesmo
+ * NOTA (out/2026): passou a estender AbstractPaginatedMovieListResponse, o mesmo
  * formato de lista da busca. Antes `data` trazia a lista duas vezes
  * (similar + results) e a paginação aninhada em `pagination`; agora é
  * movie_id + movies + paginação achatada (current_page, total_pages,
  * total_results, has_next...). Saíram success/errors (envelope nunca
  * preenchido aqui), error(), os getters de compatibilidade e o toArray().
  */
-final class GetMovieSimilarResponse extends PaginatedMovieListResponse
+final class GetMovieSimilarResponse extends AbstractPaginatedMovieListResponse
 {
     /**
      * @param int                                                                  $movieId

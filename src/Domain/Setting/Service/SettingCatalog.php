@@ -56,13 +56,15 @@ use App\Domain\Setting\ValueObject\SettingType;
  *
  * NOTA (dez/2026): criado com as configurações do owner.
  */
-final readonly class SettingCatalog {
+final readonly class SettingCatalog
+{
     public const array LOG_LEVELS = ['debug', 'info', 'notice', 'warning', 'error', 'critical', 'alert', 'emergency'];
 
     /**
      * @return list<\App\Domain\Setting\ValueObject\SettingDefinition>
      */
-    public function all(): array {
+    public function all(): array
+    {
         return [
             new SettingDefinition('APP_ENV', SettingGroup::Application, SettingType::Choice, choices: ['dev', 'test', 'prod']),
             new SettingDefinition('FRONTEND_UI_DOMAIN', SettingGroup::Application, SettingType::Url, overridable: true),
@@ -91,7 +93,8 @@ final readonly class SettingCatalog {
      *
      * @return \App\Domain\Setting\ValueObject\SettingDefinition|null
      */
-    public function find(string $name): ?SettingDefinition {
+    public function find(string $name): ?SettingDefinition
+    {
         foreach ($this->all() as $definition) {
             if ($definition->name === $name) {
                 return $definition;
@@ -110,7 +113,8 @@ final readonly class SettingCatalog {
      *
      * @return \App\Domain\Setting\ValueObject\SettingDefinition
      */
-    public function unknown(string $name): SettingDefinition {
+    public function unknown(string $name): SettingDefinition
+    {
         return new SettingDefinition($name, SettingGroup::Other, SettingType::Text, secret: true);
     }
 
@@ -121,7 +125,8 @@ final readonly class SettingCatalog {
      *
      * @return list<\App\Domain\Setting\ValueObject\SettingDefinition>
      */
-    public function inGroup(SettingGroup $group): array {
+    public function inGroup(SettingGroup $group): array
+    {
         return array_values(array_filter(
             $this->all(),
             static fn(SettingDefinition $definition): bool => $definition->group === $group,

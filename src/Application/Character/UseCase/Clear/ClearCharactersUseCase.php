@@ -20,7 +20,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  *
  * NOTA (dez/2026): criado com o envio das personagens pelo painel do owner.
  */
-final readonly class ClearCharactersUseCase {
+final readonly class ClearCharactersUseCase
+{
     /**
      * @param \App\Application\Character\Port\CharacterStoreInterface $store
      * @param \App\Domain\User\Repository\UserRepositoryInterface $userRepository
@@ -41,11 +42,13 @@ final readonly class ClearCharactersUseCase {
      * @param \App\Application\Character\DTO\Clear\Request\ClearCharactersRequest $request
      *
      * @return \App\Application\Character\DTO\Clear\Response\ClearCharactersResponse
+     *
      * @throws \App\Domain\Exception\UserValidationException
      * @throws \App\Domain\Exception\UserNotFoundException
      * @throws \App\Domain\Exception\BusinessLogicException
      */
-    public function execute(ClearCharactersRequest $request): ClearCharactersResponse {
+    public function execute(ClearCharactersRequest $request): ClearCharactersResponse
+    {
         $this->requestValidator->validate($request, 'owner_clear_characters_request', ['actor' => $request->actorId]);
         $actor = $this->userRepository->findById($request->actorId) ?? throw UserNotFoundException::withId($request->actorId);
 

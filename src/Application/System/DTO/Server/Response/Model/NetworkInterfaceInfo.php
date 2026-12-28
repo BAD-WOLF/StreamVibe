@@ -17,7 +17,8 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
  *
  * NOTA (dez/2026): criada na revisão da fase 3.
  */
-final class NetworkInterfaceInfo {
+final class NetworkInterfaceInfo
+{
     /**
      * @param string $name
      * @param int    $receivedBytes

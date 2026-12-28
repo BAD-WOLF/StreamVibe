@@ -44,7 +44,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  *
  * @phpstan-import-type PersonDetails from GetPersonDetailsResponse
  */
-final readonly class GetPersonDetailsUseCase {
+final readonly class GetPersonDetailsUseCase
+{
     /**
      * @param \App\Application\Shared\Gateway\MovieDatabaseGatewayInterface $movieDatabaseGateway
      * @param \App\Application\Shared\RequestValidator                      $requestValidator
@@ -67,6 +68,7 @@ final readonly class GetPersonDetailsUseCase {
      * @param \App\Application\Person\DTO\Details\Request\GetPersonDetailsRequest $request
      *
      * @return \App\Application\Person\DTO\Details\Response\GetPersonDetailsResponse
+     *
      * @throws \App\Domain\Exception\UserValidationException
      * @throws \App\Domain\Exception\BusinessLogicException
      * @throws \App\Domain\Exception\ExternalServiceException
@@ -116,7 +118,8 @@ final readonly class GetPersonDetailsUseCase {
      *
      * @return PersonDetails
      */
-    private function processPersonDetails(TmdbData $person): array {
+    private function processPersonDetails(TmdbData $person): array
+    {
         $profilePath = $person->nullableString('profile_path');
         $birthday = $person->nullableString('birthday');
         $deathday = $person->nullableString('deathday');
@@ -158,7 +161,8 @@ final readonly class GetPersonDetailsUseCase {
      *
      * @return string|null
      */
-    private function formatBiography(?string $biography): ?string {
+    private function formatBiography(?string $biography): ?string
+    {
         if ($biography === null || trim($biography) === '') {
             return null;
         }
@@ -176,7 +180,8 @@ final readonly class GetPersonDetailsUseCase {
      *
      * @return int|null
      */
-    private function calculateAge(?string $birthday, ?string $deathday): ?int {
+    private function calculateAge(?string $birthday, ?string $deathday): ?int
+    {
         if ($birthday === null || $birthday === '') {
             return null;
         }
@@ -198,7 +203,8 @@ final readonly class GetPersonDetailsUseCase {
      *
      * @return string
      */
-    private function getGenderDisplay(int $gender): string {
+    private function getGenderDisplay(int $gender): string
+    {
         return match ($gender) {
             1 => $this->translator->trans('Female'),
             2 => $this->translator->trans('Male'),
@@ -212,7 +218,8 @@ final readonly class GetPersonDetailsUseCase {
      *
      * @return string|null "January 2, 1963" (ou a própria string, se não for uma data válida)
      */
-    private function formatDate(?string $date): ?string {
+    private function formatDate(?string $date): ?string
+    {
         if ($date === null || $date === '') {
             return null;
         }

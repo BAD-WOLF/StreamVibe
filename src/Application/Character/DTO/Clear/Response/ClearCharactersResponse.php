@@ -13,7 +13,8 @@ use Symfony\Component\Serializer\Attribute\Ignore;
  *
  * NOTA (dez/2026): criado com o envio das personagens pelo painel do owner.
  */
-final class ClearCharactersResponse {
+final class ClearCharactersResponse
+{
     /**
      * @param int $removed
      * @param string|null $message
@@ -39,7 +40,8 @@ final class ClearCharactersResponse {
      *
      * @return self
      */
-    public static function success(int $removed, ?string $message = null): self {
+    public static function success(int $removed, ?string $message = null): self
+    {
         return new self(removed: $removed, message: $message);
     }
 }

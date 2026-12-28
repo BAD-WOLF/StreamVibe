@@ -27,7 +27,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * duplicada em `results`. youtube_url/youtube_embed_url deixaram de
  * acessar $video['site'] sem `??` (TMDB sem "site" gerava warning).
  */
-final readonly class GetMovieVideosUseCase {
+final readonly class GetMovieVideosUseCase
+{
     /**
      * @param \App\Application\Shared\Gateway\MovieDatabaseGatewayInterface $movieDatabaseGateway
      * @param \App\Application\Shared\RequestValidator                      $requestValidator
@@ -46,11 +47,13 @@ final readonly class GetMovieVideosUseCase {
      * @param \App\Application\Movie\DTO\Videos\Request\GetMovieVideosRequest $request
      *
      * @return \App\Application\Movie\DTO\Videos\Response\GetMovieVideosResponse
+     *
      * @throws \App\Domain\Exception\UserValidationException
      * @throws \App\Domain\Exception\ExternalServiceException
      * @throws \App\Domain\Exception\BusinessLogicException
      */
-    public function execute(GetMovieVideosRequest $request): GetMovieVideosResponse {
+    public function execute(GetMovieVideosRequest $request): GetMovieVideosResponse
+    {
         $this->requestValidator->validate(
             $request,
             'movie_videos_request',
@@ -91,7 +94,8 @@ final readonly class GetMovieVideosUseCase {
      *
      * @return \App\Application\Movie\DTO\Videos\Response\Model\MovieVideo
      */
-    private function processVideo(TmdbData $video): MovieVideo {
+    private function processVideo(TmdbData $video): MovieVideo
+    {
         $key = $video->string('key');
         $site = $video->string('site');
         $isYoutube = $site === 'YouTube' && $key !== '';

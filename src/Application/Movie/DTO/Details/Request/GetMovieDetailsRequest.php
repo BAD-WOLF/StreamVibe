@@ -15,7 +15,8 @@ use Symfony\Component\Validator\Constraints as Assert;
  * filtro, então ele nunca teria efeito. Os getters de compatibilidade e o
  * asArray/toArray também saíram.
  */
-final class GetMovieDetailsRequest {
+final class GetMovieDetailsRequest
+{
     /**
      * @param int         $movieId
      * @param string|null $language

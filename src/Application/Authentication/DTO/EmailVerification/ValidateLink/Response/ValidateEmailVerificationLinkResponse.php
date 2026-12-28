@@ -27,7 +27,8 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
  * NOTA (dez/2026): entrou o email e saiu o user_id (é o do link, que o
  * cliente já tem).
  */
-final class ValidateEmailVerificationLinkResponse {
+final class ValidateEmailVerificationLinkResponse
+{
     /**
      * @param bool        $valid
      * @param bool        $alreadyVerified
@@ -69,7 +70,8 @@ final class ValidateEmailVerificationLinkResponse {
      *
      * @return self
      */
-    public static function accepted(string $email, bool $alreadyVerified, ?string $message = null): self {
+    public static function accepted(string $email, bool $alreadyVerified, ?string $message = null): self
+    {
         return new self(valid: true, alreadyVerified: $alreadyVerified, email: $email, message: $message);
     }
 
@@ -80,7 +82,8 @@ final class ValidateEmailVerificationLinkResponse {
      *
      * @return self
      */
-    public static function refused(?string $message = null): self {
+    public static function refused(?string $message = null): self
+    {
         return new self(valid: false, alreadyVerified: false, email: null, message: $message);
     }
 }

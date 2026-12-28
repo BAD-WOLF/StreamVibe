@@ -33,7 +33,8 @@ use App\Application\Shared\TmdbData;
  * @throws \App\Domain\Exception\BusinessLogicException  em todos os métodos (recurso inexistente)
  * @throws \App\Domain\Exception\ExternalServiceException em todos os métodos (falha do TMDB)
  */
-interface MovieDatabaseGatewayInterface {
+interface MovieDatabaseGatewayInterface
+{
     /**
      * @return \App\Application\Shared\TmdbData
      */

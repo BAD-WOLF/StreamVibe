@@ -26,14 +26,16 @@ use Symfony\Component\Validator\Constraints\Compound;
  * campo "endpoint".
  */
 #[Attribute(Attribute::TARGET_PROPERTY | Attribute::TARGET_METHOD)]
-final class ImageEndpoint extends Compound {
+final class ImageEndpoint extends Compound
+{
     /**
      * @param array<string, mixed> $options
      *
      * @return \Symfony\Component\Validator\Constraint[]
      */
     #[\Override]
-    protected function getConstraints(array $options): array {
+    protected function getConstraints(array $options): array
+    {
         return [
             new Assert\NotBlank(message: 'Image endpoint cannot be blank'),
             new Assert\Length(

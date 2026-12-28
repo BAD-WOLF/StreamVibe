@@ -20,7 +20,8 @@ use App\Domain\User\Service\UserAdministrationPolicy;
  *
  * NOTA (nov/2026): criado com a administração de contas.
  */
-final readonly class AccountAdministration {
+final readonly class AccountAdministration
+{
     /**
      * @param \App\Domain\User\Repository\UserRepositoryInterface $userRepository
      * @param \App\Domain\User\Service\UserAdministrationPolicy   $policy
@@ -37,9 +38,11 @@ final readonly class AccountAdministration {
      * @param int $actorId
      *
      * @return \App\Domain\User\Entity\User
+     *
      * @throws \App\Domain\Exception\UserNotFoundException
      */
-    public function actor(int $actorId): User {
+    public function actor(int $actorId): User
+    {
         return $this->account($actorId);
     }
 
@@ -49,9 +52,11 @@ final readonly class AccountAdministration {
      * @param int $userId
      *
      * @return \App\Domain\User\Entity\User
+     *
      * @throws \App\Domain\Exception\UserNotFoundException
      */
-    public function account(int $userId): User {
+    public function account(int $userId): User
+    {
         return $this->userRepository->findById($userId)
             ?? throw UserNotFoundException::withId($userId);
     }
@@ -63,10 +68,12 @@ final readonly class AccountAdministration {
      * @param int                          $userId
      *
      * @return \App\Domain\User\Entity\User
+     *
      * @throws \App\Domain\Exception\UserNotFoundException
      * @throws \App\Domain\Exception\PermissionDeniedException
      */
-    public function managedAccount(User $actor, int $userId): User {
+    public function managedAccount(User $actor, int $userId): User
+    {
         $user = $this->account($userId);
         $this->policy->assertCanManage($actor, $user);
 

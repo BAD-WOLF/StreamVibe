@@ -60,7 +60,8 @@ final class GetMovieImagesResponse
              * @return string|null
              */ get => $this->message;
         },
-    ) {}
+    ) {
+    }
 
     /**
      * Create a successful response

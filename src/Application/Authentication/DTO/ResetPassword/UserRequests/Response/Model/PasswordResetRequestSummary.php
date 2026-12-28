@@ -17,7 +17,8 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
  * ResetUserPasswordUseCase::getUserActiveRequests(). Mesmas chaves; as
  * datas saem em ISO 8601 (RFC 3339).
  */
-final class PasswordResetRequestSummary {
+final class PasswordResetRequestSummary
+{
     /**
      * @param int                $id
      * @param \DateTimeImmutable $createdAt quando o link foi pedido

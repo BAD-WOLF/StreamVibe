@@ -45,7 +45,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * NOTA (dez/2026): criado com as configurações do owner. O teste do valor
  * antes de gravar entrou na revisão da fase 4.
  */
-final readonly class UpdateSettingUseCase {
+final readonly class UpdateSettingUseCase
+{
     /**
      * @param \App\Domain\Setting\Repository\SettingOverrideRepositoryInterface $overrideRepository
      * @param \App\Domain\User\Repository\UserRepositoryInterface               $userRepository
@@ -74,11 +75,13 @@ final readonly class UpdateSettingUseCase {
      * @param \App\Application\Setting\DTO\Update\Request\UpdateSettingRequest $request
      *
      * @return \App\Application\Setting\DTO\Update\Response\UpdateSettingResponse
+     *
      * @throws \App\Domain\Exception\UserValidationException
      * @throws \App\Domain\Exception\UserNotFoundException
      * @throws \App\Domain\Exception\BusinessLogicException
      */
-    public function execute(UpdateSettingRequest $request): UpdateSettingResponse {
+    public function execute(UpdateSettingRequest $request): UpdateSettingResponse
+    {
         $this->requestValidator->validate($request, 'owner_update_setting_request', ['setting' => $request->name]);
 
         $definition = $this->resolver->definition($request->name)
@@ -144,9 +147,11 @@ final readonly class UpdateSettingUseCase {
      * @param \App\Domain\Setting\ValueObject\SettingValueViolation|null $violation null = o valor serve
      *
      * @return void
+     *
      * @throws \App\Domain\Exception\UserValidationException
      */
-    private function refuse(?SettingValueViolation $violation): void {
+    private function refuse(?SettingValueViolation $violation): void
+    {
         if ($violation !== null) {
             throw UserValidationException::multipleValidationErrors([
                 'value' => $this->translator->trans($violation->message, $violation->parameters),
@@ -163,12 +168,13 @@ final readonly class UpdateSettingUseCase {
      *
      * @return \App\Domain\Setting\ValueObject\SettingValueViolation|null
      */
-    private function lockout(SettingDefinition $definition, string $value, UpdateSettingRequest $request): ?SettingValueViolation {
+    private function lockout(SettingDefinition $definition, string $value, UpdateSettingRequest $request): ?SettingValueViolation
+    {
         return match (true) {
             $definition->name === 'CORS_ALLOW_ORIGIN'
                 && $request->origin !== null
                 && $value !== '*'
-                && preg_match('{' . $value . '}i', $request->origin) !== 1
+                && preg_match('{'.$value.'}i', $request->origin) !== 1
                 => new SettingValueViolation(
                     'This value does not allow the origin of this page ({origin}): the panel would lose access to the API',
                     ['{origin}' => $request->origin],

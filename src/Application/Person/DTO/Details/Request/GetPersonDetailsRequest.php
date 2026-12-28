@@ -29,7 +29,8 @@ use Symfony\Component\Validator\Constraints as Assert;
  * - asArray, toArray() e os getters de compatibilidade (getPersonId()...)
  *   saíram: quem usa lê as propriedades direto.
  */
-final class GetPersonDetailsRequest {
+final class GetPersonDetailsRequest
+{
     /**
      * @param int         $personId
      * @param string|null $language

@@ -22,7 +22,8 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
  *
  * NOTA (dez/2026): criada na revisão da fase 2.
  */
-final class SessionSummary {
+final class SessionSummary
+{
     /**
      * @param int                $id
      * @param \DateTimeImmutable $createdAt

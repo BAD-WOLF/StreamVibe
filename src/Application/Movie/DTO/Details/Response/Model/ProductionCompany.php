@@ -13,7 +13,8 @@ namespace App\Application\Movie\DTO\Details\Response\Model;
  * construtor, como os outros Response/Model; o #[ApiProperty] vazio saiu
  * (não tinha efeito e prendia o Application ao API Platform).
  */
-final class ProductionCompany {
+final class ProductionCompany
+{
     /**
      * @param int         $id
      * @param string|null $logo_path

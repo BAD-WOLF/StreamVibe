@@ -17,7 +17,8 @@ use App\Application\System\DTO\Shared\Response\Model\LogFileSummary;
  *
  * NOTA (nov/2026): criada com o painel do sistema (ROLE_DEV).
  */
-interface LogReaderInterface {
+interface LogReaderInterface
+{
     /**
      * A pasta dos logs (para o painel dizer onde eles estão).
      *

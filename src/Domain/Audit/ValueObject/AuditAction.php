@@ -24,7 +24,8 @@ namespace App\Domain\Audit\ValueObject;
  * CharactersUploaded e CharactersCleared — o owner envia um zip de
  * personagens ou apaga todas; details leva as contagens.
  */
-enum AuditAction: string {
+enum AuditAction: string
+{
     case UserVerified = 'user_verified';
     case VerificationResent = 'verification_resent';
     case UserBlocked = 'user_blocked';
@@ -46,7 +47,8 @@ enum AuditAction: string {
      *
      * @return list<string>
      */
-    public static function values(): array {
+    public static function values(): array
+    {
         return array_map(static fn(self $action): string => $action->value, self::cases());
     }
 }

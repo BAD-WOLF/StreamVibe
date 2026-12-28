@@ -24,7 +24,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  *
  * NOTA (dez/2026): criado na revisão da fase 2.
  */
-final readonly class RevokeUserSessionUseCase {
+final readonly class RevokeUserSessionUseCase
+{
     /**
      * @param \App\Application\Admin\Shared\AccountAdministration $accounts
      * @param \App\Application\Admin\Port\UserSessionsInterface   $sessions
@@ -45,11 +46,13 @@ final readonly class RevokeUserSessionUseCase {
      * @param \App\Application\Admin\DTO\User\Session\Request\RevokeUserSessionRequest $request
      *
      * @return \App\Application\Admin\DTO\User\Session\Response\RevokeUserSessionResponse
+     *
      * @throws \App\Domain\Exception\UserValidationException
      * @throws \App\Domain\Exception\UserNotFoundException
      * @throws \App\Domain\Exception\PermissionDeniedException
      */
-    public function execute(RevokeUserSessionRequest $request): RevokeUserSessionResponse {
+    public function execute(RevokeUserSessionRequest $request): RevokeUserSessionResponse
+    {
         $this->requestValidator->validate($request, 'admin_revoke_session_request', [
             'user_id' => $request->userId,
             'session_id' => $request->sessionId,

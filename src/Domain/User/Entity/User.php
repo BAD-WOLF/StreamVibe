@@ -28,7 +28,8 @@ use Symfony\Component\Security\Core\User\UserInterface;
  * roles guardados, e assignRole() guarda um papel só. Usados pela
  * administração de contas.
  */
-final class User implements UserInterface, PasswordAuthenticatedUserInterface {
+final class User implements UserInterface, PasswordAuthenticatedUserInterface
+{
     public ?int $id = null {
         get {
             return $this->id;
@@ -74,7 +75,8 @@ final class User implements UserInterface, PasswordAuthenticatedUserInterface {
      * NOTA (nov/2026): uma conta nova registra a data de criação. O
      * Doctrine não chama o construtor ao carregar uma conta do banco.
      */
-    public function __construct() {
+    public function __construct()
+    {
         $this->createdAt = new DateTimeImmutable();
     }
 
@@ -82,10 +84,12 @@ final class User implements UserInterface, PasswordAuthenticatedUserInterface {
      * A visual identifier that represents this user.
      *
      * @see UserInterface
+     *
      * @psalm-suppress LessSpecificReturnStatement, MoreSpecificReturnType
      */
     #[\Override]
-    public function getUserIdentifier(): string {
+    public function getUserIdentifier(): string
+    {
         // Uma conta sem email só existe antes de ser gravada: o texto vazio, que o
         // PHPStan e o Psalm apontam, é só desse caso.
         return (string) $this->email; // @phpstan-ignore return.type
@@ -102,17 +106,20 @@ final class User implements UserInterface, PasswordAuthenticatedUserInterface {
      *
      * @return int|null
      */
-    public function getId(): ?int {
+    public function getId(): ?int
+    {
         return $this->id;
     }
 
     /**
      * @return list<string>
+     *
      * @see UserInterface
      *
      */
     #[\Override]
-    public function getRoles(): array {
+    public function getRoles(): array
+    {
         $roles = $this->roles;
         // guarantee every user at least has ROLE_USER
         $roles[] = 'ROLE_USER';
@@ -131,7 +138,8 @@ final class User implements UserInterface, PasswordAuthenticatedUserInterface {
      */
     #[\Override]
     #[Deprecated]
-    public function eraseCredentials(): void {
+    public function eraseCredentials(): void
+    {
     }
 
     // Getters
@@ -139,7 +147,8 @@ final class User implements UserInterface, PasswordAuthenticatedUserInterface {
     /**
      * @return string|null
      */
-    public function getEmail(): ?string {
+    public function getEmail(): ?string
+    {
         return $this->email;
     }
 
@@ -147,14 +156,16 @@ final class User implements UserInterface, PasswordAuthenticatedUserInterface {
      * @return string|null
      */
     #[\Override]
-    public function getPassword(): ?string {
+    public function getPassword(): ?string
+    {
         return $this->password;
     }
 
     /**
      * @return bool
      */
-    public function isVerified(): bool {
+    public function isVerified(): bool
+    {
         return $this->isVerified;
     }
 
@@ -163,42 +174,48 @@ final class User implements UserInterface, PasswordAuthenticatedUserInterface {
      *
      * @return \App\Domain\User\ValueObject\Role
      */
-    public function getRole(): Role {
+    public function getRole(): Role
+    {
         return Role::highestOf($this->getRoles());
     }
 
     /**
      * @return \DateTimeImmutable|null
      */
-    public function getCreatedAt(): ?DateTimeImmutable {
+    public function getCreatedAt(): ?DateTimeImmutable
+    {
         return $this->createdAt;
     }
 
     /**
      * @return \DateTimeImmutable|null
      */
-    public function getLastLoginAt(): ?DateTimeImmutable {
+    public function getLastLoginAt(): ?DateTimeImmutable
+    {
         return $this->lastLoginAt;
     }
 
     /**
      * @return bool
      */
-    public function isBlocked(): bool {
+    public function isBlocked(): bool
+    {
         return $this->blockedAt !== null;
     }
 
     /**
      * @return \DateTimeImmutable|null
      */
-    public function getBlockedAt(): ?DateTimeImmutable {
+    public function getBlockedAt(): ?DateTimeImmutable
+    {
         return $this->blockedAt;
     }
 
     /**
      * @return string|null
      */
-    public function getBlockedReason(): ?string {
+    public function getBlockedReason(): ?string
+    {
         return $this->blockedReason;
     }
 
@@ -209,7 +226,8 @@ final class User implements UserInterface, PasswordAuthenticatedUserInterface {
      *
      * @return $this
      */
-    public function setEmail(string $email): static {
+    public function setEmail(string $email): static
+    {
         $this->email = self::normalizeEmail($email);
 
         return $this;
@@ -227,14 +245,16 @@ final class User implements UserInterface, PasswordAuthenticatedUserInterface {
      *
      * @return string
      */
-    public static function normalizeEmail(string $email): string {
+    public static function normalizeEmail(string $email): string
+    {
         return mb_strtolower(trim($email));
     }
 
     /**
      * @param list<string> $roles
      */
-    public function setRoles(array $roles): static {
+    public function setRoles(array $roles): static
+    {
         $this->roles = $roles;
 
         return $this;
@@ -245,7 +265,8 @@ final class User implements UserInterface, PasswordAuthenticatedUserInterface {
      *
      * @return $this
      */
-    public function setPassword(string $password): static {
+    public function setPassword(string $password): static
+    {
         $this->password = $password;
 
         return $this;
@@ -256,7 +277,8 @@ final class User implements UserInterface, PasswordAuthenticatedUserInterface {
      *
      * @return $this
      */
-    public function setIsVerified(bool $isVerified): static {
+    public function setIsVerified(bool $isVerified): static
+    {
         $this->isVerified = $isVerified;
 
         return $this;
@@ -270,7 +292,8 @@ final class User implements UserInterface, PasswordAuthenticatedUserInterface {
      *
      * @return $this
      */
-    public function assignRole(Role $role): static {
+    public function assignRole(Role $role): static
+    {
         $this->roles = $role === Role::User ? [] : [$role->value];
 
         return $this;
@@ -281,7 +304,8 @@ final class User implements UserInterface, PasswordAuthenticatedUserInterface {
      *
      * @return $this
      */
-    public function recordLogin(DateTimeImmutable $at): static {
+    public function recordLogin(DateTimeImmutable $at): static
+    {
         $this->lastLoginAt = $at;
 
         return $this;
@@ -293,7 +317,8 @@ final class User implements UserInterface, PasswordAuthenticatedUserInterface {
      *
      * @return $this
      */
-    public function block(string $reason, DateTimeImmutable $at): static {
+    public function block(string $reason, DateTimeImmutable $at): static
+    {
         $this->blockedAt = $at;
         $this->blockedReason = $reason;
 
@@ -303,7 +328,8 @@ final class User implements UserInterface, PasswordAuthenticatedUserInterface {
     /**
      * @return $this
      */
-    public function unblock(): static {
+    public function unblock(): static
+    {
         $this->blockedAt = null;
         $this->blockedReason = null;
 

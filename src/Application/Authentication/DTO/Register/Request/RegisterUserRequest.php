@@ -23,7 +23,8 @@ use Symfony\Component\Validator\Constraints as Assert;
  * - Saíram as propriedades virtuais e os getters de compatibilidade
  *   (getEmail(), getPassword(), hasAgreedToTerms()...).
  */
-final class RegisterUserRequest {
+final class RegisterUserRequest
+{
     /**
      * @param string $email
      * @param string $password

@@ -23,7 +23,8 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
  *
  * NOTA (nov/2026): criado com o painel do sistema (ROLE_DEV).
  */
-final class PhpInfo {
+final class PhpInfo
+{
     /**
      * @param string       $version
      * @param string       $sapi

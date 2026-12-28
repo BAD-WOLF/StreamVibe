@@ -27,14 +27,16 @@ use Symfony\Component\Validator\Constraints\Compound;
  * enquanto ele não volta, e as outras continuam.
  */
 #[Attribute(Attribute::TARGET_PROPERTY | Attribute::TARGET_METHOD)]
-final class NewPassword extends Compound {
+final class NewPassword extends Compound
+{
     /**
      * @param array<string, mixed> $options
      *
      * @return \Symfony\Component\Validator\Constraint[]
      */
     #[\Override]
-    protected function getConstraints(array $options): array {
+    protected function getConstraints(array $options): array
+    {
         return [
             new Assert\NotBlank(message: 'Password cannot be blank'),
             new Assert\Length(

@@ -12,7 +12,8 @@ namespace App\Application\Movie\Shared;
  * cada um dos 7 UseCases de lista repetia a checagem de "results" e a
  * leitura de page/total_pages/total_results do payload do TMDB.
  */
-final readonly class MovieListPage {
+final readonly class MovieListPage
+{
     /**
      * @param list<\App\Application\Movie\DTO\Shared\Response\Model\MovieListItem> $movies
      * @param int                                                                $page

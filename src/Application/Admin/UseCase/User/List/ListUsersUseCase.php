@@ -22,7 +22,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  *
  * NOTA (nov/2026): criado com a administração de contas.
  */
-final readonly class ListUsersUseCase {
+final readonly class ListUsersUseCase
+{
     private const int PER_PAGE = 20;
 
     /**
@@ -41,9 +42,11 @@ final readonly class ListUsersUseCase {
      * @param \App\Application\Admin\DTO\User\List\Request\ListUsersRequest $request
      *
      * @return \App\Application\Admin\DTO\User\List\Response\ListUsersResponse
+     *
      * @throws \App\Domain\Exception\UserValidationException
      */
-    public function execute(ListUsersRequest $request): ListUsersResponse {
+    public function execute(ListUsersRequest $request): ListUsersResponse
+    {
         $this->requestValidator->validate($request, 'admin_list_users_request', ['page' => $request->page]);
 
         $search = trim((string) $request->search);

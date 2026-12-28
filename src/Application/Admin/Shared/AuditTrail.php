@@ -26,7 +26,8 @@ use DateTimeImmutable;
  * NOTA (dez/2026): recordSetting(), com as configurações do owner — sem
  * conta afetada; `details` leva `setting` (o nome da variável).
  */
-final readonly class AuditTrail {
+final readonly class AuditTrail
+{
     /**
      * @param \App\Domain\Audit\Repository\AuditLogRepositoryInterface $auditLogRepository
      */
@@ -106,7 +107,8 @@ final readonly class AuditTrail {
      *
      * @return void
      */
-    public function recordKeyPair(AuditAction $action, User $actor, array $details): void {
+    public function recordKeyPair(AuditAction $action, User $actor, array $details): void
+    {
         $this->auditLogRepository->save(
             new AuditLogEntry(
                 action: $action,
@@ -130,7 +132,8 @@ final readonly class AuditTrail {
      *
      * @return void
      */
-    public function recordCharacters(AuditAction $action, User $actor, array $details): void {
+    public function recordCharacters(AuditAction $action, User $actor, array $details): void
+    {
         $this->auditLogRepository->save(
             new AuditLogEntry(
                 action: $action,

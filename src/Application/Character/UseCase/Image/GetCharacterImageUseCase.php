@@ -12,7 +12,8 @@ use App\Domain\Exception\BusinessLogicException;
  *
  * NOTA (dez/2026): criado com o envio das personagens pelo painel do owner.
  */
-final readonly class GetCharacterImageUseCase {
+final readonly class GetCharacterImageUseCase
+{
     /**
      * @param \App\Application\Character\Port\CharacterStoreInterface $store
      */
@@ -25,9 +26,11 @@ final readonly class GetCharacterImageUseCase {
      * @param string $name
      *
      * @return string o caminho do arquivo
+     *
      * @throws \App\Domain\Exception\BusinessLogicException
      */
-    public function execute(string $name): string {
+    public function execute(string $name): string
+    {
         return $this->store->path($name) ?? throw BusinessLogicException::notFound('Character', $name);
     }
 }

@@ -23,7 +23,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  *
  * NOTA (nov/2026): criado com o painel do sistema (ROLE_DEV).
  */
-final readonly class GetDependenciesStatusUseCase {
+final readonly class GetDependenciesStatusUseCase
+{
     /**
      * @param \App\Application\System\Port\DatabaseInspectorInterface  $database
      * @param \App\Application\System\Port\MovieDatabaseProbeInterface $movieDatabase
@@ -43,7 +44,8 @@ final readonly class GetDependenciesStatusUseCase {
     /**
      * @return \App\Application\System\DTO\Dependencies\Response\GetDependenciesStatusResponse
      */
-    public function execute(): GetDependenciesStatusResponse {
+    public function execute(): GetDependenciesStatusResponse
+    {
         $database = $this->database->inspect();
         $tmdb = $this->movieDatabase->probe();
         $mailer = $this->mailServer->probe();

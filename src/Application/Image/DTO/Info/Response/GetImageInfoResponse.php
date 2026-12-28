@@ -24,7 +24,8 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
  * "file_extension": null, "url": ...}} —, quase tudo null porque a imagem
  * não é baixada. Agora `data` traz só o que a info sabe de fato.
  */
-final class GetImageInfoResponse {
+final class GetImageInfoResponse
+{
     /**
      * @param string      $endpoint      caminho do arquivo no TMDB
      * @param string      $size          tamanho do TMDB (w500, original...)

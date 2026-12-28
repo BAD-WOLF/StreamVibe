@@ -20,7 +20,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  *
  * NOTA (dez/2026): criado na revisão da fase 2.
  */
-final readonly class GetUsersOverviewUseCase {
+final readonly class GetUsersOverviewUseCase
+{
     /**
      * @param \App\Domain\User\Repository\UserRepositoryInterface $userRepository
      * @param \App\Application\Admin\Port\UserSessionsInterface   $sessions
@@ -36,7 +37,8 @@ final readonly class GetUsersOverviewUseCase {
     /**
      * @return \App\Application\Admin\DTO\User\Overview\Response\GetUsersOverviewResponse
      */
-    public function execute(): GetUsersOverviewResponse {
+    public function execute(): GetUsersOverviewResponse
+    {
         $now = new DateTimeImmutable();
         $byRole = $this->userRepository->countByRole($now->modify('-7 days'), $now->modify('-30 days'));
         $sum = static fn(string $field): int => array_sum(array_column($byRole, $field));

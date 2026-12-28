@@ -31,7 +31,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  *   com o router): os fixos daqui não tinham o /{_locale} e não
  *   funcionavam.
  */
-final readonly class GetImageSizesUseCase {
+final readonly class GetImageSizesUseCase
+{
     /**
      * @param \Symfony\Contracts\Translation\TranslatorInterface $translator
      */
@@ -45,7 +46,8 @@ final readonly class GetImageSizesUseCase {
      *
      * @return \App\Application\Image\DTO\Sizes\Response\GetImageSizesResponse
      */
-    public function execute(GetImageSizesRequest $request): GetImageSizesResponse {
+    public function execute(GetImageSizesRequest $request): GetImageSizesResponse
+    {
         return GetImageSizesResponse::success(
             supportedSizes: ImageSize::BY_TYPE,
             supportedFormats: ImageFormat::ALL,

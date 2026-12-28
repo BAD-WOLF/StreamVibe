@@ -47,7 +47,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  *   O generateImageMetadata() também saiu: o metadata era calculado
  *   (com getimagesizefromstring) e nunca chegava ao JSON do base64.
  */
-final readonly class GetImageUseCase {
+final readonly class GetImageUseCase
+{
     /**
      * Tipos que a API devolve (os formatos do CDN do TMDB). SVG fica de
      * fora: ver a constraint ImageEndpoint.
@@ -81,11 +82,13 @@ final readonly class GetImageUseCase {
      * @param \App\Application\Image\DTO\Content\Request\GetImageRequest $request
      *
      * @return \App\Application\Image\DTO\Content\Response\GetImageResponse
+     *
      * @throws \App\Domain\Exception\UserValidationException
      * @throws \App\Domain\Exception\BusinessLogicException
      * @throws \App\Domain\Exception\ExternalServiceException
      */
-    public function execute(GetImageRequest $request): GetImageResponse {
+    public function execute(GetImageRequest $request): GetImageResponse
+    {
         $this->requestValidator->validate(
             $request,
             'image_request',

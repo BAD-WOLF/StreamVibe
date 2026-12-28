@@ -14,13 +14,15 @@ namespace App\Application\Authentication\Port;
  *
  * NOTA (dez/2026): criada na revisão de segurança da fase 6.
  */
-interface AccountRequestLimiterInterface {
+interface AccountRequestLimiterInterface
+{
     /**
      * Conta um pedido para o email.
      *
      * @param string $email
      *
      * @return void
+     *
      * @throws \App\Domain\Exception\RateLimitExceededException quando o email ou o IP já pediu demais
      */
     public function attempt(string $email): void;

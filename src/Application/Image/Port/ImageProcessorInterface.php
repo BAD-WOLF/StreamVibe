@@ -15,7 +15,8 @@ namespace App\Application\Image\Port;
  * MovieDatabaseGatewayInterface (o UseCase fala com uma porta, a
  * Infrastructure implementa).
  */
-interface ImageProcessorInterface {
+interface ImageProcessorInterface
+{
     /**
      * Tipo MIME detectado a partir dos bytes (não da extensão).
      *

@@ -19,11 +19,13 @@ use Closure;
  *
  * NOTA (dez/2026): criada na revisão de segurança da fase 6.
  */
-interface AccountEmailQueueInterface {
+interface AccountEmailQueueInterface
+{
     /**
      * Confere que o servidor de email atende agora.
      *
      * @return void
+     *
      * @throws \App\Domain\Exception\EmailDeliveryException
      */
     public function ensureAvailable(): void;

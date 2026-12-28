@@ -113,7 +113,9 @@
       "symfony serve:start"
     ],
     "qa:phpstan": "phpstan analyse --memory-limit=1G",
-    "qa:psalm": "psalm"
+    "qa:psalm": "psalm",
+    "qa:phpcs": "phpcs",
+    "qa:fix": "phpcbf"
   },
 
   "conflict": {
@@ -143,6 +145,7 @@
     "brainmaestro/composer-git-hooks": "^3.0",
     "dama/doctrine-test-bundle": ">=8.7",
     "doctrine/data-fixtures": "*",
+    "escapestudios/symfony2-coding-standard": "^3.18",
     "nikic/php-parser": "^5.10",
     "phpstan/phpstan": "^2.4",
     "phpstan/phpstan-deprecation-rules": "^2.0",
@@ -151,6 +154,7 @@
     "phpstan/phpstan-strict-rules": "^2.1",
     "phpstan/phpstan-symfony": "^2.1",
     "phpunit/phpunit": "^13.5.6",
+    "squizlabs/php_codesniffer": "^4.0.4",
     "symfony/browser-kit": "^7.4 || ^8.1.11",
     "symfony/maker-bundle": "^1.68.0",
     "symfony/phpunit-bridge": "^8.1.10",

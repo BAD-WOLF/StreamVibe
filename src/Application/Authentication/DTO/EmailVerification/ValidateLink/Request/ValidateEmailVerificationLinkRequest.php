@@ -15,7 +15,8 @@ use Symfony\Component\Validator\Constraints as Assert;
  * EmailVerificationController para um UseCase. Mesmos campos do
  * VerifyEmailRequest.
  */
-final class ValidateEmailVerificationLinkRequest {
+final class ValidateEmailVerificationLinkRequest
+{
     /**
      * @param int    $userId
      * @param string $signedUrl

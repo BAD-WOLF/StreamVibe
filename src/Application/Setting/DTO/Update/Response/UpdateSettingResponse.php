@@ -15,7 +15,8 @@ use Symfony\Component\Serializer\Attribute\Ignore;
  *
  * NOTA (dez/2026): criado com as configurações do owner.
  */
-final class UpdateSettingResponse {
+final class UpdateSettingResponse
+{
     /**
      * @param \App\Application\Setting\DTO\Shared\Response\Model\SettingSummary $setting
      * @param string|null                                                      $message
@@ -41,7 +42,8 @@ final class UpdateSettingResponse {
      *
      * @return self
      */
-    public static function success(SettingSummary $setting, ?string $message = null): self {
+    public static function success(SettingSummary $setting, ?string $message = null): self
+    {
         return new self(setting: $setting, message: $message);
     }
 }

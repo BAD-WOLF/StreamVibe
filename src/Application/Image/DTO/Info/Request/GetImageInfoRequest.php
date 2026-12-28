@@ -18,7 +18,8 @@ use Symfony\Component\Validator\Constraints as Assert;
  * Request/UseCase/Response próprios, com as mesmas regras de caminho
  * (ImageEndpoint) e de tamanho (ImageSize) das rotas de imagem.
  */
-final class GetImageInfoRequest {
+final class GetImageInfoRequest
+{
     /**
      * @param string $endpoint caminho do arquivo no TMDB ("/abc.jpg")
      * @param string $size     um de ImageSize::ALL

@@ -22,7 +22,8 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
  * NOTA (dez/2026): saíram o user_id (é o do link, que o cliente já tem) e o
  * verified (era sempre true).
  */
-final class VerifyEmailResponse {
+final class VerifyEmailResponse
+{
     /**
      * @param bool        $alreadyVerified
      * @param string|null $message
@@ -49,7 +50,8 @@ final class VerifyEmailResponse {
      *
      * @return self
      */
-    public static function success(bool $alreadyVerified, ?string $message = null): self {
+    public static function success(bool $alreadyVerified, ?string $message = null): self
+    {
         return new self(alreadyVerified: $alreadyVerified, message: $message);
     }
 }

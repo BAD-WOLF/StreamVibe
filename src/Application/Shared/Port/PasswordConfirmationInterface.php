@@ -14,13 +14,15 @@ use SensitiveParameter;
  * NOTA (dez/2026): criado com o par de chaves do JWT no painel do owner. Era
  * do KeyPair; veio para cá quando a confirmação do email passou a usar.
  */
-interface PasswordConfirmationInterface {
+interface PasswordConfirmationInterface
+{
     /**
      * @param \App\Domain\User\Entity\User $user
      * @param string $password
      * @param string $ip
      *
      * @return void
+     *
      * @throws \App\Domain\Exception\UserValidationException senha errada (400)
      * @throws \App\Domain\Exception\BusinessLogicException  tentativas demais (429)
      */

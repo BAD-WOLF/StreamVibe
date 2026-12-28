@@ -21,7 +21,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * solicitação do próprio token — o checkStatus() buscava com
  * findByUser(), a mais recente do usuário, que podia ser outra.
  */
-final readonly class CheckPasswordResetStatusUseCase {
+final readonly class CheckPasswordResetStatusUseCase
+{
     /**
      * @param \App\Application\Authentication\Port\PasswordResetInterface $passwordReset
      * @param \App\Application\Shared\RequestValidator                    $requestValidator
@@ -38,6 +39,7 @@ final readonly class CheckPasswordResetStatusUseCase {
      * @param \App\Application\Authentication\DTO\ResetPassword\CheckStatus\Request\CheckPasswordResetStatusRequest $request
      *
      * @return \App\Application\Authentication\DTO\ResetPassword\CheckStatus\Response\CheckPasswordResetStatusResponse
+     *
      * @throws \App\Domain\Exception\UserValidationException
      * @throws \App\Domain\Exception\InvalidResetTokenException
      * @throws \App\Domain\Exception\ExpiredResetTokenException

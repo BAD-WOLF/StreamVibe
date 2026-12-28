@@ -54,7 +54,8 @@ use Symfony\Component\Serializer\Attribute\Ignore;
  *     thumbnail_url: string|null, release_year: int|null, rating_percentage: int, formatted_runtime: string|null
  * }
  */
-final class GetMovieDetailsResponse {
+final class GetMovieDetailsResponse
+{
     /**
      * @param bool                                                                       $adult
      * @param string|null                                                                $backdrop_path

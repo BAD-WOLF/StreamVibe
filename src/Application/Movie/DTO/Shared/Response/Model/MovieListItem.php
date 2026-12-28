@@ -19,7 +19,8 @@ namespace App\Application\Movie\DTO\Shared\Response\Model;
  * o item não tem como esquecer ou renomear um campo. Os nomes das
  * propriedades são os do JSON (snake_case), como em CastMember/CrewMember.
  */
-final class MovieListItem {
+final class MovieListItem
+{
     /**
      * @param int         $id
      * @param string      $title

@@ -11,7 +11,8 @@ use App\Domain\Setting\Entity\SettingOverride;
  *
  * NOTA (dez/2026): criado com as configurações do owner.
  */
-interface SettingOverrideRepositoryInterface {
+interface SettingOverrideRepositoryInterface
+{
     /**
      * Todos, por nome.
      *

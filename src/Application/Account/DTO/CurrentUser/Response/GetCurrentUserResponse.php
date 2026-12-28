@@ -24,7 +24,8 @@ use Symfony\Component\Serializer\Attribute\Ignore;
  * (ROLE_USER < ROLE_DEV < ROLE_ADMIN < ROLE_OWNER), o mesmo das telas de
  * administração. Os herdados saem dele (o front espelha a hierarquia).
  */
-final class GetCurrentUserResponse {
+final class GetCurrentUserResponse
+{
     /**
      * @param int          $id
      * @param string       $email

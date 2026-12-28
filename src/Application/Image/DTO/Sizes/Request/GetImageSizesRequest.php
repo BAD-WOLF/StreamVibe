@@ -16,7 +16,8 @@ namespace App\Application\Image\DTO\Sizes\Request;
  * strings fixas no UseCase sem o prefixo /{_locale} (ex.:
  * "/api/image/w500/poster.jpg") — nenhum deles funcionava.
  */
-final class GetImageSizesRequest {
+final class GetImageSizesRequest
+{
     /**
      * @param array<string, string> $usageExamples nome do exemplo => URL (path + query)
      */

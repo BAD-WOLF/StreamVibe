@@ -66,12 +66,14 @@ final readonly class GetMovieDetailsUseCase
         private RatingPercentageCalculator $ratingCalculator,
         private LoggerInterface $logger,
         private TranslatorInterface $translator,
-    ) {}
+    ) {
+    }
 
     /**
      * @param \App\Application\Movie\DTO\Details\Request\GetMovieDetailsRequest $request
      *
      * @return \App\Application\Movie\DTO\Details\Response\GetMovieDetailsResponse
+     *
      * @throws \App\Domain\Exception\UserValidationException
      * @throws \App\Domain\Exception\BusinessLogicException
      * @throws \App\Domain\Exception\ExternalServiceException

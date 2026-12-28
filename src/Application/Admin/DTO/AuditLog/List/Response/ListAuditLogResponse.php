@@ -4,7 +4,7 @@ declare(strict_types = 1);
 
 namespace App\Application\Admin\DTO\AuditLog\List\Response;
 
-use App\Application\Admin\DTO\Shared\Response\PaginatedAdminListResponse;
+use App\Application\Admin\DTO\Shared\Response\AbstractPaginatedAdminListResponse;
 
 /**
  * Resposta do ListAuditLogUseCase (GET /admin/audit-log): uma página do
@@ -15,7 +15,8 @@ use App\Application\Admin\DTO\Shared\Response\PaginatedAdminListResponse;
  *
  * NOTA (nov/2026): criado com a administração de contas.
  */
-final class ListAuditLogResponse extends PaginatedAdminListResponse {
+final class ListAuditLogResponse extends AbstractPaginatedAdminListResponse
+{
     /**
      * @param list<\App\Application\Admin\DTO\Shared\Response\Model\AuditLogEntrySummary> $entries
      * @param int         $page

@@ -19,7 +19,8 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
  * só um placeholder sempre null no GetPersonDetailsUseCase. Espelha o
  * GetPersonMovieCreditsResponse ({"person_id", "cast", "crew"}).
  */
-final class GetPersonTvCreditsResponse {
+final class GetPersonTvCreditsResponse
+{
     /**
      * @param int                                                                     $personId
      * @param list<\App\Application\Person\DTO\TvCredits\Response\Model\TvCastCredit> $cast

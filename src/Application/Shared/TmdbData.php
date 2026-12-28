@@ -16,7 +16,8 @@ namespace App\Application\Shared;
  * UseCases recebiam o array cru e repetiam a conversão campo a campo,
  * (string) ($movie['title'] ?? ''), umas 120 vezes.
  */
-final readonly class TmdbData {
+final readonly class TmdbData
+{
     /**
      * @param array<mixed> $fields
      */
@@ -30,7 +31,8 @@ final readonly class TmdbData {
      *
      * @return bool false também quando ele veio null
      */
-    public function has(string $field): bool {
+    public function has(string $field): bool
+    {
         return isset($this->fields[$field]);
     }
 
@@ -39,7 +41,8 @@ final readonly class TmdbData {
      *
      * @return bool true também para uma lista vazia
      */
-    public function hasList(string $field): bool {
+    public function hasList(string $field): bool
+    {
         return is_array($this->fields[$field] ?? null);
     }
 
@@ -48,7 +51,8 @@ final readonly class TmdbData {
      *
      * @return list<string>
      */
-    public function names(): array {
+    public function names(): array
+    {
         return array_map(strval(...), array_keys($this->fields));
     }
 
@@ -57,7 +61,8 @@ final readonly class TmdbData {
      *
      * @return int
      */
-    public function int(string $field): int {
+    public function int(string $field): int
+    {
         return $this->nullableInt($field) ?? 0;
     }
 
@@ -66,7 +71,8 @@ final readonly class TmdbData {
      *
      * @return int|null
      */
-    public function nullableInt(string $field): ?int {
+    public function nullableInt(string $field): ?int
+    {
         $value = $this->fields[$field] ?? null;
 
         return is_scalar($value) ? (int) $value : null;
@@ -77,7 +83,8 @@ final readonly class TmdbData {
      *
      * @return float
      */
-    public function float(string $field): float {
+    public function float(string $field): float
+    {
         $value = $this->fields[$field] ?? null;
 
         return is_scalar($value) ? (float) $value : 0.0;
@@ -88,7 +95,8 @@ final readonly class TmdbData {
      *
      * @return bool
      */
-    public function bool(string $field): bool {
+    public function bool(string $field): bool
+    {
         return (bool) ($this->fields[$field] ?? false);
     }
 
@@ -97,7 +105,8 @@ final readonly class TmdbData {
      *
      * @return string
      */
-    public function string(string $field): string {
+    public function string(string $field): string
+    {
         return $this->nullableString($field) ?? '';
     }
 
@@ -106,7 +115,8 @@ final readonly class TmdbData {
      *
      * @return string|null
      */
-    public function nullableString(string $field): ?string {
+    public function nullableString(string $field): ?string
+    {
         $value = $this->fields[$field] ?? null;
 
         return is_scalar($value) ? (string) $value : null;
@@ -119,7 +129,8 @@ final readonly class TmdbData {
      *
      * @return non-empty-string|null
      */
-    public function filledString(string $field): ?string {
+    public function filledString(string $field): ?string
+    {
         $value = $this->string($field);
 
         return $value === '' ? null : $value;
@@ -132,7 +143,8 @@ final readonly class TmdbData {
      *
      * @return list<int>
      */
-    public function ints(string $field): array {
+    public function ints(string $field): array
+    {
         return array_map(intval(...), $this->scalars($field));
     }
 
@@ -143,7 +155,8 @@ final readonly class TmdbData {
      *
      * @return list<string>
      */
-    public function strings(string $field): array {
+    public function strings(string $field): array
+    {
         return array_map(strval(...), $this->scalars($field));
     }
 
@@ -154,7 +167,8 @@ final readonly class TmdbData {
      *
      * @return self|null
      */
-    public function object(string $field): ?self {
+    public function object(string $field): ?self
+    {
         $value = $this->fields[$field] ?? null;
 
         return is_array($value) ? new self($value) : null;
@@ -167,7 +181,8 @@ final readonly class TmdbData {
      *
      * @return list<self>
      */
-    public function objects(string $field): array {
+    public function objects(string $field): array
+    {
         return array_map(
             static fn(array $value): self => new self($value),
             array_values(array_filter($this->list($field), is_array(...))),
@@ -179,7 +194,8 @@ final readonly class TmdbData {
      *
      * @return list<scalar>
      */
-    private function scalars(string $field): array {
+    private function scalars(string $field): array
+    {
         return array_values(array_filter($this->list($field), is_scalar(...)));
     }
 
@@ -188,7 +204,8 @@ final readonly class TmdbData {
      *
      * @return array<mixed>
      */
-    private function list(string $field): array {
+    private function list(string $field): array
+    {
         $value = $this->fields[$field] ?? null;
 
         return is_array($value) ? $value : [];

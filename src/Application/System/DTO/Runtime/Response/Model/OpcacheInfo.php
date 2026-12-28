@@ -22,7 +22,8 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
  *
  * NOTA (nov/2026): criado com o painel do sistema (ROLE_DEV).
  */
-final class OpcacheInfo {
+final class OpcacheInfo
+{
     /**
      * @param bool     $enabled
      * @param bool     $jit

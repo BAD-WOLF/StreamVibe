@@ -10,7 +10,8 @@ use Throwable;
 /**
  *
  */
-abstract class DomainException extends Exception {
+abstract class DomainException extends Exception
+{
     /** @var array<string, mixed> */
     public array $context = [] {
         get {
@@ -50,7 +51,8 @@ abstract class DomainException extends Exception {
      *
      * @return array<string, mixed>
      */
-    public function getContext(): array {
+    public function getContext(): array
+    {
         return $this->context;
     }
 
@@ -71,7 +73,8 @@ abstract class DomainException extends Exception {
      *
      * @return $this
      */
-    public function withContext(array $context): static {
+    public function withContext(array $context): static
+    {
         $this->context = array_merge($this->context, $context);
 
         return $this;
@@ -89,7 +92,8 @@ abstract class DomainException extends Exception {
      *
      * @return $this
      */
-    public function withMessage(string $template, array $parameters): static {
+    public function withMessage(string $template, array $parameters): static
+    {
         $this->template = $template;
         $this->parameters = array_map(strval(...), $parameters);
         $this->message = strtr($template, $this->parameters);
@@ -100,14 +104,16 @@ abstract class DomainException extends Exception {
     /**
      * @return string
      */
-    public function getTemplate(): string {
+    public function getTemplate(): string
+    {
         return $this->template ?? $this->message;
     }
 
     /**
      * @return array<string, string>
      */
-    public function getParameters(): array {
+    public function getParameters(): array
+    {
         return $this->parameters;
     }
 

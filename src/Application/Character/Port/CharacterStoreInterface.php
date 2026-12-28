@@ -12,7 +12,8 @@ use App\Application\Character\Shared\UnpackedCharacters;
  *
  * NOTA (dez/2026): criado com o envio das personagens pelo painel do owner.
  */
-interface CharacterStoreInterface {
+interface CharacterStoreInterface
+{
     /**
      * Este servidor consegue abrir um zip e gravar as imagens?
      *
@@ -43,6 +44,7 @@ interface CharacterStoreInterface {
      * @param string $zip caminho do arquivo
      *
      * @return \App\Application\Character\Shared\UnpackedCharacters
+     *
      * @throws \App\Domain\Exception\UserValidationException não é um zip, ou não tem nenhuma imagem
      */
     public function unpack(string $zip): UnpackedCharacters;

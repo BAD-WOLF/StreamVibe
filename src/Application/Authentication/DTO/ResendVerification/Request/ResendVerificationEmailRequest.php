@@ -14,7 +14,8 @@ use Symfony\Component\Validator\Constraints as Assert;
  * invalidEmail) e montava um RegisterUserRequest com a flag
  * resendVerification. As regras de email são as mesmas do cadastro.
  */
-final class ResendVerificationEmailRequest {
+final class ResendVerificationEmailRequest
+{
     /**
      * @param string $email
      */

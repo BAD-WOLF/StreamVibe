@@ -17,7 +17,8 @@ use Symfony\Component\Validator\Constraints as Assert;
  * valor da rota, e a regra day|week fica aqui (além do requirement da
  * rota).
  */
-final class GetTrendingMoviesRequest {
+final class GetTrendingMoviesRequest
+{
     /**
      * @param string      $timeWindow
      * @param int         $page

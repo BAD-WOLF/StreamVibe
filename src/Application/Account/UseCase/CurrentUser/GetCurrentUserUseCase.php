@@ -21,7 +21,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * NOTA (nov/2026): criado com o GET /me. Com a hierarquia de papéis, devolve
  * o papel da conta (`role`) no lugar da lista guardada (`roles`).
  */
-final readonly class GetCurrentUserUseCase {
+final readonly class GetCurrentUserUseCase
+{
     /**
      * @param \App\Domain\User\Repository\UserRepositoryInterface $userRepository
      * @param \App\Application\Shared\RequestValidator            $requestValidator
@@ -38,10 +39,12 @@ final readonly class GetCurrentUserUseCase {
      * @param \App\Application\Account\DTO\CurrentUser\Request\GetCurrentUserRequest $request
      *
      * @return \App\Application\Account\DTO\CurrentUser\Response\GetCurrentUserResponse
+     *
      * @throws \App\Domain\Exception\UserValidationException
      * @throws \App\Domain\Exception\UserNotFoundException
      */
-    public function execute(GetCurrentUserRequest $request): GetCurrentUserResponse {
+    public function execute(GetCurrentUserRequest $request): GetCurrentUserResponse
+    {
         $this->requestValidator->validate(
             $request,
             'current_user_request',

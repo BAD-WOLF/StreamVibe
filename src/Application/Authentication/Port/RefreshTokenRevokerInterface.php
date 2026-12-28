@@ -18,7 +18,8 @@ use App\Domain\User\Entity\User;
  *
  * NOTA (out/2026): criada junto com POST /reset-password/confirm.
  */
-interface RefreshTokenRevokerInterface {
+interface RefreshTokenRevokerInterface
+{
     /**
      * @param \App\Domain\User\Entity\User $user
      *

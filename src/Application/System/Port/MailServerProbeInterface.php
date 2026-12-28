@@ -14,7 +14,8 @@ use SensitiveParameter;
  *
  * NOTA (dez/2026): criada na revisão da fase 3.
  */
-interface MailServerProbeInterface {
+interface MailServerProbeInterface
+{
     /**
      * Abre a conexão, faz o login (se houver) e se despede.
      *

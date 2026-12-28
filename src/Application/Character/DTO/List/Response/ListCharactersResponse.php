@@ -13,7 +13,8 @@ use Symfony\Component\Serializer\Attribute\Ignore;
  *
  * NOTA (dez/2026): criado com o envio das personagens pelo painel do owner.
  */
-final class ListCharactersResponse {
+final class ListCharactersResponse
+{
     /**
      * @param list<string> $characters o nome de cada imagem, para GET /characters/{name}
      * @param string|null $message
@@ -39,7 +40,8 @@ final class ListCharactersResponse {
      *
      * @return self
      */
-    public static function success(array $characters, ?string $message = null): self {
+    public static function success(array $characters, ?string $message = null): self
+    {
         return new self(characters: $characters, message: $message);
     }
 }

@@ -22,7 +22,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * saiu: o adaptador do TMDB já devolve exceção de domínio, e a checagem de
  * "results" ficou no MovieListItemMapper::mapPage().
  */
-final readonly class GetNowPlayingMoviesUseCase {
+final readonly class GetNowPlayingMoviesUseCase
+{
     /**
      * @param \App\Application\Shared\Gateway\MovieDatabaseGatewayInterface $movieDatabaseGateway
      * @param \App\Application\Shared\RequestValidator                      $requestValidator
@@ -43,10 +44,12 @@ final readonly class GetNowPlayingMoviesUseCase {
      * @param \App\Application\Movie\DTO\NowPlaying\Request\GetNowPlayingMoviesRequest $request
      *
      * @return \App\Application\Movie\DTO\NowPlaying\Response\GetNowPlayingMoviesResponse
+     *
      * @throws \App\Domain\Exception\UserValidationException
      * @throws \App\Domain\Exception\ExternalServiceException
      */
-    public function execute(GetNowPlayingMoviesRequest $request): GetNowPlayingMoviesResponse {
+    public function execute(GetNowPlayingMoviesRequest $request): GetNowPlayingMoviesResponse
+    {
         $this->requestValidator->validate(
             $request,
             'movie_now_playing_request',

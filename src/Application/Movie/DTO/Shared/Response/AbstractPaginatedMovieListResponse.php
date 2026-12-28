@@ -24,7 +24,8 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
  * em JSON vem do #[SerializedName]. `message` é envelope (o Output a
  * expõe no nível de cima), por isso fica fora de `data`.
  */
-abstract class PaginatedMovieListResponse {
+abstract class AbstractPaginatedMovieListResponse
+{
     /**
      * @param list<\App\Application\Movie\DTO\Shared\Response\Model\MovieListItem> $movies
      * @param int                                                                  $page

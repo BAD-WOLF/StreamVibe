@@ -16,7 +16,8 @@ use Symfony\Component\Validator\Constraints as Assert;
  *
  * NOTA (dez/2026): criado na revisão da fase 2.
  */
-final class RevokeUserSessionRequest {
+final class RevokeUserSessionRequest
+{
     /**
      * @param int $userId    a conta (URL)
      * @param int $sessionId a sessão (URL)

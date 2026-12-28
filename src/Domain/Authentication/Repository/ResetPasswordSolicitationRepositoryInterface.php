@@ -18,7 +18,8 @@ use App\Domain\User\Entity\User;
  * chama. Repeti-los aqui fazia o Domain importar tipos do bundle
  * (ResetPasswordRequestInterface) sem nenhum uso na aplicação.
  */
-interface ResetPasswordSolicitationRepositoryInterface {
+interface ResetPasswordSolicitationRepositoryInterface
+{
     /**
      * @param \App\Domain\Authentication\Entity\ResetPasswordSolicitation $resetPasswordRequest
      * @param bool                                                        $flush

@@ -23,7 +23,8 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
  *
  * NOTA (nov/2026): criada com a administração de contas.
  */
-final class AdminUserSummary {
+final class AdminUserSummary
+{
     /**
      * @param int                     $id
      * @param string                  $email

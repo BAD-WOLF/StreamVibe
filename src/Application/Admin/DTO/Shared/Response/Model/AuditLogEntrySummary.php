@@ -30,7 +30,8 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
  * `previous_value` quando ela não é segredo, ou `secret: true` quando é
  * (o valor de um segredo nunca entra no log).
  */
-final class AuditLogEntrySummary {
+final class AuditLogEntrySummary
+{
     /**
      * @param int                                                                 $id
      * @param string                                                              $action

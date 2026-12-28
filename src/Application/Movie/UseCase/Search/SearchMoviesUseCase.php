@@ -29,7 +29,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  *   substitui a chave exatamente como foi passada, e antes as chaves eram
  *   "count"/"query" (sem chaves), o que gerava "Found {12} movies...".
  */
-final readonly class SearchMoviesUseCase {
+final readonly class SearchMoviesUseCase
+{
     /**
      * @param \App\Application\Shared\Gateway\MovieDatabaseGatewayInterface $movieDatabaseGateway
      * @param \App\Application\Shared\RequestValidator                      $requestValidator
@@ -50,10 +51,12 @@ final readonly class SearchMoviesUseCase {
      * @param \App\Application\Movie\DTO\Search\Request\SearchMoviesRequest $request
      *
      * @return \App\Application\Movie\DTO\Search\Response\SearchMoviesResponse
+     *
      * @throws \App\Domain\Exception\UserValidationException
      * @throws \App\Domain\Exception\ExternalServiceException
      */
-    public function execute(SearchMoviesRequest $request): SearchMoviesResponse {
+    public function execute(SearchMoviesRequest $request): SearchMoviesResponse
+    {
         $this->requestValidator->validate(
             $request,
             'movie_search_request',

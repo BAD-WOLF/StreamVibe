@@ -24,7 +24,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  *
  * NOTA (nov/2026): criado com a administração de contas.
  */
-final readonly class ResendUserVerificationUseCase {
+final readonly class ResendUserVerificationUseCase
+{
     /**
      * @param \App\Application\Admin\Shared\AccountAdministration              $accounts
      * @param \App\Application\Authentication\Port\EmailVerificationInterface $emailVerification
@@ -45,13 +46,15 @@ final readonly class ResendUserVerificationUseCase {
      * @param \App\Application\Admin\DTO\User\ResendVerification\Request\ResendUserVerificationRequest $request
      *
      * @return \App\Application\Admin\DTO\User\ResendVerification\Response\ResendUserVerificationResponse
+     *
      * @throws \App\Domain\Exception\UserValidationException
      * @throws \App\Domain\Exception\UserNotFoundException
      * @throws \App\Domain\Exception\PermissionDeniedException
      * @throws \App\Domain\Exception\BusinessLogicException
      * @throws \App\Domain\Exception\EmailDeliveryException
      */
-    public function execute(ResendUserVerificationRequest $request): ResendUserVerificationResponse {
+    public function execute(ResendUserVerificationRequest $request): ResendUserVerificationResponse
+    {
         $this->requestValidator->validate($request, 'admin_resend_verification_request', ['user_id' => $request->userId]);
 
         $actor = $this->accounts->actor($request->actorId);

@@ -4,7 +4,7 @@ declare(strict_types = 1);
 
 namespace App\Application\Movie\DTO\Search\Response;
 
-use App\Application\Movie\DTO\Shared\Response\PaginatedMovieListResponse;
+use App\Application\Movie\DTO\Shared\Response\AbstractPaginatedMovieListResponse;
 
 /**
  * Resposta do SearchMoviesUseCase: `data` da busca de filmes.
@@ -15,11 +15,12 @@ use App\Application\Movie\DTO\Shared\Response\PaginatedMovieListResponse;
  * não mais do toArray(). O conteúdo de `data` continua o que o
  * MovieSearchApiTest fixa — movies, current_page, total_pages,
  * total_results e os campos de navegação (has_next, next_page...) —, agora
- * vindo das propriedades públicas herdadas de PaginatedMovieListResponse.
+ * vindo das propriedades públicas herdadas de AbstractPaginatedMovieListResponse.
  * O envelope perdeu o `errors: []`, que vinha sempre vazio em resposta de
  * sucesso (erro sai no formato do ExceptionListener).
  */
-final class SearchMoviesResponse extends PaginatedMovieListResponse {
+final class SearchMoviesResponse extends AbstractPaginatedMovieListResponse
+{
     /**
      * @param list<\App\Application\Movie\DTO\Shared\Response\Model\MovieListItem> $movies
      * @param int                                                                  $page

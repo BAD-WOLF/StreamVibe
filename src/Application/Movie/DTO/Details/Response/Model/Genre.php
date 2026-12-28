@@ -15,7 +15,8 @@ namespace App\Application\Movie\DTO\Details\Response\Model;
  * Response/Model (CastMember, MovieListItem...); o #[ApiProperty] vazio
  * saiu: não tinha efeito e prendia o Application ao API Platform.
  */
-final class Genre {
+final class Genre
+{
     /**
      * @param int    $id
      * @param string $name

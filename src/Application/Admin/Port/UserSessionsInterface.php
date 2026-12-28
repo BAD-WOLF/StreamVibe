@@ -20,7 +20,8 @@ use App\Domain\User\Entity\User;
  * NOTA (dez/2026): activeOf(), no lugar da contagem, e revoke(), para
  * encerrar uma só.
  */
-interface UserSessionsInterface {
+interface UserSessionsInterface
+{
     /**
      * As sessões que ainda valem, da usada há menos tempo para a mais antiga.
      *

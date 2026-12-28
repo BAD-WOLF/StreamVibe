@@ -30,7 +30,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  *
  * NOTA (nov/2026): criado com o painel do sistema (ROLE_DEV).
  */
-final readonly class ReadLogFileUseCase {
+final readonly class ReadLogFileUseCase
+{
     /**
      * Linhas lidas, no máximo, por pedido.
      */
@@ -59,10 +60,12 @@ final readonly class ReadLogFileUseCase {
      * @param \App\Application\System\DTO\Logs\Read\Request\ReadLogFileRequest $request
      *
      * @return \App\Application\System\DTO\Logs\Read\Response\ReadLogFileResponse
+     *
      * @throws \App\Domain\Exception\UserValidationException
      * @throws \App\Domain\Exception\BusinessLogicException arquivo que não está na pasta de logs (404)
      */
-    public function execute(ReadLogFileRequest $request): ReadLogFileResponse {
+    public function execute(ReadLogFileRequest $request): ReadLogFileResponse
+    {
         $this->requestValidator->validate($request, 'system_log_file_request', ['file' => $request->file]);
 
         $file = $this->logs->file($request->file);
@@ -111,7 +114,8 @@ final readonly class ReadLogFileUseCase {
      *
      * @return \App\Application\System\DTO\Logs\Read\Response\Model\LogEntry|null
      */
-    private function matching(LogEntry $entry, ?LogLevel $minimum, string $search): ?LogEntry {
+    private function matching(LogEntry $entry, ?LogLevel $minimum, string $search): ?LogEntry
+    {
         if ($minimum !== null) {
             $level = $entry->level === null ? null : LogLevel::fromName($entry->level);
 
@@ -127,7 +131,7 @@ final readonly class ReadLogFileUseCase {
         }
 
         if (mb_strlen($message) > self::MAX_MESSAGE_LENGTH) {
-            $message = mb_substr($message, 0, self::MAX_MESSAGE_LENGTH - 1) . '…';
+            $message = mb_substr($message, 0, self::MAX_MESSAGE_LENGTH - 1).'…';
         }
 
         return $entry->withMessage($message);

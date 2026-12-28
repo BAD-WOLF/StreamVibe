@@ -27,7 +27,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  *
  * NOTA (dez/2026): criado com as configurações do owner.
  */
-final readonly class GetFrontSettingsUseCase {
+final readonly class GetFrontSettingsUseCase
+{
     /**
      * @param \App\Domain\Setting\Service\SettingCatalog                  $catalog
      * @param \App\Application\Setting\Shared\SettingResolver             $resolver
@@ -45,7 +46,8 @@ final readonly class GetFrontSettingsUseCase {
     /**
      * @return \App\Application\Setting\DTO\Front\Response\GetFrontSettingsResponse
      */
-    public function execute(): GetFrontSettingsResponse {
+    public function execute(): GetFrontSettingsResponse
+    {
         return GetFrontSettingsResponse::success(
             apiUrl: $this->optional('FRONT_API_URL'),
             allowedHosts: $this->items('FRONT_ALLOWED_HOSTS'),
@@ -62,7 +64,8 @@ final readonly class GetFrontSettingsUseCase {
      *
      * @return string "" quando não está definida
      */
-    private function value(string $name): string {
+    private function value(string $name): string
+    {
         return (string) $this->resolver->value($this->definition($name), $this->overrideCache->value($name));
     }
 
@@ -71,7 +74,8 @@ final readonly class GetFrontSettingsUseCase {
      *
      * @return string|null null quando está vazia
      */
-    private function optional(string $name): ?string {
+    private function optional(string $name): ?string
+    {
         $value = $this->value($name);
 
         return $value === '' ? null : $value;
@@ -82,7 +86,8 @@ final readonly class GetFrontSettingsUseCase {
      *
      * @return list<string>
      */
-    private function items(string $name): array {
+    private function items(string $name): array
+    {
         return $this->definition($name)->items($this->value($name));
     }
 
@@ -91,7 +96,8 @@ final readonly class GetFrontSettingsUseCase {
      *
      * @return \App\Domain\Setting\ValueObject\SettingDefinition
      */
-    private function definition(string $name): SettingDefinition {
+    private function definition(string $name): SettingDefinition
+    {
         foreach ($this->catalog->inGroup(SettingGroup::Front) as $definition) {
             if ($definition->name === $name) {
                 return $definition;

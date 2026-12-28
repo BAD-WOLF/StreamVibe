@@ -16,7 +16,8 @@ namespace App\Application\Movie\DTO\Videos\Response\Model;
  * GetMovieVideosUseCase::processVideo(). O JSON continua o mesmo (mesmas
  * chaves, mesma ordem); a classe dá tipo ao item e o documenta no Swagger.
  */
-final class MovieVideo {
+final class MovieVideo
+{
     /**
      * @param string      $id
      * @param string      $key               id do vídeo no site (ex.: id do YouTube)

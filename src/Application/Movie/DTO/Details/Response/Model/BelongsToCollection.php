@@ -16,7 +16,8 @@ namespace App\Application\Movie\DTO\Details\Response\Model;
  * outros Response/Model; o #[ApiProperty] vazio saiu (não tinha efeito e
  * prendia o Application ao API Platform).
  */
-final class BelongsToCollection {
+final class BelongsToCollection
+{
     /**
      * @param int         $id
      * @param string      $name

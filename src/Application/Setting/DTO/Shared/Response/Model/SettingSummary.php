@@ -30,7 +30,8 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
  *
  * NOTA (dez/2026): criado com as configurações do owner.
  */
-final class SettingSummary {
+final class SettingSummary
+{
     /**
      * @param string                                                                         $name
      * @param string                                                                         $group

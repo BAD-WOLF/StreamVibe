@@ -15,7 +15,8 @@ use Symfony\Component\Validator\Constraints as Assert;
  * caracteres) é conferido pelo ResetPasswordBundle, atrás da
  * PasswordResetInterface.
  */
-final class CheckPasswordResetStatusRequest {
+final class CheckPasswordResetStatusRequest
+{
     /**
      * @param string $token
      */

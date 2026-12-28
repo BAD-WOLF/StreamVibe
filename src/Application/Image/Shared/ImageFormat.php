@@ -15,7 +15,8 @@ namespace App\Application\Image\Shared;
  * ImageController (validação manual) e no GetImageSizesUseCase. Agora
  * todos leem daqui.
  */
-final class ImageFormat {
+final class ImageFormat
+{
     public const string BINARY = 'binary';
 
     public const string BASE64 = 'base64';

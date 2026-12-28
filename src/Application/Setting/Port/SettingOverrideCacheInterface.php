@@ -18,7 +18,8 @@ namespace App\Application\Setting\Port;
  *
  * NOTA (dez/2026): criada com as configurações do owner.
  */
-interface SettingOverrideCacheInterface {
+interface SettingOverrideCacheInterface
+{
     /**
      * O override da variável, decifrado; null = nenhum (ou não abre).
      *

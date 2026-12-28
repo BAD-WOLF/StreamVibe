@@ -19,7 +19,8 @@ use Symfony\Component\Validator\Constraints as Assert;
  * - getPersonId() (getter de compatibilidade) saiu: quem usa lê
  *   $request->personId direto.
  */
-final class GetPersonMovieCreditsRequest {
+final class GetPersonMovieCreditsRequest
+{
     /**
      * @param int         $personId
      * @param string|null $language

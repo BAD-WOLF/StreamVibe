@@ -31,7 +31,7 @@ final class ExpiredResetTokenException extends DomainException
 
     public static function tokenExpired(string $token, ?\DateTimeInterface $expiredAt = null): self
     {
-        $context = ['token' => substr($token, 0, 8) . '***'];
+        $context = ['token' => substr($token, 0, 8).'***'];
 
         if ($expiredAt === null) {
             return new self(context: $context);

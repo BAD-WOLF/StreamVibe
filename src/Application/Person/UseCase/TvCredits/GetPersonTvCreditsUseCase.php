@@ -29,7 +29,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * de imagem (w342/w780) e o mesmo jeito de montar os campos comuns
  * (tvFields()).
  */
-final readonly class GetPersonTvCreditsUseCase {
+final readonly class GetPersonTvCreditsUseCase
+{
     /**
      * @param \App\Application\Shared\Gateway\MovieDatabaseGatewayInterface $movieDatabaseGateway
      * @param \App\Application\Shared\RequestValidator                      $requestValidator
@@ -54,6 +55,7 @@ final readonly class GetPersonTvCreditsUseCase {
      * @param \App\Application\Person\DTO\TvCredits\Request\GetPersonTvCreditsRequest $request
      *
      * @return \App\Application\Person\DTO\TvCredits\Response\GetPersonTvCreditsResponse
+     *
      * @throws \App\Domain\Exception\UserValidationException
      * @throws \App\Domain\Exception\BusinessLogicException
      * @throws \App\Domain\Exception\ExternalServiceException
@@ -128,7 +130,8 @@ final readonly class GetPersonTvCreditsUseCase {
      *     poster_url: string|null, backdrop_url: string|null, first_air_year: int|null, rating_percentage: int
      * }
      */
-    private function tvFields(TmdbData $show): array {
+    private function tvFields(TmdbData $show): array
+    {
         $posterPath = $show->nullableString('poster_path');
         $backdropPath = $show->nullableString('backdrop_path');
         $voteAverage = $show->float('vote_average');

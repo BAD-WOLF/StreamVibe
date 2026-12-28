@@ -18,7 +18,8 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
  *
  * NOTA (nov/2026): criado com a administração de contas.
  */
-final class ResendUserVerificationResponse {
+final class ResendUserVerificationResponse
+{
     /**
      * @param int         $userId
      * @param bool        $emailSent

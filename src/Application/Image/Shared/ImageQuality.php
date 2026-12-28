@@ -18,7 +18,8 @@ namespace App\Application\Image\Shared;
  * o GetImageRequest valida o intervalo daqui, só JPEG é recomprimido, e o
  * "default" saiu do quality_options.
  */
-final class ImageQuality {
+final class ImageQuality
+{
     public const int MIN = 1;
 
     public const int MAX = 100;

@@ -19,7 +19,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  *
  * NOTA (dez/2026): criado com o par de chaves do cofre no painel do owner.
  */
-final readonly class GenerateVaultKeyPairUseCase {
+final readonly class GenerateVaultKeyPairUseCase
+{
     /**
      * @param \App\Application\KeyPair\Port\VaultKeyPairStoreInterface $store
      * @param \App\Application\KeyPair\Shared\VaultKeyPairReplacer $replacer
@@ -38,11 +39,13 @@ final readonly class GenerateVaultKeyPairUseCase {
      * @param \App\Application\KeyPair\DTO\Generate\Request\GenerateVaultKeyPairRequest $request
      *
      * @return \App\Application\KeyPair\DTO\Generate\Response\GenerateVaultKeyPairResponse
+     *
      * @throws \App\Domain\Exception\UserValidationException
      * @throws \App\Domain\Exception\UserNotFoundException
      * @throws \App\Domain\Exception\BusinessLogicException
      */
-    public function execute(GenerateVaultKeyPairRequest $request): GenerateVaultKeyPairResponse {
+    public function execute(GenerateVaultKeyPairRequest $request): GenerateVaultKeyPairResponse
+    {
         $this->requestValidator->validate($request, 'owner_generate_vault_key_pair_request', ['actor' => $request->actorId]);
 
         $keyPair = $this->replacer->replace(

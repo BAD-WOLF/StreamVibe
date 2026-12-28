@@ -21,7 +21,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * content_length, file_extension). Validação pelo RequestValidator, como
  * os outros UseCases (caminho e tamanho inválidos = 400).
  */
-final readonly class GetImageInfoUseCase {
+final readonly class GetImageInfoUseCase
+{
     /**
      * @param \App\Application\Shared\RequestValidator           $requestValidator
      * @param \App\Application\Shared\TmdbImageUrlBuilder        $imageUrlBuilder
@@ -38,9 +39,11 @@ final readonly class GetImageInfoUseCase {
      * @param \App\Application\Image\DTO\Info\Request\GetImageInfoRequest $request
      *
      * @return \App\Application\Image\DTO\Info\Response\GetImageInfoResponse
+     *
      * @throws \App\Domain\Exception\UserValidationException
      */
-    public function execute(GetImageInfoRequest $request): GetImageInfoResponse {
+    public function execute(GetImageInfoRequest $request): GetImageInfoResponse
+    {
         $this->requestValidator->validate(
             $request,
             'image_info_request',

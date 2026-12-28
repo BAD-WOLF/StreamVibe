@@ -14,7 +14,8 @@ use Symfony\Component\Validator\Constraints as Assert;
  * sempre null no GetPersonDetailsUseCase. Sem `language`: ids externos não
  * dependem de idioma.
  */
-final class GetPersonExternalIdsRequest {
+final class GetPersonExternalIdsRequest
+{
     /**
      * @param int $personId
      */

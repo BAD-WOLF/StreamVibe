@@ -20,7 +20,8 @@ use App\Domain\User\Entity\User;
  *
  * NOTA (dez/2026): entraram o aviso de conta que já existe e a duração do link.
  */
-interface EmailVerificationInterface {
+interface EmailVerificationInterface
+{
     /**
      * Gera o link assinado e manda o email de confirmação.
      *
@@ -28,6 +29,7 @@ interface EmailVerificationInterface {
      * @param bool                         $isResend true no reenvio (usa o template de reenvio)
      *
      * @return void
+     *
      * @throws \App\Domain\Exception\EmailDeliveryException se o email não puder ser enviado
      */
     public function sendConfirmationEmail(User $user, bool $isResend = false): void;
@@ -40,6 +42,7 @@ interface EmailVerificationInterface {
      * @param \App\Domain\User\Entity\User $user
      *
      * @return void
+     *
      * @throws \App\Domain\Exception\EmailDeliveryException se o email não puder ser enviado
      */
     public function sendAccountExistsEmail(User $user): void;
@@ -58,6 +61,7 @@ interface EmailVerificationInterface {
      * @param \App\Domain\User\Entity\User $user
      *
      * @return void
+     *
      * @throws \App\Domain\Exception\InvalidVerificationLinkException link inválido, expirado ou de outro usuário
      */
     public function validateLink(string $signedUrl, User $user): void;

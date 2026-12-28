@@ -25,7 +25,8 @@ use Symfony\Component\Validator\Constraints as Assert;
  *
  * NOTA (dez/2026): entraram a senha e o IP.
  */
-final class VerifyEmailRequest {
+final class VerifyEmailRequest
+{
     /**
      * @param int    $userId
      * @param string $signedUrl

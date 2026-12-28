@@ -15,7 +15,8 @@ use Symfony\Component\Validator\Constraints as Assert;
  *
  * NOTA (dez/2026): criado com o envio das personagens pelo painel do owner.
  */
-final class UploadCharactersRequest {
+final class UploadCharactersRequest
+{
     /**
      * @param int $actorId
      * @param string|null $file

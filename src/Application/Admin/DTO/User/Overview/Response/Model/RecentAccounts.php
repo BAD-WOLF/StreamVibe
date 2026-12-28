@@ -14,7 +14,8 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
  *
  * NOTA (dez/2026): criada na revisão da fase 2.
  */
-final class RecentAccounts {
+final class RecentAccounts
+{
     /**
      * @param int $last7Days
      * @param int $last30Days

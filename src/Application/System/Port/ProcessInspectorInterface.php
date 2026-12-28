@@ -12,7 +12,8 @@ namespace App\Application\System\Port;
  *
  * NOTA (nov/2026): criada com o painel do sistema (ROLE_DEV).
  */
-interface ProcessInspectorInterface {
+interface ProcessInspectorInterface
+{
     /**
      * Os processos em ordem de PID, com a linha de comando como está (quem
      * a mostra troca os segredos por "***").

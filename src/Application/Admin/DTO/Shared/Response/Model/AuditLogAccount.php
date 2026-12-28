@@ -15,7 +15,8 @@ namespace App\Application\Admin\DTO\Shared\Response\Model;
  *
  * NOTA (nov/2026): criada com a administração de contas.
  */
-final class AuditLogAccount {
+final class AuditLogAccount
+{
     /**
      * @param int    $id
      * @param string $email

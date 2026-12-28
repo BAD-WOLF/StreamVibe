@@ -12,7 +12,8 @@ use Symfony\Component\Validator\Constraints as Assert;
  *
  * NOTA (dez/2026): criado com o envio das personagens pelo painel do owner.
  */
-final class ClearCharactersRequest {
+final class ClearCharactersRequest
+{
     /**
      * @param int $actorId
      */

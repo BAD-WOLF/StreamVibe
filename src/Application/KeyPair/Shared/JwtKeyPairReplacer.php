@@ -26,7 +26,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  *
  * NOTA (dez/2026): criado com o par de chaves do JWT no painel do owner.
  */
-final readonly class JwtKeyPairReplacer {
+final readonly class JwtKeyPairReplacer
+{
     /**
      * @param \App\Application\KeyPair\Port\JwtKeyPairStoreInterface $store
      * @param \App\Application\Shared\Port\PasswordConfirmationInterface $passwordConfirmation
@@ -51,6 +52,7 @@ final readonly class JwtKeyPairReplacer {
      * @param callable(): \App\Application\KeyPair\Shared\JwtKeyPair $newKeyPair
      *
      * @return \App\Application\KeyPair\DTO\Shared\Response\Model\JwtKeyPairSummary
+     *
      * @throws \App\Domain\Exception\BusinessLogicException
      * @throws \App\Domain\Exception\UserNotFoundException
      * @throws \App\Domain\Exception\UserValidationException

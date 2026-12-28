@@ -33,7 +33,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  *
  * NOTA (dez/2026): criado com as configurações do owner.
  */
-final readonly class ResetSettingUseCase {
+final readonly class ResetSettingUseCase
+{
     /**
      * @param \App\Domain\Setting\Repository\SettingOverrideRepositoryInterface $overrideRepository
      * @param \App\Domain\User\Repository\UserRepositoryInterface               $userRepository
@@ -58,11 +59,13 @@ final readonly class ResetSettingUseCase {
      * @param \App\Application\Setting\DTO\Reset\Request\ResetSettingRequest $request
      *
      * @return \App\Application\Setting\DTO\Reset\Response\ResetSettingResponse
+     *
      * @throws \App\Domain\Exception\UserValidationException
      * @throws \App\Domain\Exception\UserNotFoundException
      * @throws \App\Domain\Exception\BusinessLogicException
      */
-    public function execute(ResetSettingRequest $request): ResetSettingResponse {
+    public function execute(ResetSettingRequest $request): ResetSettingResponse
+    {
         $this->requestValidator->validate($request, 'owner_reset_setting_request', ['setting' => $request->name]);
 
         $definition = $this->resolver->definition($request->name)

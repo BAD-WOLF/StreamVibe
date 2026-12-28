@@ -21,7 +21,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  *
  * NOTA (dez/2026): criado com as configurações do owner.
  */
-final readonly class ListSettingsUseCase {
+final readonly class ListSettingsUseCase
+{
     /**
      * @param \App\Domain\Setting\Repository\SettingOverrideRepositoryInterface $overrideRepository
      * @param \App\Application\Setting\Shared\SettingResolver                 $resolver
@@ -37,7 +38,8 @@ final readonly class ListSettingsUseCase {
     /**
      * @return \App\Application\Setting\DTO\List\Response\ListSettingsResponse
      */
-    public function execute(): ListSettingsResponse {
+    public function execute(): ListSettingsResponse
+    {
         $overrides = $this->overrideRepository->all();
 
         return ListSettingsResponse::success(

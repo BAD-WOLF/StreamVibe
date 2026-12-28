@@ -24,7 +24,8 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
  * (sempre vazio), isSuccess(), getMessage(), getErrors() e toArray():
  * ninguém os usava.
  */
-final class GetMovieCreditsResponse {
+final class GetMovieCreditsResponse
+{
     /**
      * NOTA (bug corrigido): nativeType removido dos #[ApiProperty] —
      * Type::object()/Type::list() são chamadas de método, não

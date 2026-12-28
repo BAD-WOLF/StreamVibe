@@ -32,7 +32,8 @@ use Symfony\Component\Validator\Constraints as Assert;
  *   chamava), além das propriedades virtuais, do asArray/toArray() e dos
  *   getters de compatibilidade.
  */
-final class GetImageRequest {
+final class GetImageRequest
+{
     /**
      * @param string   $endpoint caminho do arquivo no TMDB ("/abc.jpg")
      * @param string   $size     um de ImageSize::ALL

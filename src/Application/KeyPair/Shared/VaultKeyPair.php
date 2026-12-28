@@ -13,7 +13,8 @@ use SensitiveParameter;
  *
  * NOTA (dez/2026): criado com o par de chaves do cofre no painel do owner.
  */
-final readonly class VaultKeyPair {
+final readonly class VaultKeyPair
+{
     /**
      * @param string $privateKey
      * @param string $publicKey

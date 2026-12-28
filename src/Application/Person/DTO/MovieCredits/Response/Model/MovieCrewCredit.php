@@ -13,7 +13,8 @@ namespace App\Application\Person\DTO\MovieCredits\Response\Model;
  * as mesmas chaves e a mesma ordem; a classe dá tipo ao item e o documenta
  * no Swagger (antes `cast`/`crew` apareciam como "array").
  */
-final class MovieCrewCredit {
+final class MovieCrewCredit
+{
     /**
      * @param int         $id                id do filme no TMDB
      * @param string      $title

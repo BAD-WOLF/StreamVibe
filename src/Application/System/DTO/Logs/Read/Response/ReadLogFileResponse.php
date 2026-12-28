@@ -26,7 +26,8 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
  *
  * NOTA (nov/2026): criado com o painel do sistema (ROLE_DEV).
  */
-final class ReadLogFileResponse {
+final class ReadLogFileResponse
+{
     /**
      * @param \App\Application\System\DTO\Shared\Response\Model\LogFileSummary    $file
      * @param list<\App\Application\System\DTO\Logs\Read\Response\Model\LogEntry> $entries

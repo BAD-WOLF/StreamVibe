@@ -24,7 +24,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  *
  * NOTA (dez/2026): criado com o par de chaves do cofre no painel do owner.
  */
-final readonly class VaultKeyPairReplacer {
+final readonly class VaultKeyPairReplacer
+{
     /**
      * @param \App\Application\KeyPair\Port\VaultKeyPairStoreInterface $store
      * @param \App\Application\Shared\Port\PasswordConfirmationInterface $passwordConfirmation
@@ -49,6 +50,7 @@ final readonly class VaultKeyPairReplacer {
      * @param callable(): \App\Application\KeyPair\Shared\VaultKeyPair $newKeyPair
      *
      * @return \App\Application\KeyPair\DTO\Shared\Response\Model\VaultKeyPairSummary
+     *
      * @throws \App\Domain\Exception\BusinessLogicException
      * @throws \App\Domain\Exception\UserNotFoundException
      * @throws \App\Domain\Exception\UserValidationException

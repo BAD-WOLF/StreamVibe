@@ -15,7 +15,8 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
  *
  * NOTA (out/2026): criado com o endpoint de troca de senha.
  */
-final class ConfirmPasswordResetResponse {
+final class ConfirmPasswordResetResponse
+{
     /**
      * @param string|null $message
      */
@@ -45,7 +46,8 @@ final class ConfirmPasswordResetResponse {
      *
      * @return self
      */
-    public static function success(?string $message = null): self {
+    public static function success(?string $message = null): self
+    {
         return new self(message: $message);
     }
 }

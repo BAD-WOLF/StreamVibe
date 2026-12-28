@@ -14,7 +14,8 @@ namespace App\Application\Movie\DTO\Credits\Response\Model;
  * as propriedades viraram promovidas no construtor, em
  * `public private(set)`.
  */
-final class CrewMember {
+final class CrewMember
+{
     /**
      * @param bool        $adult
      * @param int         $gender               0 não informado, 1 feminino, 2 masculino, 3 não binário

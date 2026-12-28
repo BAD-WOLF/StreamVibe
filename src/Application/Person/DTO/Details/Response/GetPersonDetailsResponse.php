@@ -44,7 +44,8 @@ use Symfony\Component\Serializer\Attribute\Ignore;
  *     death_year: int|null, formatted_birth_date: string|null, formatted_death_date: string|null
  * }
  */
-final class GetPersonDetailsResponse {
+final class GetPersonDetailsResponse
+{
     /**
      * @param int          $id
      * @param string       $name

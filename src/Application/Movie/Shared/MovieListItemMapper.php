@@ -30,7 +30,8 @@ use App\Domain\Exception\ExternalServiceException;
  *   inválido — e aí o json_encode da resposta falha (500). Com `language`
  *   agora chegando ao TMDB (ex.: pt-BR), sinopse acentuada é o caso comum.
  */
-final readonly class MovieListItemMapper {
+final readonly class MovieListItemMapper
+{
     private const int OVERVIEW_MAX_LENGTH = 250;
 
     /**
@@ -55,6 +56,7 @@ final readonly class MovieListItemMapper {
      * @param array<string, mixed>             $context       dados extras para o contexto do erro
      *
      * @return \App\Application\Movie\Shared\MovieListPage
+     *
      * @throws \App\Domain\Exception\ExternalServiceException quando falta o array "results"
      */
     public function mapPage(
@@ -86,7 +88,8 @@ final readonly class MovieListItemMapper {
      *
      * @return list<\App\Application\Movie\DTO\Shared\Response\Model\MovieListItem>
      */
-    public function mapList(array $movies): array {
+    public function mapList(array $movies): array
+    {
         return array_map($this->mapOne(...), $movies);
     }
 
@@ -95,7 +98,8 @@ final readonly class MovieListItemMapper {
      *
      * @return \App\Application\Movie\DTO\Shared\Response\Model\MovieListItem
      */
-    public function mapOne(TmdbData $movie): MovieListItem {
+    public function mapOne(TmdbData $movie): MovieListItem
+    {
         $posterPath = $movie->nullableString('poster_path');
         $backdropPath = $movie->nullableString('backdrop_path');
         $voteAverage = $movie->float('vote_average');
@@ -129,13 +133,14 @@ final readonly class MovieListItemMapper {
      *
      * @return string|null a sinopse, cortada em OVERVIEW_MAX_LENGTH caracteres com "..."
      */
-    private function formatOverview(?string $overview): ?string {
+    private function formatOverview(?string $overview): ?string
+    {
         if ($overview === null || $overview === '') {
             return null;
         }
 
         if (mb_strlen($overview) > self::OVERVIEW_MAX_LENGTH) {
-            return mb_substr($overview, 0, self::OVERVIEW_MAX_LENGTH - 3) . '...';
+            return mb_substr($overview, 0, self::OVERVIEW_MAX_LENGTH - 3).'...';
         }
 
         return $overview;

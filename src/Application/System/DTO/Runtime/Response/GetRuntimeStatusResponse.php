@@ -22,7 +22,8 @@ use Symfony\Component\Serializer\Attribute\Ignore;
  *
  * NOTA (nov/2026): criado com o painel do sistema (ROLE_DEV).
  */
-final class GetRuntimeStatusResponse {
+final class GetRuntimeStatusResponse
+{
     /**
      * @param \App\Application\System\DTO\Runtime\Response\Model\PhpInfo          $php
      * @param \App\Application\System\DTO\Runtime\Response\Model\OpcacheInfo|null $opcache
