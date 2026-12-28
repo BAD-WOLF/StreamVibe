@@ -62,6 +62,11 @@ services:
       #   daqui). Vazio, ela responde por qualquer domínio.
       SYMFONY_TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}
       SYMFONY_TRUSTED_HOSTS: ${TRUSTED_HOSTS:-}
+      # NOTA (dez/2026): nenhum outro endereço chama esta API pelo navegador: o front
+      # está no mesmo. Valia o do .env, que aceita o localhost de quem abre o site.
+      # Com um front em outro endereço, é a origem dele, em regex (e o
+      # Cross-Origin-Resource-Policy do nginx.conf passa a ser cross-origin).
+      CORS_ALLOW_ORIGIN: ${CORS_ALLOW_ORIGIN:-(?!)}
       # Logging
       LOG_LEVEL: ${LOG_LEVEL:-warning}
       # Cache configuration

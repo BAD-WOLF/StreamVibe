@@ -53,6 +53,21 @@ final class SecurityHeadersListenerTest extends TestCase
         self::assertFalse($response->headers->has('Content-Security-Policy'));
     }
 
+    /**
+     * O navegador não guarda contas, sessões, logs...; quem escolheu um cache
+     * (os filmes) fica com ele, e o que não é JSON não muda.
+     */
+    public function testAJsonAnswerIsNotStoredUnlessItSaysSo(): void
+    {
+        self::assertSame('no-store, private', $this->dispatch(new JsonResponse([]))->headers->get('Cache-Control'));
+
+        $content = new JsonResponse([], 200, ['Cache-Control' => 'private, max-age=300']);
+        self::assertSame('max-age=300, private', $this->dispatch($content)->headers->get('Cache-Control'));
+
+        $page = new Response('<html></html>', 200, ['Content-Type' => 'text/html']);
+        self::assertSame('no-cache, private', $this->dispatch($page)->headers->get('Cache-Control'));
+    }
+
     public function testHttpsRequestsGetHsts(): void
     {
         $response = $this->dispatch(new JsonResponse([]), Request::create('https://api.example.com/en/api/me'));

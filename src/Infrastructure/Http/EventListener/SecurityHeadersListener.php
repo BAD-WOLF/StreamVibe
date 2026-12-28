@@ -22,6 +22,10 @@ use Symfony\Component\HttpKernel\KernelEvents;
  *   só nas respostas JSON: se um JSON for aberto como documento, nada
  *   dele roda nem carrega. As páginas HTML (o Swagger UI) ficam sem, porque
  *   dependem de scripts e estilos próprios;
+ * - Cache-Control: no-store, nas respostas JSON em que ninguém escolheu
+ *   outra coisa: contas, sessões, chaves e logs não ficam guardados no
+ *   disco de quem abriu o site num computador que outros usam. Os filmes
+ *   escolhem os 5 minutos deles (OutputMappingTrait);
  * - Strict-Transport-Security, só em requisição HTTPS (atrás de um proxy,
  *   com ele em trusted_proxies): o navegador passa a usar só HTTPS para a
  *   API por um ano.
@@ -36,13 +40,20 @@ use Symfony\Component\HttpKernel\KernelEvents;
  *
  * NOTA (dez/2026): era strict-origin-when-cross-origin, que dentro do mesmo
  * endereço manda o caminho inteiro. Com o front e a API juntos, cada chamada da
- * página de nova senha levava o código do link, e ele ia parar no log.
+ * página de nova senha levava o código do link, e ele ia parar no log. E o
+ * no-store, que só a configuração do front tinha.
  */
 final readonly class SecurityHeadersListener
 {
     private const string JSON_CONTENT_SECURITY_POLICY = "default-src 'none'; frame-ancestors 'none'";
 
     private const string STRICT_TRANSPORT_SECURITY = 'max-age=31536000; includeSubDomains';
+
+    /**
+     * O que o Symfony põe quando a resposta não escolhe o cache dela. Assim o
+     * navegador confere antes de usar de novo, mas guarda.
+     */
+    private const string SYMFONY_CACHE_CONTROL = 'no-cache, private';
 
     /**
      * @param \Symfony\Component\HttpKernel\Event\ResponseEvent $event
@@ -64,6 +75,10 @@ final readonly class SecurityHeadersListener
 
         if (str_contains((string) $headers->get('Content-Type'), 'json')) {
             $this->setIfMissing($headers, 'Content-Security-Policy', self::JSON_CONTENT_SECURITY_POLICY);
+
+            if ($headers->get('Cache-Control') === self::SYMFONY_CACHE_CONTROL) {
+                $headers->set('Cache-Control', 'no-store, private');
+            }
         }
 
         if ($event->getRequest()->isSecure()) {

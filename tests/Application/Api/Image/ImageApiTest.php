@@ -107,7 +107,7 @@ final class ImageApiTest extends WebTestCase
         $this->client->request("GET", "/en/api/images/info/poster.jpg?size=w1");
 
         $this->assertResponseStatusCodeSame(Response::HTTP_BAD_REQUEST);
-        $this->assertResponseHeaderSame("Cache-Control", "no-cache, private");
+        $this->assertResponseHeaderSame("Cache-Control", "no-store, private");
     }
 
     /**
