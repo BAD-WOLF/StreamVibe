@@ -70,7 +70,7 @@ run_phpunit() {
 
     if [ "$COVERAGE" = true ]; then
         php_args+=(-d pcov.enabled=1)
-        extra_args+=(--coverage-php "$REPORTS/php/$suite.cov")
+        extra_args+=(--coverage-php "$REPORTS/php/$suite.cov" --log-junit "$REPORTS/junit/$suite.xml")
     fi
 
     if [ "$VERBOSE" = true ]; then
@@ -96,7 +96,7 @@ report_coverage() {
     echo ""
     echo -e "${BLUE}Joining the coverage of the suites...${NC}"
     "${COMPOSE[@]}" exec -T app php -d memory_limit=512M vendor/bin/phpcov merge \
-        --html "$REPORTS/html" --text "$REPORTS/coverage.txt" "$REPORTS/php" > /dev/null
+        --html "$REPORTS/html" --clover "$REPORTS/clover.xml" --text "$REPORTS/coverage.txt" "$REPORTS/php" > /dev/null
     "${COMPOSE[@]}" exec -T app grep -m 3 -E "^  (Classes|Methods|Lines):" "$REPORTS/coverage.txt"
     "${COMPOSE[@]}" cp "app:/app/$REPORTS" . > /dev/null 2>&1
     echo -e "${GREEN}Open $REPORTS/html/index.html${NC}"
@@ -170,7 +170,7 @@ start_test_stack
 
 # The coverage of an earlier run does not count
 if [ "$COVERAGE" = true ]; then
-    "${COMPOSE[@]}" exec -T app rm -rf "$REPORTS/php"
+    "${COMPOSE[@]}" exec -T app rm -rf "$REPORTS/php" "$REPORTS/junit"
 fi
 
 # Run tests

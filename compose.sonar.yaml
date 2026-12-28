@@ -1,0 +1,34 @@
+# O SonarQube na sua máquina, sem conta em lugar nenhum. Quem sobe é o
+# ./run-sonar.sh, e ele abre em http://localhost:9000
+#
+# NOTA (dez/2026): o projeto do Docker é outro (name): parar ou apagar este não
+# mexe no banco nem na API.
+name: streamvibe-sonar
+
+services:
+  sonarqube:
+    # uma versão nova pode trazer regras novas: troque aqui, num PR, para ver o que muda
+    image: sonarqube:26.12.0.136340-community
+    environment:
+      # Sem isto ele exige mudar o vm.max_map_count, que no Windows é do WSL inteiro.
+      SONAR_ES_BOOTSTRAP_CHECKS_DISABLE: "true"
+    ports:
+      # só esta máquina entra
+      - "127.0.0.1:9000:9000"
+    volumes:
+      - data:/opt/sonarqube/data
+
+  scanner:
+    image: sonarsource/sonar-scanner-cli:12
+    profiles: [ scan ]
+    environment:
+      SONAR_HOST_URL: http://sonarqube:9000
+      SONAR_TOKEN: ${SONAR_TOKEN:-}
+    command: [ "-Dsonar.working.directory=/tmp/scannerwork" ]
+    # /app: os caminhos dos relatórios são os do contêiner dos testes
+    working_dir: /app
+    volumes:
+      - .:/app:ro
+
+volumes:
+  data:

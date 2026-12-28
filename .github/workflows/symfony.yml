@@ -119,3 +119,85 @@ jobs:
             vendor/bin/phpcov patch-coverage --base "origin/$GITHUB_BASE_REF" reports/all.cov | tail -n +3
             echo '```'
           } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the reports for SonarQube
+        uses: actions/upload-artifact@v7
+        with:
+          name: reports
+          path: |
+            reports/clover.xml
+            reports/junit
+          if-no-files-found: error
+          retention-days: 7
+
+  # NOTA (dez/2026): o SonarQube, com a cobertura e os testes do job de cima. Sem
+  # conta nenhuma ele também roda: o job sobe um servidor só para esta execução,
+  # igual ao do ./run-sonar.sh, e qualquer coisa a corrigir deixa o PR vermelho.
+  # Com uma conta no SonarQube Cloud (ou um servidor seu) as análises ficam
+  # guardadas e ele comenta no PR. Basta criar, em Settings > Secrets and
+  # variables > Actions, o secret SONAR_TOKEN e a variável SONAR_ORGANIZATION
+  # (no caso de um servidor seu, SONAR_HOST_URL).
+  sonar:
+    needs: symfony-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL }}
+
+    steps:
+      # todo o histórico: ele mostra de quando é cada linha
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: intl, gd, pdo_pgsql, sodium, zip
+          coverage: none
+
+      - name: Cache Composer packages
+        uses: actions/cache@v6
+        with:
+          path: vendor
+          key: ${{ runner.os }}-php-${{ hashFiles('**/composer.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-php-
+
+      - name: Install Dependencies
+        run: composer install -q --no-ansi --no-interaction --no-scripts --no-progress --prefer-dist
+
+      - name: Compile the container
+        run: php bin/console cache:warmup --env=test
+
+      - name: Bring the coverage and the tests
+        uses: actions/download-artifact@v8
+        with:
+          name: reports
+          path: reports
+
+      - name: Bring what the other checks say
+        run: composer qa:reports
+
+      - name: Start a SonarQube just for this run
+        if: env.SONAR_TOKEN == ''
+        run: |
+          ./run-sonar.sh start
+          echo "::add-mask::$(cat .sonar/token)"
+          {
+            echo "SONAR_TOKEN=$(cat .sonar/token)"
+            echo "SONAR_HOST_URL=http://localhost:9000"
+            echo "SONAR_ONLY_HERE=true"
+          } >> "$GITHUB_ENV"
+
+      - uses: SonarSource/sonarqube-scan-action@v9
+        with:
+          args: >
+            -Dsonar.qualitygate.wait=true
+            ${{ vars.SONAR_ORGANIZATION && format('-Dsonar.organization={0}', vars.SONAR_ORGANIZATION) || '' }}
+
+      - name: Show what it found
+        if: env.SONAR_ONLY_HERE == 'true'
+        shell: bash
+        run: ./run-sonar.sh summary | tee -a "$GITHUB_STEP_SUMMARY"

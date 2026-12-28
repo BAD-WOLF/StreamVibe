@@ -116,7 +116,13 @@
     "qa:phpstan": "phpstan analyse --memory-limit=1G",
     "qa:psalm": "psalm",
     "qa:phpcs": "phpcs",
-    "qa:fix": "phpcbf"
+    "qa:fix": "phpcbf",
+    "qa:reports": [
+      "phpstan analyse --memory-limit=1G --no-progress --error-format=json > reports/phpstan.json || true",
+      "psalm --no-progress --report=reports/psalm-sonarqube.json || true",
+      "phpcs -q --report=json --report-file=reports/phpcs.json || true",
+      "@php tests/sonar.php reports"
+    ]
   },
 
   "conflict": {
