@@ -18,7 +18,7 @@
     "ext-sodium": "*",
     "ext-zip": "*",
 
-    "api-platform/core": "^4.4.12",
+    "api-platform/core": "^4.4.13",
     "api-platform/doctrine-orm": "^4.1.9",
     "api-platform/graphql": "^4.1.9",
     "api-platform/symfony": "^4.1.9",

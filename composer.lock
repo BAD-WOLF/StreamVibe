@@ -4,20 +4,20 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "9bbba77386638d29f18f10f9cb6131b9",
+    "content-hash": "8b906336cdc7d7114c65511c7b3b8461",
     "packages": [
         {
             "name": "api-platform/core",
-            "version": "v4.4.12",
+            "version": "v4.4.13",
             "source": {
                 "type": "git",
                 "url": "https://github.com/api-platform/core.git",
-                "reference": "4b9bd2f30349bd3ddd2b0b776e108c27e72f4b4a"
+                "reference": "2074250fc787c1facc9e5ebc2da22356dfd53d7b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/api-platform/core/zipball/4b9bd2f30349bd3ddd2b0b776e108c27e72f4b4a",
-                "reference": "4b9bd2f30349bd3ddd2b0b776e108c27e72f4b4a",
+                "url": "https://api.github.com/repos/api-platform/core/zipball/2074250fc787c1facc9e5ebc2da22356dfd53d7b",
+                "reference": "2074250fc787c1facc9e5ebc2da22356dfd53d7b",
                 "shasum": ""
             },
             "require": {
@@ -220,9 +220,9 @@
             ],
             "support": {
                 "issues": "https://github.com/api-platform/core/issues",
-                "source": "https://github.com/api-platform/core/tree/v4.4.12"
+                "source": "https://github.com/api-platform/core/tree/v4.4.13"
             },
-            "time": "2026-12-14T09:38:45+00:00"
+            "time": "2026-12-28T07:58:53+00:00"
         },
         {
             "name": "composer/semver",
