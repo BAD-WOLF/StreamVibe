@@ -13,6 +13,10 @@
 # as personagens que o owner envia pelo painel (já cobertas por /var/)
 /var/characters/
 /vendor/
+# NOTA (dez/2026): o Symfony reescreve este arquivo a cada vez que a API sobe em dev,
+# e ele aparecia mudado no git de todo mundo. Só serve a quem configura o projeto em
+# PHP (App::config()); aqui a configuração é toda em YAML.
+/config/reference.php
 ###< symfony/framework-bundle ###
 
 ###> symfony/asset-mapper ###
