@@ -18,6 +18,14 @@ php bin/console doctrine:migrations:migrate --no-interaction
 echo "🧹 Clearing and warming cache..."
 php bin/console cache:clear
 
+# NOTA (dez/2026): em produção quem serve estes arquivos é o nginx, por um volume,
+# que guardaria os da versão anterior: por isso a cada subida. Sem eles a página de
+# documentação (/en/api/docs) abria em branco. Nas outras imagens eles são do build.
+if [ "$1" = "php-fpm" ]; then
+    echo "📚 Installing the assets of the API documentation..."
+    php bin/console assets:install --no-interaction
+fi
+
 # NOTA (nov/2026): o Symfony CLI guarda o PID do servidor num arquivo
 # (<pasta do CLI>/var/<sha1 da pasta do projeto>.pid) e, antes de subir,
 # pergunta ao sistema se aquele PID está vivo. Quando o PC desliga sem

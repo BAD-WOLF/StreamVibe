@@ -1,0 +1,62 @@
+# O endereço do site é a variável APP_DOMAIN do compose.prod.yaml: a imagem do nginx
+# põe o valor aqui quando sobe.
+#
+# NOTA (dez/2026): era só http, e o cookie da sessão só anda em HTTPS (Secure): em
+# produção ninguém ficava logado.
+
+upstream api {
+    zone api_servers 64k;
+    server app:9000 resolve;
+}
+
+upstream front {
+    zone front_servers 64k;
+    server front:5173 resolve;
+}
+
+# http: só leva para o HTTPS (e é por aqui que o Let's Encrypt confere o domínio)
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+    server_name _;
+
+    location / {
+        return 301 https://${APP_DOMAIN}$request_uri;
+    }
+}
+
+# http://localhost, no próprio servidor: os testes de saúde. No seu PC, com o
+# APP_DOMAIN vazio, dá para ver a produção inteira por aqui.
+server {
+    listen 80;
+    listen [::]:80;
+    server_name localhost;
+
+    include /etc/nginx/site.conf;
+}
+
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    http2 on;
+    server_name ${APP_DOMAIN};
+
+    acme_certificate letsencrypt;
+    ssl_certificate $acme_certificate;
+    ssl_certificate_key $acme_certificate_key;
+    ssl_certificate_cache max=2;
+
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_session_cache shared:SSL:10m;
+    ssl_session_timeout 1d;
+    ssl_session_tickets off;
+
+    include /etc/nginx/site.conf;
+}
+
+# outro nome neste servidor (ou o IP dele): sem resposta
+server {
+    listen 443 ssl default_server;
+    listen [::]:443 ssl default_server;
+    ssl_reject_handshake on;
+}

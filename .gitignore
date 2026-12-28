@@ -49,3 +49,8 @@
 ###> docker bind-mount ###
 /docker/db/data/
 ###< docker bind-mount ###
+
+###> docker/deploy-prod.sh ###
+# as cópias do banco de produção
+/backups/
+###< docker/deploy-prod.sh ###

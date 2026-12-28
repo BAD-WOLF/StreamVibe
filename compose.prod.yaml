@@ -1,3 +1,6 @@
+# O site inteiro num endereço só, com HTTPS: o front, a API, o banco e o envio dos
+# emails. Quem sobe é o docker/deploy-prod.sh, com o endereço em APP_DOMAIN (sem
+# https://, ex.: ui-streamvibe.duckdns.org).
 services:
   ###> doctrine/doctrine-bundle ###
   database:
@@ -43,7 +46,9 @@ services:
       APP_ENV: prod
       APP_DEBUG: "0"
       DATABASE_URL: postgresql://${POSTGRES_USER:-streamvibe}:${POSTGRES_PASSWORD}@database:5432/${POSTGRES_DB:-streamvibe_prod}?serverVersion=16&charset=utf8
-      MAILER_DSN: ${MAILER_DSN:-smtp://localhost:1025}
+      # NOTA (dez/2026): o padrão é o "mailer" daqui, que só guarda os emails. Era o
+      # localhost, onde não há servidor nenhum: ninguém conseguia criar uma conta.
+      MAILER_DSN: ${MAILER_DSN:-smtp://mailer:1025}
       TMDB_TOKEN: ${TMDB_TOKEN:-}
       APP_SECRET: ${APP_SECRET:-}
       # NOTA (dez/2026): eram TRUSTED_PROXIES e TRUSTED_HOSTS, nomes que o
@@ -74,8 +79,8 @@ services:
       # troca de senha), e em prod ela só existia no .env.prod.local, que
       # nunca entra na imagem (.dockerignore). Sem ela o cache:clear do
       # entrypoint falhava ("Environment variable not found") e o contêiner
-      # não subia. O padrão é o mesmo domínio do .env.test.
-      FRONTEND_UI_DOMAIN: ${FRONTEND_UI_DOMAIN:-http://ui-streamvibe.duckdns.org:5173}
+      # não subia.
+      FRONTEND_UI_DOMAIN: ${FRONTEND_UI_DOMAIN:-https://${APP_DOMAIN:-localhost}}
     build:
       context: .
       dockerfile: docker/Dockerfile
@@ -97,6 +102,8 @@ services:
       - jwt_keys:/app/config/jwt
       # NOTA (dez/2026): as personagens que o owner envia pelo painel.
       - characters:/app/var/characters
+      # os arquivos da página de documentação, que o nginx serve
+      - api_docs:/app/public/bundles
     networks:
       - streamvibe
     depends_on:
@@ -122,6 +129,29 @@ services:
       timeout: 10s
       retries: 3
       start_period: 60s
+
+  # NOTA (dez/2026): o front (o submódulo assets/react), no mesmo endereço da API: o
+  # nginx manda para cá tudo que não é dela. O endereço da API vazio no build quer
+  # dizer "o mesmo do site".
+  front:
+    container_name: streamvibe_front_prod
+    build:
+      context: assets/react
+      dockerfile: docker/Dockerfile
+      target: prod
+      args:
+        VITE_BACKEND_API_DOMAIN: ""
+    networks:
+      - streamvibe
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+          cpus: '0.3'
+        reservations:
+          memory: 64M
+          cpus: '0.1'
 
   ###> symfony/mailer ###
   mailer:
@@ -154,22 +184,39 @@ services:
   ###> reverse-proxy ###
   nginx:
     container_name: streamvibe_nginx_prod
-    image: nginx:alpine
+    # a partir da 1.29 a imagem traz o módulo que pede o certificado
+    image: nginx:1.31-alpine
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:-localhost}
+      # a única variável que ele troca no default.conf.template
+      NGINX_ENVSUBST_FILTER: APP_DOMAIN
     ports:
       - "${NGINX_HTTP_PORT:-80}:80"
       - "${NGINX_HTTPS_PORT:-443}:443"
     volumes:
       - ./docker/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
-      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
-      - ./public:/app/public:ro
+      - ./docker/nginx/default.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ./docker/nginx/letsencrypt.conf:/etc/nginx/letsencrypt.conf:ro
+      - ./docker/nginx/site.conf:/etc/nginx/site.conf:ro
+      - ./docker/nginx/api.conf:/etc/nginx/api.conf:ro
+      - api_docs:/app/public/bundles:ro
+      - certificates:/var/cache/nginx/letsencrypt
       - nginx_logs:/var/log/nginx
-      # SSL certificates (uncomment in production)
-      # - ./docker/ssl:/etc/nginx/ssl:ro
     networks:
       - streamvibe
     depends_on:
-      - app
+      app:
+        condition: service_healthy
+      front:
+        condition: service_started
     restart: unless-stopped
+    healthcheck:
+      # o front e a API, pelo mesmo caminho de quem abre o site
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost/ && wget -q -O /dev/null http://localhost/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
     deploy:
       resources:
         limits:
@@ -207,6 +254,15 @@ volumes:
 
   characters:
     name: streamvibe_characters_prod
+    driver: local
+
+  api_docs:
+    name: streamvibe_api_docs_prod
+    driver: local
+
+  # o certificado do HTTPS e a conta no Let's Encrypt
+  certificates:
+    name: streamvibe_certificates_prod
     driver: local
 
 networks:

@@ -70,36 +70,58 @@ jobs:
         if: failure()
         run: docker compose -f compose.test.yaml logs --tail=200
 
-  # o stack de produção inteiro, como no servidor
+  # o site de produção inteiro, com o mesmo script do servidor
   prod:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      COMPOSE_FILE: compose.prod.yaml
-      # só para esta execução
-      APP_SECRET: only-for-this-run
-      POSTGRES_PASSWORD: only-for-this-run
+      # no lugar do Let's Encrypt, a autoridade de certificados de teste dele
+      COMPOSE_FILE: compose.prod.yaml:.github/pebble/compose.yaml
+      # em algumas máquinas do GitHub, a 443 já é de um programa deles
+      NGINX_HTTPS_PORT: 8443
+    defaults:
+      run:
+        # with pipefail: an error before a | is an error too
+        shell: bash
 
     steps:
       - uses: actions/checkout@v7
+        with:
+          # o front
+          submodules: true
 
-      - name: Start the API like in production
-        run: docker compose up -d --build --wait --wait-timeout 300
-
-      - name: Call the API through nginx
+      - name: Deploy
         run: |
-          curl -fsS http://localhost/health
-          # nobody has this email: a 401 here went through the database and the cache
-          status="$(curl -s -o /tmp/login.json -w '%{http_code}' -H 'Content-Type: application/json' -d '{"email":"nobody@example.com","password":"only-for-this-run"}' http://localhost/api/login_check)"
-          cat /tmp/login.json
-          test "$status" = 401
+          printf '%s\n' APP_DOMAIN=streamvibe.test APP_SECRET=only-for-this-run POSTGRES_PASSWORD=only-for-this-run > .env.prod.local
+          ./docker/deploy-prod.sh deploy
+
+      - name: Open the site with HTTPS
+        run: |
+          curl -fsSk https://localhost:15000/roots/0 -o /tmp/authority.pem
+          # curl like a visitor, who trusts only that authority
+          printf '%s\n' '#!/bin/sh' 'exec curl -sS --fail-with-body --max-time 30 --cacert /tmp/authority.pem --connect-to streamvibe.test:443:localhost:8443 --connect-to streamvibe.test:80:localhost:80 "$@"' > /tmp/visit
+          chmod +x /tmp/visit
+          # the certificate comes some seconds after the start
+          timeout 90 sh -c 'until /tmp/visit https://streamvibe.test/health; do sleep 3; done'
+          /tmp/visit https://streamvibe.test/pt_BR/home | grep '<div id="root">'
+          /tmp/visit -o /dev/null https://streamvibe.test/bundles/apiplatform/swagger-ui/swagger-ui.css
+          /tmp/visit -o /dev/null -w '%{redirect_url}\n' http://streamvibe.test/pt_BR/home | grep -x https://streamvibe.test/pt_BR/home
+          ./docker/deploy-prod.sh ssl
+
+      - name: Log in and renew the session
+        run: |
+          account='{"email":"someone@example.com","password":"only-for-this-run-7a1c","agreeTerms":true}'
+          /tmp/visit -H 'Content-Type: application/json' -d "$account" https://streamvibe.test/en/api/register
+          docker compose exec -T database psql -U streamvibe streamvibe_prod -c 'UPDATE "user" SET is_verified = true'
+          /tmp/visit -c /tmp/cookies -H 'Content-Type: application/json' -d "$account" https://streamvibe.test/api/login_check | cut -c 1-200
+          /tmp/visit -b /tmp/cookies -c /tmp/cookies -X POST https://streamvibe.test/en/api/token/refresh | cut -c 1-200
 
       - name: Check that the API is not root and cannot change its own code
         run: |
           docker compose exec -T app sh -ec '
             test "$(id -u)" != 0
             test -w var && test -w var/characters && test -O config/jwt/private.pem
-            test -z "$(find . \( -path ./var -o -path ./config/jwt \) -prune -o -writable -print)"
+            test -z "$(find . \( -path ./var -o -path ./config/jwt -o -path ./public/bundles \) -prune -o -writable -print)"
           '
 
       - name: Check the extensions of composer.json, PHP-FPM and OPcache
@@ -108,11 +130,13 @@ jobs:
           docker compose exec -T app php-fpm -t
           docker compose exec -T app php -d opcache.enable_cli=1 -r 'exit(opcache_get_status(false)["opcache_enabled"] ? 0 : 1);'
 
-      - name: Deploy again and keep the keys of the login
+      - name: Deploy again and stay logged in
         run: |
-          before="$(docker compose exec -T app sha256sum config/jwt/public.pem)"
-          docker compose up -d --force-recreate --wait --wait-timeout 300 app
-          test "$before" = "$(docker compose exec -T app sha256sum config/jwt/public.pem)"
+          docker compose --env-file .env.prod.local up -d --force-recreate --wait --wait-timeout 300 app front
+          ./docker/deploy-prod.sh deploy
+          test -s backups/*.sql
+          /tmp/visit -b /tmp/cookies -X POST https://streamvibe.test/en/api/token/refresh | cut -c 1-200
+          ./docker/deploy-prod.sh health
 
       - name: Show the log
         if: failure()
