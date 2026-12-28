@@ -29,8 +29,8 @@ cd "$(dirname "${BASH_SOURCE[0]}")"
 
 COMPOSE=(docker compose -f compose.test.yaml)
 
-# The coverage reports in the container; at the end they are copied to ./coverage
-REPORTS=var/coverage
+# Where the reports stay, in the container and, at the end, on this machine
+REPORTS=reports
 
 # Default values
 SUITE=""
@@ -51,7 +51,7 @@ show_usage() {
     echo "  all          Run all tests (default)"
     echo ""
     echo "Options:"
-    echo "  -c, --coverage     Code coverage of the suites that ran, together (coverage/html)"
+    echo "  -c, --coverage     Code coverage of the suites that ran, together (reports/html)"
     echo "  -v, --verbose      Readable output, one line per test (--testdox)"
     echo "  -s, --stop         Stop on first failure"
     echo "  -h, --help         Show this help message"
@@ -91,8 +91,7 @@ run_phpunit() {
 # Function to put the coverage of the suites that ran in one report
 #
 # NOTA (dez/2026): cada suíte escrevia o relatório dela por cima do da anterior,
-# e ele ficava dentro do contêiner. Agora sai um só, das três, nesta máquina, em
-# coverage/ (o var/ daqui pode ser do root: quem o cria é o Docker).
+# e ele ficava dentro do contêiner. Agora sai um só, das três, nesta máquina.
 report_coverage() {
     echo ""
     echo -e "${BLUE}Joining the coverage of the suites...${NC}"
@@ -100,7 +99,7 @@ report_coverage() {
         --html "$REPORTS/html" --text "$REPORTS/coverage.txt" "$REPORTS/php" > /dev/null
     "${COMPOSE[@]}" exec -T app grep -m 3 -E "^  (Classes|Methods|Lines):" "$REPORTS/coverage.txt"
     "${COMPOSE[@]}" cp "app:/app/$REPORTS" . > /dev/null 2>&1
-    echo -e "${GREEN}Open coverage/html/index.html${NC}"
+    echo -e "${GREEN}Open $REPORTS/html/index.html${NC}"
 }
 
 # Function to check if Docker is running

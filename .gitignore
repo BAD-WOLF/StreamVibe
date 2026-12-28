@@ -34,8 +34,10 @@
 # a sua configuração, no lugar do phpcs.xml.dist
 /phpcs.xml
 ###< squizlabs/php_codesniffer ###
-/coverage/
 /test-compose.yaml
+
+# o que os testes e as conferências escrevem (cobertura, JUnit...)
+/reports/
 
 ###> lexik/jwt-authentication-bundle ###
 /config/jwt/*.pem

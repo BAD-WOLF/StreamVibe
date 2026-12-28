@@ -103,5 +103,5 @@ pre-build-check.sh
 *.orig
 *.rej
 /.phpunit.result.cache
-/coverage/
+/reports/
 ###< patches and temporary ###

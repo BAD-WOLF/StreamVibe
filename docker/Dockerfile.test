@@ -44,8 +44,8 @@ COPY . .
 RUN composer install --optimize-autoloader --no-scripts
 
 # Create required directories
-RUN mkdir -p var/cache var/log var/coverage \
-    && chmod 777 var/cache var/log var/coverage
+RUN mkdir -p var/cache var/log \
+    && chmod 777 var/cache var/log
 
 # Run composer scripts
 RUN composer dump-autoload --optimize
