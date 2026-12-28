@@ -4,6 +4,7 @@ declare(strict_types = 1);
 
 namespace App\Infrastructure\Logging;
 
+use App\Infrastructure\Security\SecretPatterns;
 use DateTimeImmutable;
 use DateTimeInterface;
 use JsonSerializable;
@@ -37,6 +38,7 @@ use Throwable;
  *   contexto vai no fim como JSON (exceções viram classe, mensagem,
  *   código e arquivo:linha; objetos, o nome da classe);
  * - os {placeholders} da mensagem (PSR-3) são preenchidos com o contexto;
+ * - o que tem cara de segredo (SecretPatterns) já entra no arquivo como "***";
  * - passou de MAX_FILE_BYTES, o arquivo vira <ambiente>.log.1 (o .1
  *   anterior é descartado) e um novo começa;
  * - nunca derruba a aplicação: sem permissão para criar a pasta ou o
@@ -49,6 +51,10 @@ use Throwable;
  * LOG_LEVEL do painel não chega pelo construtor: o logger nasce antes do
  * banco (a conexão registra as consultas nele). O LogLevelOverrideListener
  * o aplica no começo de cada requisição.
+ *
+ * NOTA (dez/2026): os segredos fora do arquivo. O código de um link de troca de
+ * senha aparecia no endereço de cada requisição, e com ele quem lê os logs no
+ * painel trocava a senha de qualquer conta.
  */
 final class FileLogger extends AbstractLogger implements DebugLoggerInterface
 {
@@ -150,7 +156,7 @@ final class FileLogger extends AbstractLogger implements DebugLoggerInterface
             return;
         }
 
-        $this->write($this->format($level, (string) $message, $context));
+        $this->write(SecretPatterns::hide($this->format($level, (string) $message, $context)));
     }
 
     /**

@@ -68,7 +68,7 @@ final class SecurityHeadersApiTest extends WebTestCase
     {
         $this->assertSame('nosniff', $response->headers->get('X-Content-Type-Options'));
         $this->assertSame('DENY', $response->headers->get('X-Frame-Options'));
-        $this->assertSame('strict-origin-when-cross-origin', $response->headers->get('Referrer-Policy'));
+        $this->assertSame('strict-origin', $response->headers->get('Referrer-Policy'));
         $this->assertSame("default-src 'none'; frame-ancestors 'none'", $response->headers->get('Content-Security-Policy'));
     }
 }

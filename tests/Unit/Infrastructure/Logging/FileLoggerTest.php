@@ -28,7 +28,7 @@ use Symfony\Component\HttpKernel\Log\Logger;
  * NOTA (nov/2026): criado com o painel do sistema (ROLE_DEV).
  *
  * NOTA (dez/2026): o override do LOG_LEVEL do owner
- * (overrideMinimumLevel()).
+ * (overrideMinimumLevel()), e os segredos fora do arquivo.
  */
 final class FileLoggerTest extends TestCase
 {
@@ -289,6 +289,26 @@ final class FileLoggerTest extends TestCase
         self::assertSame(1, $logger->countErrors($request));
         $logger->clear();
         self::assertSame([], $logger->getLogs());
+    }
+
+    /**
+     * O que abriria a conta de alguém não entra no arquivo: quem lê os logs no
+     * painel trocaria a senha de qualquer um.
+     */
+    public function testSecretsDoNotEnterTheFile(): void
+    {
+        $logger = $this->logger('info');
+
+        $logger->info('Matched route "{route}".', [
+            'route' => 'get_reset_password_status',
+            'route_parameters' => ['token' => 'a1B2c3D4'],
+            'request_uri' => 'https://site.test/pt_BR/api/reset-password/status/a1B2c3D4',
+        ]);
+        $logger->warning('No route found for "GET https://site.test/x" (from "https://site.test/pt_BR/auth/repassword/a1B2c3D4")');
+
+        self::assertCount(2, $this->lines());
+        self::assertStringNotContainsString('a1B2c3D4', implode($this->lines()));
+        self::assertStringContainsString('"request_uri":"https://site.test/pt_BR/api/reset-password/status/***"', $this->lines()[0]);
     }
 
     /**
