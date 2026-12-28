@@ -36,6 +36,9 @@
 ###< squizlabs/php_codesniffer ###
 /test-compose.yaml
 
+# o que os testes e as conferências escrevem (cobertura, JUnit...)
+/reports/
+
 ###> lexik/jwt-authentication-bundle ###
 /config/jwt/*.pem
 ###< lexik/jwt-authentication-bundle ###

@@ -43,7 +43,10 @@ jobs:
 
 
     steps:
+      # todo o histórico: a cobertura do PR compara com a branch de destino
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       #  To automatically get bug fixes and new Php versions for shivammathur/setup-php,
       # change this to (see https://github.com/shivammathur/setup-php#bookmark-versioning):
@@ -51,11 +54,8 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
-          # NOTA (out/2026): extensões explícitas — o composer.json exige intl
-          # e gd, e o Postgres do job precisa do pdo_pgsql. Sem cobertura no
-          # CI (mais rápido).
           extensions: intl, gd, pdo_pgsql, sodium, zip
-          coverage: none
+          coverage: pcov
 
       - name: Copy .env.test.local
         run: |
@@ -86,15 +86,36 @@ jobs:
           php bin/console doctrine:migrations:migrate --env=test --no-interaction
 
       # NOTA (out/2026): ligado, uma suíte por passo, como no run-tests.sh.
-      # --no-coverage: o phpunit.dist.xml pede relatórios de cobertura e o CI
-      # roda sem driver (coverage: none), o que seria outro aviso. Os testes
-      # que falam com o TMDB usam o token do cofre de teste e precisam de
-      # internet (o runner tem).
+      # Os testes que falam com o TMDB usam o token do cofre de teste e precisam
+      # de internet (o runner tem).
       - name: Unit tests
-        run: vendor/bin/phpunit --testsuite=Unit --no-coverage
+        run: vendor/bin/phpunit --testsuite=Unit --coverage-php reports/php/Unit.cov --log-junit reports/junit/Unit.xml
 
       - name: Integration tests
-        run: vendor/bin/phpunit --testsuite=Integration --no-coverage
+        run: vendor/bin/phpunit --testsuite=Integration --coverage-php reports/php/Integration.cov --log-junit reports/junit/Integration.xml
 
       - name: Application tests
-        run: vendor/bin/phpunit --testsuite=Application --no-coverage
+        run: vendor/bin/phpunit --testsuite=Application --coverage-php reports/php/Application.cov --log-junit reports/junit/Application.xml
+
+      # NOTA (dez/2026): quanto do código os testes percorrem, com as três suítes
+      # somadas, e quais linhas mudadas pelo PR ainda não têm teste. Aparece no
+      # resumo desta execução (aba "Checks" do PR, "Symfony").
+      - name: Coverage
+        run: |
+          vendor/bin/phpcov merge --clover reports/clover.xml --text reports/coverage.txt --php reports/all.cov reports/php
+          {
+            echo '### Coverage'
+            echo '```'
+            grep -m 3 -E '^  (Classes|Methods|Lines):' reports/coverage.txt
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Coverage of what this pull request changes
+        if: github.event_name == 'pull_request'
+        run: |
+          {
+            echo '### Lines of this pull request'
+            echo '```'
+            vendor/bin/phpcov patch-coverage --base "origin/$GITHUB_BASE_REF" reports/all.cov | tail -n +3
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"

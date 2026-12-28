@@ -97,14 +97,9 @@
     <bootstrap class="Symfony\Bridge\PhpUnit\SymfonyExtension"/>
     <bootstrap class="DAMA\DoctrineTestBundle\PHPUnit\PHPUnitExtension"/>
   </extensions>
-  <coverage>
-    <report>
-      <html outputDirectory="var/coverage/html"/>
-      <text outputFile="var/coverage/coverage.txt"/>
-      <clover outputFile="var/coverage/clover.xml"/>
-    </report>
-  </coverage>
-  <logging>
-    <junit outputFile="var/log/junit.xml"/>
-  </logging>
+  <!--
+    NOTA (dez/2026): saíram daqui os relatórios de cobertura, que toda execução
+    fazia de novo, cada suíte por cima da anterior. Agora só quem pede faz
+    (run-tests.sh com a opção coverage, e o CI), com as três suítes somadas.
+  -->
 </phpunit>
