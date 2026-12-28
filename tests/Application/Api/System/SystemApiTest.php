@@ -166,6 +166,19 @@ final class SystemApiTest extends WebTestCase
         $this->assertIsBool($data['tmdb']['reachable']);
         // nos testes o MAILER_DSN é null://null: não há servidor para conferir
         $this->assertSame(['transport' => 'null://', 'reachable' => null, 'latency_ms' => null, 'error' => null], $data['mailer']);
+        // nem Redis: MOVIE_CACHE_SECONDS é 0
+        $this->assertSame([
+            'reachable' => null,
+            'latency_ms' => null,
+            'error' => null,
+            'version' => null,
+            'used_bytes' => null,
+            'max_bytes' => null,
+            'answers' => null,
+            'hits' => null,
+            'misses' => null,
+            'seconds' => 0,
+        ], $data['redis']);
     }
 
     /**

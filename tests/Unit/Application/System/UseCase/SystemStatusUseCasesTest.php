@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Unit\Application\System\UseCase;
 
 use App\Application\Shared\Port\SecretMaskerInterface;
+use App\Application\System\DTO\Dependencies\Response\Model\CacheServerStatus;
 use App\Application\System\DTO\Dependencies\Response\Model\DatabaseStatus;
 use App\Application\System\DTO\Dependencies\Response\Model\ExternalServiceStatus;
 use App\Application\System\DTO\Dependencies\Response\Model\MailServerStatus;
@@ -21,6 +22,7 @@ use App\Application\System\DTO\Server\Response\Model\HostInfo;
 use App\Application\System\DTO\Server\Response\Model\MemoryInfo;
 use App\Application\System\DTO\Server\Response\Model\NetworkInterfaceInfo;
 use App\Application\System\DTO\Shared\Response\Model\LogFileSummary;
+use App\Application\System\Port\CacheServerProbeInterface;
 use App\Application\System\Port\DatabaseInspectorInterface;
 use App\Application\System\Port\LogReaderInterface;
 use App\Application\System\Port\MailServerProbeInterface;
@@ -40,8 +42,8 @@ use Symfony\Component\Translation\IdentityTranslator;
 /**
  * Os UseCases do painel do sistema que só leem e devolvem (servidor,
  * runtime, dependências, processos e a lista de logs): a resposta é o que
- * as portas leram, e o texto que vem de fora (erros do banco, do TMDB e do
- * email, linhas de comando) sai com os segredos trocados por "***".
+ * as portas leram, e o texto que vem de fora (erros do banco, do TMDB, do
+ * email e do Redis, linhas de comando) sai com os segredos trocados por "***".
  *
  * As portas são falsas, em memória; o mascarador falso troca "hunter2".
  * O ReadLogFileUseCase tem o próprio teste.
@@ -134,14 +136,27 @@ final class SystemStatusUseCasesTest extends TestCase
         );
         $tmdb = new ExternalServiceStatus(reachable: true, latencyMs: 180.5, statusCode: 401, error: 'Bearer hunter2 was rejected');
         $mailer = new MailServerStatus(transport: 'smtp://mailer:1025', reachable: false, latencyMs: null, error: 'app:hunter2 was refused');
+        $redis = new CacheServerStatus(
+            reachable: false,
+            latencyMs: null,
+            error: 'redis://:hunter2@redis did not answer',
+            version: null,
+            usedBytes: null,
+            maxBytes: null,
+            answers: null,
+            hits: null,
+            misses: null,
+            seconds: 300,
+        );
 
-        $response = $this->dependencies($database, $tmdb, $mailer)->execute();
+        $response = $this->dependencies($database, $tmdb, $mailer, $redis)->execute();
 
         self::assertSame('connection to postgresql://app:***@database failed', $response->database->error);
         self::assertFalse($response->database->reachable);
         self::assertSame('Bearer *** was rejected', $response->tmdb->error);
         self::assertSame([true, 180.5, 401], [$response->tmdb->reachable, $response->tmdb->latencyMs, $response->tmdb->statusCode]);
         self::assertSame(['smtp://mailer:1025', false, 'app:*** was refused'], [$response->mailer->transport, $response->mailer->reachable, $response->mailer->error]);
+        self::assertSame([false, 'redis://:***@redis did not answer', 300], [$response->redis->reachable, $response->redis->error, $response->redis->seconds]);
         self::assertSame('Dependencies checked successfully', $response->message);
     }
 
@@ -158,12 +173,25 @@ final class SystemStatusUseCasesTest extends TestCase
         );
         $tmdb = new ExternalServiceStatus(reachable: true, latencyMs: 182.4, statusCode: 200, error: null);
         $mailer = new MailServerStatus(transport: 'smtp://mailer:1025', reachable: true, latencyMs: 3.1, error: null);
+        $redis = new CacheServerStatus(
+            reachable: true,
+            latencyMs: 0.42,
+            error: null,
+            version: '8.2.1',
+            usedBytes: 1_310_720,
+            maxBytes: 134_217_728,
+            answers: 42,
+            hits: 380,
+            misses: 42,
+            seconds: 300,
+        );
 
-        $response = $this->dependencies($database, $tmdb, $mailer)->execute();
+        $response = $this->dependencies($database, $tmdb, $mailer, $redis)->execute();
 
         self::assertSame($database, $response->database);
         self::assertSame($tmdb, $response->tmdb);
         self::assertSame($mailer, $response->mailer);
+        self::assertSame($redis, $response->redis);
     }
 
     public function testTheCommandLinesLoseTheirSecrets(): void
@@ -298,7 +326,7 @@ final class SystemStatusUseCasesTest extends TestCase
         };
     }
 
-    private function dependencies(DatabaseStatus $database, ExternalServiceStatus $tmdb, MailServerStatus $mailer): GetDependenciesStatusUseCase
+    private function dependencies(DatabaseStatus $database, ExternalServiceStatus $tmdb, MailServerStatus $mailer, CacheServerStatus $redis): GetDependenciesStatusUseCase
     {
         $databaseInspector = new class($database) implements DatabaseInspectorInterface {
             public function __construct(private DatabaseStatus $status)
@@ -332,7 +360,18 @@ final class SystemStatusUseCasesTest extends TestCase
             }
         };
 
-        return new GetDependenciesStatusUseCase($databaseInspector, $probe, $mailServer, $this->masker(), new IdentityTranslator());
+        $cacheServer = new class($redis) implements CacheServerProbeInterface {
+            public function __construct(private CacheServerStatus $status)
+            {
+            }
+
+            public function probe(): CacheServerStatus
+            {
+                return $this->status;
+            }
+        };
+
+        return new GetDependenciesStatusUseCase($databaseInspector, $probe, $mailServer, $cacheServer, $this->masker(), new IdentityTranslator());
     }
 
     private function masker(): SecretMaskerInterface

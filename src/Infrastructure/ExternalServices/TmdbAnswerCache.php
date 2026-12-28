@@ -30,7 +30,10 @@ final readonly class TmdbAnswerCache
 {
     public const int MAX_SECONDS = 3600;
 
-    private int $seconds;
+    /**
+     * Por quanto tempo cada resposta fica guardada; 0 = desligado.
+     */
+    public int $seconds;
 
     /**
      * @param \Closure(): \Psr\Cache\CacheItemPoolInterface $pool    o cache.tmdb (config/packages/cache.yaml)
@@ -43,7 +46,7 @@ final readonly class TmdbAnswerCache
         private LoggerInterface $logger,
         string $seconds,
     ) {
-        $this->seconds = min((int) $seconds, self::MAX_SECONDS);
+        $this->seconds = max(0, min((int) $seconds, self::MAX_SECONDS));
     }
 
     /**

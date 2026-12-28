@@ -137,6 +137,9 @@ services:
   App\Application\System\Port\MailServerProbeInterface:
     alias: App\Infrastructure\System\MailerTransportProbe
 
+  App\Application\System\Port\CacheServerProbeInterface:
+    alias: App\Infrastructure\System\RedisProbe
+
   App\Application\System\Port\LogReaderInterface:
     alias: App\Infrastructure\Logging\LogFileReader
 
@@ -251,6 +254,11 @@ services:
     arguments:
       $transports: "@mailer.transport_factory"
       $dsn: "%env(setting:MAILER_DSN)%"
+
+  # NOTA (dez/2026): o mesmo REDIS_URL do config/packages/cache.yaml.
+  App\Infrastructure\System\RedisProbe:
+    arguments:
+      $url: "%env(REDIS_URL)%"
 
   # NOTA (nov/2026): painel do sistema (ROLE_DEV).
   App\Infrastructure\Logging\LogFileReader:
