@@ -23,3 +23,11 @@ updates:
     target-branch: develop
     schedule:
       interval: weekly
+
+  # NOTA (dez/2026): as imagens prontas dos compose*.yaml (nginx, PostgreSQL, Redis e
+  # Mailpit), que ninguém avisava quando ganhavam uma versão nova.
+  - package-ecosystem: docker-compose
+    directory: "/"
+    target-branch: develop
+    schedule:
+      interval: weekly
