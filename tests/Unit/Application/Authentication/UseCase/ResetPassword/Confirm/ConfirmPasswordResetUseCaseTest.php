@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Unit\Application\Authentication\UseCase\ResetPassword\Confirm;
 
 use App\Application\Authentication\DTO\ResetPassword\Confirm\Request\ConfirmPasswordResetRequest;
+use App\Application\Authentication\Port\AccountEmailQueueInterface;
 use App\Application\Authentication\Port\PasswordResetInterface;
 use App\Application\Authentication\Port\RefreshTokenRevokerInterface;
 use App\Application\Authentication\Port\ValidatedPasswordResetToken;
@@ -15,6 +16,7 @@ use App\Domain\Exception\InvalidResetTokenException;
 use App\Domain\Exception\UserValidationException;
 use App\Domain\User\Entity\User;
 use App\Domain\User\Repository\UserRepositoryInterface;
+use Closure;
 use DateTimeImmutable;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -51,7 +53,7 @@ final class ConfirmPasswordResetUseCaseTest extends TestCase
      * senha antiga depois da troca.
      *
      * NOTA (dez/2026): a conta também fica confirmada: o link só chegou na
-     * caixa de entrada dela.
+     * caixa de entrada dela. E o dono é avisado por email no fim.
      */
     public function testChangesThePasswordInvalidatesTheLinkAndRevokesRefreshTokens(): void
     {
@@ -73,6 +75,12 @@ final class ConfirmPasswordResetUseCaseTest extends TestCase
             ->with(self::TOKEN)
             ->willReturnCallback(static function () use (&$calls): void {
                 $calls[] = "removeToken";
+            });
+        $passwordReset->expects($this->once())
+            ->method("sendPasswordChangedEmail")
+            ->with($user)
+            ->willReturnCallback(static function () use (&$calls): void {
+                $calls[] = "sendPasswordChangedEmail";
             });
 
         $userRepository = $this->createMock(UserRepositoryInterface::class);
@@ -109,7 +117,7 @@ final class ConfirmPasswordResetUseCaseTest extends TestCase
         self::assertSame("Your password has been reset successfully.", $response->message);
         self::assertSame("hashed:".self::NEW_PASSWORD, $user->getPassword());
         self::assertTrue($user->isVerified());
-        self::assertSame(["validateToken", "removeToken", "save", "revokeAllFor"], $calls);
+        self::assertSame(["validateToken", "removeToken", "save", "revokeAllFor", "sendPasswordChangedEmail"], $calls);
     }
 
     /**
@@ -127,6 +135,7 @@ final class ConfirmPasswordResetUseCaseTest extends TestCase
         $passwordReset = $this->createMock(PasswordResetInterface::class);
         $passwordReset->method("validateToken")->willThrowException($tokenError);
         $passwordReset->expects($this->never())->method("removeToken");
+        $passwordReset->expects($this->never())->method("sendPasswordChangedEmail");
 
         $userRepository = $this->createMock(UserRepositoryInterface::class);
         $userRepository->expects($this->never())->method("save");
@@ -176,10 +185,16 @@ final class ConfirmPasswordResetUseCaseTest extends TestCase
         ValidatorInterface $validator,
         UserPasswordHasherInterface $passwordHasher,
     ): ConfirmPasswordResetUseCase {
+        $emailQueue = $this->createStub(AccountEmailQueueInterface::class);
+        $emailQueue->method("sendAfterResponse")->willReturnCallback(static function (Closure $send): void {
+            $send();
+        });
+
         return new ConfirmPasswordResetUseCase(
             userRepository: $userRepository,
             passwordReset: $passwordReset,
             refreshTokenRevoker: $refreshTokenRevoker,
+            emailQueue: $emailQueue,
             passwordHasher: $passwordHasher,
             requestValidator: new RequestValidator($validator, new NullLogger()),
             logger: new NullLogger(),

@@ -195,3 +195,6 @@
 "If the button does not work, copy this address into the browser:": "Se o botão não funcionar, copie este endereço no navegador:"
 "If you did not create this account, ignore this email.": "Se não foi você que criou esta conta, ignore este email."
 "If it was not you, ignore this email: your password stays the same.": "Se não foi você, ignore este email: a sua senha continua a mesma."
+"Your password was changed": "A sua senha foi trocada"
+"The password of your StreamVibe account was just changed, and every open session was closed. If it was you, there is nothing else to do: log in with the new one.": "A senha da sua conta do StreamVibe acabou de ser trocada, e todas as sessões abertas foram encerradas. Se foi você, não falta mais nada: entre com a senha nova."
+"If it was not you, someone can read your email: change the password of your email first, and then choose another one here (the login page has a link for that).": "Se não foi você, alguém consegue ler o seu email: troque primeiro a senha do seu email e depois escolha outra aqui (a página de login tem um link para isso)."

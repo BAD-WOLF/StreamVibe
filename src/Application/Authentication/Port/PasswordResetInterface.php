@@ -22,7 +22,7 @@ use App\Domain\User\Entity\User;
  *
  * NOTA (dez/2026): entrou a duração do link. O limite de pedidos saiu do
  * bundle (um link por hora, só para quem tem conta) para o
- * AccountRequestLimiterInterface.
+ * AccountRequestLimiterInterface. E entrou o aviso de que a senha mudou.
  */
 interface PasswordResetInterface
 {
@@ -46,6 +46,18 @@ interface PasswordResetInterface
      * @throws \App\Domain\Exception\EmailDeliveryException se o email não puder ser enviado
      */
     public function sendResetEmail(User $user, PasswordResetToken $token): void;
+
+    /**
+     * Avisa o dono da conta que a senha dela mudou: quem não a trocou descobre
+     * por este email.
+     *
+     * @param \App\Domain\User\Entity\User $user
+     *
+     * @return void
+     *
+     * @throws \App\Domain\Exception\EmailDeliveryException se o email não puder ser enviado
+     */
+    public function sendPasswordChangedEmail(User $user): void;
 
     /**
      * Por quanto tempo o link do email funciona, em segundos.
