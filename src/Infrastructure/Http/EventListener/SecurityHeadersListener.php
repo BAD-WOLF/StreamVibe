@@ -15,9 +15,9 @@ use Symfony\Component\HttpKernel\KernelEvents;
  *   tipo para o corpo (um JSON nunca é lido como HTML ou script);
  * - X-Frame-Options: DENY — nenhuma página da API (o Swagger, os erros)
  *   abre dentro de um iframe de outro site (clickjacking);
- * - Referrer-Policy: strict-origin-when-cross-origin — um link aberto a
- *   partir da API leva para outro site só a origem dela, nunca o caminho
- *   e a query (onde podem estar tokens, como nos links de email);
+ * - Referrer-Policy: strict-origin — o próximo endereço que o navegador
+ *   abrir, daqui ou de outro site, recebe só a origem deste, nunca o
+ *   caminho e a query (onde podem estar tokens, como nos links de email);
  * - Content-Security-Policy "default-src 'none'; frame-ancestors 'none'",
  *   só nas respostas JSON: se um JSON for aberto como documento, nada
  *   dele roda nem carrega. As páginas HTML (o Swagger UI) ficam sem, porque
@@ -29,10 +29,14 @@ use Symfony\Component\HttpKernel\KernelEvents;
  * Um header que a resposta já tem não é trocado.
  *
  * NOTA (nov/2026): criado na revisão de segurança. Só o nginx de produção
- * (docker/nginx/default.conf) mandava headers assim; o servidor de dev e
+ * (docker/nginx/nginx.conf) mandava headers assim; o servidor de dev e
  * qualquer outra forma de subir a API não tinham nenhum. Os três primeiros
  * têm aqui os mesmos valores do nginx, então em produção, onde os dois
  * mandam, o resultado não muda.
+ *
+ * NOTA (dez/2026): era strict-origin-when-cross-origin, que dentro do mesmo
+ * endereço manda o caminho inteiro. Com o front e a API juntos, cada chamada da
+ * página de nova senha levava o código do link, e ele ia parar no log.
  */
 final readonly class SecurityHeadersListener
 {
@@ -56,7 +60,7 @@ final readonly class SecurityHeadersListener
 
         $this->setIfMissing($headers, 'X-Content-Type-Options', 'nosniff');
         $this->setIfMissing($headers, 'X-Frame-Options', 'DENY');
-        $this->setIfMissing($headers, 'Referrer-Policy', 'strict-origin-when-cross-origin');
+        $this->setIfMissing($headers, 'Referrer-Policy', 'strict-origin');
 
         if (str_contains((string) $headers->get('Content-Type'), 'json')) {
             $this->setIfMissing($headers, 'Content-Security-Policy', self::JSON_CONTENT_SECURITY_POLICY);

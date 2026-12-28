@@ -86,6 +86,11 @@ final class SecretMaskerTest extends TestCase
         yield 'JSON key' => ['{"password":"hunter\"22","new_password": "x","api_key":"k","name":"ana"}', '{"password":"***","new_password": "***","api_key":"***","name":"ana"}'];
         yield 'private key' => ["-----BEGIN RSA PRIVATE KEY-----\nMIIEow\nIBAAKC\n-----END RSA PRIVATE KEY-----", '-----BEGIN RSA PRIVATE KEY-----***-----END RSA PRIVATE KEY-----'];
         yield 'public key stays' => ['-----BEGIN PUBLIC KEY-----MIIB-----END PUBLIC KEY-----', '-----BEGIN PUBLIC KEY-----MIIB-----END PUBLIC KEY-----'];
+        yield 'link of the password reset' => ['GET /pt_BR/api/reset-password/status/a1B2c3D4?x=1 failed', 'GET /pt_BR/api/reset-password/status/***?x=1 failed'];
+        yield 'page of the password reset' => ['(from "https://site.test/pt_BR/auth/repassword/a1B2c3D4")', '(from "https://site.test/pt_BR/auth/repassword/***")'];
+        yield 'link of the password reset in JSON' => ['"https:\/\/site.test\/en\/api\/reset-password\/status\/a1B2c3D4"', '"https:\/\/site.test\/en\/api\/reset-password\/status\/***"'];
+        yield 'the other routes of the password reset stay' => ['/en/api/reset-password/confirm, /en/api/reset-password/requests/12', '/en/api/reset-password/confirm, /en/api/reset-password/requests/12'];
+        yield 'link of the email confirmation' => ['/auth/verify-email?expires=9&id=2&signature=a%2Bb&token=abc', '/auth/verify-email?expires=9&id=2&signature=***&token=***'];
         yield 'nothing secret' => ['GET /pt_BR/api/movies/550 200 12ms', 'GET /pt_BR/api/movies/550 200 12ms'];
         yield 'empty' => ['', ''];
     }

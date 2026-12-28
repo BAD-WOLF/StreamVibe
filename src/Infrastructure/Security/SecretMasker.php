@@ -19,9 +19,7 @@ use App\Application\Shared\Port\SecretMaskerInterface;
  *    como aparece num JSON e numa URL (escapado). Valores com menos de
  *    MIN_SECRET_LENGTH caracteres ficam de fora (seriam achados em texto
  *    comum).
- * 2. Pela forma (PATTERNS): chave privada PEM, senha numa URL, header
- *    Authorization (Bearer/Basic), JWT, e chave=valor ou "chave": "valor"
- *    quando a chave fala em password, passphrase, secret, token ou api key.
+ * 2. Pela forma (SecretPatterns): chave privada PEM, senha numa URL, token...
  *    Pega segredos que não são da aplicação (o token de um usuário num log,
  *    a senha de outro serviço).
  *
@@ -31,23 +29,7 @@ use App\Application\Shared\Port\SecretMaskerInterface;
  */
 final readonly class SecretMasker implements SecretMaskerInterface
 {
-    public const string MASK = '***';
-
     private const int MIN_SECRET_LENGTH = 6;
-
-    /**
-     * Padrão => troca, na ordem: o PEM primeiro (um bloco de várias linhas
-     * vira uma linha só), depois o que vem dentro de URLs e headers, e por
-     * fim os pares chave/valor.
-     */
-    private const array PATTERNS = [
-        '/-----BEGIN ((?:[A-Z0-9]+ )*PRIVATE KEY)-----.*?-----END \1-----/s' => '-----BEGIN $1-----***-----END $1-----',
-        '~([a-z][a-z0-9+.-]*://[^:/@\s"\'<>]*):[^@/\s"\'<>]+@~i' => '$1:***@',
-        '/\b(Bearer|Basic)\s+[A-Za-z0-9._~+\/=-]+/i' => '$1 ***',
-        '/\beyJ[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]+/' => '***',
-        '/("[^"]*(?:password|passwd|passphrase|secret|token|api[_-]?key)[^"]*"\s*:\s*)"(?:[^"\\\\]|\\\\.)*"/i' => '$1"***"',
-        '/\b([\w.-]*(?:password|passwd|passphrase|secret|token|api[_-]?key)[\w.-]*=)[^\s&"\',;]+/i' => '$1***',
-    ];
 
     /**
      * Os valores a esconder, do mais longo para o mais curto (um valor que
@@ -93,14 +75,10 @@ final readonly class SecretMasker implements SecretMaskerInterface
         }
 
         if ($this->values !== []) {
-            $text = str_replace($this->values, self::MASK, $text);
+            $text = str_replace($this->values, SecretPatterns::MASK, $text);
         }
 
-        foreach (self::PATTERNS as $pattern => $replacement) {
-            $text = preg_replace($pattern, $replacement, $text) ?? $text;
-        }
-
-        return $text;
+        return SecretPatterns::hide($text);
     }
 
     /**
