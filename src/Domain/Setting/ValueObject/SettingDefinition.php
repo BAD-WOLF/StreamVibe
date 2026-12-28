@@ -105,6 +105,9 @@ final readonly class SettingDefinition {
             SettingType::Dsn => self::isDsn($value)
                 ? null
                 : new SettingValueViolation('Use a DSN like scheme://user:password@host:port'),
+            SettingType::SentryDsn => self::isSentryDsn($value)
+                ? null
+                : new SettingValueViolation('Use the DSN of a Sentry project, like https://key@host/123'),
         };
     }
 
@@ -239,6 +242,15 @@ final readonly class SettingDefinition {
         }
 
         return preg_match('#^[a-z][a-z0-9+.-]*://\S+$#i', $value) === 1;
+    }
+
+    /**
+     * @param string $value
+     *
+     * @return bool
+     */
+    private static function isSentryDsn(string $value): bool {
+        return preg_match('#^https?://[^\s:@/?\#]+@[^\s:@/?\#]+(?::\d+)?(?:/[^\s?\#/]+)*/\d+$#i', $value) === 1;
     }
 
     /**

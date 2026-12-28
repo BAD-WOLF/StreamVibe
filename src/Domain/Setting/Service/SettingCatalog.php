@@ -82,7 +82,7 @@ final readonly class SettingCatalog {
             new SettingDefinition('FRONT_CSP_CONNECT_SRC', SettingGroup::Front, SettingType::OriginList, overridable: true, allowsEmpty: true),
             new SettingDefinition('FRONT_CSP_IMG_SRC', SettingGroup::Front, SettingType::OriginList, overridable: true, allowsEmpty: true),
             new SettingDefinition('FRONT_CSP_FRAME_SRC', SettingGroup::Front, SettingType::OriginList, overridable: true, allowsEmpty: true),
-            new SettingDefinition('FRONT_SENTRY_DSN', SettingGroup::Front, SettingType::Dsn, overridable: true, allowsEmpty: true),
+            new SettingDefinition('FRONT_SENTRY_DSN', SettingGroup::Front, SettingType::SentryDsn, overridable: true, allowsEmpty: true),
         ];
     }
 

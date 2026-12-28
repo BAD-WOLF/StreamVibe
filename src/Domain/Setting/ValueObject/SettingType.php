@@ -17,7 +17,10 @@ namespace App\Domain\Setting\ValueObject;
  * - host_list: hosts separados por vírgula (`.exemplo.com` vale para os
  *   subdomínios, como no Vite), ou `*` para qualquer um;
  * - origin_list: origens (https://host[:porta]) separadas por vírgula;
- * - dsn: esquema://..., como o DSN do mailer ou do Sentry.
+ * - dsn: esquema://..., como o DSN do mailer ou do Sentry da API;
+ * - sentry_dsn: o de um projeto do Sentry para o navegador,
+ *   https://chave@host/número. Sem senha: a configuração é pública, e o DSN
+ *   do email colado ali por engano chegaria a quem abre o site.
  *
  * NOTA (dez/2026): criado com as configurações do owner.
  */
@@ -30,4 +33,5 @@ enum SettingType: string {
     case HostList = 'host_list';
     case OriginList = 'origin_list';
     case Dsn = 'dsn';
+    case SentryDsn = 'sentry_dsn';
 }
