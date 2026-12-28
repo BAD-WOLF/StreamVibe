@@ -24,6 +24,11 @@
 /phpunit.xml
 /.phpunit.cache/
 ###< phpunit/phpunit ###
+
+###> phpstan/phpstan ###
+# a sua configuração, no lugar do phpstan.dist.neon
+/phpstan.neon
+###< phpstan/phpstan ###
 /test-compose.yaml
 
 ###> lexik/jwt-authentication-bundle ###

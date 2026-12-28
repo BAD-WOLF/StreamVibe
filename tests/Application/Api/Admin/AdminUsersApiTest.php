@@ -45,7 +45,7 @@ final class AdminUsersApiTest extends WebTestCase
     protected function setUp(): void
     {
         $this->client = static::createClient();
-        $this->entityManager = static::getContainer()->get('doctrine')->getManager();
+        $this->entityManager = static::getContainer()->get(EntityManagerInterface::class);
         $this->setupTestDatabase();
     }
 
@@ -553,6 +553,7 @@ final class AdminUsersApiTest extends WebTestCase
     private function addSession(User $user, string $validity): int
     {
         $token = RefreshToken::createForUserWithTtl(bin2hex(random_bytes(32)), $user, 3600);
+        $this->assertInstanceOf(RefreshToken::class, $token);
         $token->setValid(new DateTime($validity));
         $token->openedBy(new DateTimeImmutable('-1 hour'), '203.0.113.10', 'Firefox');
 
@@ -600,8 +601,7 @@ final class AdminUsersApiTest extends WebTestCase
      */
     private function em(): EntityManagerInterface
     {
-        /** @var EntityManagerInterface $em */
-        $em = static::getContainer()->get('doctrine')->getManager();
+        $em = static::getContainer()->get(EntityManagerInterface::class);
 
         return $em;
     }

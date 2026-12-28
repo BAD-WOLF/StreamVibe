@@ -55,7 +55,7 @@ final class OwnerSettingsApiTest extends WebTestCase
     protected function setUp(): void
     {
         $this->client = static::createClient();
-        $this->entityManager = static::getContainer()->get('doctrine')->getManager();
+        $this->entityManager = static::getContainer()->get(EntityManagerInterface::class);
         $this->setupTestDatabase();
     }
 
@@ -102,12 +102,12 @@ final class OwnerSettingsApiTest extends WebTestCase
         foreach ($data['settings'] as $setting) {
             $this->assertSame(['name', 'group', 'type', 'secret', 'overridable', 'allows_empty', 'choices', 'override', 'sources'], array_keys($setting));
             $this->assertNull($setting['override']);
-            $this->assertLessThanOrEqual(1, count(array_filter(array_column($setting['sources'], 'active'))), "{$setting['name']}: one active source at most");
+            $this->assertLessThanOrEqual(1, count(array_filter(array_column($setting['sources'], 'active'), static fn(bool $active): bool => $active)), "{$setting['name']}: one active source at most");
 
             foreach ($setting['sources'] as $source) {
                 $this->assertSame(['origin', 'value', 'fingerprint', 'active'], array_keys($source));
 
-                if (!$setting['secret']) {
+                if ($setting['secret'] === false) {
                     $this->assertNull($source['fingerprint'], $setting['name']);
                 } elseif ($setting['type'] !== 'dsn') {
                     $this->assertContains($source['value'], [null, ''], "{$setting['name']} must not show its value");
@@ -451,7 +451,7 @@ final class OwnerSettingsApiTest extends WebTestCase
     private function activeValue(array $setting): ?string
     {
         foreach ($setting['sources'] as $source) {
-            if ($source['active']) {
+            if ($source['active'] === true) {
                 return $source['value'];
             }
         }
@@ -461,8 +461,7 @@ final class OwnerSettingsApiTest extends WebTestCase
 
     private function makeUser(string $email, Role $role): User
     {
-        /** @var EntityManagerInterface $em */
-        $em = static::getContainer()->get('doctrine')->getManager();
+        $em = static::getContainer()->get(EntityManagerInterface::class);
         $existing = $em->getRepository(User::class)->findOneBy(['email' => $email]);
 
         if ($existing instanceof User) {
@@ -485,6 +484,6 @@ final class OwnerSettingsApiTest extends WebTestCase
     {
         $user = $this->makeUser($email, Role::User);
         $user->setPassword(static::getContainer()->get(UserPasswordHasherInterface::class)->hashPassword($user, self::PASSWORD));
-        static::getContainer()->get('doctrine')->getManager()->flush();
+        static::getContainer()->get(EntityManagerInterface::class)->flush();
     }
 }

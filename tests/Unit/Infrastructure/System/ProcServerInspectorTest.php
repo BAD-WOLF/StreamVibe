@@ -207,7 +207,6 @@ final class ProcServerInspectorTest extends TestCase
             array_map(static fn(DiskInfo $disk): array => [$disk->mountPoints, $disk->filesystem], $disks),
         );
         foreach ($disks as $disk) {
-            self::assertInstanceOf(DiskInfo::class, $disk);
             self::assertGreaterThan(0, $disk->totalBytes);
             self::assertLessThanOrEqual($disk->totalBytes, $disk->freeBytes);
         }

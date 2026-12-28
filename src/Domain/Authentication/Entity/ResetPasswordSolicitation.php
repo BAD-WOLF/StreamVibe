@@ -28,15 +28,11 @@ class ResetPasswordSolicitation implements ResetPasswordRequestInterface {
         get => $this->id;
     }
 
-    public private(set) ?User $user = null {
+    public private(set) User $user {
         /**
-         * @return \App\Domain\User\Entity\User|null
+         * @return \App\Domain\User\Entity\User
          */
         get => $this->user;
-        /**
-         * @return mixed
-         */
-        set => $this->user = $value;
     }
 
     /**

@@ -90,7 +90,6 @@ final class PropertyHooksTest extends TestCase
         $summary = $builder->summary;
 
         // Assert - Virtual property computes summary dynamically
-        $this->assertIsArray($summary);
         $this->assertEquals("summary@example.com", $summary["email"]);
         $this->assertTrue($summary["has_password"]);
         $this->assertEquals(2, $summary["roles_count"]);
@@ -138,7 +137,7 @@ final class PropertyHooksTest extends TestCase
                 $verifiedCount++;
             }
 
-            if (preg_match("/\d+/", $user->getEmail())) {
+            if (preg_match("/\d+/", (string) $user->getEmail()) === 1) {
                 $emailsWithNumbers++;
             }
         }
@@ -232,7 +231,7 @@ final class PropertyHooksTest extends TestCase
 
         // Assert - Building incomplete user throws exception
         $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage(
+        $this->expectExceptionMessageIsOrContains(
             "UserTestBuilder requires email and password",
         );
 

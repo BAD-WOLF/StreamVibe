@@ -31,10 +31,7 @@ trait ApiAuthenticationTrait
      */
     private function authenticateClient(KernelBrowser $client, User $user): string
     {
-        /** @var JWTTokenManagerInterface $jwtManager */
-        $jwtManager = static::getContainer()->get('lexik_jwt_authentication.jwt_manager');
-
-        $token = $jwtManager->create($user);
+        $token = static::getContainer()->get(JWTTokenManagerInterface::class)->create($user);
 
         $client->setServerParameter('HTTP_AUTHORIZATION', 'Bearer ' . $token);
 

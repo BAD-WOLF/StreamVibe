@@ -16,14 +16,14 @@ use RuntimeException;
  */
 final class OutputMapperRegistry
 {
-    /** @var array<class-string, OutputMapperInterface> */
+    /** @var array<class-string, OutputMapperInterface<object, object>> */
     private array $mappers = [];
 
     /** @var array<class-string, class-string> */
     private array $dtoToOutputMap = [];
 
     /**
-     * @param iterable<OutputMapperInterface> $mappers
+     * @param iterable<OutputMapperInterface<object, object>> $mappers
      */
     public function __construct(iterable $mappers = [])
     {
@@ -35,7 +35,7 @@ final class OutputMapperRegistry
     /**
      * Registers a mapper for a specific DTO type
      *
-     * @param OutputMapperInterface $mapper The mapper to register
+     * @param OutputMapperInterface<object, object> $mapper The mapper to register
      *
      * @throws InvalidArgumentException If a mapper for this DTO type is already registered
      */
@@ -77,7 +77,7 @@ final class OutputMapperRegistry
      *
      * @param class-string $dtoClass The DTO class to get mapper for
      *
-     * @return OutputMapperInterface The mapper instance
+     * @return OutputMapperInterface<object, object> The mapper instance
      * @throws RuntimeException If no mapper is found for the DTO class
      */
     public function getMapper(string $dtoClass): OutputMapperInterface
@@ -144,7 +144,7 @@ final class OutputMapperRegistry
     /**
      * Gets all registered DTO classes
      *
-     * @return array<class-string> Array of registered DTO class names
+     * @return list<class-string> Array of registered DTO class names
      */
     public function getRegisteredDtoClasses(): array
     {
@@ -154,7 +154,7 @@ final class OutputMapperRegistry
     /**
      * Gets all registered mappers
      *
-     * @return array<class-string, OutputMapperInterface> Array of mappers keyed by DTO class
+     * @return array<class-string, OutputMapperInterface<object, object>> Array of mappers keyed by DTO class
      */
     public function getAllMappers(): array
     {
@@ -191,7 +191,7 @@ final class OutputMapperRegistry
     /**
      * Gets statistics about registered mappers
      *
-     * @return array{total: int, dto_classes: array<class-string>, output_classes: array<class-string>}
+     * @return array{total: int, dto_classes: list<class-string>, output_classes: list<class-string>}
      */
     public function getStats(): array
     {

@@ -87,7 +87,7 @@ final class TmdbApiServiceTest extends TestCase
 
         $this->expectException(BusinessLogicException::class);
         $this->expectExceptionCode(404);
-        $this->expectExceptionMessage('Image with identifier "/abc.jpg" not found');
+        $this->expectExceptionMessageIsOrContains('Image with identifier "/abc.jpg" not found');
 
         $service->getImage("w500", "/abc.jpg");
     }

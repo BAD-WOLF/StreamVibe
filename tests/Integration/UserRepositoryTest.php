@@ -62,10 +62,6 @@ final class UserRepositoryTest extends KernelTestCase
     public function testRepositoryIsInstanceOfCorrectInterface(): void
     {
         $this->assertInstanceOf(UserRepository::class, $this->userRepository);
-        $this->assertInstanceOf(
-            UserRepositoryInterface::class,
-            $this->userRepository,
-        );
     }
 
     public function testSaveUserPersistsToDatabase(): void
@@ -97,7 +93,7 @@ final class UserRepositoryTest extends KernelTestCase
                                ->build();
 
         $this->userRepository->save($user);
-        $userId = $user->getId();
+        $userId = (int) $user->getId();
 
         // Act
         $foundUser = $this->userRepository->findById($userId);
@@ -201,8 +197,7 @@ final class UserRepositoryTest extends KernelTestCase
         $allUsers = $this->userRepository->findAll();
 
         // Assert
-        $this->assertIsArray($allUsers);
-        $this->assertEmpty($allUsers);
+        $this->assertSame([], $allUsers);
     }
 
     public function testRemoveUserDeletesFromDatabase(): void
@@ -214,7 +209,7 @@ final class UserRepositoryTest extends KernelTestCase
                                ->build();
 
         $this->userRepository->save($user);
-        $userId = $user->getId();
+        $userId = (int) $user->getId();
 
         // Verify user exists
         $this->assertNotNull($this->userRepository->findById($userId));
@@ -241,7 +236,8 @@ final class UserRepositoryTest extends KernelTestCase
         $this->userRepository->upgradePassword($user, $newHashedPassword);
 
         // Assert
-        $updatedUser = $this->userRepository->findById($user->getId());
+        $updatedUser = $this->userRepository->findById((int) $user->getId());
+        $this->assertNotNull($updatedUser);
         $this->assertEquals($newHashedPassword, $updatedUser->getPassword());
     }
 
@@ -259,8 +255,9 @@ final class UserRepositoryTest extends KernelTestCase
         $this->userRepository->save($user);
 
         // Assert
-        $foundUser = $this->userRepository->findById($user->getId());
+        $foundUser = $this->userRepository->findById((int) $user->getId());
 
+        $this->assertNotNull($foundUser);
         $this->assertEquals("complete@example.com", $foundUser->getEmail());
         $this->assertEquals("secure_password_hash", $foundUser->getPassword());
         $this->assertTrue($foundUser->isVerified());
@@ -331,7 +328,6 @@ final class UserRepositoryTest extends KernelTestCase
 
         // Assert
         $this->assertNotNull($foundUser);
-        $this->assertInstanceOf(User::class, $foundUser);
         $this->assertEquals(
             "relationships@example.com",
             $foundUser->getEmail(),

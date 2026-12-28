@@ -4,22 +4,22 @@ declare(strict_types = 1);
 
 namespace App\Domain\Exception;
 
-use Exception;
+use Throwable;
 
 /**
  *
  */
 class BusinessLogicException extends DomainException {
     /**
-     * @param string          $message
-     * @param int             $code
-     * @param \Exception|null $previous
-     * @param array           $context
+     * @param string               $message
+     * @param int                  $code
+     * @param \Throwable|null      $previous
+     * @param array<string, mixed> $context
      */
     public function __construct(
         string $message = 'Invalid operation',
         int $code = 422,
-        ?Exception $previous = null,
+        ?Throwable $previous = null,
         array $context = []
     ) {
         parent::__construct($message, $code, $previous, $context);
@@ -33,14 +33,14 @@ class BusinessLogicException extends DomainException {
     }
 
     /**
-     * @param string     $resource
-     * @param mixed|null $identifier
+     * @param string          $resource
+     * @param int|string|null $identifier
      *
      * @return self
      */
-    public static function notFound(string $resource, mixed $identifier = null): self {
+    public static function notFound(string $resource, int|string|null $identifier = null): self {
         return new self(code: 404, context: ['resource' => $resource, 'identifier' => $identifier])->withMessage(
-            $identifier ? '{resource} with identifier "{identifier}" not found' : '{resource} not found',
+            $identifier === null ? '{resource} not found' : '{resource} with identifier "{identifier}" not found',
             ['{resource}' => $resource, '{identifier}' => (string) $identifier],
         );
     }

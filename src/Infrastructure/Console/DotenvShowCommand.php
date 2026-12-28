@@ -66,10 +66,10 @@ class DotenvShowCommand extends Command {
             return Command::FAILURE;
         }
 
-        $filter = $input->getArgument('filter');
-        $dotenvVars = explode(',', $_SERVER['SYMFONY_DOTENV_VARS']);
+        $filter = (string) $input->getArgument('filter');
+        $dotenvVars = array_filter(explode(',', (string) $_SERVER['SYMFONY_DOTENV_VARS']), static fn(string $var): bool => $var !== '');
 
-        if (empty($dotenvVars)) {
+        if ($dotenvVars === []) {
             $io->warning(
                 $this->translator->trans('No environment variables found.'),
             );
@@ -79,7 +79,7 @@ class DotenvShowCommand extends Command {
 
         $matchedVars = [];
         foreach ($dotenvVars as $var) {
-            if ($filter && stripos($var, $filter) === false) {
+            if ($filter !== '' && stripos($var, $filter) === false) {
                 continue;
             }
 
@@ -87,7 +87,7 @@ class DotenvShowCommand extends Command {
             $matchedVars[] = $var.'='.$value;
         }
 
-        if (empty($matchedVars)) {
+        if ($matchedVars === []) {
             $io->warning(
                 $this->translator->trans(
                     'No environment variables found matching filter: {filter}',
@@ -100,7 +100,7 @@ class DotenvShowCommand extends Command {
 
         $io->title($this->translator->trans('Environment Variables'));
 
-        if ($filter) {
+        if ($filter !== '') {
             $io->note(
                 $this->translator->trans('Filtered by: {filter}', [
                     '{filter}' => $filter,

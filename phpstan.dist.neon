@@ -1,0 +1,54 @@
+# https://phpstan.org/config-reference
+#
+# NOTA (dez/2026): teste estático: o PHPStan lê o código sem rodar e aponta o que
+# quebraria (um null que chega onde não pode, um método que não existe, uma
+# consulta do Doctrine com um campo errado, uma função obsoleta).
+# Rode com ./run-quality.sh phpstan. O CI roda o mesmo em todo PR.
+#
+# Não há lista de erros perdoados (baseline): o projeto passa inteiro neste nível.
+# Um falso alarme leva a explicação na linha dele:
+#   // @phpstan-ignore <identificador> (por quê)
+
+includes:
+    # Pelo nome, e não pelo phpstan/extension-installer: ele não funciona com o
+    # "composer install --no-scripts" que as imagens do Docker e o CI usam.
+    - vendor/phpstan/phpstan-symfony/extension.neon
+    - vendor/phpstan/phpstan-symfony/rules.neon
+    - vendor/phpstan/phpstan-doctrine/extension.neon
+    - vendor/phpstan/phpstan-doctrine/rules.neon
+    - vendor/phpstan/phpstan-phpunit/extension.neon
+    - vendor/phpstan/phpstan-phpunit/rules.neon
+    - vendor/phpstan/phpstan-strict-rules/rules.neon
+    - vendor/phpstan/phpstan-deprecation-rules/rules.neon
+
+parameters:
+    level: 8
+    paths:
+        - bin
+        - config
+        - migrations
+        - public
+        - src
+        - tests
+    excludePaths:
+        # gerado pelo Symfony
+        - config/reference.php
+    tmpDir: var/phpstan
+    editorUrl: 'phpstorm://open?file=%%file%%&line=%%line%%'
+
+    symfony:
+        # os serviços e os parâmetros de verdade (bin/console cache:warmup --env=test)
+        containerXmlPath: var/cache/test/App_KernelTestDebugContainer.xml
+        consoleApplicationLoader: tests/console-application.php
+
+    doctrine:
+        # as entidades de verdade: confere o DQL e o tipo de cada coluna
+        objectManagerLoader: tests/object-manager.php
+        # uma entidade nova começa com os campos vazios; quem exige é o banco
+        allowNullablePropertyForRequiredField: true
+
+    strictRules:
+        # $this->assertSame() é o jeito do projeto, e o do próprio PHPUnit
+        dynamicCallOnStaticMethod: false
+        # $valor ?: null é comum nos controllers e no próprio Symfony
+        disallowedShortTernary: false

@@ -55,17 +55,17 @@ interface UserRepositoryInterface {
     public function findByEmail(string $email): ?User;
 
     /**
-     * @return array
+     * @return list<\App\Domain\User\Entity\User>
      */
     public function findAll(): array;
 
     /**
-     * @return array
+     * @return list<\App\Domain\User\Entity\User>
      */
     public function findVerifiedUsers(): array;
 
     /**
-     * @return array
+     * @return list<\App\Domain\User\Entity\User>
      */
     public function findUnverifiedUsers(): array;
 

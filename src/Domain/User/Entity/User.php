@@ -84,7 +84,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface {
      * @see UserInterface
      */
     public function getUserIdentifier(): string {
-        return (string)$this->email;
+        // Uma conta sem email só existe antes de ser gravada.
+        return (string)$this->email; // @phpstan-ignore return.type (vazio só nesse caso)
     }
 
     /**
@@ -112,7 +113,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface {
         // guarantee every user at least has ROLE_USER
         $roles[] = 'ROLE_USER';
 
-        return array_unique(array: $roles);
+        return array_values(array_unique($roles));
     }
 
     /**
@@ -247,7 +248,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface {
     /**
      * @param bool $isVerified
      *
-     * @return \App\Domain\User\Entity\User
+     * @return $this
      */
     public function setIsVerified(bool $isVerified): static {
         $this->isVerified = $isVerified;

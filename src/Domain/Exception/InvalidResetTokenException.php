@@ -4,12 +4,20 @@ declare(strict_types=1);
 
 namespace App\Domain\Exception;
 
+use Throwable;
+
 class InvalidResetTokenException extends DomainException
 {
+    /**
+     * @param string               $message
+     * @param int                  $code
+     * @param \Throwable|null      $previous
+     * @param array<string, mixed> $context
+     */
     public function __construct(
             string $message,
             int $code = 400,
-            ?\Exception $previous = null,
+            ?Throwable $previous = null,
             array $context = []
     ) {
         parent::__construct($message, $code, $previous, $context);
@@ -31,11 +39,11 @@ class InvalidResetTokenException extends DomainException
      * detalhe interno que chegava ao cliente.
      *
      * @param string          $reason
-     * @param \Exception|null $previous
+     * @param \Throwable|null $previous
      *
      * @return self
      */
-    public static function fromReason(string $reason, ?\Exception $previous = null): self
+    public static function fromReason(string $reason, ?Throwable $previous = null): self
     {
         return new self($reason, 400, $previous);
     }

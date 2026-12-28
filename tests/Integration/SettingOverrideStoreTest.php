@@ -46,7 +46,6 @@ final class SettingOverrideStoreTest extends KernelTestCase
 
     public function testTheOverridesAsTheConfigurationSeesThem(): void
     {
-        /** @var SettingCipherInterface $cipher */
         $cipher = static::getContainer()->get(SettingCipherInterface::class);
         $this->save('LOG_LEVEL', 'debug', false);
         $this->save('TMDB_TOKEN', $cipher->encrypt('a-token-of-the-owner'), true);
@@ -54,9 +53,7 @@ final class SettingOverrideStoreTest extends KernelTestCase
         $this->save('APP_SECRET', 'not-overridable', false);
         $this->save('NOT_IN_THE_CATALOG', 'x', false);
 
-        /** @var SettingOverrideCacheInterface $store */
         $store = static::getContainer()->get(SettingOverrideCacheInterface::class);
-        $this->assertInstanceOf(SettingOverrideStore::class, $store);
 
         $this->assertSame('debug', $store->value('LOG_LEVEL'));
         $this->assertSame('a-token-of-the-owner', $store->value('TMDB_TOKEN'));
@@ -69,7 +66,6 @@ final class SettingOverrideStoreTest extends KernelTestCase
     public function testClearingTheCacheReadsTheDatabaseAgain(): void
     {
         $this->save('LOG_LEVEL', 'debug', false);
-        /** @var SettingOverrideCacheInterface $store */
         $store = static::getContainer()->get(SettingOverrideCacheInterface::class);
         $this->assertSame('debug', $store->value('LOG_LEVEL'));
 

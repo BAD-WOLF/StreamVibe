@@ -8,6 +8,7 @@ use App\Domain\Audit\Entity\AuditLogEntry;
 use App\Domain\Setting\Entity\SettingOverride;
 use App\Tests\Helper\DatabaseTestTrait;
 use DateTimeImmutable;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Console\Command\Command;
@@ -28,11 +29,11 @@ final class ResetSettingCommandTest extends KernelTestCase
 
     protected function setUp(): void
     {
-        self::bootKernel();
-        $this->entityManager = static::getContainer()->get('doctrine')->getManager();
+        $kernel = self::bootKernel();
+        $this->entityManager = static::getContainer()->get(EntityManagerInterface::class);
         $this->setupTestDatabase();
 
-        $this->command = new CommandTester(new Application(self::$kernel)->find('app:setting:reset'));
+        $this->command = new CommandTester(new Application($kernel)->find('app:setting:reset'));
     }
 
     protected function tearDown(): void

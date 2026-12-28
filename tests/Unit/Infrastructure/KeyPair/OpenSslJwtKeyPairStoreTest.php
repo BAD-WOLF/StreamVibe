@@ -69,8 +69,9 @@ final class OpenSslJwtKeyPairStoreTest extends TestCase
     public function testTheFingerprintIsTheSha256OfThePublicKey(): void
     {
         [, $public] = $this->pem(2048);
-        $der = base64_decode((string) preg_replace('/-----[^-]+-----|\s+/', '', $public));
+        $der = base64_decode((string) preg_replace('/-----[^-]+-----|\s+/', '', $public), true);
 
+        self::assertIsString($der);
         self::assertSame(hash('sha256', $der), str_replace(':', '', $this->import(2048)->fingerprint));
     }
 
@@ -192,8 +193,10 @@ final class OpenSslJwtKeyPairStoreTest extends TestCase
             $key = openssl_pkey_new(['private_key_type' => OPENSSL_KEYTYPE_RSA, 'private_key_bits' => $bits]);
             self::assertNotFalse($key);
             openssl_pkey_export($key, $private, $passphrase);
+            $details = openssl_pkey_get_details($key);
+            self::assertNotFalse($details);
 
-            return [$private, openssl_pkey_get_details($key)['key']];
+            return [$private, $details['key']];
         })();
     }
 }

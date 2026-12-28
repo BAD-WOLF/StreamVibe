@@ -106,8 +106,8 @@ final readonly class GetPersonTvCreditsUseCase {
 
         return GetPersonTvCreditsResponse::success(
             personId: (int) $credits['id'],
-            cast: $cast,
-            crew: $crew,
+            cast: array_values($cast),
+            crew: array_values($crew),
             message: $this->translator->trans(
                 'Person TV credits retrieved successfully',
             ),
@@ -120,7 +120,12 @@ final readonly class GetPersonTvCreditsUseCase {
      *
      * @param array<string, mixed> $show crédito no formato do TMDB
      *
-     * @return array<string, mixed>
+     * @return array{
+     *     id: int, name: string, original_name: string, episode_count: int, first_air_date: string|null,
+     *     poster_path: string|null, backdrop_path: string|null, vote_average: float, vote_count: int, popularity: float,
+     *     adult: bool, genre_ids: list<int>, origin_country: list<string>, original_language: string, overview: string,
+     *     poster_url: string|null, backdrop_url: string|null, first_air_year: int|null, rating_percentage: int
+     * }
      */
     private function tvFields(array $show): array {
         $posterPath = $show['poster_path'] ?? null;
@@ -139,8 +144,8 @@ final readonly class GetPersonTvCreditsUseCase {
             'vote_count' => (int) ($show['vote_count'] ?? 0),
             'popularity' => (float) ($show['popularity'] ?? 0),
             'adult' => (bool) ($show['adult'] ?? false),
-            'genre_ids' => array_map('intval', $show['genre_ids'] ?? []),
-            'origin_country' => array_map('strval', $show['origin_country'] ?? []),
+            'genre_ids' => array_values(array_map('intval', $show['genre_ids'] ?? [])),
+            'origin_country' => array_values(array_map('strval', $show['origin_country'] ?? [])),
             'original_language' => (string) ($show['original_language'] ?? ''),
             'overview' => (string) ($show['overview'] ?? ''),
             'poster_url' => $this->imageUrlBuilder->build($posterPath, 'w342'),

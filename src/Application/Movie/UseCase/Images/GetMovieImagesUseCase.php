@@ -83,9 +83,9 @@ final readonly class GetMovieImagesUseCase {
 
         return GetMovieImagesResponse::success(
             movieId: $request->movieId,
-            backdrops: $backdrops,
-            posters: $posters,
-            logos: $logos,
+            backdrops: array_values($backdrops),
+            posters: array_values($posters),
+            logos: array_values($logos),
             message: $this->translator->trans(
                 'Movie images retrieved successfully',
             ),

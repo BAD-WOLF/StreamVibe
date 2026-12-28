@@ -55,7 +55,7 @@ final readonly class PhpRuntimeInspector implements RuntimeInspectorInterface {
             uploadMaxFilesizeBytes: self::bytes(ini_get('upload_max_filesize')),
             postMaxSizeBytes: $postMaxSize !== null && $postMaxSize > 0 ? $postMaxSize : null,
             timezone: date_default_timezone_get(),
-            extensions: array_values($extensions),
+            extensions: $extensions,
         );
     }
 
@@ -112,7 +112,7 @@ final readonly class PhpRuntimeInspector implements RuntimeInspectorInterface {
             debug: $this->debug,
             endOfMaintenance: self::yearMonth(Kernel::END_OF_MAINTENANCE),
             endOfLife: self::yearMonth(Kernel::END_OF_LIFE),
-            bundles: array_values($bundles),
+            bundles: $bundles,
         );
     }
 

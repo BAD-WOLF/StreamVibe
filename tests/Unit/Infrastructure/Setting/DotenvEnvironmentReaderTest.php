@@ -8,6 +8,7 @@ use App\Application\Setting\Shared\EnvironmentLayer;
 use App\Infrastructure\Setting\DotenvEnvironmentReader;
 use PHPUnit\Framework\TestCase;
 use Symfony\Bundle\FrameworkBundle\Secrets\AbstractVault;
+use Symfony\Component\DependencyInjection\EnvVarLoaderInterface;
 
 /**
  * DotenvEnvironmentReader: as fontes de uma variável na ordem do Symfony —
@@ -215,7 +216,7 @@ final class DotenvEnvironmentReaderTest extends TestCase
      */
     private static function vault(array $secrets, array $derived = []): AbstractVault
     {
-        return new class($secrets, $derived) extends AbstractVault {
+        return new class($secrets, $derived) extends AbstractVault implements EnvVarLoaderInterface {
             /**
              * @param array<string, string|null> $secrets
              * @param array<string, string>      $derived

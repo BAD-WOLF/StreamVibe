@@ -8,9 +8,12 @@ use App\Domain\User\Entity\User;
 use App\Infrastructure\Persistence\Repository\UserRepository;
 use App\Tests\Helper\ApiRequestTrait;
 use App\Tests\Helper\DatabaseTestTrait;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Mime\Email;
+use Symfony\Component\Mime\RawMessage;
 
 /**
  * End-to-end test for the complete user registration flow
@@ -65,7 +68,7 @@ final class UserRegistrationFlowTest extends WebTestCase
         $this->client = static::createClient();
 
         $container = static::getContainer();
-        $this->entityManager = $container->get("doctrine")->getManager();
+        $this->entityManager = $container->get(EntityManagerInterface::class);
 
         $this->userRepository = $this->entityManager->getRepository(User::class);
 
@@ -96,7 +99,7 @@ final class UserRegistrationFlowTest extends WebTestCase
             [],
             [],
             ["CONTENT_TYPE" => "application/json"],
-            json_encode($registrationData),
+            json_encode($registrationData, JSON_THROW_ON_ERROR),
         );
 
         $this->assertResponseStatusCodeSame(Response::HTTP_ACCEPTED);
@@ -220,7 +223,7 @@ final class UserRegistrationFlowTest extends WebTestCase
                 [],
                 [],
                 ["CONTENT_TYPE" => "application/json"],
-                json_encode($case["data"]),
+                json_encode($case["data"], JSON_THROW_ON_ERROR),
             );
 
             $this->assertResponseStatusCodeSame(
@@ -246,7 +249,7 @@ final class UserRegistrationFlowTest extends WebTestCase
             [],
             [],
             ["CONTENT_TYPE" => "application/json"],
-            json_encode($registrationData),
+            json_encode($registrationData, JSON_THROW_ON_ERROR),
         );
 
         $this->assertResponseIsSuccessful();
@@ -283,7 +286,7 @@ final class UserRegistrationFlowTest extends WebTestCase
             [],
             [],
             ["CONTENT_TYPE" => "application/json"],
-            json_encode($registrationData),
+            json_encode($registrationData, JSON_THROW_ON_ERROR),
         );
 
         $this->assertResponseStatusCodeSame(Response::HTTP_ACCEPTED);
@@ -298,7 +301,7 @@ final class UserRegistrationFlowTest extends WebTestCase
             [],
             [],
             ["CONTENT_TYPE" => "application/json"],
-            json_encode($registrationData),
+            json_encode($registrationData, JSON_THROW_ON_ERROR),
         );
 
         $this->assertResponseStatusCodeSame(Response::HTTP_ACCEPTED);
@@ -322,7 +325,7 @@ final class UserRegistrationFlowTest extends WebTestCase
             [],
             [],
             ["CONTENT_TYPE" => "application/json"],
-            json_encode($registrationData),
+            json_encode($registrationData, JSON_THROW_ON_ERROR),
         );
 
         $this->assertResponseIsSuccessful();
@@ -341,6 +344,7 @@ final class UserRegistrationFlowTest extends WebTestCase
         $this->assertEmailHtmlBodyContains($email, "Confirm my email");
         $this->assertEmailTextBodyContains($email, "This link expires in");
 
+        $this->assertInstanceOf(Email::class, $email);
         $htmlBody = $email->getHtmlBody();
         $this->assertIsString($htmlBody);
         // NOTA (nov/2026): o link leva à página do front (EmailVerifier).
@@ -371,7 +375,7 @@ final class UserRegistrationFlowTest extends WebTestCase
                 [],
                 [],
                 ["CONTENT_TYPE" => "application/json"],
-                json_encode($registrationData),
+                json_encode($registrationData, JSON_THROW_ON_ERROR),
             );
             $responses[] = $client->getResponse()->getStatusCode();
         }
@@ -399,8 +403,9 @@ final class UserRegistrationFlowTest extends WebTestCase
      * com os mesmos parâmetros. Aqui o teste faz o papel da página: devolve
      * a URL da API (/en/api/verify/email) com a query do link.
      */
-    private function extractVerificationUrlFromEmail($email): string
+    private function extractVerificationUrlFromEmail(RawMessage $email): string
     {
+        $this->assertInstanceOf(Email::class, $email);
         $messageBody = $email->getHtmlBody();
         $this->assertIsString($messageBody);
 

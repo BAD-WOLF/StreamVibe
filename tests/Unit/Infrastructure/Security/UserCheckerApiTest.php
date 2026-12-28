@@ -26,7 +26,7 @@ final class UserCheckerApiTest extends TestCase
         $user->block('spam', new DateTimeImmutable());
 
         $this->expectException(CustomUserMessageAccountStatusException::class);
-        $this->expectExceptionMessage('This account has been blocked.');
+        $this->expectExceptionMessageIsOrContains('This account has been blocked.');
 
         new UserCheckerApi(new IdentityTranslator())->checkPreAuth($user);
     }

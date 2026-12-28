@@ -45,7 +45,7 @@ final class BlockedAccountApiTest extends WebTestCase
     {
         $this->client = static::createClient();
         $this->client->setServerParameter('HTTPS', 'on');
-        $this->entityManager = static::getContainer()->get('doctrine')->getManager();
+        $this->entityManager = static::getContainer()->get(EntityManagerInterface::class);
         $this->setupTestDatabase();
     }
 
@@ -176,8 +176,7 @@ final class BlockedAccountApiTest extends WebTestCase
 
     private function em(): EntityManagerInterface
     {
-        /** @var EntityManagerInterface $em */
-        $em = static::getContainer()->get('doctrine')->getManager();
+        $em = static::getContainer()->get(EntityManagerInterface::class);
 
         return $em;
     }

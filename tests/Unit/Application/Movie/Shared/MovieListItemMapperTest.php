@@ -73,7 +73,7 @@ final class MovieListItemMapperTest extends TestCase
         self::assertTrue(mb_check_encoding($formatted, "UTF-8"), "formatted_overview is not valid UTF-8");
         self::assertSame(250, mb_strlen($formatted));
         self::assertStringEndsWith("...", $formatted);
-        self::assertNotFalse(json_encode($item, JSON_THROW_ON_ERROR));
+        self::assertJson(json_encode($item, JSON_THROW_ON_ERROR));
     }
 
     public function testPageWithoutResultsIsAnInvalidTmdbResponse(): void

@@ -8,7 +8,9 @@ use App\Application\System\DTO\Dependencies\Response\Model\MailServerStatus;
 use App\Application\System\Port\MailServerProbeInterface;
 use App\Domain\Exception\EmailDeliveryException;
 use App\Infrastructure\Security\AfterResponseEmailQueue;
+use ArrayObject;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use Symfony\Component\Translation\LocaleSwitcher;
@@ -25,20 +27,21 @@ final class AfterResponseEmailQueueTest extends TestCase
     {
         $locale = new LocaleSwitcher('en', []);
         $queue = $this->queue(true, $locale);
-        $ran = [];
+        /** @var ArrayObject<int, string> $ran */
+        $ran = new ArrayObject();
 
         $locale->setLocale('pt_BR');
-        $queue->sendAfterResponse(static function () use (&$ran, $locale): void {
-            $ran[] = $locale->getLocale();
+        $queue->sendAfterResponse(static function () use ($ran, $locale): void {
+            $ran->append($locale->getLocale());
         });
         $locale->reset(); // o fim da requisição
 
-        self::assertSame([], $ran);
+        self::assertSame([], $ran->getArrayCopy());
 
         $queue->onTerminate();
         $queue->onTerminate();
 
-        self::assertSame(['pt_BR'], $ran);
+        self::assertSame(['pt_BR'], $ran->getArrayCopy());
         self::assertSame('en', $locale->getLocale());
     }
 
@@ -48,15 +51,16 @@ final class AfterResponseEmailQueueTest extends TestCase
     public function testAnEmailThatFailsDoesNotStopTheNextOne(): void
     {
         $queue = $this->queue(true);
-        $ran = false;
+        /** @var ArrayObject<int, string> $ran */
+        $ran = new ArrayObject();
         $queue->sendAfterResponse(static fn () => throw new EmailDeliveryException('Failed to send an account email'));
-        $queue->sendAfterResponse(static function () use (&$ran): void {
-            $ran = true;
+        $queue->sendAfterResponse(static function () use ($ran): void {
+            $ran->append('the second');
         });
 
         $queue->onTerminate();
 
-        self::assertTrue($ran);
+        self::assertSame(['the second'], $ran->getArrayCopy());
     }
 
     /**
@@ -69,10 +73,9 @@ final class AfterResponseEmailQueueTest extends TestCase
     }
 
     #[DataProvider('serverThatAnswersProvider')]
+    #[DoesNotPerformAssertions]
     public function testAServerThatAnswersIsAccepted(?bool $reachable): void
     {
-        $this->expectNotToPerformAssertions();
-
         $this->queue($reachable)->ensureAvailable();
     }
 

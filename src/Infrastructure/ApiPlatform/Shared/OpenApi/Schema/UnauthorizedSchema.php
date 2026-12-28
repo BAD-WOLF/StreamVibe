@@ -15,6 +15,8 @@ use ArrayObject;
  * NOTA (out/2026): criado junto com o ErrorResponseSchema. Até aqui
  * nenhuma operação documentava o 401, embora filmes, pessoas, imagens e
  * reset-password/requests exijam JWT desde o commit aaa2637.
+ *
+ * @extends ArrayObject<string, mixed>
  */
 final class UnauthorizedSchema extends ArrayObject {
     /**

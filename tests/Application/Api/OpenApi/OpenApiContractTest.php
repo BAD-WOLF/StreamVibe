@@ -13,6 +13,7 @@ use App\Tests\Helper\ApiAuthenticationTrait;
 use App\Tests\Helper\ApiRequestTrait;
 use App\Tests\Helper\DatabaseTestTrait;
 use App\Tests\Helper\UserTestBuilder;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use SymfonyCasts\Bundle\ResetPassword\ResetPasswordHelperInterface;
@@ -53,7 +54,7 @@ final class OpenApiContractTest extends WebTestCase
     {
         $this->client = static::createClient();
 
-        $this->entityManager = static::getContainer()->get("doctrine")->getManager();
+        $this->entityManager = static::getContainer()->get(EntityManagerInterface::class);
 
         $this->setupTestDatabase();
 
@@ -163,7 +164,7 @@ final class OpenApiContractTest extends WebTestCase
     {
         $owner = $this->makeUser("contract-owner@example.com", verified: true);
         $owner->assignRole(Role::Owner);
-        static::getContainer()->get("doctrine")->getManager()->flush();
+        static::getContainer()->get(EntityManagerInterface::class)->flush();
         $target = $this->makeUser("contract-target@example.com", verified: false);
         $users = "/{_locale}/api/admin/users";
         $user = "{$users}/{userId}";
@@ -177,7 +178,7 @@ final class OpenApiContractTest extends WebTestCase
         $this->assertResponseMatchesDocumentation("get", "{$users}/overview", 200);
 
         $session = RefreshToken::createForUserWithTtl("contract", $target, 3600);
-        $em = static::getContainer()->get("doctrine")->getManager();
+        $em = static::getContainer()->get(EntityManagerInterface::class);
         $em->persist($session);
         $em->flush();
 
@@ -224,9 +225,9 @@ final class OpenApiContractTest extends WebTestCase
     {
         $dev = $this->makeUser("contract-dev@example.com", verified: true);
         $dev->assignRole(Role::Dev);
-        static::getContainer()->get("doctrine")->getManager()->flush();
+        static::getContainer()->get(EntityManagerInterface::class)->flush();
         $this->authenticateClient($this->client, $dev);
-        $logs = (string) static::getContainer()->getParameter("kernel.logs_dir");
+        $logs = static::getContainer()->getParameter("kernel.logs_dir");
         if (!is_dir($logs)) {
             mkdir($logs, 0777, true);
         }
@@ -252,7 +253,7 @@ final class OpenApiContractTest extends WebTestCase
     {
         $owner = $this->makeUser("contract-settings@example.com", verified: true);
         $owner->assignRole(Role::Owner);
-        static::getContainer()->get("doctrine")->getManager()->flush();
+        static::getContainer()->get(EntityManagerInterface::class)->flush();
         $this->authenticateClient($this->client, $owner);
         $setting = "/{_locale}/api/owner/settings/{name}";
 
@@ -439,7 +440,7 @@ final class OpenApiContractTest extends WebTestCase
             ->build();
 
         /** @var UserRepository $userRepository */
-        $userRepository = static::getContainer()->get("doctrine")->getManager()->getRepository(User::class);
+        $userRepository = static::getContainer()->get(EntityManagerInterface::class)->getRepository(User::class);
         $userRepository->save($user);
 
         return $user;

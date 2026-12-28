@@ -106,7 +106,8 @@
     ],
     "start": [
       "symfony serve:start"
-    ]
+    ],
+    "qa:phpstan": "phpstan analyse --memory-limit=1G"
   },
 
   "conflict": {
@@ -137,6 +138,12 @@
     "dama/doctrine-test-bundle": ">=8.7",
     "doctrine/data-fixtures": "*",
     "nikic/php-parser": "^5.10",
+    "phpstan/phpstan": "^2.4",
+    "phpstan/phpstan-deprecation-rules": "^2.0",
+    "phpstan/phpstan-doctrine": "^2.1",
+    "phpstan/phpstan-phpunit": "^2.1",
+    "phpstan/phpstan-strict-rules": "^2.1",
+    "phpstan/phpstan-symfony": "^2.1",
     "phpunit/phpunit": "^13.5.6",
     "symfony/browser-kit": "^7.4 || ^8.1.11",
     "symfony/maker-bundle": "^1.68.0",

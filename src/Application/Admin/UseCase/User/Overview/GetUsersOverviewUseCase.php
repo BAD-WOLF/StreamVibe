@@ -39,7 +39,7 @@ final readonly class GetUsersOverviewUseCase {
     public function execute(): GetUsersOverviewResponse {
         $now = new DateTimeImmutable();
         $byRole = $this->userRepository->countByRole($now->modify('-7 days'), $now->modify('-30 days'));
-        $sum = static fn(string $field): int => (int) array_sum(array_column($byRole, $field));
+        $sum = static fn(string $field): int => array_sum(array_column($byRole, $field));
 
         return GetUsersOverviewResponse::success(
             total: $sum('total'),

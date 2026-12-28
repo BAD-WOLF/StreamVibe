@@ -129,7 +129,7 @@ final readonly class LogFileReader implements LogReaderInterface {
                 }
 
                 $lines = explode("\n", $chunk . $carry);
-                $carry = substr((string) array_shift($lines), 0, self::MAX_LINE_BYTES);
+                $carry = substr(array_shift($lines), 0, self::MAX_LINE_BYTES);
 
                 for ($index = count($lines) - 1; $index >= 0; $index--) {
                     $line = rtrim($lines[$index], "\r");
@@ -177,15 +177,15 @@ final readonly class LogFileReader implements LogReaderInterface {
         $line = mb_scrub(substr($line, 0, self::MAX_LINE_BYTES), 'UTF-8');
 
         if (preg_match(self::LINE_PATTERN, $line, $match, PREG_UNMATCHED_AS_NULL) === 1) {
-            $level = LogLevel::fromName((string) $match['level']);
-            $datetime = self::datetime((string) $match['datetime']);
+            $level = LogLevel::fromName($match['level']);
+            $datetime = self::datetime($match['datetime']);
 
             if ($level !== null && $datetime !== null) {
                 return new LogEntry(
                     datetime: $datetime,
                     channel: $match['channel'],
                     level: $level->value,
-                    message: (string) $match['message'],
+                    message: $match['message'],
                 );
             }
         }

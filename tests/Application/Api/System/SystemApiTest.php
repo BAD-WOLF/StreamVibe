@@ -44,10 +44,10 @@ final class SystemApiTest extends WebTestCase
     protected function setUp(): void
     {
         $this->client = static::createClient();
-        $this->entityManager = static::getContainer()->get('doctrine')->getManager();
+        $this->entityManager = static::getContainer()->get(EntityManagerInterface::class);
         $this->setupTestDatabase();
 
-        $this->logsDir = (string) static::getContainer()->getParameter('kernel.logs_dir');
+        $this->logsDir = static::getContainer()->getParameter('kernel.logs_dir');
         if (!is_dir($this->logsDir)) {
             mkdir($this->logsDir, 0777, true);
         }
@@ -295,8 +295,7 @@ final class SystemApiTest extends WebTestCase
 
     private function makeUser(string $email, Role $role): User
     {
-        /** @var EntityManagerInterface $em */
-        $em = static::getContainer()->get('doctrine')->getManager();
+        $em = static::getContainer()->get(EntityManagerInterface::class);
         $existing = $em->getRepository(User::class)->findOneBy(['email' => $email]);
 
         if ($existing instanceof User) {

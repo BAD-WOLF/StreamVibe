@@ -10,6 +10,7 @@ use App\Tests\Helper\ApiAuthenticationTrait;
 use App\Tests\Helper\ApiRequestTrait;
 use App\Tests\Helper\DatabaseTestTrait;
 use App\Tests\Helper\UserTestBuilder;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\Response;
@@ -31,7 +32,7 @@ final class CurrentUserApiTest extends WebTestCase
     protected function setUp(): void
     {
         $this->client = static::createClient();
-        $this->entityManager = static::getContainer()->get('doctrine')->getManager();
+        $this->entityManager = static::getContainer()->get(EntityManagerInterface::class);
         $this->setupTestDatabase();
     }
 
@@ -75,7 +76,7 @@ final class CurrentUserApiTest extends WebTestCase
         $this->client->request('GET', '/en/api/me');
         $this->assertSame('ROLE_USER', $this->responseData($this->client)['data']['role']);
 
-        $entityManager = static::getContainer()->get('doctrine')->getManager();
+        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
         $stored = $entityManager->getRepository(User::class)->find($user->getId());
         $this->assertInstanceOf(User::class, $stored);
         $stored->assignRole(Role::Admin);

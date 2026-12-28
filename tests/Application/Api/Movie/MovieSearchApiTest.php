@@ -9,6 +9,7 @@ use App\Infrastructure\Persistence\Repository\UserRepository;
 use App\Tests\Helper\ApiAuthenticationTrait;
 use App\Tests\Helper\DatabaseTestTrait;
 use App\Tests\Helper\UserTestBuilder;
+use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -52,7 +53,7 @@ final class MovieSearchApiTest extends WebTestCase
         $this->client = static::createClient();
 
         $container = static::getContainer();
-        $this->entityManager = $container->get("doctrine")->getManager();
+        $this->entityManager = $container->get(EntityManagerInterface::class);
 
         $this->setupTestDatabase();
 
@@ -87,7 +88,7 @@ final class MovieSearchApiTest extends WebTestCase
         $this->assertResponseIsSuccessful();
         $this->assertResponseHeaderSame("content-type", "application/json");
 
-        $responseData = json_decode($client->getResponse()->getContent(), true);
+        $responseData = json_decode((string) $client->getResponse()->getContent(), true);
         $this->assertValidSuccessResponse($responseData);
         $this->assertEquals(1, $responseData["data"]["current_page"]);
     }
@@ -116,7 +117,7 @@ final class MovieSearchApiTest extends WebTestCase
         // Assert
         $this->assertResponseStatusCodeSame(Response::HTTP_BAD_REQUEST);
 
-        $responseData = json_decode($client->getResponse()->getContent(), true);
+        $responseData = json_decode((string) $client->getResponse()->getContent(), true);
         $this->assertFalse($responseData["success"]);
         // NOTA: a mensagem vem aninhada em error.message, formato do
         // ExceptionListener (success/error{type,message,errors}) — não no
@@ -137,7 +138,7 @@ final class MovieSearchApiTest extends WebTestCase
         // Assert
         $this->assertResponseIsSuccessful();
 
-        $responseData = json_decode($client->getResponse()->getContent(), true);
+        $responseData = json_decode((string) $client->getResponse()->getContent(), true);
         $this->assertValidSuccessResponse($responseData);
         $this->assertEquals(2, $responseData["data"]["current_page"]);
     }
@@ -156,7 +157,7 @@ final class MovieSearchApiTest extends WebTestCase
         // Assert
         $this->assertResponseIsSuccessful();
 
-        $responseData = json_decode($client->getResponse()->getContent(), true);
+        $responseData = json_decode((string) $client->getResponse()->getContent(), true);
         $this->assertValidSuccessResponse($responseData);
     }
 
@@ -171,7 +172,7 @@ final class MovieSearchApiTest extends WebTestCase
         // Assert
         $this->assertResponseIsSuccessful();
 
-        $responseData = json_decode($client->getResponse()->getContent(), true);
+        $responseData = json_decode((string) $client->getResponse()->getContent(), true);
         $this->assertValidSuccessResponse($responseData);
     }
 
@@ -187,7 +188,7 @@ final class MovieSearchApiTest extends WebTestCase
         // Assert
         $this->assertResponseIsSuccessful();
 
-        $responseData = json_decode($client->getResponse()->getContent(), true);
+        $responseData = json_decode((string) $client->getResponse()->getContent(), true);
         $this->assertValidSuccessResponse($responseData);
 
         $data = $responseData["data"];
@@ -206,11 +207,11 @@ final class MovieSearchApiTest extends WebTestCase
         // Assert
         $this->assertResponseIsSuccessful();
 
-        $responseData = json_decode($client->getResponse()->getContent(), true);
+        $responseData = json_decode((string) $client->getResponse()->getContent(), true);
         $movies = $responseData["data"]["movies"];
 
         // If movies are found, verify their structure
-        if (!empty($movies)) {
+        if ($movies !== []) {
             $firstMovie = $movies[0];
 
             $this->assertArrayHasKey("id", $firstMovie);
@@ -242,7 +243,7 @@ final class MovieSearchApiTest extends WebTestCase
         // Assert
         $this->assertResponseIsSuccessful();
 
-        $responseData = json_decode($client->getResponse()->getContent(), true);
+        $responseData = json_decode((string) $client->getResponse()->getContent(), true);
         $data = $responseData["data"];
 
         // Verify pagination metadata consistency
@@ -271,7 +272,7 @@ final class MovieSearchApiTest extends WebTestCase
         // Assert
         $this->assertResponseIsSuccessful();
 
-        $responseData = json_decode($client->getResponse()->getContent(), true);
+        $responseData = json_decode((string) $client->getResponse()->getContent(), true);
         $this->assertValidSuccessResponse($responseData);
     }
 
@@ -289,7 +290,7 @@ final class MovieSearchApiTest extends WebTestCase
         // Assert
         $this->assertResponseIsSuccessful();
 
-        $responseData = json_decode($client->getResponse()->getContent(), true);
+        $responseData = json_decode((string) $client->getResponse()->getContent(), true);
         $this->assertValidSuccessResponse($responseData);
     }
 
@@ -318,7 +319,7 @@ final class MovieSearchApiTest extends WebTestCase
         );
 
         if ($response->isSuccessful()) {
-            $responseData = json_decode($response->getContent(), true);
+            $responseData = json_decode((string) $response->getContent(), true);
             $this->assertValidSuccessResponse($responseData);
         }
     }
@@ -361,12 +362,14 @@ final class MovieSearchApiTest extends WebTestCase
             "Movie search should complete within 5 seconds",
         );
 
-        $responseData = json_decode($client->getResponse()->getContent(), true);
+        $responseData = json_decode((string) $client->getResponse()->getContent(), true);
         $this->assertValidSuccessResponse($responseData);
     }
 
     /**
      * Data provider for invalid page test cases
+     *
+     * @return list<array{string, string}>
      */
     public static function invalidPageProvider(): array
     {
@@ -380,10 +383,11 @@ final class MovieSearchApiTest extends WebTestCase
 
     /**
      * Assert that response has valid success structure
+     *
+     * @param array<string, mixed> $responseData
      */
     private function assertValidSuccessResponse(array $responseData): void
     {
-        $this->assertIsArray($responseData);
         $this->assertArrayHasKey("success", $responseData);
         $this->assertArrayHasKey("data", $responseData);
         $this->assertTrue($responseData["success"]);

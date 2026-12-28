@@ -54,6 +54,11 @@ class UserRepository extends ServiceEntityRepository implements
 
     /**
      * Used to upgrade (rehash) the user's password automatically over time.
+     *
+     * @param \Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface $user
+     * @param string                                                              $newHashedPassword
+     *
+     * @return void
      */
     public function upgradePassword(
         PasswordAuthenticatedUserInterface $user,
@@ -145,14 +150,14 @@ class UserRepository extends ServiceEntityRepository implements
     }
 
     /**
-     * @return array
+     * @return list<\App\Domain\User\Entity\User>
      */
     public function findAll(): array {
         return parent::findAll();
     }
 
     /**
-     * @return array
+     * @return list<\App\Domain\User\Entity\User>
      */
     public function findVerifiedUsers(): array {
         return $this->createQueryBuilder('u')
@@ -164,7 +169,7 @@ class UserRepository extends ServiceEntityRepository implements
     }
 
     /**
-     * @return array
+     * @return list<\App\Domain\User\Entity\User>
      */
     public function findUnverifiedUsers(): array {
         return $this->createQueryBuilder('u')

@@ -7,9 +7,7 @@ use Symfony\Component\Filesystem\Filesystem;
 
 require dirname(__DIR__) . "/vendor/autoload.php";
 
-if (method_exists(Dotenv::class, "bootEnv")) {
-    new Dotenv()->bootEnv(dirname(__DIR__) . "/.env");
-}
+new Dotenv()->bootEnv(dirname(__DIR__) . "/.env");
 
 /*
  * NOTA (dez/2026): a contagem dos logins errados fica num cache em arquivo,
@@ -100,7 +98,7 @@ new Filesystem()->remove(dirname(__DIR__) . "/var/cache/test/pools/app");
         );
     }
 
-    $details = openssl_pkey_get_details($key);
+    $details = openssl_pkey_get_details($key) ?: throw new RuntimeException("Could not read the test JWT key pair.");
 
     file_put_contents($privateKeyPath, $privateKeyPem);
     file_put_contents($publicKeyPath, $details["key"]);

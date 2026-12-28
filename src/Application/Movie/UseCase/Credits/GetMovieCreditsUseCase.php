@@ -110,8 +110,8 @@ final readonly class GetMovieCreditsUseCase {
 
         return GetMovieCreditsResponse::success(
             movieId: (int) $credits['id'],
-            cast: $cast,
-            crew: $crew,
+            cast: array_values($cast),
+            crew: array_values($crew),
             message: $this->translator->trans(
                 'Movie credits retrieved successfully',
             ),

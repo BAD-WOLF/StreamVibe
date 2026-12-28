@@ -14,6 +14,9 @@ on:
       - 'composer.*'
       - 'docker/**'
       - 'patches/**'
+      - 'phpstan.dist.neon'
+      - 'phpunit.dist.xml'
+      - 'run-*.sh'
       - 'start.sh'
 
 permissions:
@@ -41,6 +44,27 @@ jobs:
       - name: Show the log
         if: failure()
         run: docker compose logs --tail=200
+
+  # os testes como na sua máquina: o stack do compose.test.yaml e os dois scripts
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Unit tests
+        run: ./run-tests.sh unit
+
+      - name: Integration tests
+        run: ./run-tests.sh integration
+
+      - name: Static tests
+        run: ./run-quality.sh
+
+      - name: Show the log
+        if: failure()
+        run: docker compose -f compose.test.yaml logs --tail=200
 
   prod:
     runs-on: ubuntu-latest

@@ -32,7 +32,7 @@ final class UserTestBuilder
     public private(set) ?string $email = null {
         get => $this->email;
         set {
-            if ($value !== null && !filter_var($value, FILTER_VALIDATE_EMAIL)) {
+            if ($value !== null && filter_var($value, FILTER_VALIDATE_EMAIL) === false) {
                 throw new \InvalidArgumentException("Invalid email format: {$value}");
             }
             $this->email = $value;
@@ -49,16 +49,17 @@ final class UserTestBuilder
         }
     }
 
+    /** @var list<string> */
     public private(set) array $roles = [] {
         get => $this->roles;
         set(array $value) {
             // Validate that all roles are strings starting with ROLE_
             foreach ($value as $role) {
-                if (!is_string($role) || !str_starts_with($role, 'ROLE_')) {
+                if (!str_starts_with($role, 'ROLE_')) {
                     throw new \InvalidArgumentException("Invalid role format: {$role}. Roles must start with 'ROLE_'");
                 }
             }
-            $this->roles = array_unique($value);
+            $this->roles = array_values(array_unique($value));
         }
     }
 
@@ -71,21 +72,22 @@ final class UserTestBuilder
 
     // Virtual computed properties using property hooks
     public bool $hasEmail {
-        get => !empty($this->email);
+        get => $this->email !== null && $this->email !== '';
     }
 
     public bool $hasPassword {
-        get => !empty($this->password);
+        get => $this->password !== null && $this->password !== '';
     }
 
     public bool $hasCustomRoles {
-        get => !empty($this->roles);
+        get => $this->roles !== [];
     }
 
     public bool $isComplete {
         get => $this->hasEmail && $this->hasPassword;
     }
 
+    /** @var array{email: string|null, has_password: bool, roles_count: int, is_verified: bool, is_complete: bool} */
     public array $summary {
         get {
             return [
@@ -129,7 +131,7 @@ final class UserTestBuilder
     }
 
     /**
-     * @param array $roles
+     * @param list<string> $roles
      *
      * @return $this
      */
@@ -209,7 +211,7 @@ final class UserTestBuilder
      */
     public function build(): User
     {
-        if (!$this->isComplete) {
+        if ($this->email === null || $this->password === null || !$this->isComplete) {
             throw new \InvalidArgumentException(
                 'UserTestBuilder requires email and password to build a User. ' .
                 'Current state: ' . json_encode($this->summary)
@@ -233,7 +235,7 @@ final class UserTestBuilder
      *
      * @param int $count Number of users to build
      * @param string $baseEmail Email template with {n} placeholder
-     * @return array Array of User entities
+     * @return list<\App\Domain\User\Entity\User>
      * @throws \InvalidArgumentException If password is missing or count is invalid
      */
     public function buildMany(int $count, string $baseEmail = 'user{n}@example.com'): array
@@ -342,16 +344,5 @@ final class UserTestBuilder
         $clone->isVerified = $this->isVerified;
 
         return $clone;
-    }
-
-    /**
-     * Magic method called when object is cloned
-     *
-     * Ensures arrays are properly deep-cloned to avoid reference issues
-     */
-    public function __clone()
-    {
-        // Ensure arrays are properly cloned
-        $this->roles = array_values($this->roles);
     }
 }

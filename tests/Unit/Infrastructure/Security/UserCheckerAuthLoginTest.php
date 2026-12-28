@@ -30,7 +30,7 @@ final class UserCheckerAuthLoginTest extends TestCase
     public function testAfterTheRightPasswordAnUnverifiedAccountIsRefused(): void
     {
         $this->expectException(CustomUserMessageAccountStatusException::class);
-        $this->expectExceptionMessage('Check your email to activate your account');
+        $this->expectExceptionMessageIsOrContains('Check your email to activate your account');
 
         new UserCheckerAuthLogin(new IdentityTranslator())->checkPostAuth($this->makeUser(verified: false));
     }
@@ -59,7 +59,7 @@ final class UserCheckerAuthLoginTest extends TestCase
         $checker->checkPreAuth($user);
 
         $this->expectException(CustomUserMessageAccountStatusException::class);
-        $this->expectExceptionMessage('This account has been blocked.');
+        $this->expectExceptionMessageIsOrContains('This account has been blocked.');
 
         $checker->checkPostAuth($user);
     }

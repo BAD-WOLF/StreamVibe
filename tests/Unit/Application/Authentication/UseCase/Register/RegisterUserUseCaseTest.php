@@ -16,6 +16,7 @@ use App\Domain\Exception\UserAlreadyExistsException;
 use App\Domain\User\Entity\User;
 use App\Domain\User\Repository\UserRepositoryInterface;
 use App\Tests\Helper\HeldEmailQueue;
+use ArrayObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
@@ -50,22 +51,23 @@ final class RegisterUserUseCaseTest extends TestCase
                 && $user->getPassword() === 'hash of SecurePassword123!'
                 && !$user->isVerified()));
 
-        $sent = false;
+        /** @var ArrayObject<int, string> $sent */
+        $sent = new ArrayObject();
         $emails = $this->createMock(EmailVerificationInterface::class);
         $emails->expects($this->once())
             ->method('sendConfirmationEmail')
             ->with(self::isInstanceOf(User::class), false)
-            ->willReturnCallback(static function () use (&$sent): void {
-                $sent = true;
+            ->willReturnCallback(static function (User $user) use ($sent): void {
+                $sent->append((string) $user->getEmail());
             });
 
         $this->useCase($repository, emails: $emails)->execute($this->request());
 
-        self::assertFalse($sent, 'the email has to wait for the response');
+        self::assertSame([], $sent->getArrayCopy(), 'the email has to wait for the response');
 
         $this->queue->run();
 
-        self::assertTrue($sent);
+        self::assertSame(['ana@example.com'], $sent->getArrayCopy());
     }
 
     public function testAReadyAccountIsLeftAloneAndItsOwnerIsTold(): void

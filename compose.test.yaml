@@ -2,6 +2,7 @@
 #
 #   docker compose -f compose.test.yaml up --build -d --wait
 #   ./run-tests.sh all        (Unit, Integration e Application, uma de cada vez)
+#   ./run-quality.sh          (testes estáticos: PHPStan)
 #   docker compose -f compose.test.yaml down
 #
 # Uma suíte só: docker compose -f compose.test.yaml exec app \
@@ -74,6 +75,7 @@ services:
       - ./templates:/app/templates:rw
       - ./translations:/app/translations:rw
       - ./migrations:/app/migrations:ro
+      - ./phpstan.dist.neon:/app/phpstan.dist.neon:ro
     networks:
       - streamvibe_test
     depends_on:

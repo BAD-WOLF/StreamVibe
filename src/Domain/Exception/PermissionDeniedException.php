@@ -4,7 +4,7 @@ declare(strict_types = 1);
 
 namespace App\Domain\Exception;
 
-use Exception;
+use Throwable;
 
 /**
  * O usuário está autenticado, mas não tem permissão para a operação
@@ -22,15 +22,15 @@ use Exception;
  */
 class PermissionDeniedException extends DomainException {
     /**
-     * @param string          $message
-     * @param int             $code
-     * @param \Exception|null $previous
-     * @param array           $context
+     * @param string               $message
+     * @param int                  $code
+     * @param \Throwable|null      $previous
+     * @param array<string, mixed> $context
      */
     public function __construct(
         string $message = 'You do not have permission to perform this operation',
         int $code = 403,
-        ?Exception $previous = null,
+        ?Throwable $previous = null,
         array $context = [],
     ) {
         parent::__construct($message, $code, $previous, $context);

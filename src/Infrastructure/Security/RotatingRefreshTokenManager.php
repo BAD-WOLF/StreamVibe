@@ -60,7 +60,7 @@ final readonly class RotatingRefreshTokenManager implements RefreshTokenManagerI
      * @return \App\Domain\Authentication\Entity\RefreshToken|null
      */
     public function get($refreshToken): ?RefreshToken {
-        $token = $this->codec->read((string) $refreshToken);
+        $token = $this->codec->read($refreshToken);
         $session = $this->sessionOf($token);
 
         if ($token === null || $session === null || $token->generation === $session->generation) {

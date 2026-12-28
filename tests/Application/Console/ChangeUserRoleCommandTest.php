@@ -29,11 +29,11 @@ final class ChangeUserRoleCommandTest extends KernelTestCase
 
     protected function setUp(): void
     {
-        self::bootKernel();
-        $this->entityManager = static::getContainer()->get('doctrine')->getManager();
+        $kernel = self::bootKernel();
+        $this->entityManager = static::getContainer()->get(EntityManagerInterface::class);
         $this->setupTestDatabase();
 
-        $this->command = new CommandTester(new Application(self::$kernel)->find('app:user:role'));
+        $this->command = new CommandTester(new Application($kernel)->find('app:user:role'));
     }
 
     protected function tearDown(): void
@@ -102,7 +102,6 @@ final class ChangeUserRoleCommandTest extends KernelTestCase
             ->build();
         $user->assignRole($role);
 
-        /** @var EntityManagerInterface $em */
         $em = $this->entityManager;
         $em->persist($user);
         $em->flush();

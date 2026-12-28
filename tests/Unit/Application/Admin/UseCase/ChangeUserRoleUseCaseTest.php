@@ -60,7 +60,7 @@ final class ChangeUserRoleUseCaseTest extends AdminTestCase
     public function testAnAdminCannotChangeAnotherAdmin(): void
     {
         $this->expectException(PermissionDeniedException::class);
-        $this->expectExceptionMessage('Only a role above ROLE_ADMIN can manage this account');
+        $this->expectExceptionMessageIsOrContains('Only a role above ROLE_ADMIN can manage this account');
 
         $this->useCase($this->users($this->user(1, Role::Admin), $this->user(2, Role::Admin)))
             ->execute(new ChangeUserRoleRequest(userId: 2, actorId: 1, role: 'ROLE_USER'));
@@ -69,7 +69,7 @@ final class ChangeUserRoleUseCaseTest extends AdminTestCase
     public function testNobodyChangesTheirOwnRole(): void
     {
         $this->expectException(PermissionDeniedException::class);
-        $this->expectExceptionMessage('You cannot do this to your own account');
+        $this->expectExceptionMessageIsOrContains('You cannot do this to your own account');
 
         $this->useCase($this->users($this->user(1, Role::Owner)))
             ->execute(new ChangeUserRoleRequest(userId: 1, actorId: 1, role: 'ROLE_USER'));

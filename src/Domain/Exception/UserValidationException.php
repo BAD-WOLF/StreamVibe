@@ -4,13 +4,22 @@ declare(strict_types=1);
 
 namespace App\Domain\Exception;
 
+use Throwable;
+
 class UserValidationException extends ValidationException
 {
+    /**
+     * @param string               $message
+     * @param list<string>         $errors
+     * @param int                  $code
+     * @param \Throwable|null      $previous
+     * @param array<string, mixed> $context
+     */
     public function __construct(
         string $message = "User validation failed",
         array $errors = [],
         int $code = 400,
-        ?\Exception $previous = null,
+        ?Throwable $previous = null,
         array $context = []
     ) {
         parent::__construct($message, $errors, $code, $previous, $context);
@@ -39,7 +48,7 @@ class UserValidationException extends ValidationException
 
         foreach ($fieldErrors as $field => $fieldError) {
             $errors[] = is_int($field)
-                ? (string) $fieldError
+                ? $fieldError
                 : sprintf("%s: %s", ucfirst($field), $fieldError);
             $context["field_errors"][$field] = $fieldError;
         }

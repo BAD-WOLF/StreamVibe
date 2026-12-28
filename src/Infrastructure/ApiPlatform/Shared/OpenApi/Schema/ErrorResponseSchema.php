@@ -28,6 +28,8 @@ use ArrayObject;
  * devolveu (ex.: {"error": "..."} solto, ou error_details/retry_info/help
  * no erro de filme), então o Swagger mentia sobre os erros. Esta classe é
  * a única fonte, parametrizada pelo tipo e pela mensagem de exemplo.
+ *
+ * @extends ArrayObject<string, mixed>
  */
 final class ErrorResponseSchema extends ArrayObject {
     /**

@@ -13,6 +13,7 @@ use SymfonyCasts\Bundle\ResetPassword\Persistence\Repository\ResetPasswordReques
 use SymfonyCasts\Bundle\ResetPassword\Persistence\ResetPasswordRequestRepositoryInterface as SymfonyResetPasswordRequestRepositoryInterface;
 use DateTime;
 use DateTimeInterface;
+use InvalidArgumentException;
 
 /**
  * @extends ServiceEntityRepository<ResetPasswordSolicitation>
@@ -76,16 +77,23 @@ class ResetPasswordSolicitationRepository extends ServiceEntityRepository implem
      * Required by SymfonyCasts ResetPasswordBundle
      * Create a new ResetPasswordSolicitation object.
      *
-     * @param object $user        User entity - typically implements Symfony\Component\Security\Core\User\UserInterface
-     * @param string $selector    A non-hashed random string used to fetch a request from persistence
-     * @param string $hashedToken The hashed token used to verify a reset request
+     * @param object             $user        always our User (App\Domain\User\Entity\User)
+     * @param \DateTimeInterface $expiresAt
+     * @param string             $selector    A non-hashed random string used to fetch a request from persistence
+     * @param string             $hashedToken The hashed token used to verify a reset request
+     *
+     * @return \App\Domain\Authentication\Entity\ResetPasswordSolicitation
      */
     public function createResetPasswordRequest(
         object $user,
         DateTimeInterface $expiresAt,
         string $selector,
         string $hashedToken,
-    ): ResetPasswordRequestInterface {
+    ): ResetPasswordSolicitation {
+        if (!$user instanceof User) {
+            throw new InvalidArgumentException(sprintf('Expected a "%s", got "%s".', User::class, get_debug_type($user)));
+        }
+
         return new ResetPasswordSolicitation(
             $user,
             $expiresAt,
@@ -97,7 +105,7 @@ class ResetPasswordSolicitationRepository extends ServiceEntityRepository implem
     /**
      * @param \App\Domain\User\Entity\User $user
      *
-     * @return array
+     * @return list<\App\Domain\Authentication\Entity\ResetPasswordSolicitation>
      */
     public function findActiveRequestsForUser(User $user): array {
         return $this->createQueryBuilder('r')
@@ -125,11 +133,11 @@ class ResetPasswordSolicitationRepository extends ServiceEntityRepository implem
     /**
      * @param string $selector
      *
-     * @return \SymfonyCasts\Bundle\ResetPassword\Model\ResetPasswordRequestInterface|null
+     * @return \App\Domain\Authentication\Entity\ResetPasswordSolicitation|null
      */
     public function findResetPasswordRequest(
         string $selector,
-    ): ?ResetPasswordRequestInterface {
+    ): ?ResetPasswordSolicitation {
         return $this->findOneBy(['selector' => $selector]);
     }
 
@@ -143,6 +151,7 @@ class ResetPasswordSolicitationRepository extends ServiceEntityRepository implem
     public function getMostRecentNonExpiredRequestDate(
         object $user,
     ): ?DateTimeInterface {
+        /** @var array{requestedAt: \DateTimeInterface}|null $result */
         $result = $this->createQueryBuilder('r')
                        ->select('r.requestedAt')
                        ->andWhere('r.user = :user')
@@ -154,7 +163,7 @@ class ResetPasswordSolicitationRepository extends ServiceEntityRepository implem
                        ->getQuery()
                        ->getOneOrNullResult();
 
-        return $result ? $result['requestedAt'] : null;
+        return $result === null ? null : $result['requestedAt'];
     }
 
     /**
@@ -207,7 +216,7 @@ class ResetPasswordSolicitationRepository extends ServiceEntityRepository implem
      * {@inheritDoc}
      */
     public function removeExpiredRequestsFor(User $user): int {
-        return (int) $this->createQueryBuilder('r')
+        return $this->createQueryBuilder('r')
                     ->delete()
                     ->where('r.user = :user')
                     ->andWhere('r.expiresAt < :now')

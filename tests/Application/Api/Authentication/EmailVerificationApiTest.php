@@ -10,6 +10,7 @@ use App\Infrastructure\Persistence\Repository\UserRepository;
 use App\Tests\Helper\ApiRequestTrait;
 use App\Tests\Helper\DatabaseTestTrait;
 use App\Tests\Helper\UserTestBuilder;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\Response;
@@ -54,7 +55,7 @@ final class EmailVerificationApiTest extends WebTestCase
         $this->client = static::createClient();
 
         $container = static::getContainer();
-        $this->entityManager = $container->get("doctrine")->getManager();
+        $this->entityManager = $container->get(EntityManagerInterface::class);
         $this->userRepository = $this->entityManager->getRepository(User::class);
 
         $this->setupTestDatabase();
@@ -262,7 +263,7 @@ final class EmailVerificationApiTest extends WebTestCase
      */
     private function reloadUser(string $email): User
     {
-        $user = static::getContainer()->get("doctrine")->getManager()
+        $user = static::getContainer()->get(EntityManagerInterface::class)
             ->getRepository(User::class)
             ->findByEmail($email);
 
