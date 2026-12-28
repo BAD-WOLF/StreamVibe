@@ -55,7 +55,7 @@ final class AuditLogApiTest extends WebTestCase
 
         $this->client->request('POST', "/en/api/admin/users/{$anaId}/verify");
         $this->assertResponseIsSuccessful();
-        $this->postJson($this->client, '/en/api/admin/users/' . $bob->getId() . '/block', ['reason' => 'spam']);
+        $this->postJson($this->client, '/en/api/admin/users/'.$bob->getId().'/block', ['reason' => 'spam']);
         $this->assertResponseIsSuccessful();
         $this->postJson($this->client, "/en/api/admin/users/{$anaId}/role", ['role' => 'ROLE_ADMIN']);
         $this->assertResponseIsSuccessful();

@@ -69,7 +69,7 @@ final class SettingCatalogTest extends TestCase
 
     public function testTheSecretsAreTheOnesTheSecretMaskerHides(): void
     {
-        $services = Yaml::parseFile(dirname(__DIR__, 4) . '/config/services.yaml', Yaml::PARSE_CUSTOM_TAGS);
+        $services = Yaml::parseFile(dirname(__DIR__, 4).'/config/services.yaml', Yaml::PARSE_CUSTOM_TAGS);
         $masked = array_keys($services['services']['App\Infrastructure\Security\SecretMasker']['arguments']['$secrets']);
         $plain = array_values(array_filter($masked, static fn(int|string $name): bool => !str_contains((string) $name, ' ')));
         $secrets = $this->names(array_filter($this->catalog->all(), static fn(SettingDefinition $definition): bool => $definition->secret));

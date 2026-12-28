@@ -88,13 +88,13 @@ final class OwnerCharactersApiTest extends WebTestCase
         $names = $this->names();
         $this->assertCount(2, $names);
 
-        $this->client->request('GET', self::CHARACTERS . '/' . $names[0]);
+        $this->client->request('GET', self::CHARACTERS.'/'.$names[0]);
         $this->assertResponseIsSuccessful();
         $this->assertResponseHeaderSame('Content-Type', 'image/webp');
         $this->assertInstanceOf(BinaryFileResponse::class, $this->client->getResponse());
         $this->assertStringContainsString('immutable', (string) $this->client->getResponse()->headers->get('Cache-Control'));
 
-        $this->client->request('GET', self::CHARACTERS . '/nope.webp');
+        $this->client->request('GET', self::CHARACTERS.'/nope.webp');
         $this->assertApiError($this->client, Response::HTTP_NOT_FOUND, 'business_logic_error');
     }
 
@@ -107,11 +107,11 @@ final class OwnerCharactersApiTest extends WebTestCase
         $this->owner();
         $this->upload($this->makeZip(['one.png' => $this->makePng(40, 40)]), 'one.zip');
         [$name] = $this->names();
-        file_put_contents(static::getContainer()->getParameter('app.characters.directory') . '/' . $name, '');
+        file_put_contents(static::getContainer()->getParameter('app.characters.directory').'/'.$name, '');
 
         $this->assertSame([], $this->names());
 
-        $this->client->request('GET', self::CHARACTERS . '/' . $name);
+        $this->client->request('GET', self::CHARACTERS.'/'.$name);
         $this->assertApiError($this->client, Response::HTTP_NOT_FOUND, 'business_logic_error');
         $this->assertStringNotContainsString('immutable', (string) $this->client->getResponse()->headers->get('Cache-Control'));
     }

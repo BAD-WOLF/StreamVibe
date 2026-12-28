@@ -22,7 +22,7 @@ jobs:
       # um erro numa conferência não esconde os das outras
       fail-fast: false
       matrix:
-        check: [ phpstan, psalm ]
+        check: [ phpstan, psalm, phpcs ]
 
     steps:
       - uses: actions/checkout@v7
@@ -48,5 +48,10 @@ jobs:
       - name: Compile the container
         run: php bin/console cache:warmup --env=test
 
+      # o PHPStan e o Psalm já escrevem os erros do jeito que o GitHub entende
+      - name: Show the style errors in the pull request
+        if: matrix.check == 'phpcs'
+        run: echo "::add-matcher::.github/matchers/phpcs.json"
+
       - name: Check the code
-        run: composer qa:${{ matrix.check }}
+        run: composer qa:${{ matrix.check }} ${{ matrix.check == 'phpcs' && '-- --report=emacs' || '' }}

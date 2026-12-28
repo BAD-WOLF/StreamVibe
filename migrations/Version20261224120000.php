@@ -17,11 +17,13 @@ use Doctrine\Migrations\AbstractMigration;
  * src/Infrastructure/Persistence/Doctrine/Mapping/Setting
  * (doctrine:schema:validate fica em dia depois dela).
  */
-final class Version20261224120000 extends AbstractMigration {
+final class Version20261224120000 extends AbstractMigration
+{
     /**
      * @return string
      */
-    public function getDescription(): string {
+    public function getDescription(): string
+    {
         return 'Owner settings: setting_override table';
     }
 
@@ -30,7 +32,8 @@ final class Version20261224120000 extends AbstractMigration {
      *
      * @return void
      */
-    public function up(Schema $schema): void {
+    public function up(Schema $schema): void
+    {
         $this->addSql('CREATE TABLE setting_override (value TEXT NOT NULL, encrypted BOOLEAN NOT NULL, updated_at TIMESTAMP(0) WITHOUT TIME ZONE NOT NULL, updated_by_id INT DEFAULT NULL, updated_by_email VARCHAR(180) DEFAULT NULL, name VARCHAR(64) NOT NULL, PRIMARY KEY (name))');
     }
 
@@ -39,7 +42,8 @@ final class Version20261224120000 extends AbstractMigration {
      *
      * @return void
      */
-    public function down(Schema $schema): void {
+    public function down(Schema $schema): void
+    {
         $this->addSql('DROP TABLE setting_override');
     }
 }

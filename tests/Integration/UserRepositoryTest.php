@@ -51,14 +51,6 @@ final class UserRepositoryTest extends KernelTestCase
         parent::tearDown();
     }
 
-    private function cleanDatabase(): void
-    {
-        $this->entityManager
-            ->createQuery("DELETE FROM App\Domain\User\Entity\User u")
-            ->execute();
-        $this->entityManager->clear();
-    }
-
     public function testRepositoryIsInstanceOfCorrectInterface(): void
     {
         $this->assertInstanceOf(UserRepository::class, $this->userRepository);
@@ -499,5 +491,13 @@ final class UserRepositoryTest extends KernelTestCase
         $this->userRepository->save($user);
 
         return $user;
+    }
+
+    private function cleanDatabase(): void
+    {
+        $this->entityManager
+            ->createQuery("DELETE FROM App\Domain\User\Entity\User u")
+            ->execute();
+        $this->entityManager->clear();
     }
 }

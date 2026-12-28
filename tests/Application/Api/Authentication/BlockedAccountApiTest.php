@@ -171,7 +171,7 @@ final class BlockedAccountApiTest extends WebTestCase
      */
     private function uniqueIp(): string
     {
-        return '2001:db8:' . implode(':', str_split(bin2hex(random_bytes(12)), 4));
+        return '2001:db8:'.implode(':', str_split(bin2hex(random_bytes(12)), 4));
     }
 
     private function em(): EntityManagerInterface

@@ -29,6 +29,11 @@
 # a sua configuração, no lugar do phpstan.dist.neon
 /phpstan.neon
 ###< phpstan/phpstan ###
+
+###> squizlabs/php_codesniffer ###
+# a sua configuração, no lugar do phpcs.xml.dist
+/phpcs.xml
+###< squizlabs/php_codesniffer ###
 /test-compose.yaml
 
 ###> lexik/jwt-authentication-bundle ###

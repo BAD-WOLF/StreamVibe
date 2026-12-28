@@ -2,7 +2,7 @@
 #
 #   docker compose -f compose.test.yaml up --build -d --wait
 #   ./run-tests.sh all        (Unit, Integration e Application, uma de cada vez)
-#   ./run-quality.sh          (testes estáticos: PHPStan)
+#   ./run-quality.sh          (testes estáticos: PHPStan, Psalm e PHP_CodeSniffer)
 #   docker compose -f compose.test.yaml down
 #
 # Uma suíte só: docker compose -f compose.test.yaml exec app \
@@ -66,15 +66,16 @@ services:
       # NOTA (out/2026): mesmo esquema do compose.override.yaml (dev).
       # Sem estas montagens, src/ e config/ ficam com a cópia do momento
       # do build (COPY . . no Dockerfile.test) e os testes novos (tests/
-      # montado) rodam contra código e configuração antigos. migrations/
-      # entra só leitura: o entrypoint aplica as migrations a cada subida.
+      # montado) rodam contra código e configuração antigos. As de
+      # migrations/ o entrypoint aplica a cada subida.
       # phpunit.dist.xml, .env* e composer.* continuam vindo da imagem:
       # se mudar algum deles, rebuild (up --build -d).
       - ./src:/app/src:rw
       - ./config:/app/config:rw
       - ./templates:/app/templates:rw
       - ./translations:/app/translations:rw
-      - ./migrations:/app/migrations:ro
+      - ./migrations:/app/migrations:rw
+      - ./phpcs.xml.dist:/app/phpcs.xml.dist:ro
       - ./phpstan.dist.neon:/app/phpstan.dist.neon:ro
       - ./psalm.xml:/app/psalm.xml:ro
     networks:

@@ -31,7 +31,7 @@ use Symfony\Component\Yaml\Yaml;
  */
 final class TranslationCatalogTest extends TestCase
 {
-    private const string PROJECT = __DIR__ . '/../../../..';
+    private const string PROJECT = __DIR__.'/../../../..';
 
     private const array LOCALES = ['pt_BR', 'es'];
 
@@ -121,7 +121,7 @@ final class TranslationCatalogTest extends TestCase
      */
     private static function catalog(string $domain, string $locale): array
     {
-        return Yaml::parseFile(self::PROJECT . "/translations/{$domain}.{$locale}.yaml");
+        return Yaml::parseFile(self::PROJECT."/translations/{$domain}.{$locale}.yaml");
     }
 
     /**
@@ -140,7 +140,7 @@ final class TranslationCatalogTest extends TestCase
      */
     private static function sources(): iterable
     {
-        $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(self::PROJECT . '/src', FilesystemIterator::SKIP_DOTS));
+        $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(self::PROJECT.'/src', FilesystemIterator::SKIP_DOTS));
 
         /** @var SplFileInfo $file */
         foreach ($files as $file) {

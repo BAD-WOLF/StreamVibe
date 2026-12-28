@@ -16,11 +16,13 @@ use Doctrine\Migrations\AbstractMigration;
  *
  * NOTA (dez/2026): criada na revisão da fase 2.
  */
-final class Version20261227180000 extends AbstractMigration {
+final class Version20261227180000 extends AbstractMigration
+{
     /**
      * @return string
      */
-    public function getDescription(): string {
+    public function getDescription(): string
+    {
         return 'Accounts: the email in lower case';
     }
 
@@ -29,7 +31,8 @@ final class Version20261227180000 extends AbstractMigration {
      *
      * @return void
      */
-    public function up(Schema $schema): void {
+    public function up(Schema $schema): void
+    {
         $this->addSql(<<<'SQL'
             UPDATE "user"
             SET email = LOWER(TRIM(email))
@@ -53,6 +56,7 @@ final class Version20261227180000 extends AbstractMigration {
      *
      * @return void
      */
-    public function down(Schema $schema): void {
+    public function down(Schema $schema): void
+    {
     }
 }

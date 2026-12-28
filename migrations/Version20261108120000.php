@@ -27,11 +27,13 @@ use Doctrine\Migrations\AbstractMigration;
  * src/Infrastructure/Persistence/Doctrine/Mapping (doctrine:schema:validate
  * fica em dia depois dela).
  */
-final class Version20261108120000 extends AbstractMigration {
+final class Version20261108120000 extends AbstractMigration
+{
     /**
      * @return string
      */
-    public function getDescription(): string {
+    public function getDescription(): string
+    {
         return 'Account administration: user dates and blocking, cascade on password reset requests, audit_log table';
     }
 
@@ -40,7 +42,8 @@ final class Version20261108120000 extends AbstractMigration {
      *
      * @return void
      */
-    public function up(Schema $schema): void {
+    public function up(Schema $schema): void
+    {
         $this->addSql('ALTER TABLE "user" ADD created_at TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT NULL');
         $this->addSql('ALTER TABLE "user" ADD last_login_at TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT NULL');
         $this->addSql('ALTER TABLE "user" ADD blocked_at TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT NULL');
@@ -59,7 +62,8 @@ final class Version20261108120000 extends AbstractMigration {
      *
      * @return void
      */
-    public function down(Schema $schema): void {
+    public function down(Schema $schema): void
+    {
         $this->addSql('DROP TABLE audit_log');
 
         $this->addSql('ALTER TABLE reset_password_solicitation DROP CONSTRAINT FK_A6508217A76ED395');

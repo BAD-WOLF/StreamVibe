@@ -20,11 +20,13 @@ use Doctrine\Migrations\AbstractMigration;
  * src/Infrastructure/Persistence/Doctrine/Mapping/Authentication
  * (doctrine:schema:validate fica em dia depois dela).
  */
-final class Version20261227120000 extends AbstractMigration {
+final class Version20261227120000 extends AbstractMigration
+{
     /**
      * @return string
      */
-    public function getDescription(): string {
+    public function getDescription(): string
+    {
         return 'Sessions: refresh_tokens keeps the session code and the rotation, not the token';
     }
 
@@ -33,7 +35,8 @@ final class Version20261227120000 extends AbstractMigration {
      *
      * @return void
      */
-    public function up(Schema $schema): void {
+    public function up(Schema $schema): void
+    {
         $this->addSql('DELETE FROM refresh_tokens');
         $this->addSql('ALTER TABLE refresh_tokens ADD generation INT DEFAULT 1 NOT NULL');
         $this->addSql('ALTER TABLE refresh_tokens ADD rotated_at TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT NULL');
@@ -44,7 +47,8 @@ final class Version20261227120000 extends AbstractMigration {
      *
      * @return void
      */
-    public function down(Schema $schema): void {
+    public function down(Schema $schema): void
+    {
         $this->addSql('DELETE FROM refresh_tokens');
         $this->addSql('ALTER TABLE refresh_tokens DROP generation');
         $this->addSql('ALTER TABLE refresh_tokens DROP rotated_at');

@@ -51,18 +51,18 @@ final class SystemApiTest extends WebTestCase
         if (!is_dir($this->logsDir)) {
             mkdir($this->logsDir, 0777, true);
         }
-        file_put_contents($this->logsDir . '/' . self::FIXTURE, implode("\n", [
+        file_put_contents($this->logsDir.'/'.self::FIXTURE, implode("\n", [
             '[2026-11-08T10:00:00.000+00:00] app.INFO: an info line',
             '[2026-11-08T10:00:01.000+00:00] app.WARNING: a slow query',
             '[2026-11-08T10:00:02.000+00:00] app.ERROR: connection to postgresql://app:pw-123456@database:5432/app failed',
             '[2026-11-08T10:00:03.000+00:00] app.CRITICAL: Authorization: Bearer abc.def.ghi rejected',
             'a line in another format',
-        ]) . "\n");
+        ])."\n");
     }
 
     protected function tearDown(): void
     {
-        @unlink($this->logsDir . '/' . self::FIXTURE);
+        @unlink($this->logsDir.'/'.self::FIXTURE);
         $this->teardownTestDatabase();
         parent::tearDown();
     }
@@ -77,7 +77,7 @@ final class SystemApiTest extends WebTestCase
         yield 'dependencies' => ['/es/api/system/dependencies'];
         yield 'processes' => ['/en/api/system/processes'];
         yield 'log files' => ['/en/api/system/logs'];
-        yield 'a log file' => ['/en/api/system/logs/' . self::FIXTURE];
+        yield 'a log file' => ['/en/api/system/logs/'.self::FIXTURE];
     }
 
     #[DataProvider('routeProvider')]
@@ -98,7 +98,7 @@ final class SystemApiTest extends WebTestCase
     public function testTheRolesAboveDevSeeThePanel(): void
     {
         foreach ([Role::Admin, Role::Owner] as $role) {
-            $this->authenticateClient($this->client, $this->makeUser(strtolower($role->name) . '@example.com', $role));
+            $this->authenticateClient($this->client, $this->makeUser(strtolower($role->name).'@example.com', $role));
 
             $this->client->request('GET', '/en/api/system/server');
             $this->assertResponseIsSuccessful();
@@ -197,12 +197,12 @@ final class SystemApiTest extends WebTestCase
         $this->assertSame($this->logsDir, $data['directory']);
         $files = array_column($data['files'], null, 'name');
         $this->assertArrayHasKey(self::FIXTURE, $files);
-        $this->assertSame(filesize($this->logsDir . '/' . self::FIXTURE), $files[self::FIXTURE]['size_bytes']);
+        $this->assertSame(filesize($this->logsDir.'/'.self::FIXTURE), $files[self::FIXTURE]['size_bytes']);
     }
 
     public function testReadingALogFile(): void
     {
-        $data = $this->getAsDev('/en/api/system/logs/' . self::FIXTURE);
+        $data = $this->getAsDev('/en/api/system/logs/'.self::FIXTURE);
 
         $this->assertSame(self::FIXTURE, $data['file']['name']);
         $this->assertSame([5, true], [$data['scanned_lines'], $data['complete']]);
@@ -217,7 +217,7 @@ final class SystemApiTest extends WebTestCase
 
     public function testTheFiltersOfALogFile(): void
     {
-        $uri = '/en/api/system/logs/' . self::FIXTURE;
+        $uri = '/en/api/system/logs/'.self::FIXTURE;
 
         $levels = $this->getAsDev("{$uri}?level=error");
         $this->assertSame(['critical', 'error'], array_column($levels['entries'], 'level'));
@@ -241,14 +241,14 @@ final class SystemApiTest extends WebTestCase
         $error = $this->assertApiError($this->client, Response::HTTP_BAD_REQUEST, 'user_validation_error');
         $this->assertSame(['File: File must be the name of a log file'], $error['errors']);
 
-        $this->client->request('GET', '/en/api/system/logs/' . self::FIXTURE . '?limit=1001');
+        $this->client->request('GET', '/en/api/system/logs/'.self::FIXTURE.'?limit=1001');
         $error = $this->assertApiError($this->client, Response::HTTP_BAD_REQUEST, 'user_validation_error');
         $this->assertSame(['Limit: Limit must be between 1 and 1000'], $error['errors']);
 
-        $this->client->request('GET', '/en/api/system/logs/' . self::FIXTURE . '?level=warn');
+        $this->client->request('GET', '/en/api/system/logs/'.self::FIXTURE.'?level=warn');
         $this->assertApiError($this->client, Response::HTTP_BAD_REQUEST, 'user_validation_error');
 
-        $this->client->request('GET', '/en/api/system/logs/' . self::FIXTURE . '?limit=many');
+        $this->client->request('GET', '/en/api/system/logs/'.self::FIXTURE.'?limit=many');
         $this->assertResponseStatusCodeSame(Response::HTTP_BAD_REQUEST);
 
         $this->client->request('GET', '/en/api/system/logs/old.log');

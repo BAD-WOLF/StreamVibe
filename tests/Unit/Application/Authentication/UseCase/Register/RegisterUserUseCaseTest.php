@@ -49,7 +49,7 @@ final class RegisterUserUseCaseTest extends TestCase
             ->method('save')
             ->with(self::callback(static fn (User $user): bool => $user->getEmail() === 'ana@example.com'
                 && $user->getPassword() === 'hash of SecurePassword123!'
-                && !$user->isVerified()));
+            && !$user->isVerified()));
 
         /** @var ArrayObject<int, string> $sent */
         $sent = new ArrayObject();
@@ -206,7 +206,7 @@ final class RegisterUserUseCaseTest extends TestCase
         if ($hasher === null) {
             $hasher = $this->createStub(UserPasswordHasherInterface::class);
             $hasher->method('hashPassword')->willReturnCallback(
-                static fn (User $user, string $password): string => 'hash of ' . $password,
+                static fn (User $user, string $password): string => 'hash of '.$password,
             );
         }
 

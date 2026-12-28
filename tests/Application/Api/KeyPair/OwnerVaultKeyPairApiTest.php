@@ -66,7 +66,7 @@ final class OwnerVaultKeyPairApiTest extends WebTestCase
     {
         $this->authenticateClient($this->client, $this->makeUser('admin@example.com', Role::Admin));
 
-        foreach ([['GET', self::KEYS], ['POST', self::KEYS . '/generate'], ['POST', self::KEYS . '/upload']] as [$method, $uri]) {
+        foreach ([['GET', self::KEYS], ['POST', self::KEYS.'/generate'], ['POST', self::KEYS.'/upload']] as [$method, $uri]) {
             $this->client->request($method, $uri);
             $this->assertApiError($this->client, Response::HTTP_FORBIDDEN, 'http_error');
         }
@@ -89,7 +89,7 @@ final class OwnerVaultKeyPairApiTest extends WebTestCase
         $this->owner();
         $before = $this->fingerprint();
 
-        $this->postJson($this->client, self::KEYS . '/generate', ['password' => self::PASSWORD]);
+        $this->postJson($this->client, self::KEYS.'/generate', ['password' => self::PASSWORD]);
         $this->assertResponseIsSuccessful();
         $after = $this->responseData($this->client)['data']['key_pair'];
         $this->assertNotSame($before, $after['fingerprint']);
@@ -111,16 +111,16 @@ final class OwnerVaultKeyPairApiTest extends WebTestCase
             'public_key' => base64_encode(sodium_crypto_box_publickey($pair)),
         ];
 
-        $this->postJson($this->client, self::KEYS . '/upload', ['private_key' => '<?php return "nope";'] + $body);
+        $this->postJson($this->client, self::KEYS.'/upload', ['private_key' => '<?php return "nope";'] + $body);
         $this->assertApiError($this->client, Response::HTTP_BAD_REQUEST, 'user_validation_error');
 
-        $this->postJson($this->client, self::KEYS . '/upload', $body);
+        $this->postJson($this->client, self::KEYS.'/upload', $body);
         $this->assertResponseIsSuccessful();
         $this->assertNull($this->responseData($this->client)['data']['key_pair']['problem']);
         $this->assertSame('a very secret value', $this->openVault()->reveal('TMDB_TOKEN'));
         $this->assertSame('vault_keys_uploaded', $this->onlyEntry()->action->value);
 
-        $this->postJson($this->client, self::KEYS . '/upload', $body);
+        $this->postJson($this->client, self::KEYS.'/upload', $body);
         $this->assertApiError($this->client, Response::HTTP_CONFLICT, 'business_logic_error');
     }
 
@@ -130,11 +130,11 @@ final class OwnerVaultKeyPairApiTest extends WebTestCase
         $before = $this->fingerprint();
 
         foreach (range(1, 5) as $ignored) {
-            $this->postJson($this->client, self::KEYS . '/generate', ['password' => 'not the password']);
+            $this->postJson($this->client, self::KEYS.'/generate', ['password' => 'not the password']);
             $this->assertApiError($this->client, Response::HTTP_BAD_REQUEST, 'user_validation_error');
         }
 
-        $this->postJson($this->client, self::KEYS . '/generate', ['password' => self::PASSWORD]);
+        $this->postJson($this->client, self::KEYS.'/generate', ['password' => self::PASSWORD]);
         $this->assertApiError($this->client, Response::HTTP_TOO_MANY_REQUESTS, 'business_logic_error');
         $this->assertGreaterThan(0, (int) $this->client->getResponse()->headers->get('Retry-After'));
 

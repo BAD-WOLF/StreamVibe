@@ -134,7 +134,7 @@ final class AdminUsersApiTest extends WebTestCase
         $this->blockInDatabase($blocked);
 
         $emails = function (string $query): array {
-            $this->client->request('GET', '/en/api/admin/users?' . $query);
+            $this->client->request('GET', '/en/api/admin/users?'.$query);
             $this->assertResponseIsSuccessful();
 
             return array_column($this->responseData($this->client)['data']['users'], 'email');
@@ -145,8 +145,8 @@ final class AdminUsersApiTest extends WebTestCase
         $this->assertSame(['pending@example.com'], $emails('verified=false'));
         $this->assertSame(['blocked@example.com'], $emails('blocked=true'));
         $this->assertSame(['pending@example.com'], $emails('search=PEND'));
-        $this->assertSame(['pending@example.com'], $emails('search=' . $pending->getId()));
-        $this->assertSame([], $emails('search=' . urlencode('%')));
+        $this->assertSame(['pending@example.com'], $emails('search='.$pending->getId()));
+        $this->assertSame([], $emails('search='.urlencode('%')));
         $this->assertSame(['blocked@example.com'], $emails('role=ROLE_USER&blocked=1&verified=true'));
     }
 
@@ -227,13 +227,15 @@ final class AdminUsersApiTest extends WebTestCase
         static::getContainer()->get(ResetPasswordHelperInterface::class)->generateResetToken($user);
         $this->authenticateClient($this->client, $admin);
 
-        $this->client->request('GET', '/en/api/admin/users/' . $user->getId());
+        $this->client->request('GET', '/en/api/admin/users/'.$user->getId());
 
         $this->assertResponseIsSuccessful();
         $data = $this->responseData($this->client)['data'];
         $this->assertSame(
-            ['id', 'email', 'role', 'verified', 'created_at', 'last_login_at', 'blocked_at', 'blocked_reason',
-             'sessions', 'password_reset_requests', 'can_manage', 'assignable_roles'],
+            [
+                'id', 'email', 'role', 'verified', 'created_at', 'last_login_at', 'blocked_at', 'blocked_reason',
+                'sessions', 'password_reset_requests', 'can_manage', 'assignable_roles',
+            ],
             array_keys($data),
         );
         $this->assertSame([$user->getId(), 'ana@example.com', 'ROLE_USER', true], [$data['id'], $data['email'], $data['role'], $data['verified']]);
@@ -251,7 +253,7 @@ final class AdminUsersApiTest extends WebTestCase
         $this->authenticateClient($this->client, $this->makeUser('admin@example.com', Role::Admin));
         $owner = $this->makeUser('owner@example.com', Role::Owner);
 
-        $this->client->request('GET', '/en/api/admin/users/' . $owner->getId());
+        $this->client->request('GET', '/en/api/admin/users/'.$owner->getId());
 
         $data = $this->responseData($this->client)['data'];
         $this->assertSame('ROLE_OWNER', $data['role']);
@@ -279,14 +281,14 @@ final class AdminUsersApiTest extends WebTestCase
         $user = $this->makeUser('pending@example.com', verified: false);
         $this->authenticateClient($this->client, $admin);
 
-        $this->client->request('POST', '/en/api/admin/users/' . $user->getId() . '/verify');
+        $this->client->request('POST', '/en/api/admin/users/'.$user->getId().'/verify');
 
         $this->assertResponseIsSuccessful();
         $this->assertSame(['user_id' => $user->getId(), 'verified' => true], $this->responseData($this->client)['data']);
         $this->assertTrue($this->find($user)->isVerified());
         $this->assertEntry('user_verified', $admin, $user, ['role' => 'ROLE_USER']);
 
-        $this->client->request('POST', '/en/api/admin/users/' . $user->getId() . '/verify');
+        $this->client->request('POST', '/en/api/admin/users/'.$user->getId().'/verify');
         $this->assertApiError($this->client, Response::HTTP_CONFLICT, 'business_logic_error');
     }
 
@@ -296,7 +298,7 @@ final class AdminUsersApiTest extends WebTestCase
         $user = $this->makeUser('pending@example.com', verified: false);
         $this->authenticateClient($this->client, $admin);
 
-        $this->client->request('POST', '/en/api/admin/users/' . $user->getId() . '/resend-verification');
+        $this->client->request('POST', '/en/api/admin/users/'.$user->getId().'/resend-verification');
 
         $this->assertResponseIsSuccessful();
         $this->assertSame(['user_id' => $user->getId(), 'email_sent' => true], $this->responseData($this->client)['data']);
@@ -304,7 +306,7 @@ final class AdminUsersApiTest extends WebTestCase
         $this->assertEntry('verification_resent', $admin, $user, ['role' => 'ROLE_USER']);
 
         $verified = $this->makeUser('verified@example.com');
-        $this->client->request('POST', '/en/api/admin/users/' . $verified->getId() . '/resend-verification');
+        $this->client->request('POST', '/en/api/admin/users/'.$verified->getId().'/resend-verification');
         $this->assertApiError($this->client, Response::HTTP_CONFLICT, 'business_logic_error');
     }
 
@@ -314,9 +316,9 @@ final class AdminUsersApiTest extends WebTestCase
         $user = $this->makeUser('ana@example.com');
         $this->addSession($user, '+1 day');
         $this->authenticateClient($this->client, $admin);
-        $uri = '/en/api/admin/users/' . $user->getId();
+        $uri = '/en/api/admin/users/'.$user->getId();
 
-        $this->postJson($this->client, $uri . '/block', ['reason' => 'spam']);
+        $this->postJson($this->client, $uri.'/block', ['reason' => 'spam']);
 
         $this->assertResponseIsSuccessful();
         $data = $this->responseData($this->client)['data'];
@@ -329,15 +331,15 @@ final class AdminUsersApiTest extends WebTestCase
         $this->assertSame(0, $this->sessionCount($user));
         $this->assertEntry('user_blocked', $admin, $user, ['role' => 'ROLE_USER', 'reason' => 'spam', 'revoked_sessions' => 1]);
 
-        $this->postJson($this->client, $uri . '/block', ['reason' => 'again']);
+        $this->postJson($this->client, $uri.'/block', ['reason' => 'again']);
         $this->assertApiError($this->client, Response::HTTP_CONFLICT, 'business_logic_error');
 
-        $this->client->request('POST', $uri . '/unblock');
+        $this->client->request('POST', $uri.'/unblock');
         $this->assertResponseIsSuccessful();
         $this->assertSame(['user_id' => $user->getId(), 'blocked_at' => null], $this->responseData($this->client)['data']);
         $this->assertFalse($this->find($user)->isBlocked());
 
-        $this->client->request('POST', $uri . '/unblock');
+        $this->client->request('POST', $uri.'/unblock');
         $this->assertApiError($this->client, Response::HTTP_CONFLICT, 'business_logic_error');
     }
 
@@ -346,11 +348,11 @@ final class AdminUsersApiTest extends WebTestCase
         $this->authenticateClient($this->client, $this->makeUser('admin@example.com', Role::Admin));
         $user = $this->makeUser('ana@example.com');
 
-        $this->postJson($this->client, '/en/api/admin/users/' . $user->getId() . '/block', ['reason' => '  ']);
+        $this->postJson($this->client, '/en/api/admin/users/'.$user->getId().'/block', ['reason' => '  ']);
         $error = $this->assertApiError($this->client, Response::HTTP_BAD_REQUEST, 'user_validation_error');
         $this->assertSame(['Reason: Reason cannot be blank'], $error['errors']);
 
-        $this->postJson($this->client, '/en/api/admin/users/' . $user->getId() . '/block', '[1, 2]');
+        $this->postJson($this->client, '/en/api/admin/users/'.$user->getId().'/block', '[1, 2]');
         $this->assertApiError($this->client, Response::HTTP_BAD_REQUEST, 'user_validation_error');
 
         $this->assertFalse($this->find($user)->isBlocked());
@@ -363,7 +365,7 @@ final class AdminUsersApiTest extends WebTestCase
         $otherAdmin = $this->makeUser('other-admin@example.com', Role::Admin);
         $this->authenticateClient($this->client, $admin);
 
-        $this->postJson($this->client, '/en/api/admin/users/' . $user->getId() . '/role', ['role' => 'ROLE_DEV']);
+        $this->postJson($this->client, '/en/api/admin/users/'.$user->getId().'/role', ['role' => 'ROLE_DEV']);
         $this->assertResponseIsSuccessful();
         $this->assertSame(
             ['user_id' => $user->getId(), 'role' => 'ROLE_DEV', 'previous_role' => 'ROLE_USER'],
@@ -373,17 +375,17 @@ final class AdminUsersApiTest extends WebTestCase
         $this->assertEntry('role_changed', $admin, $user, ['role' => 'ROLE_DEV', 'previous_role' => 'ROLE_USER']);
 
         // o admin não dá o próprio papel nem mexe em outro admin
-        $this->postJson($this->client, '/en/api/admin/users/' . $user->getId() . '/role', ['role' => 'ROLE_ADMIN']);
+        $this->postJson($this->client, '/en/api/admin/users/'.$user->getId().'/role', ['role' => 'ROLE_ADMIN']);
         $this->assertApiError($this->client, Response::HTTP_FORBIDDEN, 'permission_denied_error');
-        $this->postJson($this->client, '/en/api/admin/users/' . $otherAdmin->getId() . '/role', ['role' => 'ROLE_USER']);
+        $this->postJson($this->client, '/en/api/admin/users/'.$otherAdmin->getId().'/role', ['role' => 'ROLE_USER']);
         $this->assertApiError($this->client, Response::HTTP_FORBIDDEN, 'permission_denied_error');
         // nem o próprio papel
-        $this->postJson($this->client, '/en/api/admin/users/' . $admin->getId() . '/role', ['role' => 'ROLE_USER']);
+        $this->postJson($this->client, '/en/api/admin/users/'.$admin->getId().'/role', ['role' => 'ROLE_USER']);
         $this->assertApiError($this->client, Response::HTTP_FORBIDDEN, 'permission_denied_error');
 
-        $this->postJson($this->client, '/en/api/admin/users/' . $user->getId() . '/role', ['role' => 'ROLE_DEV']);
+        $this->postJson($this->client, '/en/api/admin/users/'.$user->getId().'/role', ['role' => 'ROLE_DEV']);
         $this->assertApiError($this->client, Response::HTTP_CONFLICT, 'business_logic_error');
-        $this->postJson($this->client, '/en/api/admin/users/' . $user->getId() . '/role', ['role' => 'ROLE_ROOT']);
+        $this->postJson($this->client, '/en/api/admin/users/'.$user->getId().'/role', ['role' => 'ROLE_ROOT']);
         $this->assertApiError($this->client, Response::HTTP_BAD_REQUEST, 'user_validation_error');
     }
 
@@ -392,7 +394,7 @@ final class AdminUsersApiTest extends WebTestCase
         $this->authenticateClient($this->client, $this->makeUser('owner@example.com', Role::Owner));
         $admin = $this->makeUser('admin@example.com', Role::Admin);
 
-        $this->postJson($this->client, '/en/api/admin/users/' . $admin->getId() . '/role', ['role' => 'ROLE_OWNER']);
+        $this->postJson($this->client, '/en/api/admin/users/'.$admin->getId().'/role', ['role' => 'ROLE_OWNER']);
 
         $this->assertResponseIsSuccessful();
         $this->assertSame(Role::Owner, $this->find($admin)->getRole());
@@ -412,10 +414,10 @@ final class AdminUsersApiTest extends WebTestCase
         $this->assertResponseStatusCodeSame(Response::HTTP_FORBIDDEN);
 
         $this->authenticateClient($this->client, $owner);
-        $this->postJson($this->client, '/en/api/admin/users/' . $user->getId() . '/role', ['role' => 'ROLE_ADMIN']);
+        $this->postJson($this->client, '/en/api/admin/users/'.$user->getId().'/role', ['role' => 'ROLE_ADMIN']);
         $this->assertResponseIsSuccessful();
 
-        $this->client->setServerParameter('HTTP_AUTHORIZATION', 'Bearer ' . $userToken);
+        $this->client->setServerParameter('HTTP_AUTHORIZATION', 'Bearer '.$userToken);
         $this->client->request('GET', '/en/api/admin/users');
         $this->assertResponseIsSuccessful();
     }
@@ -429,7 +431,7 @@ final class AdminUsersApiTest extends WebTestCase
         $this->addSession($user, '-1 day');
         $this->authenticateClient($this->client, $admin);
 
-        $this->client->request('DELETE', '/en/api/admin/users/' . $user->getId() . '/sessions');
+        $this->client->request('DELETE', '/en/api/admin/users/'.$user->getId().'/sessions');
 
         $this->assertResponseIsSuccessful();
         $this->assertSame(['user_id' => $user->getId(), 'revoked_sessions' => 2], $this->responseData($this->client)['data']);
@@ -444,7 +446,7 @@ final class AdminUsersApiTest extends WebTestCase
         $session = $this->addSession($user, '+1 day');
         $this->addSession($user, '+2 days');
         $this->authenticateClient($this->client, $admin);
-        $url = '/en/api/admin/users/' . $user->getId() . '/sessions/' . $session;
+        $url = '/en/api/admin/users/'.$user->getId().'/sessions/'.$session;
 
         $this->client->request('DELETE', $url);
 
@@ -467,7 +469,7 @@ final class AdminUsersApiTest extends WebTestCase
         $session = $this->addSession($other, '+1 day');
         $this->authenticateClient($this->client, $this->makeUser('admin@example.com', Role::Admin));
 
-        $this->client->request('DELETE', '/en/api/admin/users/' . $user->getId() . '/sessions/' . $session);
+        $this->client->request('DELETE', '/en/api/admin/users/'.$user->getId().'/sessions/'.$session);
 
         $this->assertApiError($this->client, Response::HTTP_NOT_FOUND, 'business_logic_error');
         $this->assertSame(1, $this->sessionCount($other));
@@ -482,7 +484,7 @@ final class AdminUsersApiTest extends WebTestCase
         static::getContainer()->get(ResetPasswordHelperInterface::class)->generateResetToken($user);
         $this->authenticateClient($this->client, $admin);
 
-        $this->client->request('DELETE', '/en/api/admin/users/' . $userId);
+        $this->client->request('DELETE', '/en/api/admin/users/'.$userId);
 
         $this->assertResponseIsSuccessful();
         $this->assertSame(['user_id' => $userId, 'revoked_sessions' => 1], $this->responseData($this->client)['data']);
@@ -497,7 +499,7 @@ final class AdminUsersApiTest extends WebTestCase
             $entries[0]->action->value, $entries[0]->targetUserId, $entries[0]->targetEmail, $entries[0]->details,
         ]);
 
-        $this->client->request('DELETE', '/en/api/admin/users/' . $userId);
+        $this->client->request('DELETE', '/en/api/admin/users/'.$userId);
         $this->assertApiError($this->client, Response::HTTP_NOT_FOUND, 'user_not_found_error');
     }
 
@@ -505,14 +507,14 @@ final class AdminUsersApiTest extends WebTestCase
     {
         $this->authenticateClient($this->client, $this->makeUser('admin@example.com', Role::Admin));
         $owner = $this->makeUser('owner@example.com', Role::Owner);
-        $uri = '/en/api/admin/users/' . $owner->getId();
+        $uri = '/en/api/admin/users/'.$owner->getId();
 
         foreach ([['POST', '/verify'], ['POST', '/unblock'], ['DELETE', '/sessions'], ['DELETE', '']] as [$method, $path]) {
-            $this->client->request($method, $uri . $path);
+            $this->client->request($method, $uri.$path);
             $this->assertApiError($this->client, Response::HTTP_FORBIDDEN, 'permission_denied_error');
         }
 
-        $this->postJson($this->client, $uri . '/block', ['reason' => 'spam']);
+        $this->postJson($this->client, $uri.'/block', ['reason' => 'spam']);
         $this->assertApiError($this->client, Response::HTTP_FORBIDDEN, 'permission_denied_error');
 
         $this->assertFalse($this->find($owner)->isBlocked());

@@ -16,7 +16,7 @@ final class FlushedFileTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->path = sys_get_temp_dir() . '/flushed-' . bin2hex(random_bytes(6));
+        $this->path = sys_get_temp_dir().'/flushed-'.bin2hex(random_bytes(6));
     }
 
     protected function tearDown(): void
@@ -34,6 +34,6 @@ final class FlushedFileTest extends TestCase
 
     public function testAFileThatCannotBeWrittenIsTold(): void
     {
-        $this->assertFalse(FlushedFile::write($this->path . '/no/such/folder', 'x'));
+        $this->assertFalse(FlushedFile::write($this->path.'/no/such/folder', 'x'));
     }
 }

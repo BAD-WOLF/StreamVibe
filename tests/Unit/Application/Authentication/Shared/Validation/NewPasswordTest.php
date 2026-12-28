@@ -26,14 +26,14 @@ final class NewPasswordTest extends TestCase
 
     public function testALeakedPasswordIsRefused(): void
     {
-        $leaked = substr(strtoupper(sha1(self::PASSWORD)), 5) . ':42';
+        $leaked = substr(strtoupper(sha1(self::PASSWORD)), 5).':42';
 
         self::assertCount(1, $this->violations(self::PASSWORD, new MockResponse($leaked)));
     }
 
     public function testAPasswordThatDidNotLeakIsAccepted(): void
     {
-        self::assertSame([], $this->violations(self::PASSWORD, new MockResponse(str_repeat('0', 35) . ':1')));
+        self::assertSame([], $this->violations(self::PASSWORD, new MockResponse(str_repeat('0', 35).':1')));
     }
 
     public function testWithTheServiceDownAGoodPasswordIsAccepted(): void

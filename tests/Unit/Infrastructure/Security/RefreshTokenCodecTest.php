@@ -31,7 +31,7 @@ final class RefreshTokenCodecTest extends TestCase
     {
         $token = $this->codec->write(self::SESSION_CODE, 12);
 
-        self::assertStringStartsWith(self::SESSION_CODE . '.12.', $token);
+        self::assertStringStartsWith(self::SESSION_CODE.'.12.', $token);
         self::assertEquals(new SessionToken(self::SESSION_CODE, 12), $this->codec->read($token));
     }
 
@@ -81,11 +81,11 @@ final class RefreshTokenCodecTest extends TestCase
         yield 'empty' => [''];
         yield 'only the session code' => [self::SESSION_CODE];
         yield 'the signature of another rotation' => ["{$code}.2.{$signature}"];
-        yield 'another session with the same signature' => [str_repeat('f', 32) . ".1.{$signature}"];
+        yield 'another session with the same signature' => [str_repeat('f', 32).".1.{$signature}"];
         yield 'without the signature' => ["{$code}.1."];
-        yield 'an invented signature' => ["{$code}.1." . str_repeat('0', 96)];
+        yield 'an invented signature' => ["{$code}.1.".str_repeat('0', 96)];
         yield 'the first rotation written another way' => ["{$code}.01.{$signature}"];
-        yield 'with a line break at the end' => [$real . "\n"];
+        yield 'with a line break at the end' => [$real."\n"];
         yield 'a number that does not fit' => ["{$code}.99999999999999999999.{$signature}"];
     }
 

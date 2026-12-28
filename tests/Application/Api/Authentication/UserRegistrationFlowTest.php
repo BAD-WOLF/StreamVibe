@@ -228,7 +228,7 @@ final class UserRegistrationFlowTest extends WebTestCase
 
             $this->assertResponseStatusCodeSame(
                 Response::HTTP_BAD_REQUEST,
-                "Failed validation test for: " . $case["description"],
+                "Failed validation test for: ".$case["description"],
             );
             $this->assertEntityCount(User::class, 0);
         }
@@ -418,7 +418,7 @@ final class UserRegistrationFlowTest extends WebTestCase
         $this->assertNotEmpty($matches, "Verification URL not found in email");
 
         $query = (string) parse_url($matches[0], PHP_URL_QUERY);
-        $verificationUrl = "/en/api/verify/email?" . $query;
+        $verificationUrl = "/en/api/verify/email?".$query;
 
         parse_str($query, $params);
 
@@ -434,4 +434,3 @@ final class UserRegistrationFlowTest extends WebTestCase
         return $verificationUrl;
     }
 }
-

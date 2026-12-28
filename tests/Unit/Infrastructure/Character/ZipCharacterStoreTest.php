@@ -24,8 +24,8 @@ final class ZipCharacterStoreTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->root = sys_get_temp_dir() . '/characters-' . bin2hex(random_bytes(6));
-        $this->store = new ZipCharacterStore($this->root . '/images', new IdentityTranslator());
+        $this->root = sys_get_temp_dir().'/characters-'.bin2hex(random_bytes(6));
+        $this->store = new ZipCharacterStore($this->root.'/images', new IdentityTranslator());
     }
 
     protected function tearDown(): void
@@ -114,9 +114,9 @@ final class ZipCharacterStoreTest extends TestCase
         $zip = $this->makeZip(['1.png' => $this->makePng(40, 40, 10), '2.png' => $this->makePng(40, 40, 90), '3.png' => $this->makePng(40, 40, 200)]);
         $this->store->unpack($zip);
         [$empty, $cut, $good] = $this->store->names();
-        $content = (string) file_get_contents($this->root . '/images/' . $cut);
-        file_put_contents($this->root . '/images/' . $empty, '');
-        file_put_contents($this->root . '/images/' . $cut, substr($content, 0, -10));
+        $content = (string) file_get_contents($this->root.'/images/'.$cut);
+        file_put_contents($this->root.'/images/'.$empty, '');
+        file_put_contents($this->root.'/images/'.$cut, substr($content, 0, -10));
 
         $this->assertSame([$good], $this->store->names());
         $this->assertNull($this->store->path($empty));
@@ -142,8 +142,8 @@ final class ZipCharacterStoreTest extends TestCase
         $this->store->unpack($this->makeZip(['../../escaped.png' => $this->makePng(40, 40)]));
 
         $this->assertSame(['images'], array_values(array_diff((array) scandir($this->root), ['.', '..'])));
-        $this->assertNull($this->store->path('../images/' . $this->store->names()[0]));
-        $this->assertNull($this->store->path(str_repeat('0', 32) . '.webp'));
+        $this->assertNull($this->store->path('../images/'.$this->store->names()[0]));
+        $this->assertNull($this->store->path(str_repeat('0', 32).'.webp'));
     }
 
     public function testAFileThatIsNotAZipIsRefused(): void
@@ -165,9 +165,9 @@ final class ZipCharacterStoreTest extends TestCase
     {
         $this->store->unpack($this->makeZip(['1.png' => $this->makePng(40, 40, 1), '2.png' => $this->makePng(40, 40, 99)]));
         // a que se estragou também sai
-        file_put_contents($this->root . '/images/' . $this->store->names()[0], '');
+        file_put_contents($this->root.'/images/'.$this->store->names()[0], '');
 
         $this->assertSame(2, $this->store->clear());
-        $this->assertSame(['.', '..'], scandir($this->root . '/images'));
+        $this->assertSame(['.', '..'], scandir($this->root.'/images'));
     }
 }

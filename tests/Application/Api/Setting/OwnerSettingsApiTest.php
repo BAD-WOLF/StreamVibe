@@ -72,7 +72,7 @@ final class OwnerSettingsApiTest extends WebTestCase
 
         $this->authenticateClient($this->client, $this->makeUser('admin@example.com', Role::Admin));
 
-        foreach ([['GET', self::SETTINGS], ['POST', self::SETTINGS . '/LOG_LEVEL'], ['DELETE', self::SETTINGS . '/LOG_LEVEL']] as [$method, $uri]) {
+        foreach ([['GET', self::SETTINGS], ['POST', self::SETTINGS.'/LOG_LEVEL'], ['DELETE', self::SETTINGS.'/LOG_LEVEL']] as [$method, $uri]) {
             $this->client->request($method, $uri);
             $error = $this->assertApiError($this->client, Response::HTTP_FORBIDDEN, 'http_error');
             $this->assertSame("Access Denied. The user doesn't have ROLE_OWNER.", $error['message'], "{$method} {$uri}");
@@ -212,11 +212,11 @@ final class OwnerSettingsApiTest extends WebTestCase
         $error = $this->assertApiError($this->client, Response::HTTP_BAD_REQUEST, 'user_validation_error');
         $this->assertSame(['Value: Use one of: debug, info, notice, warning, error, critical, alert, emergency'], $error['errors']);
 
-        $this->postJson($this->client, self::SETTINGS . '/LOG_LEVEL', []);
+        $this->postJson($this->client, self::SETTINGS.'/LOG_LEVEL', []);
         $error = $this->assertApiError($this->client, Response::HTTP_BAD_REQUEST, 'user_validation_error');
         $this->assertSame(['Value: Value is required (an empty text clears it, when the setting allows)'], $error['errors']);
 
-        $this->postJson($this->client, self::SETTINGS . '/LOG_LEVEL', ['value' => ['debug']]);
+        $this->postJson($this->client, self::SETTINGS.'/LOG_LEVEL', ['value' => ['debug']]);
         $this->assertApiError($this->client, Response::HTTP_BAD_REQUEST, 'user_validation_error');
 
         $this->update('NOT_IN_THE_CATALOG', 'x');
@@ -231,7 +231,7 @@ final class OwnerSettingsApiTest extends WebTestCase
         $this->update('KERNEL_CLASS', 'x');
         $this->assertApiError($this->client, Response::HTTP_UNPROCESSABLE_ENTITY, 'business_logic_error');
 
-        $this->client->request('POST', self::SETTINGS . '/log_level');
+        $this->client->request('POST', self::SETTINGS.'/log_level');
         $this->assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
 
         $this->assertSame(0, $this->countEntities(AuditLogEntry::class));
@@ -259,7 +259,7 @@ final class OwnerSettingsApiTest extends WebTestCase
         $this->preflight('http://172.24.176.65:5173');
         $this->assertResponseNotHasHeader('Access-Control-Allow-Origin');
 
-        $this->client->request('DELETE', self::SETTINGS . '/CORS_ALLOW_ORIGIN');
+        $this->client->request('DELETE', self::SETTINGS.'/CORS_ALLOW_ORIGIN');
         $this->assertResponseIsSuccessful();
 
         $this->preflight('http://172.24.176.65:5173');
@@ -299,13 +299,13 @@ final class OwnerSettingsApiTest extends WebTestCase
         $this->update('LOG_LEVEL', 'error');
         $this->assertResponseIsSuccessful();
 
-        $written = $this->logWrittenBy(fn() => $this->postJson($this->client, self::SETTINGS . '/FRONT_API_URL', []));
+        $written = $this->logWrittenBy(fn() => $this->postJson($this->client, self::SETTINGS.'/FRONT_API_URL', []));
         $this->assertFalse(str_contains($written, 'owner_update_setting_request'), 'a warning was written with LOG_LEVEL=error');
 
-        $this->client->request('DELETE', self::SETTINGS . '/LOG_LEVEL');
+        $this->client->request('DELETE', self::SETTINGS.'/LOG_LEVEL');
         $this->assertResponseIsSuccessful();
 
-        $written = $this->logWrittenBy(fn() => $this->postJson($this->client, self::SETTINGS . '/FRONT_API_URL', []));
+        $written = $this->logWrittenBy(fn() => $this->postJson($this->client, self::SETTINGS.'/FRONT_API_URL', []));
         $this->assertStringContainsString('owner_update_setting_request', $written);
     }
 
@@ -315,17 +315,17 @@ final class OwnerSettingsApiTest extends WebTestCase
         $this->update('FRONT_API_URL', 'https://api.example.com/');
         $this->assertResponseIsSuccessful();
 
-        $this->client->request('DELETE', self::SETTINGS . '/FRONT_API_URL');
+        $this->client->request('DELETE', self::SETTINGS.'/FRONT_API_URL');
         $this->assertResponseIsSuccessful();
         $body = $this->responseData($this->client);
         $this->assertSame('Setting override removed successfully', $body['message']);
         $this->assertSame(['FRONT_API_URL', null], [$body['data']['setting']['name'], $body['data']['setting']['override']]);
 
-        $this->client->request('DELETE', self::SETTINGS . '/FRONT_API_URL');
+        $this->client->request('DELETE', self::SETTINGS.'/FRONT_API_URL');
         $error = $this->assertApiError($this->client, Response::HTTP_CONFLICT, 'business_logic_error');
         $this->assertSame('This setting has no override', $error['message']);
 
-        $this->client->request('DELETE', self::SETTINGS . '/APP_ENV');
+        $this->client->request('DELETE', self::SETTINGS.'/APP_ENV');
         $this->assertApiError($this->client, Response::HTTP_UNPROCESSABLE_ENTITY, 'business_logic_error');
 
         $entries = $this->entityManager->getRepository(AuditLogEntry::class)->findBy([], ['id' => 'ASC']);
@@ -367,7 +367,7 @@ final class OwnerSettingsApiTest extends WebTestCase
     {
         $this->client->request(
             'POST',
-            self::SETTINGS . '/' . $name,
+            self::SETTINGS.'/'.$name,
             [],
             [],
             ['CONTENT_TYPE' => 'application/json'] + $server,
@@ -414,7 +414,7 @@ final class OwnerSettingsApiTest extends WebTestCase
      */
     private function logWrittenBy(callable $request): string
     {
-        $path = static::getContainer()->getParameter('kernel.logs_dir') . '/test.log';
+        $path = static::getContainer()->getParameter('kernel.logs_dir').'/test.log';
         clearstatcache();
         $before = is_file($path) ? (int) filesize($path) : 0;
 

@@ -48,7 +48,7 @@ final class DoctrineDatabaseInspectorTest extends KernelTestCase
 
         $migrations = $status->migrations;
         $this->assertNotNull($migrations);
-        $files = glob(static::getContainer()->getParameter('kernel.project_dir') . '/migrations/Version*.php');
+        $files = glob(static::getContainer()->getParameter('kernel.project_dir').'/migrations/Version*.php');
         $this->assertSame(count($files ?: []), $migrations->executed + $migrations->pending);
         $this->assertSame($migrations->executed === 0, $migrations->current === null);
 

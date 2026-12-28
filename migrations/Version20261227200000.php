@@ -16,11 +16,13 @@ use Doctrine\Migrations\AbstractMigration;
  * src/Infrastructure/Persistence/Doctrine/Mapping/Audit
  * (doctrine:schema:validate fica em dia depois dela).
  */
-final class Version20261227200000 extends AbstractMigration {
+final class Version20261227200000 extends AbstractMigration
+{
     /**
      * @return string
      */
-    public function getDescription(): string {
+    public function getDescription(): string
+    {
         return 'Audit log: index of who did it';
     }
 
@@ -29,7 +31,8 @@ final class Version20261227200000 extends AbstractMigration {
      *
      * @return void
      */
-    public function up(Schema $schema): void {
+    public function up(Schema $schema): void
+    {
         $this->addSql('CREATE INDEX IDX_AUDIT_LOG_ACTOR ON audit_log (actor_id)');
     }
 
@@ -38,7 +41,8 @@ final class Version20261227200000 extends AbstractMigration {
      *
      * @return void
      */
-    public function down(Schema $schema): void {
+    public function down(Schema $schema): void
+    {
         $this->addSql('DROP INDEX IDX_AUDIT_LOG_ACTOR');
     }
 }

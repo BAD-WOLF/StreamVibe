@@ -86,19 +86,6 @@ final class ResetPasswordApiTest extends WebTestCase
         parent::tearDown();
     }
 
-    private function makeVerifiedUser(string $email): User
-    {
-        $user = UserTestBuilder::create()
-            ->withEmail($email)
-            ->withPassword('hashed_password_123')
-            ->verified()
-            ->build();
-
-        $this->userRepository->save($user);
-
-        return $user;
-    }
-
     // ------------------------------------------------------------------
     // POST /reset-password (solicitation)
     // ------------------------------------------------------------------
@@ -214,7 +201,7 @@ final class ResetPasswordApiTest extends WebTestCase
 
         $this->client->request(
             'GET',
-            '/en/api/reset-password/status/' . $resetToken->getToken(),
+            '/en/api/reset-password/status/'.$resetToken->getToken(),
         );
 
         $this->assertResponseStatusCodeSame(Response::HTTP_OK);
@@ -233,7 +220,7 @@ final class ResetPasswordApiTest extends WebTestCase
 
         $this->client->request(
             'GET',
-            '/en/api/reset-password/status/' . $fakeToken,
+            '/en/api/reset-password/status/'.$fakeToken,
         );
 
         $this->assertApiError($this->client, Response::HTTP_BAD_REQUEST, 'invalid_reset_token_error');
@@ -255,7 +242,7 @@ final class ResetPasswordApiTest extends WebTestCase
         $resetToken = $this->resetPasswordHelper->generateResetToken($user);
         $this->expireResetRequestsOf($user);
 
-        $this->client->request('GET', '/en/api/reset-password/status/' . $resetToken->getToken());
+        $this->client->request('GET', '/en/api/reset-password/status/'.$resetToken->getToken());
 
         $error = $this->assertApiError($this->client, Response::HTTP_GONE, 'expired_reset_token_error');
         $this->assertSame('request_new_token', $error['action_required']);
@@ -278,7 +265,7 @@ final class ResetPasswordApiTest extends WebTestCase
 
         // Confirma que o cancelamento de fato invalidou o token: checar o
         // status agora deve falhar (não existe mais / não é mais válido).
-        $this->client->request('GET', '/en/api/reset-password/status/' . $fullToken);
+        $this->client->request('GET', '/en/api/reset-password/status/'.$fullToken);
         $this->assertContains(
             $this->client->getResponse()->getStatusCode(),
             [Response::HTTP_BAD_REQUEST, Response::HTTP_NOT_FOUND],
@@ -395,7 +382,7 @@ final class ResetPasswordApiTest extends WebTestCase
         $this->assertStringContainsString('Password:', $error['errors'][0]);
 
         // A senha fraca não gasta o link.
-        $this->client->request('GET', '/en/api/reset-password/status/' . $fullToken);
+        $this->client->request('GET', '/en/api/reset-password/status/'.$fullToken);
         $this->assertResponseStatusCodeSame(Response::HTTP_OK);
     }
 
@@ -435,7 +422,7 @@ final class ResetPasswordApiTest extends WebTestCase
 
         $this->client->request(
             'GET',
-            '/en/api/reset-password/requests/' . $user->getId(),
+            '/en/api/reset-password/requests/'.$user->getId(),
         );
 
         $this->assertResponseStatusCodeSame(Response::HTTP_OK);
@@ -459,7 +446,7 @@ final class ResetPasswordApiTest extends WebTestCase
         $attacker = $this->makeVerifiedUser('attacker@example.com');
         $this->authenticateClient($this->client, $attacker);
 
-        $this->client->request('GET', '/en/api/reset-password/requests/' . $victim->getId());
+        $this->client->request('GET', '/en/api/reset-password/requests/'.$victim->getId());
 
         $this->assertApiError($this->client, Response::HTTP_FORBIDDEN, 'permission_denied_error');
         $this->assertStringNotContainsString('active_requests', (string) $this->client->getResponse()->getContent());
@@ -479,7 +466,7 @@ final class ResetPasswordApiTest extends WebTestCase
         $this->userRepository->save($admin);
         $this->authenticateClient($this->client, $admin);
 
-        $this->client->request('GET', '/en/api/reset-password/requests/' . $user->getId());
+        $this->client->request('GET', '/en/api/reset-password/requests/'.$user->getId());
 
         $this->assertResponseStatusCodeSame(Response::HTTP_OK);
         $this->assertCount(1, $this->responseData($this->client)['data']['active_requests']);
@@ -517,7 +504,7 @@ final class ResetPasswordApiTest extends WebTestCase
 
         $this->client->request(
             'GET',
-            '/en/api/reset-password/requests/' . $user->getId(),
+            '/en/api/reset-password/requests/'.$user->getId(),
         );
 
         $this->assertResponseStatusCodeSame(Response::HTTP_UNAUTHORIZED);
@@ -531,12 +518,25 @@ final class ResetPasswordApiTest extends WebTestCase
     {
         $this->entityManager
             ->createQuery(
-                'UPDATE ' . ResetPasswordSolicitation::class . ' r SET r.expiresAt = :past WHERE r.user = :user',
+                'UPDATE '.ResetPasswordSolicitation::class.' r SET r.expiresAt = :past WHERE r.user = :user',
             )
             ->setParameter('past', new DateTimeImmutable('-1 minute'))
             ->setParameter('user', $user)
             ->execute();
 
         $this->entityManager->clear();
+    }
+
+    private function makeVerifiedUser(string $email): User
+    {
+        $user = UserTestBuilder::create()
+            ->withEmail($email)
+            ->withPassword('hashed_password_123')
+            ->verified()
+            ->build();
+
+        $this->userRepository->save($user);
+
+        return $user;
     }
 }

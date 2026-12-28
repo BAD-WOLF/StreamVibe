@@ -41,7 +41,7 @@ final class FileLoggerTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->directory = sys_get_temp_dir() . '/file-logger-' . bin2hex(random_bytes(6));
+        $this->directory = sys_get_temp_dir().'/file-logger-'.bin2hex(random_bytes(6));
     }
 
     protected function tearDown(): void
@@ -101,7 +101,7 @@ final class FileLoggerTest extends TestCase
     public function testTheContextBecomesJson(): void
     {
         $exception = new RuntimeException('boom', 3, new LogicException('cause'));
-        $stringable = new class implements Stringable {
+        $stringable = new class() implements Stringable {
             public function __toString(): string
             {
                 return 'as text';
@@ -122,7 +122,7 @@ final class FileLoggerTest extends TestCase
         self::assertSame(['class', 'message', 'code', 'file', 'previous'], array_keys($context['exception']));
         self::assertSame(['RuntimeException', 'boom', 3], [$context['exception']['class'], $context['exception']['message'], $context['exception']['code']]);
         self::assertSame('LogicException', $context['exception']['previous']['class']);
-        self::assertStringContainsString(__FILE__ . ':', $context['exception']['file']);
+        self::assertStringContainsString(__FILE__.':', $context['exception']['file']);
         self::assertSame('2026-11-08T10:00:00.500+00:00', $context['when']);
         self::assertSame('[object stdClass]', $context['object']);
         self::assertSame('as text', $context['stringable']);
@@ -152,12 +152,12 @@ final class FileLoggerTest extends TestCase
     public function testAFullFileIsRotated(): void
     {
         mkdir($this->directory);
-        file_put_contents($this->directory . '/dev.log', str_repeat('x', FileLogger::MAX_FILE_BYTES + 1));
-        file_put_contents($this->directory . '/dev.log.1', 'the previous one is discarded');
+        file_put_contents($this->directory.'/dev.log', str_repeat('x', FileLogger::MAX_FILE_BYTES + 1));
+        file_put_contents($this->directory.'/dev.log.1', 'the previous one is discarded');
 
         $this->logger('debug')->info('fresh start');
 
-        self::assertSame(FileLogger::MAX_FILE_BYTES + 1, filesize($this->directory . '/dev.log.1'));
+        self::assertSame(FileLogger::MAX_FILE_BYTES + 1, filesize($this->directory.'/dev.log.1'));
         self::assertCount(1, $this->lines());
     }
 
@@ -189,7 +189,7 @@ final class FileLoggerTest extends TestCase
      */
     public function testALogCallDuringTheWriteIsNotWrittenAgain(): void
     {
-        $inner = new class extends AbstractLogger {
+        $inner = new class() extends AbstractLogger {
             public ?FileLogger $logger = null;
 
             /**
@@ -247,7 +247,7 @@ final class FileLoggerTest extends TestCase
      */
     public function testAnotherDestructorInTheSameCycleCanStillLog(): void
     {
-        $inner = new class extends AbstractLogger {
+        $inner = new class() extends AbstractLogger {
             public ?object $owner = null;
 
             public function log($level, string|Stringable $message, array $context = []): void
@@ -316,22 +316,6 @@ final class FileLoggerTest extends TestCase
         );
     }
 
-    private function logger(string $minLevel): FileLogger
-    {
-        $inner = new class($this) extends AbstractLogger {
-            public function __construct(private readonly FileLoggerTest $test)
-            {
-            }
-
-            public function log($level, string|Stringable $message, array $context = []): void
-            {
-                $this->test->forward((string) $level, (string) $message, $context);
-            }
-        };
-
-        return new FileLogger($inner, $this->directory, 'dev', $minLevel);
-    }
-
     /**
      * Chamado pelo logger decorado falso.
      *
@@ -347,9 +331,25 @@ final class FileLoggerTest extends TestCase
      */
     private function lines(): array
     {
-        $path = $this->directory . '/dev.log';
+        $path = $this->directory.'/dev.log';
         clearstatcache();
 
         return is_file($path) ? array_values(array_filter(explode("\n", (string) file_get_contents($path)), static fn(string $line): bool => $line !== '')) : [];
+    }
+
+    private function logger(string $minLevel): FileLogger
+    {
+        $inner = new class($this) extends AbstractLogger {
+            public function __construct(private readonly FileLoggerTest $test)
+            {
+            }
+
+            public function log($level, string|Stringable $message, array $context = []): void
+            {
+                $this->test->forward((string) $level, (string) $message, $context);
+            }
+        };
+
+        return new FileLogger($inner, $this->directory, 'dev', $minLevel);
     }
 }

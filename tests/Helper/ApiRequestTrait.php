@@ -46,7 +46,7 @@ trait ApiRequestTrait
     {
         $content = (string) $client->getResponse()->getContent();
 
-        $this->assertJson($content, "The response is not JSON: " . substr($content, 0, 300));
+        $this->assertJson($content, "The response is not JSON: ".substr($content, 0, 300));
 
         return json_decode($content, true, flags: JSON_THROW_ON_ERROR);
     }
@@ -63,7 +63,7 @@ trait ApiRequestTrait
         $data = $this->responseData($client);
 
         $this->assertFalse($data["success"]);
-        $this->assertSame($type, $data["error"]["type"] ?? null, "Unexpected error: " . json_encode($data["error"] ?? null));
+        $this->assertSame($type, $data["error"]["type"] ?? null, "Unexpected error: ".json_encode($data["error"] ?? null));
 
         return $data["error"];
     }

@@ -423,7 +423,7 @@ final class RegistrationApiTest extends WebTestCase
     public function testRegistrationValidatesEmailLength(): void
     {
         // Arrange - Email too long
-        $longEmail = str_repeat("a", 250) . "@example.com";
+        $longEmail = str_repeat("a", 250)."@example.com";
         $client = $this->client;
         $registrationData = [
             "email" => $longEmail,

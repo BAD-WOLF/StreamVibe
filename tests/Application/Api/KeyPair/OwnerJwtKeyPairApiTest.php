@@ -50,7 +50,7 @@ final class OwnerJwtKeyPairApiTest extends WebTestCase
         static::getContainer()->get('cache.login_throttling')->clear();
 
         foreach (['private.pem', 'public.pem'] as $name) {
-            $path = static::getContainer()->getParameter('kernel.project_dir') . '/var/jwt-test/' . $name;
+            $path = static::getContainer()->getParameter('kernel.project_dir').'/var/jwt-test/'.$name;
             $this->files[$path] = (string) file_get_contents($path);
         }
     }
@@ -69,7 +69,7 @@ final class OwnerJwtKeyPairApiTest extends WebTestCase
     {
         $this->authenticateClient($this->client, $this->makeUser('admin@example.com', Role::Admin));
 
-        foreach ([['GET', self::KEYS], ['POST', self::KEYS . '/generate'], ['POST', self::KEYS . '/upload']] as [$method, $uri]) {
+        foreach ([['GET', self::KEYS], ['POST', self::KEYS.'/generate'], ['POST', self::KEYS.'/upload']] as [$method, $uri]) {
             $this->client->request($method, $uri);
             $this->assertApiError($this->client, Response::HTTP_FORBIDDEN, 'http_error');
         }
@@ -92,7 +92,7 @@ final class OwnerJwtKeyPairApiTest extends WebTestCase
         $owner = $this->owner();
         $before = $this->fingerprint();
 
-        $this->postJson($this->client, self::KEYS . '/generate', ['password' => self::PASSWORD]);
+        $this->postJson($this->client, self::KEYS.'/generate', ['password' => self::PASSWORD]);
         $this->assertResponseIsSuccessful();
         $after = $this->responseData($this->client)['data']['key_pair'];
         $this->assertNotSame($before, $after['fingerprint']);
@@ -124,10 +124,10 @@ final class OwnerJwtKeyPairApiTest extends WebTestCase
             'passphrase' => 'my own passphrase',
         ];
 
-        $this->postJson($this->client, self::KEYS . '/upload', ['passphrase' => 'wrong'] + $body);
+        $this->postJson($this->client, self::KEYS.'/upload', ['passphrase' => 'wrong'] + $body);
         $this->assertApiError($this->client, Response::HTTP_BAD_REQUEST, 'user_validation_error');
 
-        $this->postJson($this->client, self::KEYS . '/upload', $body);
+        $this->postJson($this->client, self::KEYS.'/upload', $body);
         $this->assertResponseIsSuccessful();
         $keyPair = $this->responseData($this->client)['data']['key_pair'];
         $this->assertSame([null, 2048], [$keyPair['problem'], $keyPair['bits']]);
@@ -140,11 +140,11 @@ final class OwnerJwtKeyPairApiTest extends WebTestCase
         $before = $this->fingerprint();
 
         foreach (range(1, 5) as $ignored) {
-            $this->postJson($this->client, self::KEYS . '/generate', ['password' => 'not the password']);
+            $this->postJson($this->client, self::KEYS.'/generate', ['password' => 'not the password']);
             $this->assertApiError($this->client, Response::HTTP_BAD_REQUEST, 'user_validation_error');
         }
 
-        $this->postJson($this->client, self::KEYS . '/generate', ['password' => self::PASSWORD]);
+        $this->postJson($this->client, self::KEYS.'/generate', ['password' => self::PASSWORD]);
         $this->assertApiError($this->client, Response::HTTP_TOO_MANY_REQUESTS, 'business_logic_error');
         $this->assertGreaterThan(0, (int) $this->client->getResponse()->headers->get('Retry-After'));
 

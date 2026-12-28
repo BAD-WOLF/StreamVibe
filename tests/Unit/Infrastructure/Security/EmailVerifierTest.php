@@ -78,7 +78,7 @@ final class EmailVerifierTest extends TestCase
     {
         $router = $this->createStub(UrlGeneratorInterface::class);
         $router->method('generate')->willReturnCallback(
-            static fn (string $name, array $parameters): string => 'http://api.example.com/en/api/verify/email?' . http_build_query($parameters),
+            static fn (string $name, array $parameters): string => 'http://api.example.com/en/api/verify/email?'.http_build_query($parameters),
         );
         $helper = new VerifyEmailHelper(
             $router,
@@ -90,7 +90,7 @@ final class EmailVerifierTest extends TestCase
         $link = $helper->generateSignature('api_verify_email', '42', 'ana@example.com', ['id' => 42])->getSignedUrl();
 
         try {
-            $this->verifier($helper)->validateLink($link . $tampering, $this->ana());
+            $this->verifier($helper)->validateLink($link.$tampering, $this->ana());
             self::assertNull($expired);
         } catch (InvalidVerificationLinkException $exception) {
             self::assertSame($expired, $exception->isExpired());

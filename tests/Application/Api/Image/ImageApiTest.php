@@ -187,7 +187,7 @@ final class ImageApiTest extends WebTestCase
     #[DataProvider("everySizeProvider")]
     public function testEveryAdvertisedSizeIsAccepted(string $size): void
     {
-        $this->client->request("GET", "/en/api/image/" . $size . "/abc.jpg?format=url");
+        $this->client->request("GET", "/en/api/image/".$size."/abc.jpg?format=url");
 
         $this->assertResponseStatusCodeSame(Response::HTTP_FOUND);
     }
@@ -239,7 +239,7 @@ final class ImageApiTest extends WebTestCase
 
     public function testBase64ReturnsADataUri(): void
     {
-        $this->client->request("GET", "/en/api/image/w92/" . $this->posterFile());
+        $this->client->request("GET", "/en/api/image/w92/".$this->posterFile());
 
         $this->assertResponseIsSuccessful();
         $data = $this->responseData($this->client)["data"];
@@ -251,7 +251,7 @@ final class ImageApiTest extends WebTestCase
 
     public function testBinaryReturnsTheImageItself(): void
     {
-        $this->client->request("GET", "/en/api/image/w92/" . $this->posterFile() . "?format=binary");
+        $this->client->request("GET", "/en/api/image/w92/".$this->posterFile()."?format=binary");
 
         $this->assertResponseIsSuccessful();
         $this->assertResponseHeaderSame("content-type", "image/jpeg");

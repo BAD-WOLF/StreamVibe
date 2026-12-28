@@ -82,7 +82,7 @@ final class MovieSearchApiTest extends WebTestCase
         $client = $this->client;
 
         // Act
-        $client->request("GET", self::API_ENDPOINT . "/batman/1");
+        $client->request("GET", self::API_ENDPOINT."/batman/1");
 
         // Assert
         $this->assertResponseIsSuccessful();
@@ -100,7 +100,7 @@ final class MovieSearchApiTest extends WebTestCase
         $this->unauthenticateClient($client);
 
         // Act
-        $client->request("GET", self::API_ENDPOINT . "/batman/1");
+        $client->request("GET", self::API_ENDPOINT."/batman/1");
 
         // Assert
         $this->assertResponseStatusCodeSame(Response::HTTP_UNAUTHORIZED);
@@ -112,7 +112,7 @@ final class MovieSearchApiTest extends WebTestCase
         $client = $this->client;
 
         // Act
-        $client->request("GET", self::API_ENDPOINT . "//1");
+        $client->request("GET", self::API_ENDPOINT."//1");
 
         // Assert
         $this->assertResponseStatusCodeSame(Response::HTTP_BAD_REQUEST);
@@ -133,7 +133,7 @@ final class MovieSearchApiTest extends WebTestCase
         $client = $this->client;
 
         // Act
-        $client->request("GET", self::API_ENDPOINT . "/star wars/2");
+        $client->request("GET", self::API_ENDPOINT."/star wars/2");
 
         // Assert
         $this->assertResponseIsSuccessful();
@@ -151,7 +151,7 @@ final class MovieSearchApiTest extends WebTestCase
         // Act
         $client->request(
             "GET",
-            self::API_ENDPOINT . "/spider-man: homecoming/1",
+            self::API_ENDPOINT."/spider-man: homecoming/1",
         );
 
         // Assert
@@ -167,7 +167,7 @@ final class MovieSearchApiTest extends WebTestCase
         $client = $this->client;
 
         // Act
-        $client->request("GET", self::API_ENDPOINT . "/amélie/1");
+        $client->request("GET", self::API_ENDPOINT."/amélie/1");
 
         // Assert
         $this->assertResponseIsSuccessful();
@@ -183,7 +183,7 @@ final class MovieSearchApiTest extends WebTestCase
         $randomQuery = "xyznonexistentmovie123456789";
 
         // Act
-        $client->request("GET", self::API_ENDPOINT . "/{$randomQuery}/1");
+        $client->request("GET", self::API_ENDPOINT."/{$randomQuery}/1");
 
         // Assert
         $this->assertResponseIsSuccessful();
@@ -202,7 +202,7 @@ final class MovieSearchApiTest extends WebTestCase
         $client = $this->client;
 
         // Act
-        $client->request("GET", self::API_ENDPOINT . "/avengers/1");
+        $client->request("GET", self::API_ENDPOINT."/avengers/1");
 
         // Assert
         $this->assertResponseIsSuccessful();
@@ -238,7 +238,7 @@ final class MovieSearchApiTest extends WebTestCase
         $client = $this->client;
 
         // Act
-        $client->request("GET", self::API_ENDPOINT . "/marvel/1");
+        $client->request("GET", self::API_ENDPOINT."/marvel/1");
 
         // Assert
         $this->assertResponseIsSuccessful();
@@ -266,7 +266,7 @@ final class MovieSearchApiTest extends WebTestCase
         // Act
         $client->request(
             "GET",
-            self::API_ENDPOINT . "/" . urlencode($longQuery) . "/1",
+            self::API_ENDPOINT."/".urlencode($longQuery)."/1",
         );
 
         // Assert
@@ -284,7 +284,7 @@ final class MovieSearchApiTest extends WebTestCase
         // Act
         $client->request(
             "GET",
-            self::API_ENDPOINT . "/" . urlencode("iron man") . "/1",
+            self::API_ENDPOINT."/".urlencode("iron man")."/1",
         );
 
         // Assert
@@ -303,7 +303,7 @@ final class MovieSearchApiTest extends WebTestCase
         $client = $this->client;
 
         // Act
-        $client->request("GET", self::API_ENDPOINT . "/batman/{$page}");
+        $client->request("GET", self::API_ENDPOINT."/batman/{$page}");
 
         // Assert - Should either succeed with page 1 or return appropriate error
         // NOTA: a rota tem requirement 'page' => '\d+'. Valores negativos
@@ -332,7 +332,7 @@ final class MovieSearchApiTest extends WebTestCase
         // Act
         $client->request(
             "GET",
-            self::API_ENDPOINT . "/test/1",
+            self::API_ENDPOINT."/test/1",
             [],
             [],
             ["HTTP_ACCEPT" => "application/json"],
@@ -350,7 +350,7 @@ final class MovieSearchApiTest extends WebTestCase
 
         // Act - Measure search response time
         $start = microtime(true);
-        $client->request("GET", self::API_ENDPOINT . "/performance test/1");
+        $client->request("GET", self::API_ENDPOINT."/performance test/1");
         $end = microtime(true);
         $duration = $end - $start;
 
@@ -404,4 +404,3 @@ final class MovieSearchApiTest extends WebTestCase
         $this->assertIsInt($data["current_page"]);
     }
 }
-

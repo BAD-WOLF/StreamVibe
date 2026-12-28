@@ -34,10 +34,10 @@ final class ImageSizeTest extends TestCase
     public function testRouteRequirementAcceptsExactlyTheSizesOfAll(): void
     {
         foreach (ImageSize::ALL as $size) {
-            self::assertMatchesRegularExpression("#^(" . ImageSize::ROUTE_REQUIREMENT . ")$#", $size);
+            self::assertMatchesRegularExpression("#^(".ImageSize::ROUTE_REQUIREMENT.")$#", $size);
         }
 
-        self::assertDoesNotMatchRegularExpression("#^(" . ImageSize::ROUTE_REQUIREMENT . ")$#", "w999");
+        self::assertDoesNotMatchRegularExpression("#^(".ImageSize::ROUTE_REQUIREMENT.")$#", "w999");
     }
 
     public function testEveryTypeOffersTheOriginalSize(): void

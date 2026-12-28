@@ -163,11 +163,11 @@ final class EmailVerificationApiTest extends WebTestCase
         ] as $id) {
             $query = http_build_query(["expires" => time() + 3600, "id" => $id, "signature" => "forged", "token" => "forged"]);
 
-            $this->postJson($this->client, "/en/api/verify/email?" . $query, ["password" => self::PASSWORD]);
+            $this->postJson($this->client, "/en/api/verify/email?".$query, ["password" => self::PASSWORD]);
             $this->assertApiError($this->client, Response::HTTP_BAD_REQUEST, "invalid_verification_link_error");
             $verify = $this->responseData($this->client)["error"];
 
-            $this->client->request("GET", "/en/api/verify/email/validate?" . $query);
+            $this->client->request("GET", "/en/api/verify/email/validate?".$query);
             $this->assertResponseIsSuccessful();
             $answers[] = [$verify, $this->responseData($this->client)];
         }
@@ -204,7 +204,7 @@ final class EmailVerificationApiTest extends WebTestCase
     {
         $user = $this->makeUser("validate@example.com", verified: false);
 
-        $this->client->request("GET", "/en/api/verify/email/validate?" . $this->queryOf($this->signedLink($user)));
+        $this->client->request("GET", "/en/api/verify/email/validate?".$this->queryOf($this->signedLink($user)));
 
         $this->assertResponseIsSuccessful();
         $this->assertSame(
@@ -217,14 +217,14 @@ final class EmailVerificationApiTest extends WebTestCase
     public function testValidateOfAnExpiredLinkOnlyTellsAboutAReadyAccount(): void
     {
         $pending = $this->makeUser("expired@example.com", verified: false);
-        $this->client->request("GET", "/en/api/verify/email/validate?" . $this->queryOf($this->signedLink($pending, lifetime: -60)));
+        $this->client->request("GET", "/en/api/verify/email/validate?".$this->queryOf($this->signedLink($pending, lifetime: -60)));
         $this->assertSame(
             ["valid" => false, "already_verified" => false, "email" => null],
             $this->responseData($this->client)["data"],
         );
 
         $ready = $this->makeUser("expired-ready@example.com", verified: true);
-        $this->client->request("GET", "/en/api/verify/email/validate?" . $this->queryOf($this->signedLink($ready, lifetime: -60)));
+        $this->client->request("GET", "/en/api/verify/email/validate?".$this->queryOf($this->signedLink($ready, lifetime: -60)));
         $this->assertSame(
             ["valid" => true, "already_verified" => true, "email" => "expired-ready@example.com"],
             $this->responseData($this->client)["data"],
@@ -237,7 +237,7 @@ final class EmailVerificationApiTest extends WebTestCase
 
         $this->client->request(
             "GET",
-            "/en/api/verify/email/validate?" . $this->queryOf($this->signedLink($user)) . "&_locale=xx",
+            "/en/api/verify/email/validate?".$this->queryOf($this->signedLink($user))."&_locale=xx",
         );
 
         $this->assertResponseIsSuccessful();

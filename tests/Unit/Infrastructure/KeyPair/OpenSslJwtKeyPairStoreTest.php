@@ -26,8 +26,8 @@ final class OpenSslJwtKeyPairStoreTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->directory = sys_get_temp_dir() . '/jwt-store-' . bin2hex(random_bytes(6));
-        mkdir($this->directory . '/keys', 0755, true);
+        $this->directory = sys_get_temp_dir().'/jwt-store-'.bin2hex(random_bytes(6));
+        mkdir($this->directory.'/keys', 0755, true);
     }
 
     protected function tearDown(): void
@@ -47,23 +47,25 @@ final class OpenSslJwtKeyPairStoreTest extends TestCase
     {
         $store = $this->store();
         $first = $store->generate();
-        $store->replace($first, static function (): void {});
+        $store->replace($first, static function (): void {
+        });
 
         $summary = $store->summary();
         self::assertSame([null, $first->fingerprint, 4096], [$summary->problem, $summary->fingerprint, $summary->bits]);
         self::assertNotNull($summary->updatedAt);
         self::assertStringContainsString('ENCRYPTED', $this->file('private.pem'));
-        self::assertSame(0600, fileperms($this->directory . '/keys/private.pem') & 0777);
-        self::assertSame([], glob($this->directory . '/backups/*') ?: [], 'nothing to keep the first time');
+        self::assertSame(0600, fileperms($this->directory.'/keys/private.pem') & 0777);
+        self::assertSame([], glob($this->directory.'/backups/*') ?: [], 'nothing to keep the first time');
 
         $firstPrivate = $this->file('private.pem');
-        $store->replace($this->import(2048), static function (): void {});
+        $store->replace($this->import(2048), static function (): void {
+        });
 
-        $kept = glob($this->directory . '/backups/*/private.pem') ?: [];
+        $kept = glob($this->directory.'/backups/*/private.pem') ?: [];
         self::assertCount(1, $kept);
         self::assertSame($firstPrivate, file_get_contents($kept[0]));
         self::assertSame(0600, fileperms($kept[0]) & 0777);
-        self::assertSame(['private.pem', 'public.pem'], array_values(array_diff(scandir($this->directory . '/keys') ?: [], ['.', '..'])), 'no temporary file left');
+        self::assertSame(['private.pem', 'public.pem'], array_values(array_diff(scandir($this->directory.'/keys') ?: [], ['.', '..'])), 'no temporary file left');
     }
 
     public function testTheFingerprintIsTheSha256OfThePublicKey(): void
@@ -90,22 +92,23 @@ final class OpenSslJwtKeyPairStoreTest extends TestCase
         [, $otherPublic] = $this->pem(3072);
         [$small, $smallPublic] = $this->pem(1024);
         [$locked, $lockedPublic] = $this->pem(2048, 'secret');
-        file_put_contents($this->directory . '/readable.pem', $private);
+        file_put_contents($this->directory.'/readable.pem', $private);
 
         $this->assertRefused('private_key', 'not a key', $public);
         $this->assertRefused('private_key', $locked, $lockedPublic);
-        $this->assertRefused('private_key', 'file://' . $this->directory . '/readable.pem', $public);
+        $this->assertRefused('private_key', 'file://'.$this->directory.'/readable.pem', $public);
         $this->assertRefused('private_key', $small, $smallPublic);
         $this->assertRefused('public_key', $private, 'not a key');
         $this->assertRefused('public_key', $private, $otherPublic);
-        self::assertSame([], glob($this->directory . '/keys/*') ?: []);
+        self::assertSame([], glob($this->directory.'/keys/*') ?: []);
     }
 
     public function testAFailureAfterTheChangeBringsThePreviousPairBack(): void
     {
         $store = $this->store();
         $first = $this->import(2048);
-        $store->replace($first, static function (): void {});
+        $store->replace($first, static function (): void {
+        });
 
         try {
             $store->replace($this->import(3072), static fn() => throw new RuntimeException('the audit log failed'));
@@ -134,8 +137,8 @@ final class OpenSslJwtKeyPairStoreTest extends TestCase
         [$locked, $lockedPublic] = $this->pem(2048, 'secret');
 
         foreach ([[$private, $public, null], [$private, $otherPublic, 'mismatch'], [$locked, $lockedPublic, 'locked'], [$private, 'broken', 'invalid']] as [$privateFile, $publicFile, $problem]) {
-            file_put_contents($this->directory . '/keys/private.pem', $privateFile);
-            file_put_contents($this->directory . '/keys/public.pem', $publicFile);
+            file_put_contents($this->directory.'/keys/private.pem', $privateFile);
+            file_put_contents($this->directory.'/keys/public.pem', $publicFile);
             self::assertSame($problem, $this->store()->summary()->problem);
         }
     }
@@ -143,7 +146,7 @@ final class OpenSslJwtKeyPairStoreTest extends TestCase
     public function testAKeyGivenInTheVariableItselfIsReadOnly(): void
     {
         [$private, $public] = $this->pem(2048);
-        $summary = new OpenSslJwtKeyPairStore($private, $public, '', 'prod', $this->directory . '/backups', new IdentityTranslator())->summary();
+        $summary = new OpenSslJwtKeyPairStore($private, $public, '', 'prod', $this->directory.'/backups', new IdentityTranslator())->summary();
 
         self::assertSame([null, false, 2048], [$summary->problem, $summary->writable, $summary->bits]);
     }
@@ -151,11 +154,11 @@ final class OpenSslJwtKeyPairStoreTest extends TestCase
     private function store(): OpenSslJwtKeyPairStore
     {
         return new OpenSslJwtKeyPairStore(
-            $this->directory . '/keys/private.pem',
-            $this->directory . '/keys/public.pem',
+            $this->directory.'/keys/private.pem',
+            $this->directory.'/keys/public.pem',
             self::PASSPHRASE,
             'test',
-            $this->directory . '/backups',
+            $this->directory.'/backups',
             new IdentityTranslator(),
         );
     }
@@ -177,7 +180,7 @@ final class OpenSslJwtKeyPairStoreTest extends TestCase
 
     private function file(string $name): string
     {
-        return (string) file_get_contents($this->directory . '/keys/' . $name);
+        return (string) file_get_contents($this->directory.'/keys/'.$name);
     }
 
     /**
@@ -189,7 +192,7 @@ final class OpenSslJwtKeyPairStoreTest extends TestCase
     {
         static $keys = [];
 
-        return $keys[$bits . $passphrase] ??= (static function () use ($bits, $passphrase): array {
+        return $keys[$bits.$passphrase] ??= (static function () use ($bits, $passphrase): array {
             $key = openssl_pkey_new(['private_key_type' => OPENSSL_KEYTYPE_RSA, 'private_key_bits' => $bits]);
             self::assertNotFalse($key);
             openssl_pkey_export($key, $private, $passphrase);

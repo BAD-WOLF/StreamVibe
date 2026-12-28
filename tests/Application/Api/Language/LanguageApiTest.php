@@ -74,7 +74,7 @@ final class LanguageApiTest extends WebTestCase
         $error = $this->assertApiError($this->client, Response::HTTP_BAD_REQUEST, 'user_validation_error');
         $this->assertStringStartsWith('Senha: A força da senha é muito baixa', $error['errors'][0]);
 
-        $name = str_repeat('0', 32) . '.webp';
+        $name = str_repeat('0', 32).'.webp';
         $this->client->request('GET', "/es/api/characters/{$name}");
         $error = $this->assertApiError($this->client, Response::HTTP_NOT_FOUND, 'business_logic_error');
         $this->assertSame("No encontrado: personaje \"{$name}\"", $error['message']);
