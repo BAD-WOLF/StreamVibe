@@ -38,7 +38,7 @@ use App\Infrastructure\Http\Controller\Setting\Front\GetFrontSettingsController;
                         ),
                     ],
                     summary: 'Get the settings of the front',
-                    description: 'What the front reads when it opens, before the login: the address of the API (null = the one of the build; it may have {hostname}, the host of the page), the hosts the Vite dev server accepts (["*"] = any) and the origins its Content-Security-Policy allows besides the API. Each field is a FRONT_* setting: the override of the owner, or the environment. Public; no secrets. Not cached (Cache-Control: no-store).',
+                    description: 'What the front reads when it opens, before the login: the address of the API (null = the one of the build; it may have {hostname}, the host of the page), the hosts the Vite dev server accepts (["*"] = any), the origins its Content-Security-Policy allows besides the API and where its errors are reported (the DSN of Sentry; null = nowhere). Each field is a FRONT_* setting: the override of the owner, or the environment. Public; no secrets. Not cached (Cache-Control: no-store).',
                     parameters: [
                         new Parameter(
                             name: '_locale',

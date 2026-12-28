@@ -46,14 +46,13 @@ final readonly class GetFrontSettingsUseCase {
      * @return \App\Application\Setting\DTO\Front\Response\GetFrontSettingsResponse
      */
     public function execute(): GetFrontSettingsResponse {
-        $apiUrl = $this->value('FRONT_API_URL');
-
         return GetFrontSettingsResponse::success(
-            apiUrl: $apiUrl === '' ? null : $apiUrl,
+            apiUrl: $this->optional('FRONT_API_URL'),
             allowedHosts: $this->items('FRONT_ALLOWED_HOSTS'),
             cspConnectSrc: $this->items('FRONT_CSP_CONNECT_SRC'),
             cspImgSrc: $this->items('FRONT_CSP_IMG_SRC'),
             cspFrameSrc: $this->items('FRONT_CSP_FRAME_SRC'),
+            sentryDsn: $this->optional('FRONT_SENTRY_DSN'),
             message: $this->translator->trans('Front settings retrieved successfully'),
         );
     }
@@ -65,6 +64,17 @@ final readonly class GetFrontSettingsUseCase {
      */
     private function value(string $name): string {
         return (string) $this->resolver->value($this->definition($name), $this->overrideCache->value($name));
+    }
+
+    /**
+     * @param string $name
+     *
+     * @return string|null null quando está vazia
+     */
+    private function optional(string $name): ?string {
+        $value = $this->value($name);
+
+        return $value === '' ? null : $value;
     }
 
     /**

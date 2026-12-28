@@ -56,6 +56,7 @@ final class SettingCatalogTest extends TestCase
             'FRONT_CSP_CONNECT_SRC',
             'FRONT_CSP_IMG_SRC',
             'FRONT_CSP_FRAME_SRC',
+            'FRONT_SENTRY_DSN',
         ], $this->names($overridable));
     }
 
@@ -88,7 +89,7 @@ final class SettingCatalogTest extends TestCase
     public function testTheFrontGroupIsWhatTheFrontReads(): void
     {
         self::assertSame(
-            ['FRONT_API_URL', 'FRONT_ALLOWED_HOSTS', 'FRONT_CSP_CONNECT_SRC', 'FRONT_CSP_IMG_SRC', 'FRONT_CSP_FRAME_SRC'],
+            ['FRONT_API_URL', 'FRONT_ALLOWED_HOSTS', 'FRONT_CSP_CONNECT_SRC', 'FRONT_CSP_IMG_SRC', 'FRONT_CSP_FRAME_SRC', 'FRONT_SENTRY_DSN'],
             $this->names($this->catalog->inGroup(SettingGroup::Front)),
         );
 

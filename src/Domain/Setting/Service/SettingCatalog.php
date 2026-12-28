@@ -32,8 +32,9 @@ use App\Domain\Setting\ValueObject\SettingType;
  * - FRONT_*: a configuração do front, que ele busca em
  *   GET /{_locale}/api/settings/front quando abre — o endereço da API
  *   (vazio = o do build), os hosts que o servidor de dev do Vite aceita
- *   (* = qualquer um) e as origens que a CSP libera além das da própria
- *   API.
+ *   (* = qualquer um), as origens que a CSP libera além das da própria
+ *   API e o Sentry do front (vazio = desligado). Nenhuma é segredo: chegam
+ *   ao navegador de quem abre o site.
  *
  * Só leitura — aparecem com as fontes, mas não vêm do banco:
  *
@@ -81,6 +82,7 @@ final readonly class SettingCatalog {
             new SettingDefinition('FRONT_CSP_CONNECT_SRC', SettingGroup::Front, SettingType::OriginList, overridable: true, allowsEmpty: true),
             new SettingDefinition('FRONT_CSP_IMG_SRC', SettingGroup::Front, SettingType::OriginList, overridable: true, allowsEmpty: true),
             new SettingDefinition('FRONT_CSP_FRAME_SRC', SettingGroup::Front, SettingType::OriginList, overridable: true, allowsEmpty: true),
+            new SettingDefinition('FRONT_SENTRY_DSN', SettingGroup::Front, SettingType::Dsn, overridable: true, allowsEmpty: true),
         ];
     }
 

@@ -13,14 +13,17 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
  *
  *     {"api_url": null, "allowed_hosts": ["*"],
  *      "csp_connect_src": [], "csp_img_src": ["https://image.tmdb.org"],
- *      "csp_frame_src": ["https://www.youtube-nocookie.com"]}
+ *      "csp_frame_src": ["https://www.youtube-nocookie.com"],
+ *      "sentry_dsn": null}
  *
  * - api_url (FRONT_API_URL): o endereço da API; null = o do build
  *   (VITE_BACKEND_API_DOMAIN). Pode ter {hostname} (o host da página);
  * - allowed_hosts (FRONT_ALLOWED_HOSTS): os hosts que o servidor de dev
  *   do Vite aceita; ["*"] = qualquer um;
  * - csp_* (FRONT_CSP_CONNECT_SRC, _IMG_SRC, _FRAME_SRC): as origens que a
- *   CSP do front libera, além da própria API.
+ *   CSP do front libera, além da própria API;
+ * - sentry_dsn (FRONT_SENTRY_DSN): para onde vão os erros que acontecem no
+ *   navegador; null = para lugar nenhum.
  *
  * NOTA (dez/2026): criado com as configurações do owner.
  */
@@ -31,6 +34,7 @@ final class GetFrontSettingsResponse {
      * @param list<string> $cspConnectSrc
      * @param list<string> $cspImgSrc
      * @param list<string> $cspFrameSrc
+     * @param string|null  $sentryDsn
      * @param string|null  $message
      */
     public function __construct(
@@ -64,6 +68,12 @@ final class GetFrontSettingsResponse {
              * @return list<string>
              */ get => $this->cspFrameSrc;
         },
+        #[SerializedName('sentry_dsn')]
+        public private(set) ?string $sentryDsn = null {
+            /**
+             * @return string|null
+             */ get => $this->sentryDsn;
+        },
         #[Ignore]
         public private(set) ?string $message = null {
             /**
@@ -79,6 +89,7 @@ final class GetFrontSettingsResponse {
      * @param list<string> $cspConnectSrc
      * @param list<string> $cspImgSrc
      * @param list<string> $cspFrameSrc
+     * @param string|null  $sentryDsn
      * @param string|null  $message
      *
      * @return self
@@ -89,6 +100,7 @@ final class GetFrontSettingsResponse {
         array $cspConnectSrc,
         array $cspImgSrc,
         array $cspFrameSrc,
+        ?string $sentryDsn = null,
         ?string $message = null,
     ): self {
         return new self(
@@ -97,6 +109,7 @@ final class GetFrontSettingsResponse {
             cspConnectSrc: $cspConnectSrc,
             cspImgSrc: $cspImgSrc,
             cspFrameSrc: $cspFrameSrc,
+            sentryDsn: $sentryDsn,
             message: $message,
         );
     }
