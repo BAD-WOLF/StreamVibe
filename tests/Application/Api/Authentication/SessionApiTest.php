@@ -202,7 +202,7 @@ final class SessionApiTest extends WebTestCase
 
         static::getContainer()->get(Connection::class)->executeStatement(
             'UPDATE refresh_tokens SET rotated_at = :before',
-            ['before' => new DateTimeImmutable('-' . (RefreshToken::GRACE_SECONDS + 5) . ' seconds')->format('Y-m-d H:i:s')],
+            ['before' => new DateTimeImmutable('-'.(RefreshToken::GRACE_SECONDS + 5).' seconds')->format('Y-m-d H:i:s')],
         );
 
         foreach ([$loginCookie, $rotatedCookie] as $cookie) {
@@ -266,7 +266,7 @@ final class SessionApiTest extends WebTestCase
 
         $this->assertResponseIsSuccessful();
         $session = $this->entityManager
-            ->createQuery('SELECT session FROM ' . RefreshToken::class . ' session WHERE session.username = :email')
+            ->createQuery('SELECT session FROM '.RefreshToken::class.' session WHERE session.username = :email')
             ->setParameter('email', 'ana@example.com')
             ->getOneOrNullResult();
         $this->assertInstanceOf(RefreshToken::class, $session);

@@ -42,11 +42,11 @@ final class SodiumSettingCipherTest extends TestCase
         $cipher = new SodiumSettingCipher('first-app-secret');
         $encrypted = $cipher->encrypt(self::VALUE);
         $raw = (string) base64_decode(substr($encrypted, 3), true);
-        $tampered = 'v1:' . base64_encode(substr($raw, 0, -1) . chr(ord($raw[-1]) ^ 1));
+        $tampered = 'v1:'.base64_encode(substr($raw, 0, -1).chr(ord($raw[-1]) ^ 1));
 
         self::assertNull($cipher->decrypt($tampered));
         self::assertNull($cipher->decrypt('v1:not base64!'));
-        self::assertNull($cipher->decrypt('v1:' . base64_encode('short')));
+        self::assertNull($cipher->decrypt('v1:'.base64_encode('short')));
         self::assertNull($cipher->decrypt(self::VALUE), 'a value without the prefix');
     }
 
@@ -57,7 +57,7 @@ final class SodiumSettingCipherTest extends TestCase
 
         self::assertMatchesRegularExpression('/^[0-9a-f]{12}$/', $fingerprint);
         self::assertSame($fingerprint, $cipher->fingerprint(self::VALUE));
-        self::assertNotSame($fingerprint, $cipher->fingerprint(self::VALUE . 'x'));
+        self::assertNotSame($fingerprint, $cipher->fingerprint(self::VALUE.'x'));
         self::assertNotSame($fingerprint, new SodiumSettingCipher('second-app-secret')->fingerprint(self::VALUE), 'keyed by the APP_SECRET');
         self::assertNotSame(substr(hash('sha256', self::VALUE), 0, 12), $fingerprint, 'not a plain hash');
     }
@@ -73,7 +73,7 @@ final class SodiumSettingCipherTest extends TestCase
 
         foreach ([
             static fn(): string => $cipher->encrypt(self::VALUE),
-            static fn(): ?string => $cipher->decrypt('v1:' . base64_encode(str_repeat('x', 64))),
+            static fn(): ?string => $cipher->decrypt('v1:'.base64_encode(str_repeat('x', 64))),
             static fn(): string => $cipher->fingerprint(self::VALUE),
         ] as $call) {
             try {

@@ -123,7 +123,7 @@ final class OpenApiContractTest extends WebTestCase
         $this->assertResponseMatchesDocumentation("post", "/{_locale}/api/reset-password", 202);
 
         $statusToken = $this->resetTokenFor("contract-status-token@example.com");
-        $this->client->request("GET", "/en/api/reset-password/status/" . $statusToken);
+        $this->client->request("GET", "/en/api/reset-password/status/".$statusToken);
         $this->assertResponseMatchesDocumentation("get", "/{_locale}/api/reset-password/status/{token}", 200);
 
         $cancelToken = $this->resetTokenFor("contract-cancel@example.com");
@@ -140,7 +140,7 @@ final class OpenApiContractTest extends WebTestCase
         $this->assertResponseMatchesDocumentation("post", "/{_locale}/api/reset-password/confirm", 200);
 
         $this->authenticateClient($this->client, $user);
-        $this->client->request("GET", "/en/api/reset-password/requests/" . $user->getId());
+        $this->client->request("GET", "/en/api/reset-password/requests/".$user->getId());
         $this->assertResponseMatchesDocumentation("get", "/{_locale}/api/reset-password/requests/{userId}", 200);
     }
 
@@ -168,7 +168,7 @@ final class OpenApiContractTest extends WebTestCase
         $target = $this->makeUser("contract-target@example.com", verified: false);
         $users = "/{_locale}/api/admin/users";
         $user = "{$users}/{userId}";
-        $uri = "/en/api/admin/users/" . $target->getId();
+        $uri = "/en/api/admin/users/".$target->getId();
         $this->authenticateClient($this->client, $owner);
 
         $this->client->request("GET", "/en/api/admin/users");

@@ -83,9 +83,9 @@ trait CharacterZipTrait
      */
     private function makeAnimatedWebp(int $width, int $height, string ...$frames): string
     {
-        $size = substr(pack('V', $width - 1), 0, 3) . substr(pack('V', $height - 1), 0, 3);
-        $chunk = static fn (string $type, string $data): string => $type . pack('V', strlen($data)) . $data . str_repeat("\0", strlen($data) % 2);
-        $body = $chunk('VP8X', "\x12\0\0\0" . $size) . $chunk('ANIM', "\0\0\0\0\0\0");
+        $size = substr(pack('V', $width - 1), 0, 3).substr(pack('V', $height - 1), 0, 3);
+        $chunk = static fn (string $type, string $data): string => $type.pack('V', strlen($data)).$data.str_repeat("\0", strlen($data) % 2);
+        $body = $chunk('VP8X', "\x12\0\0\0".$size).$chunk('ANIM', "\0\0\0\0\0\0");
 
         foreach ($frames as $frame) {
             $image = imagecreatefromstring($frame);
@@ -94,9 +94,9 @@ trait CharacterZipTrait
             ob_start();
             imagewebp($image, null, IMG_WEBP_LOSSLESS);
             // sem o começo do arquivo (RIFF, tamanho, WEBP), sobra o quadro
-            $body .= $chunk('ANMF', str_repeat("\0", 6) . $size . "\x64\0\0\0" . substr((string) ob_get_clean(), 12));
+            $body .= $chunk('ANMF', str_repeat("\0", 6).$size."\x64\0\0\0".substr((string) ob_get_clean(), 12));
         }
 
-        return 'RIFF' . pack('V', strlen($body) + 4) . 'WEBP' . $body;
+        return 'RIFF'.pack('V', strlen($body) + 4).'WEBP'.$body;
     }
 }

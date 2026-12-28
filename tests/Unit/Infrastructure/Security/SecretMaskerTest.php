@@ -53,7 +53,7 @@ final class SecretMaskerTest extends TestCase
 
         self::assertSame('{"value":"***"}', $masker->mask('{"value":"pass\/\"phrase\"&more"}'));
         self::assertSame('{"value":"***"}', $masker->mask('{"value":"pass/\"phrase\"&more"}'));
-        self::assertSame('?q=***', $masker->mask('?q=' . rawurlencode('pass/"phrase"&more')));
+        self::assertSame('?q=***', $masker->mask('?q='.rawurlencode('pass/"phrase"&more')));
     }
 
     public function testALongerSecretIsMaskedWhole(): void

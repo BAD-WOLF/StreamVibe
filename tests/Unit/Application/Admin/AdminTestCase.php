@@ -47,78 +47,13 @@ abstract class AdminTestCase extends TestCase
 
     protected int $activeOwners = 1;
 
-    protected function user(int $id, Role $role, bool $verified = true, bool $blocked = false): User
-    {
-        $user = new User();
-        $user->setEmail("user{$id}@example.com")->setPassword('hashed-password')->setIsVerified($verified);
-        $user->assignRole($role);
-        $user->id = $id;
-
-        if ($blocked) {
-            $user->block('old reason', new DateTimeImmutable('2026-11-01 10:00:00'));
-        }
-
-        return $user;
-    }
-
-    /**
-     * Um repositório de contas com $users: findById() as encontra, save() e
-     * remove() vão para $this->events, e remove() zera o id como o Doctrine.
-     */
-    protected function users(User ...$users): UserRepositoryInterface&Stub
-    {
-        $byId = [];
-        foreach ($users as $user) {
-            $byId[(int) $user->getId()] = $user;
-        }
-
-        $repository = $this->createStub(UserRepositoryInterface::class);
-        $repository->method('findById')->willReturnCallback(static fn(int $id): ?User => $byId[$id] ?? null);
-        $repository->method('countActiveWithRole')->willReturnCallback(fn(Role $role): int => $role === Role::Owner ? $this->activeOwners : 0);
-        $repository->method('save')->willReturnCallback(function (User $user): void {
-            $this->events[] = 'save:' . $user->getId();
-        });
-        $repository->method('remove')->willReturnCallback(function (User $user): void {
-            $this->events[] = 'remove:' . $user->getId();
-            $user->id = null;
-        });
-
-        return $repository;
-    }
-
-    protected function accounts(UserRepositoryInterface $users): AccountAdministration
-    {
-        return new AccountAdministration($users, new UserAdministrationPolicy());
-    }
-
-    protected function auditTrail(): AuditTrail
-    {
-        $auditLog = new class($this) implements AuditLogRepositoryInterface {
-            public function __construct(private AdminTestCase $test)
-            {
-            }
-
-            public function save(AuditLogEntry $entry, bool $flush = true): void
-            {
-                $this->test->recordAudit($entry, $flush);
-            }
-
-            public function findPage(int $page, int $perPage, ?int $userId, ?string $search, ?AuditAction $action): array
-            {
-                return ['entries' => [], 'total' => 0];
-            }
-        };
-
-        return new AuditTrail($auditLog);
-    }
-
     /**
      * Chamado pelo log de auditoria em memória.
      */
     public function recordAudit(AuditLogEntry $entry, bool $flush): void
     {
         $this->entries[] = $entry;
-        $this->recordEvent('audit:' . $entry->action->value . ':' . ($flush ? 'flush' : 'no-flush'));
+        $this->recordEvent('audit:'.$entry->action->value.':'.($flush ? 'flush' : 'no-flush'));
     }
 
     /**
@@ -164,7 +99,7 @@ abstract class AdminTestCase extends TestCase
 
             public function revokeAllFor(User $user): int
             {
-                $this->test->recordEvent('revoke:' . $user->getId());
+                $this->test->recordEvent('revoke:'.$user->getId());
                 $revoked = $this->active;
                 $this->active = 0;
 
@@ -189,5 +124,70 @@ abstract class AdminTestCase extends TestCase
         self::assertCount(1, $this->entries);
 
         return $this->entries[0];
+    }
+
+    protected function user(int $id, Role $role, bool $verified = true, bool $blocked = false): User
+    {
+        $user = new User();
+        $user->setEmail("user{$id}@example.com")->setPassword('hashed-password')->setIsVerified($verified);
+        $user->assignRole($role);
+        $user->id = $id;
+
+        if ($blocked) {
+            $user->block('old reason', new DateTimeImmutable('2026-11-01 10:00:00'));
+        }
+
+        return $user;
+    }
+
+    /**
+     * Um repositório de contas com $users: findById() as encontra, save() e
+     * remove() vão para $this->events, e remove() zera o id como o Doctrine.
+     */
+    protected function users(User ...$users): UserRepositoryInterface&Stub
+    {
+        $byId = [];
+        foreach ($users as $user) {
+            $byId[(int) $user->getId()] = $user;
+        }
+
+        $repository = $this->createStub(UserRepositoryInterface::class);
+        $repository->method('findById')->willReturnCallback(static fn(int $id): ?User => $byId[$id] ?? null);
+        $repository->method('countActiveWithRole')->willReturnCallback(fn(Role $role): int => $role === Role::Owner ? $this->activeOwners : 0);
+        $repository->method('save')->willReturnCallback(function (User $user): void {
+            $this->events[] = 'save:'.$user->getId();
+        });
+        $repository->method('remove')->willReturnCallback(function (User $user): void {
+            $this->events[] = 'remove:'.$user->getId();
+            $user->id = null;
+        });
+
+        return $repository;
+    }
+
+    protected function accounts(UserRepositoryInterface $users): AccountAdministration
+    {
+        return new AccountAdministration($users, new UserAdministrationPolicy());
+    }
+
+    protected function auditTrail(): AuditTrail
+    {
+        $auditLog = new class($this) implements AuditLogRepositoryInterface {
+            public function __construct(private AdminTestCase $test)
+            {
+            }
+
+            public function save(AuditLogEntry $entry, bool $flush = true): void
+            {
+                $this->test->recordAudit($entry, $flush);
+            }
+
+            public function findPage(int $page, int $perPage, ?int $userId, ?string $search, ?AuditAction $action): array
+            {
+                return ['entries' => [], 'total' => 0];
+            }
+        };
+
+        return new AuditTrail($auditLog);
     }
 }

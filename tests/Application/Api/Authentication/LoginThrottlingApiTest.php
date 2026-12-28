@@ -118,7 +118,7 @@ final class LoginThrottlingApiTest extends WebTestCase
      */
     public function testUnknownAccountsAreLimitedToo(): void
     {
-        $email = 'nobody-' . bin2hex(random_bytes(6)) . '@example.com';
+        $email = 'nobody-'.bin2hex(random_bytes(6)).'@example.com';
         $ip = $this->uniqueIp();
 
         for ($i = 0; $i < LoginAttemptLimiter::MAX_FAILURES_PER_ACCOUNT; $i++) {
@@ -137,7 +137,7 @@ final class LoginThrottlingApiTest extends WebTestCase
      */
     private function makeUser(): string
     {
-        $email = 'throttle-' . bin2hex(random_bytes(6)) . '@example.com';
+        $email = 'throttle-'.bin2hex(random_bytes(6)).'@example.com';
 
         $user = UserTestBuilder::create()
             ->withEmail($email)
@@ -171,6 +171,6 @@ final class LoginThrottlingApiTest extends WebTestCase
      */
     private function uniqueIp(): string
     {
-        return '2001:db8:' . implode(':', str_split(bin2hex(random_bytes(12)), 4));
+        return '2001:db8:'.implode(':', str_split(bin2hex(random_bytes(12)), 4));
     }
 }

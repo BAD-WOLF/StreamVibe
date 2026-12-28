@@ -24,7 +24,7 @@ final class LogFileReaderTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->directory = sys_get_temp_dir() . '/log-reader-' . bin2hex(random_bytes(6));
+        $this->directory = sys_get_temp_dir().'/log-reader-'.bin2hex(random_bytes(6));
         mkdir($this->directory);
     }
 
@@ -61,10 +61,10 @@ final class LogFileReaderTest extends TestCase
 
     public function testAFolderThatDoesNotExistHasNoFiles(): void
     {
-        $reader = new LogFileReader($this->directory . '/missing');
+        $reader = new LogFileReader($this->directory.'/missing');
 
         self::assertSame([], $reader->files());
-        self::assertSame($this->directory . '/missing', $reader->directory());
+        self::assertSame($this->directory.'/missing', $reader->directory());
     }
 
     /**
@@ -127,7 +127,7 @@ final class LogFileReaderTest extends TestCase
             $lines[] = "[2026-11-08T12:00:00+00:00] app.INFO: line {$index}";
         }
         $lines[1500] = "[2026-11-08T12:00:00+00:00] app.ERROR: {$long}";
-        $this->write('prod.log', implode("\n", $lines) . "\n");
+        $this->write('prod.log', implode("\n", $lines)."\n");
 
         $messages = array_column($this->entries('prod.log'), 3);
 
@@ -184,7 +184,7 @@ final class LogFileReaderTest extends TestCase
         file_put_contents($path, $content);
 
         if ($modifiedAt !== null) {
-            touch($path, (int) strtotime($modifiedAt . ' UTC'));
+            touch($path, (int) strtotime($modifiedAt.' UTC'));
         }
     }
 }

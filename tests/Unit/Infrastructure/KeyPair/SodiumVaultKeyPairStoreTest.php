@@ -29,8 +29,8 @@ final class SodiumVaultKeyPairStoreTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->root = sys_get_temp_dir() . '/vault-' . bin2hex(random_bytes(6));
-        $this->directory = $this->root . '/secrets/dev';
+        $this->root = sys_get_temp_dir().'/vault-'.bin2hex(random_bytes(6));
+        $this->directory = $this->root.'/secrets/dev';
         $vault = new SodiumVault($this->directory);
         $vault->generateKeys();
 
@@ -63,7 +63,7 @@ final class SodiumVaultKeyPairStoreTest extends TestCase
         $this->assertNull($store->summary()->problem);
         $this->assertEverySecretOpens();
 
-        $backup = glob($this->root . '/backups/*/*.php') ?: [];
+        $backup = glob($this->root.'/backups/*/*.php') ?: [];
         $this->assertCount(5, $backup, 'both keys and every secret');
 
         foreach ($backup as $file) {
@@ -89,10 +89,10 @@ final class SodiumVaultKeyPairStoreTest extends TestCase
 
     public function testAnotherPairIsAcceptedAsFilesOrInBase64(): void
     {
-        $other = new SodiumVault($this->root . '/secrets/other');
+        $other = new SodiumVault($this->root.'/secrets/other');
         $other->generateKeys();
-        $private = (string) file_get_contents($this->root . '/secrets/other/other.decrypt.private.php');
-        $public = (string) file_get_contents($this->root . '/secrets/other/other.encrypt.public.php');
+        $private = (string) file_get_contents($this->root.'/secrets/other/other.decrypt.private.php');
+        $public = (string) file_get_contents($this->root.'/secrets/other/other.encrypt.public.php');
         $store = $this->store();
         $fromFiles = $store->import($private, $public);
         $fromBase64 = $store->import(base64_encode($fromFiles->privateKey), base64_encode($fromFiles->publicKey));
@@ -152,13 +152,13 @@ final class SodiumVaultKeyPairStoreTest extends TestCase
 
     public function testAnUploadedFileIsNeverRun(): void
     {
-        $marker = $this->root . '/ran';
+        $marker = $this->root.'/ran';
         $public = (string) file_get_contents($this->path('encrypt.public'));
 
         foreach ([
             "<?php touch('{$marker}'); return \"abc\";",
             "<?php return \"{\$x}\" . touch('{$marker}');",
-            '<?php // x' . "\n" . 'return "\x3F"; ?><?= 1;',
+            '<?php // x'."\n".'return "\x3F"; ?><?= 1;',
             '-----BEGIN PUBLIC KEY-----',
         ] as $content) {
             try {
@@ -201,12 +201,12 @@ final class SodiumVaultKeyPairStoreTest extends TestCase
 
     private function store(?string $decryptionKey = null): SodiumVaultKeyPairStore
     {
-        return new SodiumVaultKeyPairStore($this->directory, $this->root . '/backups', new IdentityTranslator(), $decryptionKey);
+        return new SodiumVaultKeyPairStore($this->directory, $this->root.'/backups', new IdentityTranslator(), $decryptionKey);
     }
 
     private function path(string $name): string
     {
-        return $this->directory . '/dev.' . $name . '.php';
+        return $this->directory.'/dev.'.$name.'.php';
     }
 
     private function key(string $name): string
@@ -216,7 +216,7 @@ final class SodiumVaultKeyPairStoreTest extends TestCase
 
     private function export(string $data): string
     {
-        return "<?php // test\n\nreturn \"" . str_replace('%', '\x', rawurlencode($data)) . "\";\n";
+        return "<?php // test\n\nreturn \"".str_replace('%', '\x', rawurlencode($data))."\";\n";
     }
 
     /**
@@ -226,7 +226,7 @@ final class SodiumVaultKeyPairStoreTest extends TestCase
     {
         $files = [];
 
-        foreach (glob($this->directory . '/*.php') ?: [] as $path) {
+        foreach (glob($this->directory.'/*.php') ?: [] as $path) {
             $files[basename($path)] = (string) file_get_contents($path);
         }
 

@@ -337,7 +337,7 @@ final class SystemStatusUseCasesTest extends TestCase
 
     private function masker(): SecretMaskerInterface
     {
-        return new class implements SecretMaskerInterface {
+        return new class() implements SecretMaskerInterface {
             public function mask(string $text): string
             {
                 return str_replace('hunter2', '***', $text);

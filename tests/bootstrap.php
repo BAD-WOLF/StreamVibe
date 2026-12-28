@@ -5,9 +5,9 @@ declare(strict_types=1);
 use Symfony\Component\Dotenv\Dotenv;
 use Symfony\Component\Filesystem\Filesystem;
 
-require dirname(__DIR__) . "/vendor/autoload.php";
+require dirname(__DIR__)."/vendor/autoload.php";
 
-new Dotenv()->bootEnv(dirname(__DIR__) . "/.env");
+new Dotenv()->bootEnv(dirname(__DIR__)."/.env");
 
 /*
  * NOTA (dez/2026): a contagem dos logins errados fica num cache em arquivo,
@@ -15,7 +15,7 @@ new Dotenv()->bootEnv(dirname(__DIR__) . "/.env");
  * algumas vezes seguidas passava do limite do IP, e testes que não têm nada a
  * ver com ele respondiam 429.
  */
-new Filesystem()->remove(dirname(__DIR__) . "/var/cache/test/pools/app");
+new Filesystem()->remove(dirname(__DIR__)."/var/cache/test/pools/app");
 
 /*
  * NOTA (out/2026): par de chaves JWT só para os testes.
@@ -30,9 +30,9 @@ new Filesystem()->remove(dirname(__DIR__) . "/var/cache/test/pools/app");
  * (var/ é ignorado) nem para a imagem (var/ está no .dockerignore).
  */
 (static function (): void {
-    $directory = dirname(__DIR__) . "/var/jwt-test";
-    $privateKeyPath = $directory . "/private.pem";
-    $publicKeyPath = $directory . "/public.pem";
+    $directory = dirname(__DIR__)."/var/jwt-test";
+    $privateKeyPath = $directory."/private.pem";
+    $publicKeyPath = $directory."/public.pem";
     $passphrase = (string) ($_ENV["JWT_PASSPHRASE"] ?? getenv("JWT_PASSPHRASE") ?: "");
 
     $existingKeyOpens =
@@ -67,7 +67,7 @@ new Filesystem()->remove(dirname(__DIR__) . "/var/cache/test/pools/app");
     // falham quando o PHP não encontra um openssl.cnf padrão (comum no PHP
     // de Windows). Com um arquivo próprio, o resultado é o mesmo em
     // qualquer ambiente.
-    $opensslConfigPath = $directory . "/openssl.cnf";
+    $opensslConfigPath = $directory."/openssl.cnf";
     file_put_contents(
         $opensslConfigPath,
         "[ req ]\ndistinguished_name = req_distinguished_name\n[ req_distinguished_name ]\n",
@@ -94,7 +94,7 @@ new Filesystem()->remove(dirname(__DIR__) . "/var/cache/test/pools/app");
         }
 
         throw new RuntimeException(
-            "Could not generate the test JWT key pair: " . implode(" | ", $errors),
+            sprintf("Could not generate the test JWT key pair: %s", implode(" | ", $errors)),
         );
     }
 

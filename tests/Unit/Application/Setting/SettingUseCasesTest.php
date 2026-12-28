@@ -227,7 +227,7 @@ final class SettingUseCasesTest extends AdminTestCase
             $this->update($name, $value, $origin, $secure);
             self::assertTrue($accepted, 'the value should be refused');
         } catch (UserValidationException $exception) {
-            self::assertFalse($accepted, 'the value should be accepted: ' . implode('; ', $exception->getErrors()));
+            self::assertFalse($accepted, 'the value should be accepted: '.implode('; ', $exception->getErrors()));
             self::assertStringStartsWith('Value: ', $exception->getErrors()[0]);
         }
     }
@@ -275,6 +275,31 @@ final class SettingUseCasesTest extends AdminTestCase
         self::assertSame(['https://images.example'], $response->cspImgSrc);
         self::assertSame(['https://www.youtube.com', 'https://www.youtube-nocookie.com'], $response->cspFrameSrc);
         self::assertNull($response->sentryDsn, 'an empty FRONT_SENTRY_DSN reports nothing');
+    }
+
+    /**
+     * @return array<string, SettingOverride>
+     */
+    public function storedOverrides(): array
+    {
+        return $this->overrides;
+    }
+
+    public function saveOverride(SettingOverride $override): void
+    {
+        $this->overrides[$override->name] = $override;
+        $this->recordEvent('save-setting:'.$override->name);
+    }
+
+    public function removeOverride(SettingOverride $override): void
+    {
+        unset($this->overrides[$override->name]);
+        $this->recordEvent('remove-setting:'.$override->name);
+    }
+
+    public function cachedOverride(string $name): ?string
+    {
+        return $this->cached[$name] ?? null;
     }
 
     private function update(string $name, ?string $value, ?string $origin = null, bool $secure = false): UpdateSettingResponse
@@ -338,7 +363,7 @@ final class SettingUseCasesTest extends AdminTestCase
 
     private function resolver(): SettingResolver
     {
-        $environment = new class implements EnvironmentReaderInterface {
+        $environment = new class() implements EnvironmentReaderInterface {
             public function layers(string $name): array
             {
                 return match ($name) {
@@ -407,30 +432,5 @@ final class SettingUseCasesTest extends AdminTestCase
                 $this->test->recordEvent('clear');
             }
         };
-    }
-
-    /**
-     * @return array<string, SettingOverride>
-     */
-    public function storedOverrides(): array
-    {
-        return $this->overrides;
-    }
-
-    public function saveOverride(SettingOverride $override): void
-    {
-        $this->overrides[$override->name] = $override;
-        $this->recordEvent('save-setting:' . $override->name);
-    }
-
-    public function removeOverride(SettingOverride $override): void
-    {
-        unset($this->overrides[$override->name]);
-        $this->recordEvent('remove-setting:' . $override->name);
-    }
-
-    public function cachedOverride(string $name): ?string
-    {
-        return $this->cached[$name] ?? null;
     }
 }

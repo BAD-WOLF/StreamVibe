@@ -116,6 +116,7 @@ final class UserTestBuilder
     public function withEmail(string $email): self
     {
         $this->email = $email;
+
         return $this;
     }
 
@@ -127,6 +128,7 @@ final class UserTestBuilder
     public function withPassword(string $password): self
     {
         $this->password = $password;
+
         return $this;
     }
 
@@ -138,6 +140,7 @@ final class UserTestBuilder
     public function withRoles(array $roles): self
     {
         $this->roles = $roles;
+
         return $this;
     }
 
@@ -151,6 +154,7 @@ final class UserTestBuilder
         $currentRoles = $this->roles;
         $currentRoles[] = $role;
         $this->roles = $currentRoles;
+
         return $this;
     }
 
@@ -162,6 +166,7 @@ final class UserTestBuilder
     public function verified(bool $isVerified = true): self
     {
         $this->isVerified = $isVerified;
+
         return $this;
     }
 
@@ -181,6 +186,7 @@ final class UserTestBuilder
         $currentRoles = $this->roles;
         $currentRoles[] = 'ROLE_ADMIN';
         $this->roles = $currentRoles;
+
         return $this;
     }
 
@@ -192,6 +198,7 @@ final class UserTestBuilder
         $currentRoles = $this->roles;
         $currentRoles[] = 'ROLE_MODERATOR';
         $this->roles = $currentRoles;
+
         return $this;
     }
 
@@ -212,10 +219,10 @@ final class UserTestBuilder
     public function build(): User
     {
         if ($this->email === null || $this->password === null || !$this->isComplete) {
-            throw new \InvalidArgumentException(
-                'UserTestBuilder requires email and password to build a User. ' .
-                'Current state: ' . json_encode($this->summary)
-            );
+            throw new \InvalidArgumentException(sprintf(
+                'UserTestBuilder requires email and password to build a User. Current state: %s',
+                json_encode($this->summary, JSON_THROW_ON_ERROR),
+            ));
         }
 
         $user = new User();
@@ -235,7 +242,9 @@ final class UserTestBuilder
      *
      * @param int $count Number of users to build
      * @param string $baseEmail Email template with {n} placeholder
+     *
      * @return list<\App\Domain\User\Entity\User>
+     *
      * @throws \InvalidArgumentException If password is missing or count is invalid
      */
     public function buildMany(int $count, string $baseEmail = 'user{n}@example.com'): array
@@ -259,7 +268,7 @@ final class UserTestBuilder
         $users = [];
 
         for ($i = 1; $i <= $count; $i++) {
-            $email = str_replace('{n}', (string)$i, $baseEmail);
+            $email = str_replace('{n}', (string) $i, $baseEmail);
 
             $builder = clone $this;
             $builder->email = $email;

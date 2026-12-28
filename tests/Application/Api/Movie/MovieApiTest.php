@@ -134,7 +134,7 @@ final class MovieApiTest extends WebTestCase
     public function testTrendingUsesTheTimeWindow(): void
     {
         foreach (["day", "week"] as $timeWindow) {
-            $this->client->request("GET", "/en/api/movies/trending/" . $timeWindow);
+            $this->client->request("GET", "/en/api/movies/trending/".$timeWindow);
 
             $this->assertResponseIsSuccessful();
             $data = $this->responseData($this->client)["data"];
@@ -166,7 +166,7 @@ final class MovieApiTest extends WebTestCase
     #[DataProvider("invalidPageProvider")]
     public function testListRejectsAnInvalidPage(string $page): void
     {
-        $this->client->request("GET", "/en/api/movies/popular?page=" . $page);
+        $this->client->request("GET", "/en/api/movies/popular?page=".$page);
 
         $this->assertResponseStatusCodeSame(Response::HTTP_BAD_REQUEST);
         $this->assertFalse($this->responseData($this->client)["success"]);
@@ -178,7 +178,7 @@ final class MovieApiTest extends WebTestCase
 
     public function testDetailsOfAKnownMovie(): void
     {
-        $this->client->request("GET", "/en/api/movies/" . self::FIGHT_CLUB);
+        $this->client->request("GET", "/en/api/movies/".self::FIGHT_CLUB);
 
         $this->assertResponseIsSuccessful();
         $data = $this->responseData($this->client)["data"];
@@ -197,7 +197,7 @@ final class MovieApiTest extends WebTestCase
      */
     public function testDetailsInAnotherLanguage(): void
     {
-        $this->client->request("GET", "/en/api/movies/" . self::FIGHT_CLUB . "?language=pt-BR");
+        $this->client->request("GET", "/en/api/movies/".self::FIGHT_CLUB."?language=pt-BR");
 
         $this->assertResponseIsSuccessful();
         $this->assertSame("Clube da Luta", $this->responseData($this->client)["data"]["title"]);
@@ -205,7 +205,7 @@ final class MovieApiTest extends WebTestCase
 
     public function testCredits(): void
     {
-        $this->client->request("GET", "/en/api/movies/" . self::FIGHT_CLUB . "/credits");
+        $this->client->request("GET", "/en/api/movies/".self::FIGHT_CLUB."/credits");
 
         $this->assertResponseIsSuccessful();
         $data = $this->responseData($this->client)["data"];
@@ -213,8 +213,10 @@ final class MovieApiTest extends WebTestCase
         $this->assertSame(self::FIGHT_CLUB, $data["movie_id"]);
         $this->assertNotEmpty($data["cast"]);
         $this->assertSame(
-            ["adult", "gender", "id", "known_for_department", "name", "original_name", "popularity",
-                "profile_path", "cast_id", "character", "credit_id", "order"],
+            [
+                "adult", "gender", "id", "known_for_department", "name", "original_name", "popularity",
+                "profile_path", "cast_id", "character", "credit_id", "order",
+            ],
             array_keys($data["cast"][0]),
         );
         $this->assertContains("Director", array_column($data["crew"], "job"));
@@ -222,7 +224,7 @@ final class MovieApiTest extends WebTestCase
 
     public function testImages(): void
     {
-        $this->client->request("GET", "/en/api/movies/" . self::FIGHT_CLUB . "/images");
+        $this->client->request("GET", "/en/api/movies/".self::FIGHT_CLUB."/images");
 
         $this->assertResponseIsSuccessful();
         $data = $this->responseData($this->client)["data"];
@@ -233,7 +235,7 @@ final class MovieApiTest extends WebTestCase
 
     public function testVideos(): void
     {
-        $this->client->request("GET", "/en/api/movies/" . self::FIGHT_CLUB . "/videos");
+        $this->client->request("GET", "/en/api/movies/".self::FIGHT_CLUB."/videos");
 
         $this->assertResponseIsSuccessful();
         $data = $this->responseData($this->client)["data"];
@@ -256,7 +258,7 @@ final class MovieApiTest extends WebTestCase
     #[DataProvider("relatedProvider")]
     public function testRelatedMovies(string $relation): void
     {
-        $this->client->request("GET", "/en/api/movies/" . self::FIGHT_CLUB . "/" . $relation . "?page=1");
+        $this->client->request("GET", "/en/api/movies/".self::FIGHT_CLUB."/".$relation."?page=1");
 
         $this->assertResponseIsSuccessful();
         $data = $this->responseData($this->client)["data"];
@@ -290,7 +292,7 @@ final class MovieApiTest extends WebTestCase
     #[DataProvider("invalidMovieIdProvider")]
     public function testInvalidMovieIdNeverReachesTmdb(string $movieId, int $expectedStatus): void
     {
-        $this->client->request("GET", "/en/api/movies/" . $movieId . "/credits");
+        $this->client->request("GET", "/en/api/movies/".$movieId."/credits");
 
         $this->assertResponseStatusCodeSame($expectedStatus);
         $this->assertFalse($this->responseData($this->client)["success"]);
@@ -299,7 +301,7 @@ final class MovieApiTest extends WebTestCase
 
     public function testInvalidLanguageIsA400(): void
     {
-        $this->client->request("GET", "/en/api/movies/" . self::FIGHT_CLUB . "?language=portuguese");
+        $this->client->request("GET", "/en/api/movies/".self::FIGHT_CLUB."?language=portuguese");
 
         $this->assertApiError($this->client, Response::HTTP_BAD_REQUEST, "user_validation_error");
     }
@@ -309,7 +311,7 @@ final class MovieApiTest extends WebTestCase
      */
     public function testLanguageAsAnArrayIsA400(): void
     {
-        $this->client->request("GET", "/en/api/movies/" . self::FIGHT_CLUB . "?language[]=pt-BR");
+        $this->client->request("GET", "/en/api/movies/".self::FIGHT_CLUB."?language[]=pt-BR");
 
         $this->assertResponseStatusCodeSame(Response::HTTP_BAD_REQUEST);
     }

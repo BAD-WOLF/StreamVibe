@@ -117,7 +117,7 @@ final class ApiAccessControlTest extends WebTestCase
         yield "verify email" => ["POST", "/en/api/verify/email", [], Response::HTTP_BAD_REQUEST];
         yield "validate link" => ["GET", "/en/api/verify/email/validate", null, Response::HTTP_BAD_REQUEST];
         yield "reset password" => ["POST", "/en/api/reset-password", [], Response::HTTP_BAD_REQUEST];
-        yield "reset status" => ["GET", "/en/api/reset-password/status/" . str_repeat("a", 40), null, Response::HTTP_BAD_REQUEST];
+        yield "reset status" => ["GET", "/en/api/reset-password/status/".str_repeat("a", 40), null, Response::HTTP_BAD_REQUEST];
         yield "reset cancel" => ["POST", "/en/api/reset-password/cancel", [], Response::HTTP_BAD_REQUEST];
         yield "reset confirm" => ["POST", "/en/api/reset-password/confirm", [], Response::HTTP_BAD_REQUEST];
     }

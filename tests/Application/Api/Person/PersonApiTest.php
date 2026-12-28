@@ -72,7 +72,7 @@ final class PersonApiTest extends WebTestCase
 
     public function testDetails(): void
     {
-        $this->client->request("GET", "/en/api/person/" . self::BRAD_PITT . "/details");
+        $this->client->request("GET", "/en/api/person/".self::BRAD_PITT."/details");
 
         $this->assertResponseIsSuccessful();
         $data = $this->responseData($this->client)["data"];
@@ -86,7 +86,7 @@ final class PersonApiTest extends WebTestCase
 
     public function testMovieCredits(): void
     {
-        $this->client->request("GET", "/en/api/person/" . self::BRAD_PITT . "/movie/credits");
+        $this->client->request("GET", "/en/api/person/".self::BRAD_PITT."/movie/credits");
 
         $this->assertResponseIsSuccessful();
         $data = $this->responseData($this->client)["data"];
@@ -97,24 +97,26 @@ final class PersonApiTest extends WebTestCase
 
     public function testTvCredits(): void
     {
-        $this->client->request("GET", "/en/api/person/" . self::BRAD_PITT . "/tv/credits");
+        $this->client->request("GET", "/en/api/person/".self::BRAD_PITT."/tv/credits");
 
         $this->assertResponseIsSuccessful();
         $data = $this->responseData($this->client)["data"];
         $this->assertSame(["person_id", "cast", "crew"], array_keys($data));
         $this->assertNotEmpty($data["cast"]);
         $this->assertSame(
-            ["id", "name", "original_name", "character", "credit_id", "episode_count", "first_air_date",
+            [
+                "id", "name", "original_name", "character", "credit_id", "episode_count", "first_air_date",
                 "poster_path", "backdrop_path", "vote_average", "vote_count", "popularity", "adult", "genre_ids",
                 "origin_country", "original_language", "overview", "poster_url", "backdrop_url", "first_air_year",
-                "rating_percentage"],
+                "rating_percentage",
+            ],
             array_keys($data["cast"][0]),
         );
     }
 
     public function testImages(): void
     {
-        $this->client->request("GET", "/en/api/person/" . self::BRAD_PITT . "/images");
+        $this->client->request("GET", "/en/api/person/".self::BRAD_PITT."/images");
 
         $this->assertResponseIsSuccessful();
         $data = $this->responseData($this->client)["data"];
@@ -125,7 +127,7 @@ final class PersonApiTest extends WebTestCase
 
     public function testExternalIds(): void
     {
-        $this->client->request("GET", "/en/api/person/" . self::BRAD_PITT . "/external/ids");
+        $this->client->request("GET", "/en/api/person/".self::BRAD_PITT."/external/ids");
 
         $this->assertResponseIsSuccessful();
         $data = $this->responseData($this->client)["data"];
@@ -153,7 +155,7 @@ final class PersonApiTest extends WebTestCase
     #[DataProvider("invalidPersonIdProvider")]
     public function testInvalidPersonIdNeverReachesTmdb(string $personId, int $expectedStatus): void
     {
-        $this->client->request("GET", "/en/api/person/" . $personId . "/details");
+        $this->client->request("GET", "/en/api/person/".$personId."/details");
 
         $this->assertResponseStatusCodeSame($expectedStatus);
         $this->assertFalse($this->responseData($this->client)["success"]);
@@ -161,10 +163,10 @@ final class PersonApiTest extends WebTestCase
 
     public function testOldRoutesAreGone(): void
     {
-        $this->client->request("GET", "/en/api/person/" . self::BRAD_PITT);
+        $this->client->request("GET", "/en/api/person/".self::BRAD_PITT);
         $this->assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
 
-        $this->client->request("GET", "/en/api/person/" . self::BRAD_PITT . "/movie-credits");
+        $this->client->request("GET", "/en/api/person/".self::BRAD_PITT."/movie-credits");
         $this->assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
     }
 }

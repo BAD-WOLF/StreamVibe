@@ -60,21 +60,30 @@ final class AccountPrivacyApiTest extends WebTestCase
      */
     public static function routeProvider(): iterable
     {
-        yield 'register' => ['/en/api/register', [
-            'nobody' => 'Please confirm your email address',
-            'pending' => 'Please confirm your email address',
-            'ready' => 'You already have an account',
-        ]];
-        yield 'resend verification' => ['/en/api/resend-verification', [
-            'nobody' => null,
-            'pending' => 'Please confirm your email address',
-            'ready' => 'You already have an account',
-        ]];
-        yield 'reset password' => ['/en/api/reset-password', [
-            'nobody' => null,
-            'pending' => 'Password Reset Request - StreamVibe',
-            'ready' => 'Password Reset Request - StreamVibe',
-        ]];
+        yield 'register' => [
+            '/en/api/register',
+            [
+                'nobody' => 'Please confirm your email address',
+                'pending' => 'Please confirm your email address',
+                'ready' => 'You already have an account',
+            ],
+        ];
+        yield 'resend verification' => [
+            '/en/api/resend-verification',
+            [
+                'nobody' => null,
+                'pending' => 'Please confirm your email address',
+                'ready' => 'You already have an account',
+            ],
+        ];
+        yield 'reset password' => [
+            '/en/api/reset-password',
+            [
+                'nobody' => null,
+                'pending' => 'Password Reset Request - StreamVibe',
+                'ready' => 'Password Reset Request - StreamVibe',
+            ],
+        ];
     }
 
     /**
@@ -87,7 +96,7 @@ final class AccountPrivacyApiTest extends WebTestCase
 
         foreach ($subjects as $account => $subject) {
             $this->postJson($this->client, $uri, [
-                'email' => $account . '@example.com',
+                'email' => $account.'@example.com',
                 'password' => 'SecurePassword123!',
                 'agreeTerms' => true,
             ]);
@@ -103,7 +112,7 @@ final class AccountPrivacyApiTest extends WebTestCase
             $this->assertCount($subject === null ? 0 : 1, $emails, "emails to {$account}");
 
             if ($subject !== null) {
-                $this->assertEmailAddressContains($emails[0], 'to', $account . '@example.com');
+                $this->assertEmailAddressContains($emails[0], 'to', $account.'@example.com');
                 $this->assertEmailSubjectContains($emails[0], $subject);
             }
         }

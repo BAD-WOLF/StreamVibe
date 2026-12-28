@@ -23,9 +23,9 @@ final class ProcServerInspectorTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->root = sys_get_temp_dir() . '/proc-server-' . bin2hex(random_bytes(6));
-        mkdir($this->root . '/proc/self', 0777, true);
-        mkdir($this->root . '/cgroup', 0777, true);
+        $this->root = sys_get_temp_dir().'/proc-server-'.bin2hex(random_bytes(6));
+        mkdir($this->root.'/proc/self', 0777, true);
+        mkdir($this->root.'/cgroup', 0777, true);
     }
 
     protected function tearDown(): void
@@ -182,11 +182,11 @@ final class ProcServerInspectorTest extends TestCase
 
     public function testTheDisksComeFromTheMountInfo(): void
     {
-        mkdir($this->root . '/data');
-        mkdir($this->root . '/with space');
+        mkdir($this->root.'/data');
+        mkdir($this->root.'/with space');
         $this->file('hosts', "127.0.0.1 localhost\n");
-        $data = $this->root . '/data';
-        $withSpace = str_replace(' ', '\\040', $this->root . '/with space');
+        $data = $this->root.'/data';
+        $withSpace = str_replace(' ', '\\040', $this->root.'/with space');
         $this->file('proc/self/mountinfo', implode("\n", [
             "21 1 0:20 / / rw,relatime - overlay overlay rw,lowerdir=/l",
             "22 21 0:21 / /proc rw,nosuid - proc proc rw",
@@ -198,12 +198,12 @@ final class ProcServerInspectorTest extends TestCase
             "28 26 0:32 / {$data} rw shared:1 - fuse.rclone remote: rw",
             "29 21 0:33 / /run/secrets ro - tmpfs tmpfs ro",
             "a broken line",
-        ]) . "\n");
+        ])."\n");
 
         $disks = $this->inspector()->disks();
 
         self::assertSame(
-            [[['/'], 'overlay'], [[$data], 'fuse.rclone'], [[$this->root . '/with space'], 'ext4']],
+            [[['/'], 'overlay'], [[$data], 'fuse.rclone'], [[$this->root.'/with space'], 'ext4']],
             array_map(static fn(DiskInfo $disk): array => [$disk->mountPoints, $disk->filesystem], $disks),
         );
         foreach ($disks as $disk) {
@@ -220,7 +220,7 @@ final class ProcServerInspectorTest extends TestCase
     public function testADiskMountedOnManyFoldersComesOnce(): void
     {
         foreach (['src', 'config', 'snap', 'shm', 'other'] as $folder) {
-            mkdir($this->root . '/' . $folder);
+            mkdir($this->root.'/'.$folder);
         }
         $this->file('proc/self/mountinfo', implode("\n", [
             "21 1 0:20 / / rw - overlay overlay rw",
@@ -229,13 +229,13 @@ final class ProcServerInspectorTest extends TestCase
             "28 21 7:1 / {$this->root}/snap ro - squashfs /dev/loop1 ro",
             "29 21 0:40 / {$this->root}/shm rw - tmpfs tmpfs rw",
             "30 21 8:33 / {$this->root}/other rw - ext4 /dev/sdd rw",
-        ]) . "\n");
+        ])."\n");
 
         self::assertSame(
             [
                 [['/'], 'overlay'],
-                [[$this->root . '/config', $this->root . '/src'], 'ext4'],
-                [[$this->root . '/other'], 'ext4'],
+                [[$this->root.'/config', $this->root.'/src'], 'ext4'],
+                [[$this->root.'/other'], 'ext4'],
             ],
             array_map(static fn(DiskInfo $disk): array => [$disk->mountPoints, $disk->filesystem], $this->inspector()->disks()),
         );
@@ -249,7 +249,7 @@ final class ProcServerInspectorTest extends TestCase
             '    lo:  123456     100    0    0    0     0          0         0   123456     100    0    0    0     0       0          0',
             '  eth0: 73400320   52000    0    0    0     0          0         0  1048576    9000    0    0    0     0       0          0',
             'docker0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0',
-        ]) . "\n");
+        ])."\n");
 
         self::assertSame(
             [['eth0', 73400320, 1048576], ['docker0', 0, 0]],
@@ -272,12 +272,12 @@ final class ProcServerInspectorTest extends TestCase
 
     private function inspector(): ProcServerInspector
     {
-        return new ProcServerInspector($this->root . '/proc', $this->root . '/cgroup', $this->root . '/os-release');
+        return new ProcServerInspector($this->root.'/proc', $this->root.'/cgroup', $this->root.'/os-release');
     }
 
     private function file(string $path, string $content): void
     {
-        $full = $this->root . '/' . $path;
+        $full = $this->root.'/'.$path;
 
         if (!is_dir(dirname($full))) {
             mkdir(dirname($full), 0777, true);
@@ -291,7 +291,7 @@ final class ProcServerInspectorTest extends TestCase
         if (is_dir($path) && !is_link($path)) {
             foreach (scandir($path) ?: [] as $name) {
                 if ($name !== '.' && $name !== '..') {
-                    $this->remove($path . '/' . $name);
+                    $this->remove($path.'/'.$name);
                 }
             }
             rmdir($path);

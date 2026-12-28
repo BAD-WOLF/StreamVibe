@@ -116,7 +116,7 @@ final class JsonBodyTest extends TestCase
     #[DataProvider("booleanProvider")]
     public function testBooleanAcceptsTheUsualForms(string $json, bool $expected): void
     {
-        $body = JsonBody::fromRequest($this->request('{"agreeTerms": ' . $json . '}'));
+        $body = JsonBody::fromRequest($this->request('{"agreeTerms": '.$json.'}'));
 
         self::assertSame($expected, $body->bool("agreeTerms"));
     }
@@ -135,7 +135,7 @@ final class JsonBodyTest extends TestCase
     #[DataProvider("nonBooleanProvider")]
     public function testNonBooleanValueIsA400WithTheFieldName(string $json): void
     {
-        $body = JsonBody::fromRequest($this->request('{"agreeTerms": ' . $json . '}'));
+        $body = JsonBody::fromRequest($this->request('{"agreeTerms": '.$json.'}'));
 
         try {
             $body->bool("agreeTerms");

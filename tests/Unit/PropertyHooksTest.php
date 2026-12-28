@@ -187,7 +187,7 @@ final class PropertyHooksTest extends TestCase
         $this->assertCount(5, $users);
 
         foreach ($users as $index => $user) {
-            $expectedEmail = "bulk" . ($index + 1) . "@example.com";
+            $expectedEmail = "bulk".($index + 1)."@example.com";
             $this->assertEquals($expectedEmail, $user->getEmail());
             $this->assertEquals("bulk_password", $user->getPassword());
             $this->assertTrue($user->isVerified());

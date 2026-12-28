@@ -18,11 +18,13 @@ use Doctrine\Migrations\AbstractMigration;
  * src/Infrastructure/Persistence/Doctrine/Mapping/Authentication
  * (doctrine:schema:validate fica em dia depois dela).
  */
-final class Version20261227190000 extends AbstractMigration {
+final class Version20261227190000 extends AbstractMigration
+{
     /**
      * @return string
      */
-    public function getDescription(): string {
+    public function getDescription(): string
+    {
         return 'Sessions: when each one was opened, and the IP and browser of its last use';
     }
 
@@ -31,7 +33,8 @@ final class Version20261227190000 extends AbstractMigration {
      *
      * @return void
      */
-    public function up(Schema $schema): void {
+    public function up(Schema $schema): void
+    {
         $this->addSql('ALTER TABLE refresh_tokens ADD created_at TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT NULL');
         $this->addSql('UPDATE refresh_tokens SET created_at = COALESCE(rotated_at, NOW())');
         $this->addSql('ALTER TABLE refresh_tokens ALTER created_at SET NOT NULL');
@@ -45,7 +48,8 @@ final class Version20261227190000 extends AbstractMigration {
      *
      * @return void
      */
-    public function down(Schema $schema): void {
+    public function down(Schema $schema): void
+    {
         $this->addSql('DROP INDEX IDX_REFRESH_TOKENS_USERNAME');
         $this->addSql('ALTER TABLE refresh_tokens DROP created_at');
         $this->addSql('ALTER TABLE refresh_tokens DROP ip');

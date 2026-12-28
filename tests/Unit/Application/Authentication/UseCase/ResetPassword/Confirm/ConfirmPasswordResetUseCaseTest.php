@@ -95,7 +95,7 @@ final class ConfirmPasswordResetUseCaseTest extends TestCase
 
         $passwordHasher = $this->createStub(UserPasswordHasherInterface::class);
         $passwordHasher->method("hashPassword")
-            ->willReturnCallback(static fn(User $hashedUser, string $plainPassword): string => "hashed:" . $plainPassword);
+            ->willReturnCallback(static fn(User $hashedUser, string $plainPassword): string => "hashed:".$plainPassword);
 
         $response = $this->makeUseCase(
             $userRepository,
@@ -107,7 +107,7 @@ final class ConfirmPasswordResetUseCaseTest extends TestCase
 
         self::assertTrue($response->passwordReset);
         self::assertSame("Your password has been reset successfully.", $response->message);
-        self::assertSame("hashed:" . self::NEW_PASSWORD, $user->getPassword());
+        self::assertSame("hashed:".self::NEW_PASSWORD, $user->getPassword());
         self::assertTrue($user->isVerified());
         self::assertSame(["validateToken", "removeToken", "save", "revokeAllFor"], $calls);
     }

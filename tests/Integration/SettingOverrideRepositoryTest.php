@@ -76,7 +76,7 @@ final class SettingOverrideRepositoryTest extends KernelTestCase
 
     private function cleanDatabase(): void
     {
-        $this->entityManager->createQuery('DELETE FROM ' . SettingOverride::class . ' override')->execute();
+        $this->entityManager->createQuery('DELETE FROM '.SettingOverride::class.' override')->execute();
         $this->entityManager->clear();
     }
 }

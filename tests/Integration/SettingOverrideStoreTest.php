@@ -49,7 +49,7 @@ final class SettingOverrideStoreTest extends KernelTestCase
         $cipher = static::getContainer()->get(SettingCipherInterface::class);
         $this->save('LOG_LEVEL', 'debug', false);
         $this->save('TMDB_TOKEN', $cipher->encrypt('a-token-of-the-owner'), true);
-        $this->save('MAILER_DSN', 'v1:' . base64_encode(str_repeat('x', 64)), true);
+        $this->save('MAILER_DSN', 'v1:'.base64_encode(str_repeat('x', 64)), true);
         $this->save('APP_SECRET', 'not-overridable', false);
         $this->save('NOT_IN_THE_CATALOG', 'x', false);
 
@@ -115,7 +115,7 @@ final class SettingOverrideStoreTest extends KernelTestCase
 
     private function cleanDatabase(): void
     {
-        $this->entityManager->createQuery('DELETE FROM ' . SettingOverride::class . ' override')->execute();
+        $this->entityManager->createQuery('DELETE FROM '.SettingOverride::class.' override')->execute();
         $this->entityManager->clear();
     }
 }

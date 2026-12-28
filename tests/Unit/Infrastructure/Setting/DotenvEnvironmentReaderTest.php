@@ -33,7 +33,7 @@ final class DotenvEnvironmentReaderTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->project = sys_get_temp_dir() . '/env-reader-' . bin2hex(random_bytes(6));
+        $this->project = sys_get_temp_dir().'/env-reader-'.bin2hex(random_bytes(6));
         mkdir($this->project);
         $this->saved = ['env' => $_ENV, 'server' => $_SERVER];
     }
@@ -305,4 +305,3 @@ final class DotenvEnvironmentReaderTest extends TestCase
         $_SERVER['SYMFONY_DOTENV_VARS'] = $names;
     }
 }
-

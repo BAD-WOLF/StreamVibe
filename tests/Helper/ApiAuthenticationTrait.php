@@ -33,7 +33,7 @@ trait ApiAuthenticationTrait
     {
         $token = static::getContainer()->get(JWTTokenManagerInterface::class)->create($user);
 
-        $client->setServerParameter('HTTP_AUTHORIZATION', 'Bearer ' . $token);
+        $client->setServerParameter('HTTP_AUTHORIZATION', 'Bearer '.$token);
 
         return $token;
     }

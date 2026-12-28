@@ -259,10 +259,10 @@ final class SimpleRepositoryTest extends TestCase
 
         // Mesmo mapeamento XML do config/packages/doctrine.yaml (ver NOTA 3
         // da classe): um diretório por namespace de entidade.
-        $mappingDirectory = __DIR__ . "/../../src/Infrastructure/Persistence/Doctrine/Mapping";
+        $mappingDirectory = __DIR__."/../../src/Infrastructure/Persistence/Doctrine/Mapping";
         $driver = new SimplifiedXmlDriver([
-            $mappingDirectory . "/User" => "App\\Domain\\User\\Entity",
-            $mappingDirectory . "/Authentication" => "App\\Domain\\Authentication\\Entity",
+            $mappingDirectory."/User" => "App\\Domain\\User\\Entity",
+            $mappingDirectory."/Authentication" => "App\\Domain\\Authentication\\Entity",
         ]);
         $config->setMetadataDriverImpl($driver);
 
@@ -271,7 +271,7 @@ final class SimpleRepositoryTest extends TestCase
 
         $connectionParams = new DsnParser(["postgresql" => "pdo_pgsql"])->parse($_ENV["DATABASE_URL"]);
         // o mesmo sufixo do config/packages/test/doctrine.yaml
-        $connectionParams["dbname"] = ($connectionParams["dbname"] ?? "app") . "_test";
+        $connectionParams["dbname"] = ($connectionParams["dbname"] ?? "app")."_test";
 
         $this->connection = DriverManager::getConnection($connectionParams);
         $this->entityManager = new EntityManager($this->connection, $config);
@@ -286,7 +286,7 @@ final class SimpleRepositoryTest extends TestCase
      */
     private function makeManagerRegistry(EntityManager $entityManager): ManagerRegistry
     {
-        return new class ($entityManager) implements ManagerRegistry {
+        return new class($entityManager) implements ManagerRegistry {
             public function __construct(private readonly EntityManager $entityManager)
             {
             }
@@ -362,7 +362,7 @@ final class SimpleRepositoryTest extends TestCase
      */
     private function makeTranslator(): TranslatorInterface
     {
-        return new class implements TranslatorInterface {
+        return new class() implements TranslatorInterface {
             /**
              * @param array<mixed> $parameters
              */

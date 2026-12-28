@@ -94,7 +94,7 @@ final class AuditLogRepositoryTest extends KernelTestCase
 
     private function cleanDatabase(): void
     {
-        $this->entityManager->createQuery('DELETE FROM ' . AuditLogEntry::class . ' entry')->execute();
+        $this->entityManager->createQuery('DELETE FROM '.AuditLogEntry::class.' entry')->execute();
         $this->entityManager->clear();
     }
 }

@@ -194,7 +194,7 @@ final class RotatingRefreshTokenManagerTest extends KernelTestCase
         $other->setEmail('bia@example.com');
         $this->open($other);
         $token = $this->open($this->user);
-        $this->entityManager->createQuery('UPDATE ' . RefreshToken::class . ' s SET s.valid = :past')
+        $this->entityManager->createQuery('UPDATE '.RefreshToken::class.' s SET s.valid = :past')
             ->execute(['past' => new DateTime('-1 day')]);
 
         self::assertNotNull($this->rotateInAnotherRequest($token));
@@ -202,7 +202,7 @@ final class RotatingRefreshTokenManagerTest extends KernelTestCase
         $session = $this->entityManager->getRepository(RefreshToken::class)->findOneBy(['username' => 'ana@example.com']);
         self::assertTrue($session?->isValid());
 
-        $this->entityManager->createQuery('UPDATE ' . RefreshToken::class . ' s SET s.valid = :past')
+        $this->entityManager->createQuery('UPDATE '.RefreshToken::class.' s SET s.valid = :past')
             ->execute(['past' => new DateTime('-1 day')]);
         $this->open($this->user);
 

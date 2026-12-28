@@ -31,6 +31,6 @@ final class DoctrineQueriesPlugin implements PluginEntryPointInterface
     #[\Override]
     public function __invoke(RegistrationInterface $registration, ?SimpleXMLElement $config = null): void
     {
-        $registration->addStubFile(__DIR__ . '/doctrine-queries.phpstub');
+        $registration->addStubFile(__DIR__.'/doctrine-queries.phpstub');
     }
 }

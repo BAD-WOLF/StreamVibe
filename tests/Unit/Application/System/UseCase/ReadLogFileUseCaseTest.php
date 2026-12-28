@@ -64,13 +64,14 @@ final class ReadLogFileUseCaseTest extends TestCase
 
     public function testTheLevelIsAMinimumAndLeavesOutLinesWithoutALevel(): void
     {
-        $response = $this->useCase(['prod.log' => [
+        $lines = [
             $this->line('critical', 'disk full'),
             $this->line('info', 'matched route'),
             new LogEntry(datetime: null, channel: null, level: null, message: 'a line in another format'),
             $this->line('warning', 'slow query'),
             $this->line('debug', 'notified event'),
-        ]])->execute(new ReadLogFileRequest(file: 'prod.log', level: 'warning'));
+        ];
+        $response = $this->useCase(['prod.log' => $lines])->execute(new ReadLogFileRequest(file: 'prod.log', level: 'warning'));
 
         self::assertSame(['disk full', 'slow query'], $this->messages($response->entries));
         self::assertSame(5, $response->scannedLines);
@@ -79,21 +80,23 @@ final class ReadLogFileUseCaseTest extends TestCase
 
     public function testWithoutALevelEveryLineComes(): void
     {
-        $response = $this->useCase(['prod.log' => [
+        $lines = [
             $this->line('debug', 'notified event'),
             new LogEntry(datetime: null, channel: null, level: null, message: 'a line in another format'),
-        ]])->execute(new ReadLogFileRequest(file: 'prod.log'));
+        ];
+        $response = $this->useCase(['prod.log' => $lines])->execute(new ReadLogFileRequest(file: 'prod.log'));
 
         self::assertSame(['notified event', 'a line in another format'], $this->messages($response->entries));
     }
 
     public function testTheSearchIgnoresCase(): void
     {
-        $response = $this->useCase(['prod.log' => [
+        $lines = [
             $this->line('info', 'User ANA logged in'),
             $this->line('info', 'User bob logged in'),
             $this->line('info', 'Ana changed her password'),
-        ]])->execute(new ReadLogFileRequest(file: 'prod.log', search: '  ana '));
+        ];
+        $response = $this->useCase(['prod.log' => $lines])->execute(new ReadLogFileRequest(file: 'prod.log', search: '  ana '));
 
         self::assertSame(['User ANA logged in', 'Ana changed her password'], $this->messages($response->entries));
     }
@@ -190,6 +193,39 @@ final class ReadLogFileUseCaseTest extends TestCase
     }
 
     /**
+     * Chamado pelo leitor falso a cada linha entregue.
+     */
+    public function countRead(): void
+    {
+        $this->read++;
+    }
+
+    private function line(string $level, string $message): LogEntry
+    {
+        return new LogEntry(datetime: '2026-11-08T14:50:01.123+00:00', channel: 'app', level: $level, message: $message);
+    }
+
+    /**
+     * @return \Generator<int, \App\Application\System\DTO\Logs\Read\Response\Model\LogEntry>
+     */
+    private function manyLines(int $count): Generator
+    {
+        for ($index = 0; $index < $count; $index++) {
+            yield $this->line('info', "line {$index}");
+        }
+    }
+
+    /**
+     * @param list<\App\Application\System\DTO\Logs\Read\Response\Model\LogEntry> $entries
+     *
+     * @return list<string>
+     */
+    private function messages(array $entries): array
+    {
+        return array_map(static fn(LogEntry $entry): string => $entry->message, $entries);
+    }
+
+    /**
      * @param array<string, iterable<int, \App\Application\System\DTO\Logs\Read\Response\Model\LogEntry>> $files
      */
     private function useCase(array $files): ReadLogFileUseCase
@@ -229,7 +265,7 @@ final class ReadLogFileUseCaseTest extends TestCase
             }
         };
 
-        $masker = new class implements SecretMaskerInterface {
+        $masker = new class() implements SecretMaskerInterface {
             public function mask(string $text): string
             {
                 return str_replace('hunter2', '***', $text);
@@ -242,38 +278,5 @@ final class ReadLogFileUseCaseTest extends TestCase
             new RequestValidator(Validation::createValidatorBuilder()->enableAttributeMapping()->getValidator(), new NullLogger()),
             new IdentityTranslator(),
         );
-    }
-
-    /**
-     * Chamado pelo leitor falso a cada linha entregue.
-     */
-    public function countRead(): void
-    {
-        $this->read++;
-    }
-
-    private function line(string $level, string $message): LogEntry
-    {
-        return new LogEntry(datetime: '2026-11-08T14:50:01.123+00:00', channel: 'app', level: $level, message: $message);
-    }
-
-    /**
-     * @return \Generator<int, \App\Application\System\DTO\Logs\Read\Response\Model\LogEntry>
-     */
-    private function manyLines(int $count): Generator
-    {
-        for ($index = 0; $index < $count; $index++) {
-            yield $this->line('info', "line {$index}");
-        }
-    }
-
-    /**
-     * @param list<\App\Application\System\DTO\Logs\Read\Response\Model\LogEntry> $entries
-     *
-     * @return list<string>
-     */
-    private function messages(array $entries): array
-    {
-        return array_map(static fn(LogEntry $entry): string => $entry->message, $entries);
     }
 }

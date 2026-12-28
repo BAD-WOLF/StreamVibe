@@ -24,9 +24,9 @@ final class ProcProcessInspectorTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->root = sys_get_temp_dir() . '/proc-processes-' . bin2hex(random_bytes(6));
-        mkdir($this->root . '/proc', 0777, true);
-        $this->file('proc/stat', "cpu  100 0 100 1000 0 0 0 0 0 0\nbtime " . self::BOOT_TIME . "\nprocesses 1234\n");
+        $this->root = sys_get_temp_dir().'/proc-processes-'.bin2hex(random_bytes(6));
+        mkdir($this->root.'/proc', 0777, true);
+        $this->file('proc/stat', "cpu  100 0 100 1000 0 0 0 0 0 0\nbtime ".self::BOOT_TIME."\nprocesses 1234\n");
         $this->file('passwd', "root:x:0:0:root:/root:/bin/bash\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\n");
     }
 
@@ -65,8 +65,8 @@ final class ProcProcessInspectorTest extends TestCase
     public function testAProcessThatEndedOrIsNotAProcessIsLeftOut(): void
     {
         $this->process(1, '1 (init) S 0 1 1 0 -1 0 0 0 0 0 0 0 0 0 20 0 1 0 1 0 0', "Uid:\t0\t0\t0\t0\n", "init\0");
-        mkdir($this->root . '/proc/88');
-        mkdir($this->root . '/proc/self');
+        mkdir($this->root.'/proc/88');
+        mkdir($this->root.'/proc/self');
         $this->file('proc/90/stat', 'garbage');
         $this->file('proc/91/stat', '91 (short) S 0');
 
@@ -86,7 +86,7 @@ final class ProcProcessInspectorTest extends TestCase
 
     public function testWithoutProcThereAreNoProcesses(): void
     {
-        $inspector = new ProcProcessInspector($this->root . '/missing', $this->root . '/passwd');
+        $inspector = new ProcProcessInspector($this->root.'/missing', $this->root.'/passwd');
 
         self::assertSame([], $inspector->processes());
         self::assertFalse($inspector->seesTheWholeMachine());
@@ -126,19 +126,19 @@ final class ProcProcessInspectorTest extends TestCase
 
     private function inspector(): ProcProcessInspector
     {
-        return new ProcProcessInspector($this->root . '/proc', $this->root . '/passwd');
+        return new ProcProcessInspector($this->root.'/proc', $this->root.'/passwd');
     }
 
     private function process(int $pid, string $stat, string $status, string $cmdline): void
     {
-        $this->file("proc/{$pid}/stat", $stat . "\n");
+        $this->file("proc/{$pid}/stat", $stat."\n");
         $this->file("proc/{$pid}/status", $status);
         $this->file("proc/{$pid}/cmdline", $cmdline);
     }
 
     private function file(string $path, string $content): void
     {
-        $full = $this->root . '/' . $path;
+        $full = $this->root.'/'.$path;
 
         if (!is_dir(dirname($full))) {
             mkdir(dirname($full), 0777, true);
@@ -152,7 +152,7 @@ final class ProcProcessInspectorTest extends TestCase
         if (is_dir($path)) {
             foreach (scandir($path) ?: [] as $name) {
                 if ($name !== '.' && $name !== '..') {
-                    $this->remove($path . '/' . $name);
+                    $this->remove($path.'/'.$name);
                 }
             }
             rmdir($path);
