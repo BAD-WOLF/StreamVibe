@@ -58,7 +58,7 @@ jobs:
       - name: Unit tests
         run: |
           ./run-tests.sh unit --coverage
-          test -s var/coverage/html/index.html
+          test -s coverage/html/index.html
 
       - name: Integration tests
         run: ./run-tests.sh integration

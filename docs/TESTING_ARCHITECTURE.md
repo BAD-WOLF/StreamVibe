@@ -368,7 +368,7 @@ vendor/bin/phpunit --testsuite=Unit --stop-on-failure
 ./run-tests.sh all --coverage
 
 # Visualizar no browser
-open var/coverage/html/index.html
+open coverage/html/index.html
 ```
 
 ### Asserções de Performance

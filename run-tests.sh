@@ -29,7 +29,7 @@ cd "$(dirname "${BASH_SOURCE[0]}")"
 
 COMPOSE=(docker compose -f compose.test.yaml)
 
-# The coverage reports, in the container and, at the end, on this machine
+# The coverage reports in the container; at the end they are copied to ./coverage
 REPORTS=var/coverage
 
 # Default values
@@ -51,7 +51,7 @@ show_usage() {
     echo "  all          Run all tests (default)"
     echo ""
     echo "Options:"
-    echo "  -c, --coverage     Code coverage of the suites that ran, together (var/coverage/html)"
+    echo "  -c, --coverage     Code coverage of the suites that ran, together (coverage/html)"
     echo "  -v, --verbose      Readable output, one line per test (--testdox)"
     echo "  -s, --stop         Stop on first failure"
     echo "  -h, --help         Show this help message"
@@ -91,16 +91,16 @@ run_phpunit() {
 # Function to put the coverage of the suites that ran in one report
 #
 # NOTA (dez/2026): cada suíte escrevia o relatório dela por cima do da anterior,
-# e ele ficava dentro do contêiner. Agora sai um só, das três, nesta máquina.
+# e ele ficava dentro do contêiner. Agora sai um só, das três, nesta máquina, em
+# coverage/ (o var/ daqui pode ser do root: quem o cria é o Docker).
 report_coverage() {
     echo ""
     echo -e "${BLUE}Joining the coverage of the suites...${NC}"
     "${COMPOSE[@]}" exec -T app php -d memory_limit=512M vendor/bin/phpcov merge \
         --html "$REPORTS/html" --text "$REPORTS/coverage.txt" "$REPORTS/php" > /dev/null
     "${COMPOSE[@]}" exec -T app grep -m 3 -E "^  (Classes|Methods|Lines):" "$REPORTS/coverage.txt"
-    mkdir -p var
-    "${COMPOSE[@]}" cp "app:/app/$REPORTS" var/ > /dev/null 2>&1
-    echo -e "${GREEN}Open $REPORTS/html/index.html${NC}"
+    "${COMPOSE[@]}" cp "app:/app/$REPORTS" . > /dev/null 2>&1
+    echo -e "${GREEN}Open coverage/html/index.html${NC}"
 }
 
 # Function to check if Docker is running

@@ -122,7 +122,7 @@ docker compose -f compose.test.yaml exec app vendor/bin/phpunit tests/Unit/Appli
 
 ### Run with Coverage
 ```bash
-# the three suites, one at a time, in one report: var/coverage/html/index.html
+# the three suites, one at a time, in one report: coverage/html/index.html
 ./run-tests.sh all --coverage
 ```
 
