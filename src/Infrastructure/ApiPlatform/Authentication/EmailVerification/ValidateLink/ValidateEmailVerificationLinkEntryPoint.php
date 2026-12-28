@@ -52,7 +52,7 @@ use App\Infrastructure\Http\Controller\Authentication\EmailVerification\Validate
                         ),
                     ],
                     summary: 'Check a confirmation link without verifying the email',
-                    description: 'Receives the query parameters of the confirmation link (the one POST /verify/email receives) and tells whether it is still valid, without verifying the email. Call it with the same locale prefix as the link: the signature covers the whole link.',
+                    description: 'Receives the query parameters of the confirmation link (the one POST /verify/email receives) and tells whether it is still valid, without verifying the email. Any locale prefix works: the signature covers the parameters, not the address.',
                     parameters: [
                         new Parameter(
                             name: '_locale',
