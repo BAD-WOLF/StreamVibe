@@ -70,20 +70,50 @@ jobs:
         if: failure()
         run: docker compose -f compose.test.yaml logs --tail=200
 
+  # o stack de produção inteiro, como no servidor
   prod:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      COMPOSE_FILE: compose.prod.yaml
+      # só para esta execução
+      APP_SECRET: only-for-this-run
+      POSTGRES_PASSWORD: only-for-this-run
 
     steps:
       - uses: actions/checkout@v7
 
-      - name: Build the image
-        run: docker build --file docker/Dockerfile --tag streamvibe-prod .
+      - name: Start the API like in production
+        run: docker compose up -d --build --wait --wait-timeout 300
 
-      - name: Check the extensions of composer.json
-        run: docker run --rm --entrypoint composer streamvibe-prod check-platform-reqs --no-dev
-
-      - name: Check PHP-FPM and OPcache
+      - name: Call the API through nginx
         run: |
-          docker run --rm --entrypoint php-fpm streamvibe-prod -t
-          docker run --rm --entrypoint php streamvibe-prod -d opcache.enable_cli=1 -r 'exit(opcache_get_status(false)["opcache_enabled"] ? 0 : 1);'
+          curl -fsS http://localhost/health
+          # nobody has this email: a 401 here went through the database and the cache
+          status="$(curl -s -o /tmp/login.json -w '%{http_code}' -H 'Content-Type: application/json' -d '{"email":"nobody@example.com","password":"only-for-this-run"}' http://localhost/api/login_check)"
+          cat /tmp/login.json
+          test "$status" = 401
+
+      - name: Check that the API is not root and cannot change its own code
+        run: |
+          docker compose exec -T app sh -ec '
+            test "$(id -u)" != 0
+            test -w var && test -w var/characters && test -O config/jwt/private.pem
+            test -z "$(find . \( -path ./var -o -path ./config/jwt \) -prune -o -writable -print)"
+          '
+
+      - name: Check the extensions of composer.json, PHP-FPM and OPcache
+        run: |
+          docker compose exec -T app composer check-platform-reqs --no-dev
+          docker compose exec -T app php-fpm -t
+          docker compose exec -T app php -d opcache.enable_cli=1 -r 'exit(opcache_get_status(false)["opcache_enabled"] ? 0 : 1);'
+
+      - name: Deploy again and keep the keys of the login
+        run: |
+          before="$(docker compose exec -T app sha256sum config/jwt/public.pem)"
+          docker compose up -d --force-recreate --wait --wait-timeout 300 app
+          test "$before" = "$(docker compose exec -T app sha256sum config/jwt/public.pem)"
+
+      - name: Show the log
+        if: failure()
+        run: docker compose logs --tail=200
