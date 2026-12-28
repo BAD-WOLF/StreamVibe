@@ -1,0 +1,4 @@
+2	IGNORE	(Private IP Disclosure) the IP of a session, which the administration shows
+100000	IGNORE	(A Server Error response code was returned by the server) the 502 of TMDB, which has no key in the CI; attack.sh looks for the 500
+100001	IGNORE	(Unexpected Content-Type was returned) the pages of the front, which are HTML
+10106	IGNORE	(HTTP Only Site) the HTTPS of the CI is on the port 8443, and the workflow opens it before the attack

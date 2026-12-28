@@ -9,6 +9,7 @@ on:
     paths:
       - '.dockerignore'
       - '.env*'
+      - '.github/pebble/**'
       - '.github/workflows/docker.yml'
       - 'compose*.yaml'
       - 'composer.*'
@@ -20,6 +21,11 @@ on:
       - 'psalm.xml'
       - 'run-*.sh'
       - 'start.sh'
+  # toda semana: as imagens de base mudam sozinhas, e o site passa por um ataque
+  schedule:
+    - cron: '17 7 * * 1'
+  # ou quando alguém pede: Actions > Docker > Run workflow
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -73,7 +79,7 @@ jobs:
   # o site de produção inteiro, com o mesmo script do servidor
   prod:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 60
     env:
       # no lugar do Let's Encrypt, a autoridade de certificados de teste dele
       COMPOSE_FILE: compose.prod.yaml:.github/pebble/compose.yaml
@@ -141,6 +147,19 @@ jobs:
           test -s backups/*.sql
           /tmp/visit -b /tmp/cookies -X POST https://streamvibe.test/en/api/token/refresh | cut -c 1-200
           ./docker/deploy-prod.sh health
+
+      # Só na execução da semana: leva uns 20 minutos, e muda o banco (por isso é o último).
+      - name: Attack the site
+        if: github.event_name != 'pull_request'
+        run: .github/zap/attack.sh | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the reports of the attack
+        if: github.event_name != 'pull_request' && !cancelled()
+        uses: actions/upload-artifact@v7
+        with:
+          name: attack
+          path: reports/zap/*.html
+          retention-days: 30
 
       - name: Show the log
         if: failure()
