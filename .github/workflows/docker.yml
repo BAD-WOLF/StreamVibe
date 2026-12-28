@@ -1,0 +1,61 @@
+# NOTA (dez/2026): quando um PR mexe no que entra nas imagens do Docker, elas são
+# construídas aqui. A de dev sobe com o ./start.sh, o mesmo comando do dia a dia:
+# se a API não responder, o PR fica vermelho antes de chegar em alguém.
+
+name: Docker
+
+on:
+  pull_request:
+    paths:
+      - '.dockerignore'
+      - '.env*'
+      - '.github/workflows/docker.yml'
+      - 'compose*.yaml'
+      - 'composer.*'
+      - 'docker/**'
+      - 'patches/**'
+      - 'start.sh'
+
+permissions:
+  contents: read
+
+jobs:
+  dev:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Start the API like in development
+        run: ./start.sh
+
+      - name: Open the documentation
+        run: |
+          curl -fsS -o /dev/null -w '%{http_code} in %{time_total}s\n' http://localhost:8000/pt_BR/api/docs
+
+      - name: Check OPcache in the PHP that the Symfony server runs
+        run: |
+          docker compose exec -T app sh -c 'echo "<?php exit(opcache_get_status(false)[\"opcache_enabled\"] ? 0 : 1);" > /tmp/opcache.php && php-cgi -q -f /tmp/opcache.php'
+
+      - name: Show the log
+        if: failure()
+        run: docker compose logs --tail=200
+
+  prod:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build the image
+        run: docker build --file docker/Dockerfile --tag streamvibe-prod .
+
+      - name: Check the extensions of composer.json
+        run: docker run --rm --entrypoint composer streamvibe-prod check-platform-reqs --no-dev
+
+      - name: Check PHP-FPM and OPcache
+        run: |
+          docker run --rm --entrypoint php-fpm streamvibe-prod -t
+          docker run --rm --entrypoint php streamvibe-prod -d opcache.enable_cli=1 -r 'exit(opcache_get_status(false)["opcache_enabled"] ? 0 : 1);'
