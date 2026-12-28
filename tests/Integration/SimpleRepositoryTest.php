@@ -11,6 +11,7 @@ use App\Tests\Helper\DatabaseTestTrait;
 use App\Tests\Helper\UserTestBuilder;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
+use Doctrine\DBAL\Tools\DsnParser;
 use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\ORMSetup;
 use Doctrine\ORM\Mapping\Driver\SimplifiedXmlDriver;
@@ -57,6 +58,10 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * não encontraria mais nenhuma entidade ("Class ... is not a valid
  * entity"); agora o teste usa o SimplifiedXmlDriver com os mesmos
  * diretórios e namespaces da aplicação.
+ *
+ * NOTA 4 (dez/2026): o endereço do banco vem do DATABASE_URL, como no resto do
+ * projeto. Antes era fixo no contêiner "database": no CI ele não existe, e os
+ * nove testes daqui eram pulados sem ninguém ver. Sem banco, agora eles falham.
  */
 final class SimpleRepositoryTest extends TestCase
 {
@@ -67,26 +72,12 @@ final class SimpleRepositoryTest extends TestCase
 
     protected function setUp(): void
     {
-        if (!$this->isDatabaseAvailable()) {
-            $this->markTestSkipped(
-                "Database is not available for integration tests. " .
-                    "Ensure PostgreSQL container is running: docker compose up -d",
-            );
-        }
-
-        try {
-            $this->setupDoctrineEntityManager();
-            $this->userRepository = new UserRepository(
-                $this->makeManagerRegistry($this->entityManager),
-                $this->makeTranslator(),
-            );
-            $this->setupTestDatabase();
-        } catch (\Exception $e) {
-            $this->markTestSkipped(
-                "Could not set up integration test environment: " .
-                    $e->getMessage(),
-            );
-        }
+        $this->setupDoctrineEntityManager();
+        $this->userRepository = new UserRepository(
+            $this->makeManagerRegistry($this->entityManager),
+            $this->makeTranslator(),
+        );
+        $this->setupTestDatabase();
     }
 
     protected function tearDown(): void
@@ -277,14 +268,9 @@ final class SimpleRepositoryTest extends TestCase
         // Habilita os lazy objects nativos do PHP 8.4 — ver NOTA 1 da classe.
         $config->enableNativeLazyObjects(true);
 
-        $connectionParams = [
-            "driver" => "pdo_pgsql",
-            "host" => $_ENV["DATABASE_HOST"] ?? "database",
-            "port" => (int) ($_ENV["DATABASE_PORT"] ?? 5432),
-            "dbname" => $_ENV["DATABASE_NAME"] ?? "app_test",
-            "user" => $_ENV["DATABASE_USER"] ?? "app",
-            "password" => $_ENV["DATABASE_PASSWORD"] ?? "Gk7xRz92wM",
-        ];
+        $connectionParams = new DsnParser(["postgresql" => "pdo_pgsql"])->parse($_ENV["DATABASE_URL"]);
+        // o mesmo sufixo do config/packages/test/doctrine.yaml
+        $connectionParams["dbname"] .= "_test";
 
         $this->connection = DriverManager::getConnection($connectionParams);
         $this->entityManager = new EntityManager($this->connection, $config);
@@ -391,27 +377,4 @@ final class SimpleRepositoryTest extends TestCase
             }
         };
     }
-
-    private function isDatabaseAvailable(): bool
-    {
-        try {
-            $connectionParams = [
-                "driver" => "pdo_pgsql",
-                "host" => $_ENV["DATABASE_HOST"] ?? "database",
-                "port" => (int) ($_ENV["DATABASE_PORT"] ?? 5432),
-                "dbname" => $_ENV["DATABASE_NAME"] ?? "app_test",
-                "user" => $_ENV["DATABASE_USER"] ?? "app",
-                "password" => $_ENV["DATABASE_PASSWORD"] ?? "Gk7xRz92wM",
-            ];
-
-            $connection = DriverManager::getConnection($connectionParams);
-            $connection->executeQuery('SELECT 1');
-            $connection->close();
-
-            return true;
-        } catch (\Exception $e) {
-            return false;
-        }
-    }
 }
-

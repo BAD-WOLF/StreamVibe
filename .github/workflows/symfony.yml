@@ -85,9 +85,7 @@ jobs:
           php bin/console secrets:decrypt-to-local --env=test --force
           php bin/console doctrine:migrations:migrate --env=test --no-interaction
 
-      # NOTA (out/2026): ligado, uma suíte por passo, como no run-tests.sh. Sem
-      # --testsuite o PHPUnit carrega todas as suítes do phpunit.dist.xml, e
-      # All/Safe repetem arquivos das outras (um aviso por arquivo repetido).
+      # NOTA (out/2026): ligado, uma suíte por passo, como no run-tests.sh.
       # --no-coverage: o phpunit.dist.xml pede relatórios de cobertura e o CI
       # roda sem driver (coverage: none), o que seria outro aviso. Os testes
       # que falam com o TMDB usam o token do cofre de teste e precisam de
