@@ -4,12 +4,13 @@ declare(strict_types = 1);
 
 namespace App\Domain\Exception;
 
-use Exception;
+use Throwable;
 
 /**
  *
  */
 class ValidationException extends DomainException {
+    /** @var list<string> */
     public array $errors = [] {
         get {
             return $this->errors;
@@ -17,17 +18,17 @@ class ValidationException extends DomainException {
     }
 
     /**
-     * @param string          $message
-     * @param array           $errors
-     * @param int             $code
-     * @param \Exception|null $previous
-     * @param array           $context
+     * @param string               $message
+     * @param list<string>         $errors
+     * @param int                  $code
+     * @param \Throwable|null      $previous
+     * @param array<string, mixed> $context
      */
     public function __construct(
         string $message = 'Validation failed',
         array $errors = [],
         int $code = 400,
-        ?Exception $previous = null,
+        ?Throwable $previous = null,
         array $context = [],
     ) {
         parent::__construct($message, $code, $previous, $context);
@@ -38,7 +39,7 @@ class ValidationException extends DomainException {
      * @return bool
      */
     public function hasErrors(): bool {
-        return !empty($this->errors);
+        return $this->errors !== [];
     }
 
     /**
@@ -51,7 +52,7 @@ class ValidationException extends DomainException {
      * em App\Domain\Exception) quebravam com
      * "Call to undefined method ...::getErrors()".
      *
-     * @return array
+     * @return list<string>
      */
     public function getErrors(): array {
         return $this->errors;

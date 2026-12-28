@@ -4,22 +4,22 @@ declare(strict_types = 1);
 
 namespace App\Domain\Exception;
 
-use Exception;
+use Throwable;
 
 /**
  *
  */
 class ExternalServiceException extends DomainException {
     /**
-     * @param string          $message
-     * @param int             $code
-     * @param \Exception|null $previous
-     * @param array           $context
+     * @param string               $message
+     * @param int                  $code
+     * @param \Throwable|null      $previous
+     * @param array<string, mixed> $context
      */
     public function __construct(
         string $message,
         int $code = 502,
-        ?Exception $previous = null,
+        ?Throwable $previous = null,
         array $context = []
     ) {
         parent::__construct($message, $code, $previous, $context);
@@ -33,9 +33,9 @@ class ExternalServiceException extends DomainException {
     }
 
     /**
-     * @param string $service
-     * @param string $error
-     * @param array  $context
+     * @param string               $service
+     * @param string               $error
+     * @param array<string, mixed> $context
      *
      * @return self
      */
@@ -52,9 +52,9 @@ class ExternalServiceException extends DomainException {
     }
 
     /**
-     * @param string $service
-     * @param string $error
-     * @param array  $context
+     * @param string               $service
+     * @param string               $error
+     * @param array<string, mixed> $context
      *
      * @return self
      */
@@ -71,15 +71,15 @@ class ExternalServiceException extends DomainException {
     }
 
     /**
-     * @param string $service
-     * @param string $reason
-     * @param array  $context
+     * @param string               $service
+     * @param string               $reason
+     * @param array<string, mixed> $context
      *
      * @return self
      */
     public static function connectionFailed(string $service, string $reason = '', array $context = []): self {
         $message = sprintf('Connection failed to %s', $service);
-        if ($reason) {
+        if ($reason !== '') {
             $message .= sprintf(': %s', $reason);
         }
 
@@ -93,15 +93,15 @@ class ExternalServiceException extends DomainException {
     }
 
     /**
-     * @param string $service
-     * @param string $reason
-     * @param array  $context
+     * @param string               $service
+     * @param string               $reason
+     * @param array<string, mixed> $context
      *
      * @return self
      */
     public static function invalidResponse(string $service, string $reason = '', array $context = []): self {
         $message = sprintf('Invalid response from %s', $service);
-        if ($reason) {
+        if ($reason !== '') {
             $message .= sprintf(': %s', $reason);
         }
 
@@ -125,9 +125,9 @@ class ExternalServiceException extends DomainException {
      * RateLimitExceededException, que fala de limite da NOSSA API — mensagem
      * errada para o cliente.
      *
-     * @param string   $service
-     * @param int|null $retryAfter segundos sugeridos pelo serviço (Retry-After)
-     * @param array    $context
+     * @param string               $service
+     * @param int|null             $retryAfter segundos sugeridos pelo serviço (Retry-After)
+     * @param array<string, mixed> $context
      *
      * @return self
      */

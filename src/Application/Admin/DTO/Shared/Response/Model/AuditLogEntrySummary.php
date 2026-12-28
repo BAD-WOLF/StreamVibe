@@ -37,7 +37,7 @@ final class AuditLogEntrySummary {
      * @param \DateTimeImmutable                                                  $occurredAt
      * @param \App\Application\Admin\DTO\Shared\Response\Model\AuditLogAccount|null $actor
      * @param \App\Application\Admin\DTO\Shared\Response\Model\AuditLogAccount|null $target
-     * @param array<string, string|int|bool|null>                                          $details
+     * @param array<string, scalar|null>                                                  $details
      */
     public function __construct(
         public private(set) int $id {

@@ -58,7 +58,7 @@ final readonly class SecurityHeadersListener
         $this->setIfMissing($headers, 'X-Frame-Options', 'DENY');
         $this->setIfMissing($headers, 'Referrer-Policy', 'strict-origin-when-cross-origin');
 
-        if (str_contains((string) $headers->get('Content-Type', ''), 'json')) {
+        if (str_contains((string) $headers->get('Content-Type'), 'json')) {
             $this->setIfMissing($headers, 'Content-Security-Policy', self::JSON_CONTENT_SECURITY_POLICY);
         }
 

@@ -78,7 +78,7 @@ final readonly class GetMovieVideosUseCase {
 
         return GetMovieVideosResponse::success(
             movieId: $request->movieId,
-            videos: $videos,
+            videos: array_values($videos),
             message: $this->translator->trans(
                 'Movie videos retrieved successfully',
             ),

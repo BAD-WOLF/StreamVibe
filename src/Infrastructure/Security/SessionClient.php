@@ -39,7 +39,7 @@ final readonly class SessionClient {
         $userAgent = trim((string) preg_replace(
             '/[[:cntrl:][:space:]]+/',
             ' ',
-            mb_scrub($request->headers->get('User-Agent', '') ?? '', 'UTF-8'),
+            mb_scrub((string) $request->headers->get('User-Agent'), 'UTF-8'),
         ));
 
         return new self(

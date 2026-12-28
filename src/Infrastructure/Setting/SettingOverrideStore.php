@@ -7,6 +7,7 @@ namespace App\Infrastructure\Setting;
 use App\Application\Setting\Port\SettingCipherInterface;
 use App\Application\Setting\Port\SettingOverrideCacheInterface;
 use App\Domain\Setting\Service\SettingCatalog;
+use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\Persistence\ManagerRegistry;
 use Psr\Cache\CacheItemPoolInterface;
@@ -139,6 +140,7 @@ final class SettingOverrideStore implements SettingOverrideCacheInterface, Reset
 
         try {
             $connection = $this->doctrine->getConnection();
+            assert($connection instanceof Connection);
             $rows = [];
 
             if ($connection->createSchemaManager()->tableExists(self::TABLE)) {

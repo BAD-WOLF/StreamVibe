@@ -4,12 +4,20 @@ declare(strict_types=1);
 
 namespace App\Domain\Exception;
 
+use Throwable;
+
 class UserAlreadyExistsException extends DomainException
 {
+    /**
+     * @param string               $message
+     * @param int                  $code
+     * @param \Throwable|null      $previous
+     * @param array<string, mixed> $context
+     */
     public function __construct(
         string $message,
         int $code = 409,
-        ?\Exception $previous = null,
+        ?Throwable $previous = null,
         array $context = []
     ) {
         parent::__construct($message, $code, $previous, $context);

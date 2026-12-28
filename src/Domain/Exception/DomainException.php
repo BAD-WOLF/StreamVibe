@@ -5,11 +5,13 @@ declare(strict_types = 1);
 namespace App\Domain\Exception;
 
 use Exception;
+use Throwable;
 
 /**
  *
  */
 abstract class DomainException extends Exception {
+    /** @var array<string, mixed> */
     public array $context = [] {
         get {
             return $this->context;
@@ -23,15 +25,15 @@ abstract class DomainException extends Exception {
     private array $parameters = [];
 
     /**
-     * @param string          $message
-     * @param int             $code
-     * @param \Exception|null $previous
-     * @param array           $context
+     * @param string               $message
+     * @param int                  $code
+     * @param \Throwable|null      $previous
+     * @param array<string, mixed> $context
      */
     public function __construct(
         string $message = '',
         int $code = 0,
-        ?Exception $previous = null,
+        ?Throwable $previous = null,
         array $context = []
     ) {
         parent::__construct($message, $code, $previous);
@@ -46,7 +48,7 @@ abstract class DomainException extends Exception {
      * $context já é pública (com property hook), mas sem este método
      * qualquer subclasse quebra com "Call to undefined method getContext()".
      *
-     * @return array
+     * @return array<string, mixed>
      */
     public function getContext(): array {
         return $this->context;
@@ -65,7 +67,7 @@ abstract class DomainException extends Exception {
      * Exceção não precisa ser imutável: é criada, enriquecida e lançada
      * na mesma linha, então alterar a própria instância é seguro.
      *
-     * @param array $context
+     * @param array<string, mixed> $context
      *
      * @return $this
      */

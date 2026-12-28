@@ -17,7 +17,7 @@ final class DateYearExtractor {
      * @return int|null
      */
     public function extractYear(?string $date): ?int {
-        if (empty($date)) {
+        if ($date === null || $date === '') {
             return null;
         }
 

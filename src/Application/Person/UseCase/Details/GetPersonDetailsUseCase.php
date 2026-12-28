@@ -127,7 +127,7 @@ final readonly class GetPersonDetailsUseCase {
                 $personDetails['biography'] ?? null,
             ),
             'age' => $this->calculateAge($birthday, $deathday),
-            'is_alive' => empty($deathday),
+            'is_alive' => $deathday === null || $deathday === '',
             'gender_display' => $this->getGenderDisplay(
                 (int) ($personDetails['gender'] ?? 0),
             ),
@@ -165,13 +165,13 @@ final readonly class GetPersonDetailsUseCase {
      * @return int|null
      */
     private function calculateAge(?string $birthday, ?string $deathday): ?int {
-        if (empty($birthday)) {
+        if ($birthday === null || $birthday === '') {
             return null;
         }
 
         try {
             $birthDate = new DateTimeImmutable($birthday);
-            $endDate = empty($deathday)
+            $endDate = $deathday === null || $deathday === ''
                 ? new DateTimeImmutable()
                 : new DateTimeImmutable($deathday);
 
@@ -201,7 +201,7 @@ final readonly class GetPersonDetailsUseCase {
      * @return string|null "January 2, 1963" (ou a própria string, se não for uma data válida)
      */
     private function formatDate(?string $date): ?string {
-        if (empty($date)) {
+        if ($date === null || $date === '') {
             return null;
         }
 

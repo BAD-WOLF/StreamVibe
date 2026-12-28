@@ -178,8 +178,8 @@ final readonly class ProcServerInspector implements ServerInspectorInterface {
         $byDevice = [];
 
         foreach ($mounts as $mountPoint => [$device, $type]) {
-            if (is_dir((string) $mountPoint)) {
-                $byDevice["{$device} {$type}"][] = (string) $mountPoint;
+            if (is_dir($mountPoint)) {
+                $byDevice["{$device} {$type}"][] = $mountPoint;
             }
         }
 

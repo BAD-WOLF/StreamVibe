@@ -110,7 +110,7 @@ final readonly class MovieListItemMapper {
             vote_average: $voteAverage,
             vote_count: (int) ($movie['vote_count'] ?? 0),
             popularity: (float) ($movie['popularity'] ?? 0),
-            genre_ids: array_map('intval', $movie['genre_ids'] ?? []),
+            genre_ids: array_values(array_map('intval', $movie['genre_ids'] ?? [])),
             adult: (bool) ($movie['adult'] ?? false),
             video: (bool) ($movie['video'] ?? false),
             original_language: (string) ($movie['original_language'] ?? ''),

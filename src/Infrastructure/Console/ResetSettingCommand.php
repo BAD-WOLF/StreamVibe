@@ -60,7 +60,7 @@ final class ResetSettingCommand extends Command {
      */
     protected function execute(InputInterface $input, OutputInterface $output): int {
         $io = new SymfonyStyle($input, $output);
-        $name = strtoupper(trim((string) $input->getArgument('name')));
+        $name = strtoupper(trim($input->getArgument('name')));
 
         try {
             $this->resetSettingUseCase->execute(new ResetSettingRequest(name: $name, actorId: null));

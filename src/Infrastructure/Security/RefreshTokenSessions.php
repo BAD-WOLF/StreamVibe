@@ -52,7 +52,7 @@ final readonly class RefreshTokenSessions implements UserSessionsInterface {
      * {@inheritDoc}
      */
     public function revoke(User $user, int $sessionId): bool {
-        return (int) $this->entityManager
+        return $this->entityManager
             ->createQueryBuilder()
             ->delete(RefreshToken::class, 'session')
             ->where('session.id = :id')

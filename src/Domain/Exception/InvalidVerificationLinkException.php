@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Exception;
 
-use Exception;
+use Throwable;
 
 /**
  * Link de verificação de email inválido, adulterado ou vencido.
@@ -19,15 +19,15 @@ use Exception;
 class InvalidVerificationLinkException extends DomainException
 {
     /**
-     * @param string          $message
-     * @param int             $code
-     * @param \Exception|null $previous
-     * @param array           $context
+     * @param string               $message
+     * @param int                  $code
+     * @param \Throwable|null      $previous
+     * @param array<string, mixed> $context
      */
     public function __construct(
         string $message,
         int $code = 400,
-        ?Exception $previous = null,
+        ?Throwable $previous = null,
         array $context = []
     ) {
         parent::__construct($message, $code, $previous, $context);
@@ -44,7 +44,7 @@ class InvalidVerificationLinkException extends DomainException
     /**
      * @param string          $reason   motivo devolvido pelo VerifyEmailBundle
      * @param int             $userId
-     * @param \Exception|null $previous
+     * @param \Throwable|null $previous
      * @param bool            $expired  o link é autêntico, só passou da validade
      *
      * @return self
@@ -52,7 +52,7 @@ class InvalidVerificationLinkException extends DomainException
     public static function fromReason(
         string $reason,
         int $userId,
-        ?Exception $previous = null,
+        ?Throwable $previous = null,
         bool $expired = false,
     ): self {
         return new self(

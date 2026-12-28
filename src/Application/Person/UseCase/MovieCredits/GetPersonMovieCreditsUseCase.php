@@ -115,8 +115,8 @@ final readonly class GetPersonMovieCreditsUseCase {
 
         return GetPersonMovieCreditsResponse::success(
             personId: (int) $credits['id'],
-            cast: $cast,
-            crew: $crew,
+            cast: array_values($cast),
+            crew: array_values($crew),
             message: $this->translator->trans(
                 'Person movie credits retrieved successfully',
             ),
@@ -129,7 +129,12 @@ final readonly class GetPersonMovieCreditsUseCase {
      *
      * @param array<string, mixed> $movie crédito no formato do TMDB
      *
-     * @return array<string, mixed>
+     * @return array{
+     *     id: int, title: string, original_title: string, release_date: string|null, poster_path: string|null,
+     *     backdrop_path: string|null, vote_average: float, vote_count: int, popularity: float, adult: bool,
+     *     genre_ids: list<int>, original_language: string, overview: string, video: bool, poster_url: string|null,
+     *     backdrop_url: string|null, release_year: int|null, rating_percentage: int
+     * }
      */
     private function movieFields(array $movie): array {
         $posterPath = $movie['poster_path'] ?? null;
@@ -147,7 +152,7 @@ final readonly class GetPersonMovieCreditsUseCase {
             'vote_count' => (int) ($movie['vote_count'] ?? 0),
             'popularity' => (float) ($movie['popularity'] ?? 0),
             'adult' => (bool) ($movie['adult'] ?? false),
-            'genre_ids' => array_map('intval', $movie['genre_ids'] ?? []),
+            'genre_ids' => array_values(array_map('intval', $movie['genre_ids'] ?? [])),
             'original_language' => (string) ($movie['original_language'] ?? ''),
             'overview' => (string) ($movie['overview'] ?? ''),
             'video' => (bool) ($movie['video'] ?? false),

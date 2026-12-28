@@ -17,9 +17,18 @@ use RuntimeException;
  * This mapper eliminates the need to create individual mappers for each DTO.
  * It uses reflection to automatically map properties between DTOs and Output Models
  * based on the AutoMapFromDto attribute configuration.
+ *
+ * @implements OutputMapperInterface<object, object>
  */
 final class GenericOutputMapper implements OutputMapperInterface
 {
+    /**
+     * @param class-string $outputClass
+     * @param class-string $dtoClass
+     * @param array<string, string> $fieldMap output field => DTO field
+     * @param array<string> $excludeFields
+     * @param string $strategy
+     */
     public function __construct(
         private string $outputClass,
         private string $dtoClass,
@@ -77,6 +86,10 @@ final class GenericOutputMapper implements OutputMapperInterface
 
     /**
      * Creates a GenericOutputMapper from an Output Model class with AutoMapFromDto attribute
+     *
+     * @param class-string $outputClass
+     *
+     * @return self
      */
     public static function fromOutputClass(string $outputClass): self
     {
@@ -84,7 +97,7 @@ final class GenericOutputMapper implements OutputMapperInterface
             $reflection = new ReflectionClass($outputClass);
             $attributes = $reflection->getAttributes(AutoMapFromDto::class);
 
-            if (empty($attributes)) {
+            if ($attributes === []) {
                 throw new InvalidArgumentException(
                     sprintf(
                         "Output class %s must have #[AutoMapFromDto] attribute",
@@ -121,7 +134,7 @@ final class GenericOutputMapper implements OutputMapperInterface
 
         // Get constructor parameters for the output class
         $constructor = $outputReflection->getConstructor();
-        if (!$constructor) {
+        if ($constructor === null) {
             throw new RuntimeException(
                 sprintf("Output class %s has no constructor", $this->outputClass),
             );
@@ -180,6 +193,16 @@ final class GenericOutputMapper implements OutputMapperInterface
 
     /**
      * Extracts a value from the DTO using various strategies
+     *
+     * NOTA (dez/2026): saíram as tentativas à parte para data (toArray()),
+     * success, message e errors. As três últimas já são os getters de baixo, e
+     * nenhum DTO de resposta tem toArray() desde out/2026.
+     *
+     * @param object $dto
+     * @param string $fieldName
+     * @param ReflectionClass<object> $dtoReflection
+     *
+     * @return mixed
      */
     private function extractValueFromDto(object $dto, string $fieldName, ReflectionClass $dtoReflection): mixed
     {
@@ -187,7 +210,7 @@ final class GenericOutputMapper implements OutputMapperInterface
         if ($dtoReflection->hasProperty($fieldName)) {
             $property = $dtoReflection->getProperty($fieldName);
             if ($property->isPublic()) {
-                return $dto->$fieldName;
+                return $property->getValue($dto);
             }
         }
 
@@ -203,47 +226,12 @@ final class GenericOutputMapper implements OutputMapperInterface
             if ($dtoReflection->hasMethod($method)) {
                 $methodReflection = $dtoReflection->getMethod($method);
                 if ($methodReflection->isPublic() && $methodReflection->getNumberOfRequiredParameters() === 0) {
-                    return $dto->$method();
+                    return $methodReflection->invoke($dto);
                 }
             }
         }
 
-        // Strategy 3: Special handling for common patterns
-        switch ($fieldName) {
-            case 'data':
-                // Try toArray() method first, then data property
-                if ($dtoReflection->hasMethod('toArray')) {
-                    $arrayData = $dto->toArray();
-
-                    return $arrayData['data'] ?? $arrayData;
-                }
-                break;
-
-            case 'success':
-                // Try isSuccess() or getSuccess()
-                if ($dtoReflection->hasMethod('isSuccess')) {
-                    return $dto->isSuccess();
-                }
-                break;
-
-            case 'message':
-                // Try getMessage()
-                if ($dtoReflection->hasMethod('getMessage')) {
-                    return $dto->getMessage();
-                }
-                break;
-
-            case 'errors':
-                // Try getErrors() or hasErrors()
-                if ($dtoReflection->hasMethod('getErrors')) {
-                    return $dto->getErrors();
-                } elseif ($dtoReflection->hasMethod('hasErrors')) {
-                    return $dto->hasErrors() ? ['error' => 'Unknown error'] : [];
-                }
-                break;
-        }
-
-        // Strategy 4: If strict mode, throw exception
+        // Strategy 3: If strict mode, throw exception
         if ($this->strategy === 'strict') {
             throw new RuntimeException(
                 sprintf(
@@ -254,12 +242,16 @@ final class GenericOutputMapper implements OutputMapperInterface
             );
         }
 
-        // Strategy 5: Return null for loose/auto mode
+        // Strategy 4: Return null for loose/auto mode
         return null;
     }
 
     /**
      * Gets the AutoMapFromDto attribute from an output class
+     *
+     * @param class-string $outputClass
+     *
+     * @return AutoMapFromDto|null
      */
     public static function getAutoMapAttribute(string $outputClass): ?AutoMapFromDto
     {
@@ -267,7 +259,7 @@ final class GenericOutputMapper implements OutputMapperInterface
             $reflection = new ReflectionClass($outputClass);
             $attributes = $reflection->getAttributes(AutoMapFromDto::class);
 
-            if (empty($attributes)) {
+            if ($attributes === []) {
                 return null;
             }
 
@@ -279,6 +271,10 @@ final class GenericOutputMapper implements OutputMapperInterface
 
     /**
      * Checks if an output class has the AutoMapFromDto attribute
+     *
+     * @param class-string $outputClass
+     *
+     * @return bool
      */
     public static function hasAutoMapAttribute(string $outputClass): bool
     {

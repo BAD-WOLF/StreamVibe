@@ -11,8 +11,8 @@ namespace App\Infrastructure\ApiPlatform\Shared\Mapper;
  * to ApiPlatform models, maintaining separation of concerns while avoiding
  * duplication of data structures.
  *
- * @template TDto
- * @template TOutput
+ * @template TDto of object
+ * @template TOutput of object
  */
 interface OutputMapperInterface
 {

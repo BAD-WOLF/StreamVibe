@@ -75,7 +75,7 @@ final readonly class GetPersonImagesUseCase {
 
         return GetPersonImagesResponse::success(
             personId: (int) $images['id'],
-            profiles: $profiles,
+            profiles: array_values($profiles),
             message: $this->translator->trans(
                 'Person images retrieved successfully',
             ),

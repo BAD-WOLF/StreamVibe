@@ -88,7 +88,7 @@ final readonly class GetUserPasswordResetRequestsUseCase {
 
         return GetUserPasswordResetRequestsResponse::success(
             userId: $request->userId,
-            activeRequests: array_values($activeRequests),
+            activeRequests: $activeRequests,
             message: $this->translator->trans('User reset requests retrieved successfully'),
         );
     }

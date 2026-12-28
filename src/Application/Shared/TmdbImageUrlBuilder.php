@@ -17,7 +17,7 @@ final class TmdbImageUrlBuilder {
      * @return string|null
      */
     public function build(?string $path, string $size = 'original'): ?string {
-        if (empty($path)) {
+        if ($path === null || $path === '') {
             return null;
         }
 

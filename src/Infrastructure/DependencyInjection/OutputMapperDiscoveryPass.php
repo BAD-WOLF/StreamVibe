@@ -45,7 +45,7 @@ final class OutputMapperDiscoveryPass implements CompilerPassInterface {
             try {
                 $className = $this->getClassNameFromFile($file->getPathname());
 
-                if (!$className || !class_exists($className)) {
+                if ($className === null || !class_exists($className)) {
                     continue;
                 }
 
@@ -69,7 +69,7 @@ final class OutputMapperDiscoveryPass implements CompilerPassInterface {
                         OutputMapper::class,
                     );
 
-                    if (!empty($attributes)) {
+                    if ($attributes !== []) {
                         $attribute = $attributes[0]->newInstance();
 
                         // Skip if mapper is disabled
@@ -89,7 +89,7 @@ final class OutputMapperDiscoveryPass implements CompilerPassInterface {
                     AutoMapFromDto::class,
                 );
 
-                if (!empty($autoMapAttributes)) {
+                if ($autoMapAttributes !== []) {
                     $attribute = $autoMapAttributes[0]->newInstance();
 
                     // Skip if mapping is disabled
@@ -154,6 +154,8 @@ final class OutputMapperDiscoveryPass implements CompilerPassInterface {
 
     /**
      * Registers an auto mapper (from Output Model with AutoMapFromDto attribute)
+     *
+     * @param array{class: class-string, priority: int, type: 'auto', dto_class: class-string, field_map: array<string, string>, exclude_fields: array<string>, strategy: string} $mapperConfig
      */
     private function registerAutoMapper(
         ContainerBuilder $container,
@@ -196,7 +198,7 @@ final class OutputMapperDiscoveryPass implements CompilerPassInterface {
 
         // Extract namespace
         $namespace = null;
-        if (preg_match('/^namespace\s+([^;]+);/m', $content, $matches)) {
+        if (preg_match('/^namespace\s+([^;]+);/m', $content, $matches) === 1) {
             $namespace = trim($matches[1]);
         }
 
@@ -207,7 +209,7 @@ final class OutputMapperDiscoveryPass implements CompilerPassInterface {
                 '/^(?:final\s+|abstract\s+)?class\s+(\w+)/m',
                 $content,
                 $matches,
-            )
+            ) === 1
         ) {
             $className = $matches[1];
         } elseif (
@@ -215,15 +217,15 @@ final class OutputMapperDiscoveryPass implements CompilerPassInterface {
                 '/^(?:final\s+)?readonly\s+class\s+(\w+)/m',
                 $content,
                 $matches,
-            )
+            ) === 1
         ) {
             $className = $matches[1];
         }
 
-        if (!$className) {
+        if ($className === null) {
             return null;
         }
 
-        return $namespace ? $namespace."\\".$className : $className;
+        return $namespace === null ? $className : $namespace."\\".$className;
     }
 }

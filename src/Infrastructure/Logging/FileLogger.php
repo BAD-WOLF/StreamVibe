@@ -132,9 +132,9 @@ final class FileLogger extends AbstractLogger implements DebugLoggerInterface {
     /**
      * {@inheritDoc}
      *
-     * @param mixed                $level
-     * @param string|\Stringable   $message
-     * @param array<string, mixed> $context
+     * @param mixed              $level
+     * @param string|\Stringable $message
+     * @param array<mixed>       $context
      *
      * @return void
      */

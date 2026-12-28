@@ -7,6 +7,7 @@ namespace App\Infrastructure\Setting;
 use App\Application\Setting\Port\EnvironmentReaderInterface;
 use App\Application\Setting\Shared\EnvironmentLayer;
 use Symfony\Bundle\FrameworkBundle\Secrets\AbstractVault;
+use Symfony\Component\DependencyInjection\EnvVarLoaderInterface;
 use Symfony\Component\Dotenv\Dotenv;
 use Symfony\Contracts\Service\ResetInterface;
 use Throwable;
@@ -149,7 +150,7 @@ final class DotenvEnvironmentReader implements EnvironmentReaderInterface, Reset
 
         $names += array_fill_keys(array_keys($this->vaultList), true);
 
-        return array_values(array_map('strval', array_keys($names)));
+        return array_map('strval', array_keys($names));
     }
 
     /**
@@ -225,7 +226,7 @@ final class DotenvEnvironmentReader implements EnvironmentReaderInterface, Reset
             }
 
             try {
-                $files[$file] = (new Dotenv())->parse((string) file_get_contents($path), $path);
+                $files[$file] = self::strings((new Dotenv())->parse((string) file_get_contents($path), $path));
             } catch (Throwable) {
                 // um arquivo que o Dotenv não consegue ler também não entrou no ambiente
             }
@@ -254,7 +255,7 @@ final class DotenvEnvironmentReader implements EnvironmentReaderInterface, Reset
                 return $this->vault->reveal($name);
             }
 
-            $this->vaultVars ??= method_exists($this->vault, 'loadEnvVars') ? $this->vault->loadEnvVars() : [];
+            $this->vaultVars ??= $this->vault instanceof EnvVarLoaderInterface ? $this->vault->loadEnvVars() : [];
 
             if (!array_key_exists($name, $this->vaultVars)) {
                 return false;

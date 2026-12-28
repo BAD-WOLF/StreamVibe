@@ -236,7 +236,7 @@ final readonly class ZipCharacterStore implements CharacterStoreInterface {
         }
 
         for ($at = 12; $at + 8 <= strlen($content); $at += 8 + $size + $size % 2) {
-            $size = (int) unpack('V', $content, $at + 4)[1];
+            $size = self::number($content, $at + 4);
 
             if (substr($content, $at, 4) === 'ANMF' && $size > 16) {
                 $frame = substr($content, $at + 8, $size);
@@ -357,6 +357,20 @@ final readonly class ZipCharacterStore implements CharacterStoreInterface {
     private static function isWhole(string $path): bool {
         $start = is_file($path) ? (string) @file_get_contents($path, length: 8) : '';
 
-        return strlen($start) === 8 && str_starts_with($start, 'RIFF') && unpack('V', $start, 4)[1] + 8 <= filesize($path);
+        return strlen($start) === 8 && str_starts_with($start, 'RIFF') && self::number($start, 4) + 8 <= filesize($path);
+    }
+
+    /**
+     * Os números de um WebP: 4 bytes, do menor para o maior.
+     *
+     * @param string $content
+     * @param int    $at
+     *
+     * @return int
+     */
+    private static function number(string $content, int $at): int {
+        $bytes = unpack('V', $content, $at);
+
+        return $bytes === false ? 0 : (int) $bytes[1];
     }
 }

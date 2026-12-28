@@ -54,8 +54,8 @@ trait OutputMappingTrait
      *
      * @param object $dto The DTO to map and return
      * @param int $status HTTP status code (default: 200)
-     * @param array $headers Additional HTTP headers
-     * @param array $context Serialization context
+     * @param array<string, string> $headers Additional HTTP headers
+     * @param array<string, mixed> $context Serialization context
      *
      * @return JsonResponse The JSON response with mapped output
      * @throws RuntimeException If no mapper registry is available or DTO cannot be mapped
@@ -66,9 +66,9 @@ trait OutputMappingTrait
         array $headers = [],
         array $context = []
     ): JsonResponse {
-        $this->ensureMapperRegistryAvailable();
+        $registry = $this->outputMapperRegistry();
 
-        if (!$this->outputMapperRegistry->canMap($dto)) {
+        if (!$registry->canMap($dto)) {
             throw new RuntimeException(
                 sprintf(
                     'Cannot map DTO of type %s. No mapper registered.',
@@ -77,9 +77,7 @@ trait OutputMappingTrait
             );
         }
 
-        $mappedOutput = $this->outputMapperRegistry->map($dto);
-
-        return $this->json($mappedOutput, $status, $headers, $context);
+        return $this->json($registry->map($dto), $status, $headers, $context);
     }
 
     /**
@@ -117,9 +115,7 @@ trait OutputMappingTrait
      */
     protected function mapDto(object $dto): object
     {
-        $this->ensureMapperRegistryAvailable();
-
-        return $this->outputMapperRegistry->map($dto);
+        return $this->outputMapperRegistry()->map($dto);
     }
 
     /**
@@ -148,23 +144,20 @@ trait OutputMappingTrait
      */
     protected function getOutputClass(string $dtoClass): string
     {
-        $this->ensureMapperRegistryAvailable();
-
-        return $this->outputMapperRegistry->getOutputClass($dtoClass);
+        return $this->outputMapperRegistry()->getOutputClass($dtoClass);
     }
 
     /**
-     * Ensures that the mapper registry is available
+     * The mapper registry, which must have been injected
      *
+     * @return OutputMapperRegistry
      * @throws RuntimeException If no mapper registry is set
      */
-    private function ensureMapperRegistryAvailable(): void
+    private function outputMapperRegistry(): OutputMapperRegistry
     {
-        if ($this->outputMapperRegistry === null) {
-            throw new RuntimeException(
-                'OutputMapperRegistry is not available. Make sure it is injected into the controller.'
-            );
-        }
+        return $this->outputMapperRegistry ?? throw new RuntimeException(
+            'OutputMapperRegistry is not available. Make sure it is injected into the controller.'
+        );
     }
 
     /**
@@ -172,10 +165,10 @@ trait OutputMappingTrait
      *
      * This method combines UseCase execution with automatic DTO mapping in a single call.
      *
-     * @param callable $useCaseExecutor A callable that returns a DTO
+     * @param callable(): object $useCaseExecutor A callable that returns a DTO
      * @param int $successStatus HTTP status code for success (default: 200)
-     * @param array $headers Additional HTTP headers
-     * @param array $context Serialization context
+     * @param array<string, string> $headers Additional HTTP headers
+     * @param array<string, mixed> $context Serialization context
      *
      * @return JsonResponse The JSON response
      */

@@ -82,7 +82,7 @@ final readonly class GetUserDetailsUseCase {
             blockedAt: $user->getBlockedAt(),
             blockedReason: $user->getBlockedReason(),
             sessions: $this->sessionsOf($actor, $user),
-            passwordResetRequests: array_values($resetRequests),
+            passwordResetRequests: $resetRequests,
             canManage: $this->policy->canManage($actor, $user),
             assignableRoles: array_map(
                 static fn(Role $role): string => $role->value,
@@ -111,7 +111,7 @@ final readonly class GetUserDetailsUseCase {
                 id: (int) $session->getId(),
                 createdAt: $session->createdAt,
                 lastUsedAt: $session->lastUsedAt(),
-                expiresAt: DateTimeImmutable::createFromInterface($session->getValid()),
+                expiresAt: $session->expiresAt(),
                 ip: $session->ip,
                 userAgent: $session->userAgent,
             ),

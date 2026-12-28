@@ -119,10 +119,20 @@ class RefreshToken extends BaseRefreshToken {
     }
 
     /**
+     * Até quando ela vale, se não for renovada antes. Sem prazo (ainda não
+     * gravada), já acabou.
+     *
+     * @return \DateTimeImmutable
+     */
+    public function expiresAt(): DateTimeImmutable {
+        return DateTimeImmutable::createFromInterface($this->valid ?? $this->createdAt);
+    }
+
+    /**
      * @return int|null
      */
     public function getId(): ?int {
-        return $this->id;
+        return $this->id === null ? null : (int) $this->id;
     }
 
     /**

@@ -66,8 +66,8 @@ final class ChangeUserRoleCommand extends Command {
      */
     protected function execute(InputInterface $input, OutputInterface $output): int {
         $io = new SymfonyStyle($input, $output);
-        $email = trim((string) $input->getArgument('email'));
-        $role = strtoupper(trim((string) $input->getArgument('role')));
+        $email = trim($input->getArgument('email'));
+        $role = strtoupper(trim($input->getArgument('role')));
 
         if (!str_starts_with($role, 'ROLE_')) {
             $role = 'ROLE_' . $role;
