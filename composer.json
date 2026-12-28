@@ -14,6 +14,7 @@
     "ext-intl": "*",
     "ext-openssl": "*",
     "ext-pdo_pgsql": "*",
+    "ext-redis": "*",
     "ext-sodium": "*",
     "ext-zip": "*",
 

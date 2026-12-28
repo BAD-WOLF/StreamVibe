@@ -111,9 +111,12 @@ services:
       - api_docs:/app/public/bundles
     networks:
       - streamvibe
+      - redis
     depends_on:
       database:
         condition: service_healthy
+      redis:
+        condition: service_started
     restart: unless-stopped
     deploy:
       resources:
@@ -134,6 +137,32 @@ services:
       timeout: 10s
       retries: 3
       start_period: 60s
+
+  # NOTA (dez/2026): guarda as respostas do TMDB por alguns minutos, para todo mundo
+  # (MOVIE_CACHE_SECONDS, que o owner troca no painel). Só na memória: um deploy começa
+  # do zero, e sem ele a API continua, perguntando ao TMDB. Só a API fala com ele.
+  redis:
+    container_name: streamvibe_redis_prod
+    image: redis:8-alpine
+    # o redis-server direto: o que a imagem roda antes dele só serve a quem guarda em
+    # disco, e carrega módulos (busca, JSON...) que aqui ninguém usa
+    entrypoint: [ "redis-server" ]
+    command: [ "--save", "", "--appendonly", "no", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru" ]
+    user: redis
+    read_only: true
+    cap_drop: [ ALL ]
+    security_opt: [ "no-new-privileges:true" ]
+    networks:
+      - redis
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          memory: 192M
+          cpus: '0.3'
+        reservations:
+          memory: 32M
+          cpus: '0.1'
 
   # NOTA (dez/2026): o front (o submódulo assets/react), no mesmo endereço da API: o
   # nginx manda para cá tudo que não é dela. O endereço da API vazio no build quer
@@ -277,3 +306,9 @@ networks:
   streamvibe:
     name: streamvibe_network_prod
     driver: bridge
+
+  # só a API e o Redis, sem saída para fora
+  redis:
+    name: streamvibe_redis_network_prod
+    driver: bridge
+    internal: true

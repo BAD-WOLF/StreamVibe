@@ -49,6 +49,23 @@ services:
       database:
         condition: service_healthy
 
+  # NOTA (dez/2026): guarda as respostas do TMDB por alguns minutos, para todo mundo
+  # (MOVIE_CACHE_SECONDS). Só na memória, até 128 MB: ao encher, saem as que ninguém
+  # pede há mais tempo. Sem ele a API continua, perguntando ao TMDB. Para olhar
+  # dentro: docker compose exec redis redis-cli
+  redis:
+    container_name: streamvibe_redis
+    image: redis:8-alpine
+    # o redis-server direto: o que a imagem roda antes dele só serve a quem guarda em
+    # disco, e carrega módulos (busca, JSON...) que aqui ninguém usa
+    entrypoint: [ "redis-server" ]
+    command: [ "--save", "", "--appendonly", "no", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru" ]
+    user: redis
+    expose:
+      - "6379"
+    networks:
+      - streamvibe
+
   ###> symfony/mailer ###
   mailer:
     container_name: mailer

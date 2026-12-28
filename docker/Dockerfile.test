@@ -25,8 +25,8 @@ COPY docker/php/uploads.ini /usr/local/etc/php/conf.d/zz-uploads.ini
 # NOTA (dez/2026): quem mede a cobertura é o PCOV, feito só para isso. Desligado
 # ele não pesa nada, e o ./run-tests.sh --coverage liga; o Xdebug, que estava
 # aqui, seguia cada linha de todos os testes, com cobertura ou sem.
-RUN pecl install pcov \
-    && docker-php-ext-enable pcov \
+RUN pecl install pcov redis \
+    && docker-php-ext-enable pcov redis \
     && echo "pcov.enabled=0" >> /usr/local/etc/php/conf.d/docker-php-ext-pcov.ini \
     # Symfony CLI
     && curl -1sLf 'https://dl.cloudsmith.io/public/symfony/stable/setup.deb.sh' | bash \

@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "cdb454bbe1efb2a05a63c8401858f1ab",
+    "content-hash": "9bbba77386638d29f18f10f9cb6131b9",
     "packages": [
         {
             "name": "api-platform/core",
@@ -13470,6 +13470,7 @@
         "ext-intl": "*",
         "ext-openssl": "*",
         "ext-pdo_pgsql": "*",
+        "ext-redis": "*",
         "ext-sodium": "*",
         "ext-zip": "*"
     },
