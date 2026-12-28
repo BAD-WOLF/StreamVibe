@@ -27,10 +27,9 @@ COPY docker/php/uploads.ini /usr/local/etc/php/conf.d/zz-uploads.ini
 # aqui, seguia cada linha de todos os testes, com cobertura ou sem.
 RUN pecl install pcov \
     && docker-php-ext-enable pcov \
-    && echo "pcov.enabled=0" >> /usr/local/etc/php/conf.d/docker-php-ext-pcov.ini
-
-# Install Symfony CLI
-RUN curl -1sLf 'https://dl.cloudsmith.io/public/symfony/stable/setup.deb.sh' | bash \
+    && echo "pcov.enabled=0" >> /usr/local/etc/php/conf.d/docker-php-ext-pcov.ini \
+    # Symfony CLI
+    && curl -1sLf 'https://dl.cloudsmith.io/public/symfony/stable/setup.deb.sh' | bash \
     && apt-get update && apt-get install -y symfony-cli \
     && rm -rf /var/lib/apt/lists/*
 
@@ -40,18 +39,12 @@ COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 # Copy all source code INCLUDING tests
 COPY . .
 
-# Install dependencies (including dev dependencies for tests)
-RUN composer install --optimize-autoloader --no-scripts
-
-# Create required directories
-RUN mkdir -p var/cache var/log \
-    && chmod 777 var/cache var/log
-
-# Run composer scripts
-RUN composer dump-autoload --optimize
-
-# Fix script (entrypoint) permissions
-RUN chmod +x /app/docker/scripts/entrypoint.sh
+# Dependencies (including dev dependencies for tests), required directories and
+# script (entrypoint) permissions
+RUN composer install --optimize-autoloader --no-scripts \
+    && mkdir -p var/cache var/log \
+    && chmod 777 var/cache var/log \
+    && chmod +x /app/docker/scripts/entrypoint.sh
 
 EXPOSE 8000
 

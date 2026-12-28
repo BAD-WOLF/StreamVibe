@@ -46,7 +46,7 @@ COPY patches/ patches/
 COPY composer.json composer.lock symfony.lock ./
 
 # NOTA (out/2026): saiu o "composer update --with-all-dependencies
-# --bump-after-update" que rodava antes deste install (o TODO daqui já
+# --bump-after-update" que rodava antes deste install (um comentário daqui já
 # pedia isso). Cada build resolvia versões novas e reescrevia o
 # composer.json/composer.lock só dentro da imagem, então o contêiner de dev
 # rodava pacotes diferentes dos travados no git — e dos que os testes e o
@@ -61,14 +61,10 @@ RUN composer install \
 # Copy source code
 COPY . .
 
-# Install Symfony assets
-RUN symfony console assets:install
-
-# Regenerate optimized autoloader
-RUN composer dump-autoload --optimize
-
-# Fix script (entrypoint) permissions
-RUN chmod +x /app/docker/scripts/entrypoint.sh
+# Symfony assets, optimized autoloader and script (entrypoint) permissions
+RUN symfony console assets:install \
+    && composer dump-autoload --optimize \
+    && chmod +x /app/docker/scripts/entrypoint.sh
 
 EXPOSE 8000
 
