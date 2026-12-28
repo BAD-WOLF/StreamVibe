@@ -10,6 +10,11 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-streamvibe_prod}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
       POSTGRES_USER: ${POSTGRES_USER:-streamvibe}
+    # NOTA (dez/2026): só os privilégios que a imagem usa para preparar a pasta dos dados
+    # e deixar de ser root, o que ela faz sozinha antes de abrir o banco.
+    cap_drop: [ ALL ]
+    cap_add: [ CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID ]
+    security_opt: [ "no-new-privileges:true" ]
     healthcheck:
       test:
         [
@@ -205,6 +210,9 @@ services:
       - "1025"
     networks:
       - streamvibe
+    # como o Redis: nenhum privilégio
+    cap_drop: [ ALL ]
+    security_opt: [ "no-new-privileges:true" ]
     volumes:
       - mailer_data:/data
     restart: unless-stopped
@@ -227,6 +235,11 @@ services:
       APP_DOMAIN: ${APP_DOMAIN:-localhost}
       # a única variável que ele troca no default.conf.template
       NGINX_ENVSUBST_FILTER: APP_DOMAIN
+    # NOTA (dez/2026): só os privilégios de abrir as portas 80 e 443, preparar as pastas
+    # dele e passar os processos que atendem para um usuário comum.
+    cap_drop: [ ALL ]
+    cap_add: [ CHOWN, DAC_OVERRIDE, NET_BIND_SERVICE, SETGID, SETUID ]
+    security_opt: [ "no-new-privileges:true" ]
     ports:
       - "${NGINX_HTTP_PORT:-80}:80"
       - "${NGINX_HTTPS_PORT:-443}:443"

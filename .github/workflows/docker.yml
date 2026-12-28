@@ -207,6 +207,18 @@ jobs:
           account='{"email":"someone@example.com","password":"only-for-this-run-7a1c"}'
           /tmp/visit -H 'Content-Type: application/json' -d "$account" https://streamvibe.test/api/login_check | cut -c 1-200
 
+      # NOTA (dez/2026): com os privilégios contados, cada um ainda abre o que guardou. O
+      # certificado tem de ser o mesmo: o Let's Encrypt limita quantos entrega por semana.
+      - name: Recreate nginx, the database and the mailer
+        run: |
+          certificate() { ./docker/deploy-prod.sh ssl | grep notAfter; }
+          before="$(certificate)"
+          docker compose --env-file .env.prod.local up -d --force-recreate --wait --wait-timeout 300 database mailer nginx
+          timeout 90 sh -c 'until /tmp/visit https://streamvibe.test/health; do sleep 3; done'
+          test "$(certificate)" = "$before"
+          account='{"email":"someone@example.com","password":"only-for-this-run-7a1c"}'
+          /tmp/visit -H 'Content-Type: application/json' -d "$account" https://streamvibe.test/api/login_check | cut -c 1-200
+
       # Só na execução da semana: leva uns 20 minutos, e muda o banco (por isso é o último).
       - name: Attack the site
         if: github.event_name != 'pull_request'
