@@ -31,8 +31,8 @@ parameters:
         - src
         - tests
     excludePaths:
-        # gerado pelo Symfony
-        - config/reference.php
+        # gerado pelo Symfony; fora do git, pode não existir ainda
+        - config/reference.php (?)
     ignoreErrors:
         # Os testes leem o JSON das respostas como ele veio, sem dizer o tipo de
         # cada campo: quem confere é o próprio teste.
