@@ -81,6 +81,18 @@ final class TmdbAnswerCacheTest extends TestCase
         yield 'never more than an hour, whatever the variable says' => ['999999999', TmdbAnswerCache::MAX_SECONDS];
     }
 
+    /**
+     * Quem baixa o tempo no painel não espera a hora antiga acabar.
+     */
+    public function testAnotherTimeCountsAtOnce(): void
+    {
+        $pool = new ArrayAdapter();
+        $this->cache($pool, '3600')->remember('/movie/popular', $this->tmdb(['page' => 'old']));
+
+        self::assertSame(['page' => 'new'], $this->cache($pool, '60')->remember('/movie/popular', $this->tmdb(['page' => 'new'])));
+        self::assertSame(2, $this->asked);
+    }
+
     #[DataProvider('valuesThatTurnItOff')]
     public function testTurnedOffItDoesNotEvenLookForRedis(string $seconds): void
     {

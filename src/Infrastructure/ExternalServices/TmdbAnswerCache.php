@@ -62,8 +62,11 @@ final readonly class TmdbAnswerCache
             return $ask();
         }
 
+        // com o tempo na chave, um MOVIE_CACHE_SECONDS menor vale na hora, também para o
+        // que já estava guardado
+        $key = hash('sha256', $this->seconds.' '.$question);
         // um Redis que não responde conta como "não está guardada" (e vai para o log)
-        $item = $pool->getItem(hash('xxh128', $question));
+        $item = $pool->getItem($key);
         $stored = $item->get();
 
         if (is_array($stored)) {
