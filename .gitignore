@@ -39,6 +39,9 @@
 # o que os testes e as conferências escrevem (cobertura, JUnit...)
 /reports/
 
+# a senha e a chave do SonarQube desta máquina (run-sonar.sh)
+/.sonar/
+
 ###> lexik/jwt-authentication-bundle ###
 /config/jwt/*.pem
 ###< lexik/jwt-authentication-bundle ###

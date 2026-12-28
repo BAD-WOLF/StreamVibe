@@ -94,6 +94,8 @@ Thumbs.db
 /qodana.yaml
 /run-tests.sh
 /run-quality.sh
+/run-sonar.sh
+/sonar-project.properties
 /start.sh
 docker-health-check.sh
 pre-build-check.sh
@@ -104,4 +106,5 @@ pre-build-check.sh
 *.rej
 /.phpunit.result.cache
 /reports/
+/.sonar/
 ###< patches and temporary ###
