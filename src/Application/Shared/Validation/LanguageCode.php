@@ -24,6 +24,7 @@ final class LanguageCode extends Compound {
      *
      * @return \Symfony\Component\Validator\Constraint[]
      */
+    #[\Override]
     protected function getConstraints(array $options): array {
         return [
             new Assert\Regex(

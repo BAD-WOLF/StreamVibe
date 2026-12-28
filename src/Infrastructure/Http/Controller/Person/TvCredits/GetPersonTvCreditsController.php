@@ -7,6 +7,7 @@ namespace App\Infrastructure\Http\Controller\Person\TvCredits;
 use App\Application\Person\DTO\TvCredits\Request\GetPersonTvCreditsRequest;
 use App\Application\Person\UseCase\TvCredits\GetPersonTvCreditsUseCase;
 use App\Infrastructure\ApiPlatform\Shared\Trait\OutputMappingTrait;
+use App\Infrastructure\Http\Request\QueryText;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -38,7 +39,7 @@ final class GetPersonTvCreditsController extends AbstractController
         $response = $this->getPersonTvCreditsUseCase->execute(
             new GetPersonTvCreditsRequest(
                 personId: $personId,
-                language: $request->query->get("language") ?: null,
+                language: QueryText::optional($request, "language"),
             ),
         );
 

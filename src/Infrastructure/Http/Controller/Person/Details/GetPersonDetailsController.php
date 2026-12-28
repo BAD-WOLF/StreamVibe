@@ -7,6 +7,7 @@ namespace App\Infrastructure\Http\Controller\Person\Details;
 use App\Application\Person\DTO\Details\Request\GetPersonDetailsRequest;
 use App\Application\Person\UseCase\Details\GetPersonDetailsUseCase;
 use App\Infrastructure\ApiPlatform\Shared\Trait\OutputMappingTrait;
+use App\Infrastructure\Http\Request\QueryText;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -52,7 +53,7 @@ final class GetPersonDetailsController extends AbstractController
         $response = $this->getPersonDetailsUseCase->execute(
             new GetPersonDetailsRequest(
                 personId: $personId,
-                language: $request->query->get("language") ?: null,
+                language: QueryText::optional($request, "language"),
             ),
         );
 

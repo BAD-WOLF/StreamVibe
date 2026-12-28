@@ -7,6 +7,7 @@ namespace App\Infrastructure\Http\Controller\Movie\Credits;
 use App\Application\Movie\DTO\Credits\Request\GetMovieCreditsRequest;
 use App\Application\Movie\UseCase\Credits\GetMovieCreditsUseCase;
 use App\Infrastructure\ApiPlatform\Shared\Trait\OutputMappingTrait;
+use App\Infrastructure\Http\Request\QueryText;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -46,7 +47,7 @@ final class GetMovieCreditsController extends AbstractController
         $response = $this->getMovieCreditsUseCase->execute(
             new GetMovieCreditsRequest(
                 movieId: $movieId,
-                language: $request->query->get("language") ?: null,
+                language: QueryText::optional($request, "language"),
             ),
         );
 

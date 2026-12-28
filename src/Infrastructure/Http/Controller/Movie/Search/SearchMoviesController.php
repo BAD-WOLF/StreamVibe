@@ -8,6 +8,7 @@ use App\Application\Movie\DTO\Search\Request\SearchMoviesRequest;
 use App\Application\Movie\UseCase\Search\SearchMoviesUseCase;
 use App\Domain\Exception\UserValidationException;
 use App\Infrastructure\ApiPlatform\Shared\Trait\OutputMappingTrait;
+use App\Infrastructure\Http\Request\QueryText;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -43,6 +44,9 @@ final class SearchMoviesController extends AbstractController
         private readonly SearchMoviesUseCase $searchMoviesUseCase,
     ) {}
 
+    /**
+     * @psalm-taint-source input $query
+     */
     public function __invoke(
         string $query,
         int $page,
@@ -60,8 +64,8 @@ final class SearchMoviesController extends AbstractController
                 query: $query,
                 page: $page,
                 includeAdult: $request->query->getBoolean("include_adult"),
-                language: $request->query->get("language") ?: null,
-                region: $request->query->get("region") ?: null,
+                language: QueryText::optional($request, "language"),
+                region: QueryText::optional($request, "region"),
                 year: $request->query->has("year")
                     ? $request->query->getInt("year")
                     : null,

@@ -53,6 +53,7 @@ final readonly class SodiumVaultKeyPairStore implements VaultKeyPairStoreInterfa
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function summary(): VaultKeyPairSummary {
         clearstatcache();
         $public = $this->publicKey();
@@ -65,13 +66,14 @@ final readonly class SodiumVaultKeyPairStore implements VaultKeyPairStoreInterfa
             secrets: count($this->secretPaths()),
             updatedAt: $modified === false ? null : (new DateTimeImmutable('@' . $modified))->format(DATE_ATOM),
             problem: $this->problem($public)?->value,
-            writable: (string) $this->keyFromEnvironment() === '' && KeyFiles::writable([$this->directory, $this->backupDirectory]),
+            writable: !$this->isInEnvironment() && KeyFiles::writable([$this->directory, $this->backupDirectory]),
         );
     }
 
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function generate(): VaultKeyPair {
         return self::pack(sodium_crypto_box_keypair());
     }
@@ -79,6 +81,7 @@ final readonly class SodiumVaultKeyPairStore implements VaultKeyPairStoreInterfa
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function import(#[SensitiveParameter] string $privateKey, string $publicKey): VaultKeyPair {
         $private = self::uploaded($privateKey, SODIUM_CRYPTO_BOX_KEYPAIRBYTES)
             ?? throw $this->rejected('private_key', 'This is not the private key of a Symfony vault (*.decrypt.private.php)');
@@ -95,6 +98,7 @@ final readonly class SodiumVaultKeyPairStore implements VaultKeyPairStoreInterfa
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function replace(VaultKeyPair $keyPair, callable $onReplaced): void {
         $files = [
             $this->path('decrypt.private') => ['content' => $this->export('decrypt.private', $keyPair->privateKey), 'mode' => 0600],
@@ -129,7 +133,7 @@ final readonly class SodiumVaultKeyPairStore implements VaultKeyPairStoreInterfa
 
         if ($private === null || $public === null) {
             $exists = is_file($this->path('encrypt.public'))
-                && (is_file($this->path('decrypt.private')) || (string) $this->keyFromEnvironment() !== '');
+                && (is_file($this->path('decrypt.private')) || $this->isInEnvironment());
 
             return $exists ? KeyPairProblem::Invalid : KeyPairProblem::Missing;
         }
@@ -160,20 +164,27 @@ final readonly class SodiumVaultKeyPairStore implements VaultKeyPairStoreInterfa
      * @return string|null
      */
     private function privateKey(): ?string {
-        $key = (string) $this->keyFromEnvironment();
+        try {
+            $key = (string) $this->decryptionKey;
+        } catch (Throwable) {
+            // a variável não é base64, e o Symfony nem olharia o arquivo
+            return null;
+        }
 
         return self::sized($key !== '' ? $key : self::parse(KeyFiles::read($this->path('decrypt.private'))), SODIUM_CRYPTO_BOX_KEYPAIRBYTES);
     }
 
     /**
-     * @return string|null
+     * Com a chave na variável, trocar os arquivos não mudaria nada.
+     *
+     * @return bool
      */
-    private function keyFromEnvironment(): ?string {
+    private function isInEnvironment(): bool {
         try {
-            return $this->decryptionKey === null ? null : (string) $this->decryptionKey;
+            return (string) $this->decryptionKey !== '';
         } catch (Throwable) {
-            // definida, mas não é base64: não vazia e sem o tamanho de uma chave
-            return 'invalid';
+            // definida, mas não é base64
+            return true;
         }
     }
 

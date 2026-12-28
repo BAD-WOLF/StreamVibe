@@ -24,7 +24,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
         description: 'Lists all environment variables loaded by Dotenv in the format VAR=VALUE.',
     ),
 ]
-class DotenvShowCommand extends Command {
+final class DotenvShowCommand extends Command {
     /**
      * @param \Symfony\Contracts\Translation\TranslatorInterface $translator
      */
@@ -35,6 +35,7 @@ class DotenvShowCommand extends Command {
     /**
      * @return void
      */
+    #[\Override]
     protected function configure(): void {
         $this->addArgument(
             'filter',
@@ -49,6 +50,7 @@ class DotenvShowCommand extends Command {
      *
      * @return int
      */
+    #[\Override]
     protected function execute(
         InputInterface $input,
         OutputInterface $output,
@@ -85,7 +87,7 @@ class DotenvShowCommand extends Command {
             }
 
             $value = $_SERVER[$var] ?? '';
-            $matchedVars[] = $var.'='.(is_scalar($value) ? $value : '');
+            $matchedVars[] = $var.'='.(is_scalar($value) ? (string) $value : '');
         }
 
         if ($matchedVars === []) {

@@ -14,7 +14,7 @@ use Doctrine\Persistence\ManagerRegistry;
  * Os overrides das configurações (tabela setting_override).
  * NOTA (dez/2026): criado com as configurações do owner.
  */
-class SettingOverrideRepository extends ServiceEntityRepository implements SettingOverrideRepositoryInterface {
+final class SettingOverrideRepository extends ServiceEntityRepository implements SettingOverrideRepositoryInterface {
     /**
      * @param \Doctrine\Persistence\ManagerRegistry $registry
      */
@@ -25,10 +25,10 @@ class SettingOverrideRepository extends ServiceEntityRepository implements Setti
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function all(): array {
         $overrides = [];
 
-        /** @var \App\Domain\Setting\Entity\SettingOverride $override */
         foreach ($this->findBy([], ['name' => 'ASC']) as $override) {
             $overrides[$override->name] = $override;
         }
@@ -39,6 +39,7 @@ class SettingOverrideRepository extends ServiceEntityRepository implements Setti
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function findByName(string $name): ?SettingOverride {
         return $this->findOneBy(['name' => $name]);
     }
@@ -46,6 +47,7 @@ class SettingOverrideRepository extends ServiceEntityRepository implements Setti
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function save(SettingOverride $override, bool $flush = true): void {
         $this->getEntityManager()->persist($override);
 
@@ -57,6 +59,7 @@ class SettingOverrideRepository extends ServiceEntityRepository implements Setti
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function remove(SettingOverride $override, bool $flush = true): void {
         $this->getEntityManager()->remove($override);
 

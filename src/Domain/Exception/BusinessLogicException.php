@@ -9,7 +9,7 @@ use Throwable;
 /**
  *
  */
-class BusinessLogicException extends DomainException {
+final class BusinessLogicException extends DomainException {
     /**
      * @param string               $message
      * @param int                  $code
@@ -28,6 +28,7 @@ class BusinessLogicException extends DomainException {
     /**
      * @return string
      */
+    #[\Override]
     public function getErrorType(): string {
         return 'business_logic_error';
     }

@@ -7,6 +7,7 @@ namespace App\Infrastructure\Http\Controller\Movie\Videos;
 use App\Application\Movie\DTO\Videos\Request\GetMovieVideosRequest;
 use App\Application\Movie\UseCase\Videos\GetMovieVideosUseCase;
 use App\Infrastructure\ApiPlatform\Shared\Trait\OutputMappingTrait;
+use App\Infrastructure\Http\Request\QueryText;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -46,7 +47,7 @@ final class GetMovieVideosController extends AbstractController
         $response = $this->getMovieVideosUseCase->execute(
             new GetMovieVideosRequest(
                 movieId: $movieId,
-                language: $request->query->get("language") ?: null,
+                language: QueryText::optional($request, "language"),
             ),
         );
 

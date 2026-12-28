@@ -29,7 +29,7 @@ use ArrayObject;
  * no erro de filme), então o Swagger mentia sobre os erros. Esta classe é
  * a única fonte, parametrizada pelo tipo e pela mensagem de exemplo.
  *
- * @extends ArrayObject<string, mixed>
+ * @extends ArrayObject<array-key, mixed>
  */
 final class ErrorResponseSchema extends ArrayObject {
     /**

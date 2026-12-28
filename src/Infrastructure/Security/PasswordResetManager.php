@@ -66,6 +66,7 @@ final readonly class PasswordResetManager implements PasswordResetInterface {
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function generateToken(User $user): PasswordResetToken {
         $resetToken = $this->resetPasswordHelper->generateResetToken($user);
 
@@ -80,6 +81,7 @@ final readonly class PasswordResetManager implements PasswordResetInterface {
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function sendResetEmail(User $user, PasswordResetToken $token): void {
         $this->mailer->send(
             $user,
@@ -92,6 +94,7 @@ final readonly class PasswordResetManager implements PasswordResetInterface {
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function linkLifetime(): int {
         return $this->resetPasswordHelper->getTokenLifetime();
     }
@@ -99,6 +102,7 @@ final readonly class PasswordResetManager implements PasswordResetInterface {
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function validateToken(string $token): ValidatedPasswordResetToken {
         try {
             $user = $this->resetPasswordHelper->validateTokenAndFetchUser($token);
@@ -133,6 +137,7 @@ final readonly class PasswordResetManager implements PasswordResetInterface {
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function removeToken(string $token): void {
         try {
             $this->resetPasswordHelper->removeResetRequest($token);

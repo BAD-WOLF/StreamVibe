@@ -40,6 +40,7 @@ final class ReadLogFileController extends AbstractController
      * @param \Symfony\Component\HttpFoundation\Request $request
      *
      * @return \Symfony\Component\HttpFoundation\JsonResponse
+     * @psalm-taint-source input $file
      */
     public function __invoke(
         string $file,

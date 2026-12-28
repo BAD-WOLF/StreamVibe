@@ -41,6 +41,9 @@ final class GetOriginalImageController extends AbstractImageController
         private readonly GetImageUseCase $getImageUseCase,
     ) {}
 
+    /**
+     * @psalm-taint-source input $endpoint
+     */
     public function __invoke(string $endpoint, Request $request): Response
     {
         $response = $this->getImageUseCase->execute(

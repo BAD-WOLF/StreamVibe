@@ -7,6 +7,7 @@ namespace App\Infrastructure\Http\Controller\Movie\Similar;
 use App\Application\Movie\DTO\Similar\Request\GetMovieSimilarRequest;
 use App\Application\Movie\UseCase\Similar\GetMovieSimilarUseCase;
 use App\Infrastructure\ApiPlatform\Shared\Trait\OutputMappingTrait;
+use App\Infrastructure\Http\Request\QueryText;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -47,7 +48,7 @@ final class GetMovieSimilarController extends AbstractController
             new GetMovieSimilarRequest(
                 movieId: $movieId,
                 page: $request->query->getInt("page", 1),
-                language: $request->query->get("language") ?: null,
+                language: QueryText::optional($request, "language"),
             ),
         );
 

@@ -21,6 +21,6 @@ final class RatingPercentageCalculator {
      * @return int 0 a 100
      */
     public function calculatePercentage(float $voteAverage): int {
-        return (int) round(($voteAverage / 10) * 100);
+        return (int) round(($voteAverage / 10.0) * 100.0);
     }
 }

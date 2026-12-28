@@ -37,7 +37,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * NOTA (dez/2026): UserLoaderInterface: o login e o JWT procuram a conta por
  * findByEmail(), com o email em qualquer maiúscula.
  */
-class UserRepository extends ServiceEntityRepository implements
+final class UserRepository extends ServiceEntityRepository implements
     UserRepositoryInterface,
     UserLoaderInterface,
     PasswordUpgraderInterface {
@@ -60,6 +60,7 @@ class UserRepository extends ServiceEntityRepository implements
      *
      * @return void
      */
+    #[\Override]
     public function upgradePassword(
         PasswordAuthenticatedUserInterface $user,
         string $newHashedPassword,
@@ -87,6 +88,7 @@ class UserRepository extends ServiceEntityRepository implements
      * @return void
      * @throws \App\Domain\Exception\UserAlreadyExistsException
      */
+    #[\Override]
     public function save(User $user, bool $flush = true): void {
         $this->getEntityManager()->persist($user);
 
@@ -111,6 +113,7 @@ class UserRepository extends ServiceEntityRepository implements
      *
      * @return void
      */
+    #[\Override]
     public function remove(User $user, bool $flush = true): void {
         $this->getEntityManager()->remove($user);
 
@@ -124,6 +127,7 @@ class UserRepository extends ServiceEntityRepository implements
      *
      * @return \App\Domain\User\Entity\User|null
      */
+    #[\Override]
     public function findByEmail(string $email): ?User {
         return $this->findOneBy(['email' => User::normalizeEmail($email)]);
     }
@@ -136,6 +140,7 @@ class UserRepository extends ServiceEntityRepository implements
      *
      * @return \App\Domain\User\Entity\User|null
      */
+    #[\Override]
     public function loadUserByIdentifier(string $identifier): ?User {
         return $this->findByEmail($identifier);
     }
@@ -145,6 +150,7 @@ class UserRepository extends ServiceEntityRepository implements
      *
      * @return \App\Domain\User\Entity\User|null
      */
+    #[\Override]
     public function findById(int $id): ?User {
         return $this->find($id);
     }
@@ -152,6 +158,7 @@ class UserRepository extends ServiceEntityRepository implements
     /**
      * @return list<\App\Domain\User\Entity\User>
      */
+    #[\Override]
     public function findAll(): array {
         return parent::findAll();
     }
@@ -159,6 +166,7 @@ class UserRepository extends ServiceEntityRepository implements
     /**
      * @return list<\App\Domain\User\Entity\User>
      */
+    #[\Override]
     public function findVerifiedUsers(): array {
         return $this->createQueryBuilder('u')
                     ->andWhere('u.isVerified = :verified')
@@ -171,6 +179,7 @@ class UserRepository extends ServiceEntityRepository implements
     /**
      * @return list<\App\Domain\User\Entity\User>
      */
+    #[\Override]
     public function findUnverifiedUsers(): array {
         return $this->createQueryBuilder('u')
                     ->andWhere('u.isVerified = :verified')
@@ -183,6 +192,7 @@ class UserRepository extends ServiceEntityRepository implements
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function findPage(
         int $page,
         int $perPage,
@@ -217,6 +227,7 @@ class UserRepository extends ServiceEntityRepository implements
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function countActiveWithRole(Role $role): int {
         [$where, $parameters] = $this->filters(null, $role, null, false);
 
@@ -226,6 +237,7 @@ class UserRepository extends ServiceEntityRepository implements
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function countByRole(DateTimeImmutable $weekAgo, DateTimeImmutable $monthAgo): array {
         $highestRole = '';
         $parameters = ['week' => $weekAgo->format('Y-m-d H:i:s'), 'month' => $monthAgo->format('Y-m-d H:i:s')];

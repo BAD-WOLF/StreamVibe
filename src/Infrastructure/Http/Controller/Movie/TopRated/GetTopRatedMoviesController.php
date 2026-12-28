@@ -7,6 +7,7 @@ namespace App\Infrastructure\Http\Controller\Movie\TopRated;
 use App\Application\Movie\DTO\TopRated\Request\GetTopRatedMoviesRequest;
 use App\Application\Movie\UseCase\TopRated\GetTopRatedMoviesUseCase;
 use App\Infrastructure\ApiPlatform\Shared\Trait\OutputMappingTrait;
+use App\Infrastructure\Http\Request\QueryText;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -47,7 +48,7 @@ final class GetTopRatedMoviesController extends AbstractController
         $response = $this->getTopRatedMoviesUseCase->execute(
             new GetTopRatedMoviesRequest(
                 page: $request->query->getInt("page", 1),
-                language: $request->query->get("language") ?: null,
+                language: QueryText::optional($request, "language"),
             ),
         );
 

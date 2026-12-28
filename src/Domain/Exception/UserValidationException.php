@@ -6,7 +6,7 @@ namespace App\Domain\Exception;
 
 use Throwable;
 
-class UserValidationException extends ValidationException
+final class UserValidationException extends ValidationException
 {
     /**
      * @param string               $message
@@ -25,6 +25,7 @@ class UserValidationException extends ValidationException
         parent::__construct($message, $errors, $code, $previous, $context);
     }
 
+    #[\Override]
     public function getErrorType(): string
     {
         return "user_validation_error";

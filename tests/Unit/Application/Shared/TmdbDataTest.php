@@ -35,6 +35,7 @@ final class TmdbDataTest extends TestCase
         self::assertSame([false, true], [$data->bool('adult'), $data->bool('video')]);
         self::assertSame(139, $data->nullableInt('runtime'));
         self::assertSame('', $data->nullableString('homepage'));
+        self::assertSame([null, 'Clube da Luta'], [$data->filledString('homepage'), $data->filledString('title')]);
         self::assertSame([18, 53], $data->ints('genre_ids'));
         self::assertSame(['US'], $data->strings('origin_country'));
         self::assertTrue($data->has('id'));
@@ -55,7 +56,7 @@ final class TmdbDataTest extends TestCase
         $data = new TmdbData(['field' => ['unexpected']]);
 
         self::assertSame([0, 0.0, ''], [$data->int('field'), $data->float('field'), $data->string('field')]);
-        self::assertSame([null, null], [$data->nullableInt('field'), $data->nullableString('field')]);
+        self::assertSame([null, null, null], [$data->nullableInt('field'), $data->nullableString('field'), $data->filledString('field')]);
         self::assertSame([], $data->objects('field'));
         self::assertSame([], new TmdbData(['field' => 'text'])->strings('field'));
         self::assertNull(new TmdbData(['field' => 'text'])->object('field'));
@@ -77,7 +78,7 @@ final class TmdbDataTest extends TestCase
     private function assertEmptyValues(TmdbData $data): void
     {
         self::assertSame([0, 0.0, '', false], [$data->int('field'), $data->float('field'), $data->string('field'), $data->bool('field')]);
-        self::assertSame([null, null], [$data->nullableInt('field'), $data->nullableString('field')]);
+        self::assertSame([null, null, null], [$data->nullableInt('field'), $data->nullableString('field'), $data->filledString('field')]);
         self::assertSame([[], [], []], [$data->ints('field'), $data->strings('field'), $data->objects('field')]);
         self::assertNull($data->object('field'));
         self::assertFalse($data->has('field'));

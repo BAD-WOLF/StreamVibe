@@ -61,6 +61,7 @@ final readonly class ProcProcessInspector implements ProcessInspectorInterface {
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function processes(): array {
         $entries = is_dir($this->procRoot) ? @scandir($this->procRoot) : false;
 
@@ -93,6 +94,7 @@ final readonly class ProcProcessInspector implements ProcessInspectorInterface {
      * No contêiner, o PID 1 é um processo dele, no mesmo cgroup da API. Se o
      * PID 1 está em outro, ele é o da máquina.
      */
+    #[\Override]
     public function seesTheWholeMachine(): bool {
         $first = $this->cgroup('1');
 

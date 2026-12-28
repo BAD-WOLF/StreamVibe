@@ -79,6 +79,7 @@ final readonly class ProcServerInspector implements ServerInspectorInterface {
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function host(): HostInfo {
         $hostname = $this->firstLine($this->procRoot . '/sys/kernel/hostname') ?? gethostname();
 
@@ -99,6 +100,7 @@ final readonly class ProcServerInspector implements ServerInspectorInterface {
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function container(): ?ContainerInfo {
         $cgroups = $this->read($this->procRoot . '/self/cgroup');
 
@@ -141,6 +143,7 @@ final readonly class ProcServerInspector implements ServerInspectorInterface {
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function disks(): array {
         $mountInfo = $this->read($this->procRoot . '/self/mountinfo');
 
@@ -174,12 +177,14 @@ final readonly class ProcServerInspector implements ServerInspectorInterface {
 
         ksort($mounts, SORT_STRING);
 
-        // dispositivo => as pastas dele
+        // dispositivo e tipo => as pastas dele
         $byDevice = [];
+        $types = [];
 
         foreach ($mounts as $mountPoint => [$device, $type]) {
             if (is_dir($mountPoint)) {
                 $byDevice["{$device} {$type}"][] = $mountPoint;
+                $types["{$device} {$type}"] = $type;
             }
         }
 
@@ -195,7 +200,7 @@ final readonly class ProcServerInspector implements ServerInspectorInterface {
 
             $disks[] = new DiskInfo(
                 mountPoints: array_map(static fn(string $mountPoint): string => mb_scrub($mountPoint, 'UTF-8'), $mountPoints),
-                filesystem: mb_scrub(explode(' ', $device, 2)[1], 'UTF-8'),
+                filesystem: mb_scrub($types[$device], 'UTF-8'),
                 totalBytes: (int) $total,
                 freeBytes: (int) $free,
             );
@@ -207,6 +212,7 @@ final readonly class ProcServerInspector implements ServerInspectorInterface {
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function network(): array {
         $interfaces = [];
 

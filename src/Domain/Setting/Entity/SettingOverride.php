@@ -23,7 +23,7 @@ use DateTimeImmutable;
  * NOTA (dez/2026): criado com as configurações do owner. Mapeamento em
  * src/Infrastructure/Persistence/Doctrine/Mapping/Setting/SettingOverride.orm.xml.
  */
-class SettingOverride {
+final class SettingOverride {
     /**
      * @param string             $name           o nome da variável de ambiente
      * @param string             $value          o valor (cifrado quando $encrypted)

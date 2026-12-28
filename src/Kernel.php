@@ -11,10 +11,11 @@ use Symfony\Component\HttpKernel\Kernel as BaseKernel;
 /**
  *
  */
-class Kernel extends BaseKernel
+final class Kernel extends BaseKernel
 {
     use MicroKernelTrait;
 
+    #[\Override]
     protected function build(ContainerBuilder $container): void
     {
         // Register compiler pass for automatic output mapper discovery

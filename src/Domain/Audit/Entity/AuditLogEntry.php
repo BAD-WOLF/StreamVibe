@@ -21,7 +21,7 @@ use DateTimeImmutable;
  * NOTA (nov/2026): criada com a administração de contas. Mapeamento em
  * src/Infrastructure/Persistence/Doctrine/Mapping/Audit/AuditLogEntry.orm.xml.
  */
-class AuditLogEntry {
+final class AuditLogEntry {
     public private(set) ?int $id = null {
         get => $this->id;
     }

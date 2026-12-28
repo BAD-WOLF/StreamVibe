@@ -41,6 +41,7 @@ final readonly class DoctrineDatabaseInspector implements DatabaseInspectorInter
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function inspect(): DatabaseStatus {
         try {
             $platform = $this->connection->getDatabasePlatform();

@@ -6,7 +6,7 @@ namespace App\Domain\Exception;
 
 use Throwable;
 
-class EmailDeliveryException extends DomainException
+final class EmailDeliveryException extends DomainException
 {
     /**
      * @param string               $message
@@ -26,6 +26,7 @@ class EmailDeliveryException extends DomainException
     /**
      * @return string
      */
+    #[\Override]
     public function getErrorType(): string
     {
         return 'email_delivery_error';

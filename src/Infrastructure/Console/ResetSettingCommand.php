@@ -48,6 +48,7 @@ final class ResetSettingCommand extends Command {
     /**
      * @return void
      */
+    #[\Override]
     protected function configure(): void {
         $this->addArgument('name', InputArgument::REQUIRED, 'Name of the environment variable (CORS_ALLOW_ORIGIN, FRONT_API_URL...)');
     }
@@ -58,6 +59,7 @@ final class ResetSettingCommand extends Command {
      *
      * @return int
      */
+    #[\Override]
     protected function execute(InputInterface $input, OutputInterface $output): int {
         $io = new SymfonyStyle($input, $output);
         $name = strtoupper(trim($input->getArgument('name')));

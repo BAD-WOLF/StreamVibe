@@ -6,7 +6,7 @@ namespace App\Domain\Exception;
 
 use Throwable;
 
-class UserAlreadyExistsException extends DomainException
+final class UserAlreadyExistsException extends DomainException
 {
     /**
      * @param string               $message
@@ -23,6 +23,7 @@ class UserAlreadyExistsException extends DomainException
         parent::__construct($message, $code, $previous, $context);
     }
 
+    #[\Override]
     public function getErrorType(): string
     {
         return 'user_already_exists_error';

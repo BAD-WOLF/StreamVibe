@@ -36,6 +36,7 @@ final readonly class PasswordConfirmation implements PasswordConfirmationInterfa
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function confirm(User $user, #[SensitiveParameter] string $password, string $ip): void {
         $email = (string) $user->getEmail();
 

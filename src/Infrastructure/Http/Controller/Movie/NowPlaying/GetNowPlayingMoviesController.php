@@ -7,6 +7,7 @@ namespace App\Infrastructure\Http\Controller\Movie\NowPlaying;
 use App\Application\Movie\DTO\NowPlaying\Request\GetNowPlayingMoviesRequest;
 use App\Application\Movie\UseCase\NowPlaying\GetNowPlayingMoviesUseCase;
 use App\Infrastructure\ApiPlatform\Shared\Trait\OutputMappingTrait;
+use App\Infrastructure\Http\Request\QueryText;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -47,7 +48,7 @@ final class GetNowPlayingMoviesController extends AbstractController
         $response = $this->getNowPlayingMoviesUseCase->execute(
             new GetNowPlayingMoviesRequest(
                 page: $request->query->getInt("page", 1),
-                language: $request->query->get("language") ?: null,
+                language: QueryText::optional($request, "language"),
             ),
         );
 

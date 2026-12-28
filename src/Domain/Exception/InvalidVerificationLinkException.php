@@ -16,7 +16,7 @@ use Throwable;
  * esta, e o ExceptionListener responde 400 no formato padrão
  * (success/error{type,message}).
  */
-class InvalidVerificationLinkException extends DomainException
+final class InvalidVerificationLinkException extends DomainException
 {
     /**
      * @param string               $message
@@ -36,6 +36,7 @@ class InvalidVerificationLinkException extends DomainException
     /**
      * @return string
      */
+    #[\Override]
     public function getErrorType(): string
     {
         return 'invalid_verification_link_error';

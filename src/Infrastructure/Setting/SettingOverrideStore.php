@@ -67,6 +67,7 @@ final class SettingOverrideStore implements SettingOverrideCacheInterface, Reset
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function value(string $name): ?string {
         if ($this->loading) {
             return null;
@@ -80,6 +81,7 @@ final class SettingOverrideStore implements SettingOverrideCacheInterface, Reset
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function clear(): void {
         $this->values = null;
         $this->cache->deleteItem(self::CACHE_KEY);
@@ -88,6 +90,7 @@ final class SettingOverrideStore implements SettingOverrideCacheInterface, Reset
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function reset(): void {
         $this->values = null;
     }

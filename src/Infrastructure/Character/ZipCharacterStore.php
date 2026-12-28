@@ -62,6 +62,7 @@ final readonly class ZipCharacterStore implements CharacterStoreInterface {
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function writable(): bool {
         $directory = $this->directory;
 
@@ -75,6 +76,7 @@ final readonly class ZipCharacterStore implements CharacterStoreInterface {
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function names(): array {
         return array_values(array_filter($this->files(), fn(string $name): bool => $this->path($name) !== null));
     }
@@ -82,6 +84,7 @@ final readonly class ZipCharacterStore implements CharacterStoreInterface {
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function path(string $name): ?string {
         $path = $this->directory . '/' . $name;
 
@@ -91,6 +94,7 @@ final readonly class ZipCharacterStore implements CharacterStoreInterface {
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function unpack(string $zip): UnpackedCharacters {
         $archive = new ZipArchive();
 
@@ -106,6 +110,7 @@ final readonly class ZipCharacterStore implements CharacterStoreInterface {
         $count = ['added' => 0, 'repeated' => 0, 'damaged' => 0, 'ignored' => 0];
 
         for ($index = 0; $index < $archive->numFiles; $index++) {
+            /** @var array{name: string, size: int, crc: int}|false $entry */
             $entry = $archive->statIndex($index);
 
             if ($entry === false || self::isJunk($entry['name'])) {
@@ -131,6 +136,7 @@ final readonly class ZipCharacterStore implements CharacterStoreInterface {
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function clear(): int {
         $files = $this->files();
 
@@ -259,9 +265,9 @@ final readonly class ZipCharacterStore implements CharacterStoreInterface {
      */
     private static function shrink(GdImage $image): GdImage {
         [$width, $height] = [imagesx($image), imagesy($image)];
-        $scale = min(1, self::SIDE / max($width, $height));
-        $newWidth = max(1, (int) round($width * $scale));
-        $newHeight = max(1, (int) round($height * $scale));
+        $scale = min(1.0, (float) self::SIDE / (float) max($width, $height));
+        $newWidth = max(1, (int) round((float) $width * $scale));
+        $newHeight = max(1, (int) round((float) $height * $scale));
         $copy = imagecreatetruecolor($newWidth, $newHeight);
 
         if ($copy === false) {
@@ -353,6 +359,7 @@ final readonly class ZipCharacterStore implements CharacterStoreInterface {
      * @param string $path
      *
      * @return bool
+     * @psalm-suppress TaintedFile, TaintedSSRF isName() já conferiu o nome: 32 letras e números, sem barra
      */
     private static function isWhole(string $path): bool {
         $start = is_file($path) ? (string) @file_get_contents($path, length: 8) : '';
@@ -369,8 +376,9 @@ final readonly class ZipCharacterStore implements CharacterStoreInterface {
      * @return int
      */
     private static function number(string $content, int $at): int {
+        /** @var array{1: int}|false $bytes */
         $bytes = unpack('V', $content, $at);
 
-        return $bytes !== false && is_int($bytes[1]) ? $bytes[1] : 0;
+        return $bytes === false ? 0 : $bytes[1];
     }
 }

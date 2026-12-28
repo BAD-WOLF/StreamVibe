@@ -305,14 +305,17 @@ final class UserTest extends TestCase
             ->setIsVerified(true);
 
         // Act - Measure performance of multiple method calls
+        $values = [];
         $start = microtime(true);
 
         for ($i = 0; $i < 1000; $i++) {
-            $this->user->getEmail();
-            $this->user->getPassword();
-            $this->user->getRoles();
-            $this->user->isVerified();
-            $this->user->getUserIdentifier();
+            $values = [
+                $this->user->getEmail(),
+                $this->user->getPassword(),
+                $this->user->getRoles(),
+                $this->user->isVerified(),
+                $this->user->getUserIdentifier(),
+            ];
         }
 
         $end = microtime(true);
@@ -324,6 +327,7 @@ final class UserTest extends TestCase
             $duration,
             "User entity methods should have good performance (completed in {$duration}s)",
         );
+        $this->assertContains("performance@test.com", $values);
     }
 
     // ------------------------------------------------------------------

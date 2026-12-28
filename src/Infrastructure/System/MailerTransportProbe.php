@@ -41,7 +41,10 @@ final readonly class MailerTransportProbe implements MailServerProbeInterface {
 
     /**
      * {@inheritDoc}
+     *
+     * @psalm-suppress InternalMethod o DSN do Mailer não tem uma opção para o tempo de espera
      */
+    #[\Override]
     public function probe(#[SensitiveParameter] ?string $dsn = null): MailServerStatus {
         try {
             $transport = $this->transports->fromString($dsn ?? $this->dsn);

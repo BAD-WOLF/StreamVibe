@@ -40,6 +40,7 @@ final class GenericOutputMapper implements OutputMapperInterface
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function map(object $dto): object
     {
         if (!$dto instanceof $this->dtoClass) {
@@ -71,6 +72,7 @@ final class GenericOutputMapper implements OutputMapperInterface
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function getDtoClass(): string
     {
         return $this->dtoClass;
@@ -79,6 +81,7 @@ final class GenericOutputMapper implements OutputMapperInterface
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function getOutputClass(): string
     {
         return $this->outputClass;

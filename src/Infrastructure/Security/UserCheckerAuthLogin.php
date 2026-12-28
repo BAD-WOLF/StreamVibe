@@ -26,7 +26,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * do email (confirmar não adiantaria nada). No firewall "api" quem recusa
  * é o UserCheckerApi.
  */
-class UserCheckerAuthLogin implements UserCheckerInterface {
+final class UserCheckerAuthLogin implements UserCheckerInterface {
     /**
      * @param \Symfony\Contracts\Translation\TranslatorInterface $translator
      */
@@ -40,6 +40,7 @@ class UserCheckerAuthLogin implements UserCheckerInterface {
      *
      * @return void
      */
+    #[\Override]
     public function checkPreAuth(UserInterface $user): void {
     }
 
@@ -57,6 +58,7 @@ class UserCheckerAuthLogin implements UserCheckerInterface {
      *
      * @return void
      */
+    #[\Override]
     public function checkPostAuth(UserInterface $user, ?TokenInterface $token = null): void {
         if (!$user instanceof User) {
             return;

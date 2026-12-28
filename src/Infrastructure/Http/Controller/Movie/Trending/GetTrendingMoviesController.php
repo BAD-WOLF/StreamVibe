@@ -7,6 +7,7 @@ namespace App\Infrastructure\Http\Controller\Movie\Trending;
 use App\Application\Movie\DTO\Trending\Request\GetTrendingMoviesRequest;
 use App\Application\Movie\UseCase\Trending\GetTrendingMoviesUseCase;
 use App\Infrastructure\ApiPlatform\Shared\Trait\OutputMappingTrait;
+use App\Infrastructure\Http\Request\QueryText;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -42,13 +43,16 @@ final class GetTrendingMoviesController extends AbstractController
         private readonly GetTrendingMoviesUseCase $getTrendingMoviesUseCase,
     ) {}
 
+    /**
+     * @psalm-taint-source input $timeWindow
+     */
     public function __invoke(string $timeWindow, Request $request): JsonResponse
     {
         $response = $this->getTrendingMoviesUseCase->execute(
             new GetTrendingMoviesRequest(
                 timeWindow: $timeWindow,
                 page: $request->query->getInt("page", 1),
-                language: $request->query->get("language") ?: null,
+                language: QueryText::optional($request, "language"),
             ),
         );
 

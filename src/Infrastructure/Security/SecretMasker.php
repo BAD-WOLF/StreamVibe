@@ -83,6 +83,7 @@ final readonly class SecretMasker implements SecretMaskerInterface {
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function mask(string $text): string {
         if ($text === '') {
             return $text;

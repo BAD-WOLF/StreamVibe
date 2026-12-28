@@ -33,6 +33,7 @@ final class NewPassword extends Compound {
      *
      * @return \Symfony\Component\Validator\Constraint[]
      */
+    #[\Override]
     protected function getConstraints(array $options): array {
         return [
             new Assert\NotBlank(message: 'Password cannot be blank'),

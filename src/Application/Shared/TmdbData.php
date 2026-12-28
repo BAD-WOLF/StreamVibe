@@ -113,6 +113,19 @@ final readonly class TmdbData {
     }
 
     /**
+     * Um texto em que o TMDB escreve "" para dizer que não tem (external_ids).
+     *
+     * @param string $field
+     *
+     * @return non-empty-string|null
+     */
+    public function filledString(string $field): ?string {
+        $value = $this->string($field);
+
+        return $value === '' ? null : $value;
+    }
+
+    /**
      * Uma lista de números (genre_ids).
      *
      * @param string $field

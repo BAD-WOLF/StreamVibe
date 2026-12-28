@@ -35,6 +35,7 @@ final readonly class RefreshTokenSessions implements UserSessionsInterface {
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function activeOf(User $user): array {
         /** @var list<\App\Domain\Authentication\Entity\RefreshToken> $sessions */
         $sessions = $this->activeOfAccount($user)
@@ -51,6 +52,7 @@ final readonly class RefreshTokenSessions implements UserSessionsInterface {
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function revoke(User $user, int $sessionId): bool {
         return $this->entityManager
             ->createQueryBuilder()
@@ -66,6 +68,7 @@ final readonly class RefreshTokenSessions implements UserSessionsInterface {
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function revokeAllFor(User $user): int {
         $active = (int) $this->activeOfAccount($user)
                              ->select('COUNT(session.id)')
@@ -80,6 +83,7 @@ final readonly class RefreshTokenSessions implements UserSessionsInterface {
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function countActive(): int {
         return (int) $this->active()
                           ->select('COUNT(session.id)')

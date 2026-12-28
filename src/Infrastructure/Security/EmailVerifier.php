@@ -78,6 +78,7 @@ final readonly class EmailVerifier implements EmailVerificationInterface {
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function sendConfirmationEmail(User $user, bool $isResend = false): void {
         $signature = $this->verifyEmailHelper->generateSignature(
             routeName: VerifyEmailEntryPoint::ROUTE_NAME,
@@ -101,6 +102,7 @@ final readonly class EmailVerifier implements EmailVerificationInterface {
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function sendAccountExistsEmail(User $user): void {
         $this->mailer->send(
             $user,
@@ -113,6 +115,7 @@ final readonly class EmailVerifier implements EmailVerificationInterface {
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function linkLifetime(): int {
         return $this->linkLifetime;
     }
@@ -120,6 +123,7 @@ final readonly class EmailVerifier implements EmailVerificationInterface {
     /**
      * {@inheritDoc}
      */
+    #[\Override]
     public function validateLink(string $signedUrl, User $user): void {
         try {
             $this->verifyEmailHelper->validateEmailConfirmationFromRequest(

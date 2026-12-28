@@ -6,7 +6,7 @@ namespace App\Domain\Exception;
 
 use Throwable;
 
-class RateLimitExceededException extends DomainException
+final class RateLimitExceededException extends DomainException
 {
     /**
      * @param string               $message
@@ -23,6 +23,7 @@ class RateLimitExceededException extends DomainException
         parent::__construct($message, $code, $previous, $context);
     }
 
+    #[\Override]
     public function getErrorType(): string
     {
         return 'rate_limit_exceeded_error';
