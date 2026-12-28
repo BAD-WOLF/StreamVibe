@@ -296,7 +296,7 @@ final class MovieApiTest extends WebTestCase
 
         $this->assertResponseStatusCodeSame($expectedStatus);
         $this->assertFalse($this->responseData($this->client)["success"]);
-        $this->assertResponseHeaderSame("Cache-Control", "no-cache, private");
+        $this->assertResponseHeaderSame("Cache-Control", "no-store, private");
     }
 
     public function testInvalidLanguageIsA400(): void
