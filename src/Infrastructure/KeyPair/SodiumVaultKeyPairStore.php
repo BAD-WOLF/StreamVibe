@@ -105,6 +105,23 @@ final readonly class SodiumVaultKeyPairStore implements VaultKeyPairStoreInterfa
     #[\Override]
     public function replace(VaultKeyPair $keyPair, callable $onReplaced): void
     {
+        // a leitura dos segredos também: eles são cifrados de novo com a chave que está valendo
+        KeyFiles::oneAtATime(
+            $this->backupDirectory,
+            fn() => KeyFiles::replace($this->filesFor($keyPair), $this->backupDirectory, $onReplaced),
+        );
+    }
+
+    /**
+     * Os arquivos do cofre com este par: as duas chaves e cada segredo, com o mesmo
+     * valor, cifrado para ele.
+     *
+     * @param \App\Application\KeyPair\Shared\VaultKeyPair $keyPair
+     *
+     * @return array<string, array{content: string, mode: int}>
+     */
+    private function filesFor(VaultKeyPair $keyPair): array
+    {
         $files = [
             $this->path('decrypt.private') => ['content' => $this->export('decrypt.private', $keyPair->privateKey), 'mode' => 0600],
             $this->path('encrypt.public') => ['content' => $this->export('encrypt.public', $keyPair->publicKey), 'mode' => 0644],
@@ -125,7 +142,7 @@ final readonly class SodiumVaultKeyPairStore implements VaultKeyPairStoreInterfa
             $files[$path] = ['content' => $this->export($name, sodium_crypto_box_seal($value, $keyPair->publicKey)), 'mode' => 0644];
         }
 
-        KeyFiles::replace($files, $this->backupDirectory, $onReplaced);
+        return $files;
     }
 
     /**

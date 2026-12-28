@@ -68,6 +68,24 @@ final class OpenSslJwtKeyPairStoreTest extends TestCase
         self::assertSame(['private.pem', 'public.pem'], array_values(array_diff(scandir($this->directory.'/keys') ?: [], ['.', '..'])), 'no temporary file left');
     }
 
+    /**
+     * Enquanto uma troca não termina, a outra espera; depois a vez fica livre.
+     */
+    public function testOnlyOneChangeHappensAtATime(): void
+    {
+        $store = $this->store();
+        $isFree = function (): bool {
+            $lock = fopen($this->directory.'/backups/.lock', 'c');
+            self::assertIsResource($lock);
+
+            return flock($lock, LOCK_EX | LOCK_NB);
+        };
+
+        $store->replace($this->import(2048), static fn() => self::assertFalse($isFree()));
+
+        self::assertTrue($isFree());
+    }
+
     public function testTheFingerprintIsTheSha256OfThePublicKey(): void
     {
         [, $public] = $this->pem(2048);

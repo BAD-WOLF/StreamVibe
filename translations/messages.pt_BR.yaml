@@ -102,6 +102,7 @@
 "Setting updated successfully": "Configuração gravada com sucesso"
 "Setting override removed successfully": "Valor do painel removido com sucesso"
 "This setting already has this value": "Esta configuração já tem este valor"
+"Someone else changed this setting at the same moment: check it and try again": "Outra pessoa mudou esta configuração no mesmo instante: confira e tente de novo"
 "This setting has no override": "Esta configuração não tem valor no painel"
 "This setting can only be changed on the server": "Esta configuração só pode ser alterada no servidor"
 "The value cannot be empty": "O valor não pode ficar vazio"

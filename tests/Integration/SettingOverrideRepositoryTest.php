@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Tests\Integration;
 
+use App\Domain\Exception\BusinessLogicException;
 use App\Domain\Setting\Entity\SettingOverride;
 use App\Domain\Setting\Repository\SettingOverrideRepositoryInterface;
 use App\Infrastructure\Persistence\Repository\SettingOverrideRepository;
 use DateTimeImmutable;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 
@@ -72,6 +74,23 @@ final class SettingOverrideRepositoryTest extends KernelTestCase
 
         $this->assertNull($this->repository->findByName('LOG_LEVEL'));
         $this->assertSame(['CORS_ALLOW_ORIGIN'], array_keys($this->repository->all()));
+    }
+
+    /**
+     * Duas gravações da mesma configuração que não se viram: a segunda recebe 409.
+     */
+    public function testTheSecondOfTwoSavesAtTheSameMomentIsRefused(): void
+    {
+        $this->repository->save(new SettingOverride('LOG_LEVEL', 'debug', false, new DateTimeImmutable(), 1, 'owner@example.com'));
+        $this->entityManager->clear();
+
+        try {
+            $this->repository->save(new SettingOverride('LOG_LEVEL', 'error', false, new DateTimeImmutable(), 2, 'other@example.com'));
+            $this->fail('The second save should be refused');
+        } catch (BusinessLogicException $exception) {
+            $this->assertSame(409, $exception->getCode());
+            $this->assertInstanceOf(UniqueConstraintViolationException::class, $exception->getPrevious());
+        }
     }
 
     private function cleanDatabase(): void

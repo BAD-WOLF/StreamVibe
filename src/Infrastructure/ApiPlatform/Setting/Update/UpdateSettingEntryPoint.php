@@ -71,7 +71,7 @@ use App\Infrastructure\Http\Controller\Setting\Update\UpdateSettingController;
                             ),
                         ),
                         409 => new Response(
-                            description: 'Conflict — the override already has this value',
+                            description: 'Conflict — the override already has this value, or someone else saved it at the same moment',
                             content: new ErrorResponseSchema(
                                 type: 'business_logic_error',
                                 message: 'This setting already has this value',

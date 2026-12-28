@@ -60,6 +60,34 @@ final class KeyFiles
     }
 
     /**
+     * Faz uma troca de chaves por vez: quem chega no meio da outra espera.
+     *
+     * NOTA (dez/2026): duas trocas no mesmo instante podiam deixar a chave privada de
+     * uma com a pública da outra.
+     *
+     * @param string           $backupDirectory
+     * @param callable(): void $change
+     *
+     * @return void
+     */
+    public static function oneAtATime(string $backupDirectory, callable $change): void
+    {
+        self::makeDirectory($backupDirectory, 0700);
+        $lock = @fopen($backupDirectory.'/.lock', 'c');
+
+        if ($lock === false) {
+            throw new StorageException('Could not write in the directory of the key files');
+        }
+
+        try {
+            flock($lock, LOCK_EX);
+            $change();
+        } finally {
+            fclose($lock);
+        }
+    }
+
+    /**
      * Grava os arquivos e roda o $onReplaced; ou tudo vale, ou nada muda.
      *
      * @param array<string, array{content: string, mode: int}> $files caminho => o conteúdo novo e a permissão de um arquivo que ainda não existe

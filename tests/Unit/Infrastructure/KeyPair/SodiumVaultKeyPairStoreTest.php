@@ -72,6 +72,24 @@ final class SodiumVaultKeyPairStoreTest extends TestCase
         }
     }
 
+    /**
+     * Enquanto uma troca não termina, a outra espera, também para ler os segredos.
+     */
+    public function testOnlyOneChangeHappensAtATime(): void
+    {
+        $isFree = function (): bool {
+            $lock = fopen($this->root.'/backups/.lock', 'c');
+            $this->assertIsResource($lock);
+
+            return flock($lock, LOCK_EX | LOCK_NB);
+        };
+
+        $store = $this->store();
+        $store->replace($store->generate(), fn() => $this->assertFalse($isFree()));
+
+        $this->assertTrue($isFree());
+    }
+
     public function testAFailureBringsEverythingBack(): void
     {
         $files = $this->files();

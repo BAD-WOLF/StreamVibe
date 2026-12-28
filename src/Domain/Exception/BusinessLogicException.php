@@ -107,6 +107,20 @@ final class BusinessLogicException extends DomainException
     }
 
     /**
+     * NOTA (dez/2026): configurações do owner — duas pessoas (ou duas abas) gravaram
+     * a mesma no mesmo instante, e a outra chegou antes.
+     *
+     * @param string          $reason
+     * @param \Throwable|null $previous
+     *
+     * @return self
+     */
+    public static function changedMeanwhile(string $reason, ?Throwable $previous = null): self
+    {
+        return new self($reason, 409, $previous, ['rule' => 'changed_meanwhile']);
+    }
+
+    /**
      * NOTA (dez/2026): par de chaves do JWT — o disco do servidor não deixa
      * gravar (ex.: um contêiner com o disco só de leitura).
      *

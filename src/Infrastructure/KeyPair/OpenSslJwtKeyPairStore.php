@@ -131,10 +131,15 @@ final readonly class OpenSslJwtKeyPairStore implements JwtKeyPairStoreInterface
     #[\Override]
     public function replace(JwtKeyPair $keyPair, callable $onReplaced): void
     {
-        KeyFiles::replace([
+        $files = [
             $this->privateKey => ['content' => $keyPair->privateKey, 'mode' => 0600],
             $this->publicKey => ['content' => $keyPair->publicKey, 'mode' => 0644],
-        ], $this->backupDirectory, $onReplaced);
+        ];
+
+        KeyFiles::oneAtATime(
+            $this->backupDirectory,
+            fn() => KeyFiles::replace($files, $this->backupDirectory, $onReplaced),
+        );
     }
 
     /**
