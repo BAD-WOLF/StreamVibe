@@ -67,6 +67,9 @@ services:
       # em base64 nesta variável (o comando está no .md do pacote). Vazia,
       # o Symfony procura o arquivo, como antes.
       SYMFONY_DECRYPTION_SECRET: ${SYMFONY_DECRYPTION_SECRET:-}
+      # NOTA (dez/2026): a senha das chaves do login. Sem ela vale a do .env, que
+      # está no git. Defina antes da primeira subida, quando as chaves nascem.
+      JWT_PASSPHRASE:
       # NOTA (out/2026): o twig.yaml usa FRONTEND_UI_DOMAIN (link do email de
       # troca de senha), e em prod ela só existia no .env.prod.local, que
       # nunca entra na imagem (.dockerignore). Sem ela o cache:clear do
@@ -78,6 +81,10 @@ services:
       dockerfile: docker/Dockerfile
       args:
         COMPOSER_NO_DEV: "1"
+    # NOTA (dez/2026): a imagem não roda como root (docker/Dockerfile), e daqui
+    # ela também não consegue nenhum privilégio do sistema.
+    cap_drop: [ ALL ]
+    security_opt: [ "no-new-privileges:true" ]
     # NOTA (out/2026): sem porta no host. A imagem agora é PHP-FPM (FastCGI
     # na 9000, só para o nginx, pela rede streamvibe); a antiga "8000:8000"
     # apontava para o servidor de desenvolvimento do Symfony CLI. O acesso

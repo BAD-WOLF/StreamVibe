@@ -56,12 +56,31 @@ COPY composer.json composer.lock symfony.lock ./
 # not here yet; the autoloader is generated after the code is copied)
 RUN composer install --no-interaction --no-scripts --no-autoloader --prefer-dist
 
+# NOTA (dez/2026): pasta por pasta, no lugar do "COPY . .". Um arquivo que
+# aparecer na raiz do projeto (uma cópia do banco, um .env de outra máquina) não
+# entra na imagem sem alguém pedir; uma pasta nova de que a API precise entra aqui.
 # Copy application code
-COPY . .
+COPY .env ./
+COPY bin/ bin/
+COPY config/ config/
+COPY docker/scripts/entrypoint.sh docker/scripts/
+COPY migrations/ migrations/
+COPY public/ public/
+COPY src/ src/
+COPY templates/ templates/
+COPY translations/ translations/
 
+# NOTA (dez/2026): a API não roda mais como root. Ela só escreve em var/ (cache,
+# logs, personagens, cópias das chaves) e em config/jwt (as chaves do login), as
+# duas do www-data: quem achar uma falha nela não consegue mudar o código. Os
+# volumes de produção nascem com o dono que está aqui.
 # Optimized autoloader with the application classes + script permissions
 RUN composer dump-autoload --optimize \
-    && chmod +x /app/docker/scripts/entrypoint.sh
+    && chmod +x /app/docker/scripts/entrypoint.sh \
+    && mkdir -p var/characters config/jwt \
+    && chown -R www-data:www-data var config/jwt
+
+USER www-data
 
 EXPOSE 9000
 
