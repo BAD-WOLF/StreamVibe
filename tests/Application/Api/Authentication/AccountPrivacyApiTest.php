@@ -10,6 +10,7 @@ use App\Domain\User\Entity\User;
 use App\Tests\Helper\ApiRequestTrait;
 use App\Tests\Helper\DatabaseTestTrait;
 use App\Tests\Helper\UserTestBuilder;
+use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -34,7 +35,7 @@ final class AccountPrivacyApiTest extends WebTestCase
     protected function setUp(): void
     {
         $this->client = static::createClient();
-        $this->entityManager = static::getContainer()->get('doctrine')->getManager();
+        $this->entityManager = static::getContainer()->get(EntityManagerInterface::class);
         $this->setupTestDatabase();
 
         foreach (['ready@example.com' => true, 'pending@example.com' => false] as $email => $verified) {
@@ -171,7 +172,7 @@ final class AccountPrivacyApiTest extends WebTestCase
 
     private function reload(string $email): User
     {
-        $user = static::getContainer()->get('doctrine')->getManager()->getRepository(User::class)->findByEmail($email);
+        $user = static::getContainer()->get(EntityManagerInterface::class)->getRepository(User::class)->findByEmail($email);
         $this->assertInstanceOf(User::class, $user);
 
         return $user;

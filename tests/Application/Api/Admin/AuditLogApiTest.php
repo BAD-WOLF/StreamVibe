@@ -35,7 +35,7 @@ final class AuditLogApiTest extends WebTestCase
     protected function setUp(): void
     {
         $this->client = static::createClient();
-        $this->entityManager = static::getContainer()->get('doctrine')->getManager();
+        $this->entityManager = static::getContainer()->get(EntityManagerInterface::class);
         $this->setupTestDatabase();
     }
 
@@ -124,8 +124,7 @@ final class AuditLogApiTest extends WebTestCase
             ->build();
         $user->assignRole($role);
 
-        /** @var EntityManagerInterface $em */
-        $em = static::getContainer()->get('doctrine')->getManager();
+        $em = static::getContainer()->get(EntityManagerInterface::class);
         $em->persist($user);
         $em->flush();
 

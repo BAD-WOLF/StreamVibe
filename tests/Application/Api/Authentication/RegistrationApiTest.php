@@ -9,6 +9,7 @@ use App\Infrastructure\Persistence\Repository\UserRepository;
 use App\Tests\Helper\ApiRequestTrait;
 use App\Tests\Helper\DatabaseTestTrait;
 use App\Tests\Helper\UserTestBuilder;
+use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -50,7 +51,7 @@ final class RegistrationApiTest extends WebTestCase
         $this->client = static::createClient();
 
         $container = static::getContainer();
-        $this->entityManager = $container->get("doctrine")->getManager();
+        $this->entityManager = $container->get(EntityManagerInterface::class);
 
         // UserRepository é um serviço privado (ServiceEntityRepository) e o
         // container de teste inlina/remove serviços privados não
@@ -85,7 +86,7 @@ final class RegistrationApiTest extends WebTestCase
             [],
             [],
             ["CONTENT_TYPE" => "application/json"],
-            json_encode($registrationData),
+            json_encode($registrationData, JSON_THROW_ON_ERROR),
         );
 
         // Assert
@@ -127,7 +128,7 @@ final class RegistrationApiTest extends WebTestCase
             [],
             [],
             ["CONTENT_TYPE" => "application/json"],
-            json_encode($registrationData),
+            json_encode($registrationData, JSON_THROW_ON_ERROR),
         );
 
         // Assert
@@ -154,7 +155,7 @@ final class RegistrationApiTest extends WebTestCase
             [],
             [],
             ["CONTENT_TYPE" => "application/json"],
-            json_encode($registrationData),
+            json_encode($registrationData, JSON_THROW_ON_ERROR),
         );
 
         // Assert
@@ -178,7 +179,7 @@ final class RegistrationApiTest extends WebTestCase
             [],
             [],
             ["CONTENT_TYPE" => "application/json"],
-            json_encode($registrationData),
+            json_encode($registrationData, JSON_THROW_ON_ERROR),
         );
 
         // Assert
@@ -203,7 +204,7 @@ final class RegistrationApiTest extends WebTestCase
             [],
             [],
             ["CONTENT_TYPE" => "application/json"],
-            json_encode($registrationData),
+            json_encode($registrationData, JSON_THROW_ON_ERROR),
         );
 
         // Assert
@@ -373,14 +374,14 @@ final class RegistrationApiTest extends WebTestCase
             [],
             [],
             ["CONTENT_TYPE" => "application/json"],
-            json_encode($registrationData),
+            json_encode($registrationData, JSON_THROW_ON_ERROR),
         );
 
         // Assert
         $this->assertResponseIsSuccessful();
         $this->assertResponseHeaderSame("content-type", "application/json");
 
-        $responseData = json_decode($client->getResponse()->getContent(), true);
+        $responseData = json_decode((string) $client->getResponse()->getContent(), true);
 
         // Verify response structure: envelope + data (RegisterUserOutput)
         $this->assertIsArray($responseData);
@@ -408,7 +409,7 @@ final class RegistrationApiTest extends WebTestCase
             [],
             [],
             ["CONTENT_TYPE" => "application/json"],
-            json_encode($registrationData),
+            json_encode($registrationData, JSON_THROW_ON_ERROR),
         );
 
         // Assert
@@ -437,7 +438,7 @@ final class RegistrationApiTest extends WebTestCase
             [],
             [],
             ["CONTENT_TYPE" => "application/json"],
-            json_encode($registrationData),
+            json_encode($registrationData, JSON_THROW_ON_ERROR),
         );
 
         // Assert
@@ -463,7 +464,7 @@ final class RegistrationApiTest extends WebTestCase
             [],
             [],
             ["CONTENT_TYPE" => "application/json"],
-            json_encode($registrationData, JSON_UNESCAPED_UNICODE),
+            json_encode($registrationData, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
         );
 
         // Assert - Should either accept or reject gracefully
@@ -499,7 +500,7 @@ final class RegistrationApiTest extends WebTestCase
             [],
             [],
             ["CONTENT_TYPE" => "application/json"],
-            json_encode($registrationData),
+            json_encode($registrationData, JSON_THROW_ON_ERROR),
         );
 
         $end = microtime(true);

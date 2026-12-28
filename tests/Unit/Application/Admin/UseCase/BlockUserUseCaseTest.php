@@ -44,7 +44,7 @@ final class BlockUserUseCaseTest extends AdminTestCase
     public function testABlockedAccountIsNotBlockedAgain(): void
     {
         $this->expectException(BusinessLogicException::class);
-        $this->expectExceptionMessage('This account is already blocked');
+        $this->expectExceptionMessageIsOrContains('This account is already blocked');
 
         $this->block($this->users($this->user(1, Role::Admin), $this->user(2, Role::User, blocked: true)))
             ->execute(new BlockUserRequest(userId: 2, actorId: 1, reason: 'spam'));
@@ -91,7 +91,7 @@ final class BlockUserUseCaseTest extends AdminTestCase
         $users = $this->users($this->user(1, Role::Admin), $this->user(2, Role::User));
 
         $this->expectException(BusinessLogicException::class);
-        $this->expectExceptionMessage('This account is not blocked');
+        $this->expectExceptionMessageIsOrContains('This account is not blocked');
 
         new UnblockUserUseCase($this->accounts($users), $users, $this->auditTrail(), $this->validator(), new IdentityTranslator())
             ->execute(new UnblockUserRequest(userId: 2, actorId: 1));

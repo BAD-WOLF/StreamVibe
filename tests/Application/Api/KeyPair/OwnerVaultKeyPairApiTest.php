@@ -11,6 +11,7 @@ use App\Tests\Helper\ApiAuthenticationTrait;
 use App\Tests\Helper\ApiRequestTrait;
 use App\Tests\Helper\DatabaseTestTrait;
 use App\Tests\Helper\UserTestBuilder;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Secrets\SodiumVault;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -43,7 +44,7 @@ final class OwnerVaultKeyPairApiTest extends WebTestCase
     protected function setUp(): void
     {
         $this->client = static::createClient();
-        $this->entityManager = static::getContainer()->get('doctrine')->getManager();
+        $this->entityManager = static::getContainer()->get(EntityManagerInterface::class);
         $this->setupTestDatabase();
         static::getContainer()->get('cache.login_throttling')->clear();
 
@@ -143,12 +144,12 @@ final class OwnerVaultKeyPairApiTest extends WebTestCase
 
     private function openVault(): SodiumVault
     {
-        return new SodiumVault((string) static::getContainer()->getParameter('app.vault.directory'));
+        return new SodiumVault(static::getContainer()->getParameter('app.vault.directory'));
     }
 
     private function removeVault(): void
     {
-        new Filesystem()->remove(dirname((string) static::getContainer()->getParameter('app.vault.directory')));
+        new Filesystem()->remove(dirname(static::getContainer()->getParameter('app.vault.directory')));
     }
 
     private function fingerprint(): string
@@ -177,7 +178,7 @@ final class OwnerVaultKeyPairApiTest extends WebTestCase
 
     private function makeUser(string $email, Role $role): User
     {
-        $em = static::getContainer()->get('doctrine')->getManager();
+        $em = static::getContainer()->get(EntityManagerInterface::class);
         $user = UserTestBuilder::create()->withEmail($email)->withPassword('hashed_password_123')->verified(true)->build();
         $user->setPassword(static::getContainer()->get(UserPasswordHasherInterface::class)->hashPassword($user, self::PASSWORD));
         $user->assignRole($role);

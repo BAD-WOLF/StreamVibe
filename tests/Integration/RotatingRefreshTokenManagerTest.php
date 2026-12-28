@@ -43,9 +43,8 @@ final class RotatingRefreshTokenManagerTest extends KernelTestCase
         $this->entityManager = static::getContainer()->get('doctrine.orm.entity_manager');
         $this->setupTestDatabase();
 
-        $sessions = static::getContainer()->get(RefreshTokenManagerInterface::class);
-        self::assertInstanceOf(RotatingRefreshTokenManager::class, $sessions, 'the manager of the bundle is not decorated');
-        $this->sessions = $sessions;
+        // o do bundle, decorado pelo nosso (o tipo da propriedade confere)
+        $this->sessions = static::getContainer()->get(RefreshTokenManagerInterface::class);
 
         $this->user = new User();
         $this->user->setEmail('ana@example.com');

@@ -64,7 +64,8 @@ final class SettingOverrideRepositoryTest extends KernelTestCase
         $this->entityManager->clear();
 
         $changed = $this->repository->findByName('LOG_LEVEL');
-        $this->assertSame(['v1:encrypted', true, 2], [$changed?->value, $changed?->encrypted, $changed?->updatedById]);
+        $this->assertNotNull($changed);
+        $this->assertSame(['v1:encrypted', true, 2], [$changed->value, $changed->encrypted, $changed->updatedById]);
 
         $this->repository->remove($changed);
         $this->entityManager->clear();

@@ -10,7 +10,9 @@ use App\Tests\Helper\ApiRequestTrait;
 use App\Tests\Helper\DatabaseTestTrait;
 use App\Tests\Helper\UserTestBuilder;
 use DateTimeImmutable;
+use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
+use Gesdinet\JWTRefreshTokenBundle\Model\RefreshTokenInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\BrowserKit\Cookie as BrowserCookie;
@@ -53,7 +55,7 @@ final class SessionApiTest extends WebTestCase
         $this->client = static::createClient();
         $this->client->setServerParameter('HTTPS', 'on');
 
-        $this->entityManager = static::getContainer()->get('doctrine')->getManager();
+        $this->entityManager = static::getContainer()->get(EntityManagerInterface::class);
         $this->setupTestDatabase();
     }
 
@@ -198,7 +200,7 @@ final class SessionApiTest extends WebTestCase
         $rotatedCookie = $this->responseCookie();
         $this->assertNotNull($rotatedCookie);
 
-        static::getContainer()->get('doctrine')->getConnection()->executeStatement(
+        static::getContainer()->get(Connection::class)->executeStatement(
             'UPDATE refresh_tokens SET rotated_at = :before',
             ['before' => new DateTimeImmutable('-' . (RefreshToken::GRACE_SECONDS + 5) . ' seconds')->format('Y-m-d H:i:s')],
         );
@@ -263,8 +265,12 @@ final class SessionApiTest extends WebTestCase
         $this->login('ana@example.com');
 
         $this->assertResponseIsSuccessful();
-        $session = $this->entityManager->getRepository(RefreshToken::class)->findOneBy(['username' => 'ana@example.com']);
-        $this->assertSame(['127.0.0.1', 'Fire?fox 140'], [$session?->ip, $session?->userAgent]);
+        $session = $this->entityManager
+            ->createQuery('SELECT session FROM ' . RefreshToken::class . ' session WHERE session.username = :email')
+            ->setParameter('email', 'ana@example.com')
+            ->getOneOrNullResult();
+        $this->assertInstanceOf(RefreshToken::class, $session);
+        $this->assertSame(['127.0.0.1', 'Fire?fox 140'], [$session->ip, $session->userAgent]);
     }
 
     public function testRefreshOnlyAcceptsPost(): void
@@ -305,7 +311,7 @@ final class SessionApiTest extends WebTestCase
         $this->assertTrue($cleared->isCleared());
         $this->assertSame([], $this->sessionCodesFor('logout@example.com'));
 
-        $this->useRefreshCookie($loginCookie->getValue());
+        $this->useRefreshCookie((string) $loginCookie->getValue());
         $this->client->request('POST', '/en/api/token/refresh');
         $this->assertResponseStatusCodeSame(Response::HTTP_UNAUTHORIZED);
     }
@@ -410,16 +416,15 @@ final class SessionApiTest extends WebTestCase
      */
     private function sessionCodesFor(string $email): array
     {
-        /** @var EntityManagerInterface $entityManager */
-        $entityManager = static::getContainer()->get('doctrine')->getManager();
+        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
         $entityManager->clear();
 
         $sessions = $entityManager->getRepository(RefreshToken::class)->findBy(['username' => $email]);
 
-        return array_values(array_map(
-            static fn(RefreshToken $session): string => (string) $session->getRefreshToken(),
+        return array_map(
+            static fn(RefreshTokenInterface $session): string => (string) $session->getRefreshToken(),
             $sessions,
-        ));
+        );
     }
 
     /**

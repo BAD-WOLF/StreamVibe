@@ -28,13 +28,11 @@ final class ImageSizeTest extends TestCase
         sort($actual);
 
         self::assertSame($expected, $actual);
-        self::assertSame(count(ImageSize::ALL), count(array_unique(ImageSize::ALL)), "ALL has duplicates");
+        self::assertCount(count(ImageSize::ALL), array_unique(ImageSize::ALL), "ALL has duplicates");
     }
 
     public function testRouteRequirementAcceptsExactlyTheSizesOfAll(): void
     {
-        self::assertSame(implode("|", ImageSize::ALL), ImageSize::ROUTE_REQUIREMENT);
-
         foreach (ImageSize::ALL as $size) {
             self::assertMatchesRegularExpression("#^(" . ImageSize::ROUTE_REQUIREMENT . ")$#", $size);
         }

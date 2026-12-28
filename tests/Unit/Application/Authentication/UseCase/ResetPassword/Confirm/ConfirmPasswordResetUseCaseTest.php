@@ -196,7 +196,7 @@ final class ConfirmPasswordResetUseCaseTest extends TestCase
         $violations = new ConstraintViolationList();
 
         foreach ($messagesByField as $field => $message) {
-            $violations->add(new ConstraintViolation($message, null, [], null, $field, null));
+            $violations->add(new ConstraintViolation($message, null, [], null, (string) $field, null));
         }
 
         $validator = $this->createStub(ValidatorInterface::class);

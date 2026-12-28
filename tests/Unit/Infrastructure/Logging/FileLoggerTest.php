@@ -132,7 +132,7 @@ final class FileLoggerTest extends TestCase
 
     public function testAnInvalidLevelStillFailsAsBefore(): void
     {
-        $logger = new FileLogger(new Logger('debug', fopen('php://memory', 'w')), $this->directory, 'dev', 'debug');
+        $logger = new FileLogger(new Logger('debug', 'php://memory'), $this->directory, 'dev', 'debug');
 
         $this->expectException(InvalidArgumentException::class);
 
@@ -280,7 +280,7 @@ final class FileLoggerTest extends TestCase
         $request = new Request();
         $stack = new RequestStack();
         $stack->push($request);
-        $inner = new Logger('debug', fopen('php://memory', 'w'), null, $stack, true);
+        $inner = new Logger('debug', 'php://memory', null, $stack, true);
         $logger = new FileLogger($inner, $this->directory, 'dev', 'error');
 
         $logger->error('kept for the profiler');

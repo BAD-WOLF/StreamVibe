@@ -17,9 +17,9 @@ use Symfony\Component\HttpKernel\Kernel;
  */
 final class PhpRuntimeInspectorTest extends TestCase
 {
-    private string|false $memoryLimit;
+    private string $memoryLimit;
 
-    private string|false $maxExecutionTime;
+    private string $maxExecutionTime;
 
     protected function setUp(): void
     {
@@ -29,8 +29,8 @@ final class PhpRuntimeInspectorTest extends TestCase
 
     protected function tearDown(): void
     {
-        ini_set('memory_limit', (string) $this->memoryLimit);
-        ini_set('max_execution_time', (string) $this->maxExecutionTime);
+        ini_set('memory_limit', $this->memoryLimit);
+        ini_set('max_execution_time', $this->maxExecutionTime);
     }
 
     public function testThePhpOfTheProcess(): void

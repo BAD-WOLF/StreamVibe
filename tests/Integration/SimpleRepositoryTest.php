@@ -112,7 +112,7 @@ final class SimpleRepositoryTest extends TestCase
             ->build();
 
         $this->userRepository->save($user);
-        $userId = $user->getId();
+        $userId = (int) $user->getId();
 
         // Act
         $foundUser = $this->userRepository->findById($userId);
@@ -160,7 +160,7 @@ final class SimpleRepositoryTest extends TestCase
             ->build();
 
         $this->userRepository->save($user);
-        $userId = $user->getId();
+        $userId = (int) $user->getId();
 
         // Act
         $this->userRepository->remove($user);
@@ -182,7 +182,8 @@ final class SimpleRepositoryTest extends TestCase
         $this->userRepository->save($user);
 
         // Assert
-        $savedUser = $this->userRepository->findById($user->getId());
+        $savedUser = $this->userRepository->findById((int) $user->getId());
+        $this->assertNotNull($savedUser);
         $roles = $savedUser->getRoles();
 
         $this->assertContains("ROLE_USER", $roles);
@@ -238,7 +239,8 @@ final class SimpleRepositoryTest extends TestCase
         $this->userRepository->upgradePassword($user, $newPassword);
 
         // Assert
-        $updatedUser = $this->userRepository->findById($user->getId());
+        $updatedUser = $this->userRepository->findById((int) $user->getId());
+        $this->assertNotNull($updatedUser);
         $this->assertEquals($newPassword, $updatedUser->getPassword());
     }
 
@@ -248,8 +250,7 @@ final class SimpleRepositoryTest extends TestCase
         $allUsers = $this->userRepository->findAll();
 
         // Assert
-        $this->assertIsArray($allUsers);
-        $this->assertEmpty($allUsers);
+        $this->assertSame([], $allUsers);
     }
 
     private function setupDoctrineEntityManager(): void
@@ -270,7 +271,7 @@ final class SimpleRepositoryTest extends TestCase
 
         $connectionParams = new DsnParser(["postgresql" => "pdo_pgsql"])->parse($_ENV["DATABASE_URL"]);
         // o mesmo sufixo do config/packages/test/doctrine.yaml
-        $connectionParams["dbname"] .= "_test";
+        $connectionParams["dbname"] = ($connectionParams["dbname"] ?? "app") . "_test";
 
         $this->connection = DriverManager::getConnection($connectionParams);
         $this->entityManager = new EntityManager($this->connection, $config);
@@ -347,7 +348,7 @@ final class SimpleRepositoryTest extends TestCase
                 return $this->entityManager->getRepository($persistentObject);
             }
 
-            public function getManagerForClass(string $class): ?ObjectManager
+            public function getManagerForClass(string $class): ObjectManager
             {
                 return $this->entityManager;
             }
@@ -362,6 +363,9 @@ final class SimpleRepositoryTest extends TestCase
     private function makeTranslator(): TranslatorInterface
     {
         return new class implements TranslatorInterface {
+            /**
+             * @param array<mixed> $parameters
+             */
             public function trans(
                 string $id,
                 array $parameters = [],

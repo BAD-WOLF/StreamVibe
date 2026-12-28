@@ -13,9 +13,12 @@ use App\Tests\Helper\ApiRequestTrait;
 use App\Tests\Helper\DatabaseTestTrait;
 use App\Tests\Helper\UserTestBuilder;
 use DateTimeImmutable;
+use Doctrine\ORM\EntityManagerInterface;
+use Gesdinet\JWTRefreshTokenBundle\Model\RefreshTokenInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Mime\Email;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use SymfonyCasts\Bundle\ResetPassword\ResetPasswordHelperInterface;
 
@@ -70,7 +73,7 @@ final class ResetPasswordApiTest extends WebTestCase
         $this->client = static::createClient();
 
         $container = static::getContainer();
-        $this->entityManager = $container->get('doctrine')->getManager();
+        $this->entityManager = $container->get(EntityManagerInterface::class);
         $this->userRepository = $this->entityManager->getRepository(User::class);
         $this->resetPasswordHelper = $container->get(ResetPasswordHelperInterface::class);
 
@@ -131,9 +134,11 @@ final class ResetPasswordApiTest extends WebTestCase
         $this->postJson($this->client, '/en/api/reset-password', ['email' => 'unverified-reset@example.com']);
 
         $this->assertResponseStatusCodeSame(Response::HTTP_ACCEPTED);
+        $email = $this->getMailerMessages()[0];
+        $this->assertInstanceOf(Email::class, $email);
         $this->assertSame(1, preg_match(
             '#/en/auth/repassword/(\w{40})"#',
-            (string) $this->getMailerMessages()[0]->getHtmlBody(),
+            (string) $email->getHtmlBody(),
             $link,
         ));
 
@@ -313,9 +318,10 @@ final class ResetPasswordApiTest extends WebTestCase
         $this->assertResponseStatusCodeSame(Response::HTTP_OK);
         $this->assertSame(['password_reset' => true], $this->responseData($this->client)['data']);
 
-        $reloaded = static::getContainer()->get('doctrine')->getManager()
+        $reloaded = static::getContainer()->get(EntityManagerInterface::class)
             ->getRepository(User::class)
             ->findByEmail('confirm@example.com');
+        $this->assertNotNull($reloaded);
         $this->assertTrue(
             static::getContainer()->get(UserPasswordHasherInterface::class)->isPasswordValid($reloaded, self::NEW_PASSWORD),
         );
@@ -366,12 +372,12 @@ final class ResetPasswordApiTest extends WebTestCase
         ]);
         $this->assertResponseStatusCodeSame(Response::HTTP_OK);
 
-        $remaining = static::getContainer()->get('doctrine')->getManager()
+        $remaining = static::getContainer()->get(EntityManagerInterface::class)
             ->getRepository(RefreshToken::class)
             ->findAll();
         $this->assertSame(
             ['other-sessions@example.com'],
-            array_map(static fn(RefreshToken $token): string => (string) $token->getUsername(), $remaining),
+            array_map(static fn(RefreshTokenInterface $token): string => (string) $token->getUsername(), $remaining),
         );
     }
 

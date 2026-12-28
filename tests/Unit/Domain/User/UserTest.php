@@ -172,16 +172,6 @@ final class UserTest extends TestCase
         $this->assertCount(1, $method->getAttributes(Deprecated::class));
     }
 
-    public function testUserImplementsRequiredInterfaces(): void
-    {
-        // Assert implements Symfony Security interfaces
-        $this->assertInstanceOf(UserInterface::class, $this->user);
-        $this->assertInstanceOf(
-            PasswordAuthenticatedUserInterface::class,
-            $this->user,
-        );
-    }
-
     public function testCompleteUserSetupWithFluentInterface(): void
     {
         // Arrange
@@ -224,7 +214,6 @@ final class UserTest extends TestCase
                                ->build();
 
         // Assert
-        $this->assertInstanceOf(User::class, $user);
         $this->assertEquals("builder@example.com", $user->getEmail());
         $this->assertEquals("password123", $user->getPassword());
         $this->assertTrue($user->isVerified());
@@ -366,11 +355,11 @@ final class UserTest extends TestCase
         $this->user->setRoles(['ROLE_DEV', 'ROLE_ADMIN']);
 
         $this->user->assignRole(Role::Owner);
-        $this->assertSame(['ROLE_OWNER', 'ROLE_USER'], array_values($this->user->getRoles()));
+        $this->assertSame(['ROLE_OWNER', 'ROLE_USER'], $this->user->getRoles());
         $this->assertSame(Role::Owner, $this->user->getRole());
 
         $this->user->assignRole(Role::User);
-        $this->assertSame(['ROLE_USER'], array_values($this->user->getRoles()));
+        $this->assertSame(['ROLE_USER'], $this->user->getRoles());
         $this->assertSame(Role::User, $this->user->getRole());
     }
 

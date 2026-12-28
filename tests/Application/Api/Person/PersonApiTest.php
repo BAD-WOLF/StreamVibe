@@ -10,6 +10,7 @@ use App\Tests\Helper\ApiAuthenticationTrait;
 use App\Tests\Helper\ApiRequestTrait;
 use App\Tests\Helper\DatabaseTestTrait;
 use App\Tests\Helper\UserTestBuilder;
+use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -46,7 +47,7 @@ final class PersonApiTest extends WebTestCase
         $this->client = static::createClient();
 
         $container = static::getContainer();
-        $this->entityManager = $container->get("doctrine")->getManager();
+        $this->entityManager = $container->get(EntityManagerInterface::class);
 
         $this->setupTestDatabase();
 

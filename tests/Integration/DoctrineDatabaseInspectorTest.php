@@ -34,9 +34,7 @@ final class DoctrineDatabaseInspectorTest extends KernelTestCase
 
     public function testTheDatabaseOfTheTests(): void
     {
-        /** @var \Doctrine\DBAL\Connection $connection */
-        $connection = static::getContainer()->get('doctrine')->getConnection();
-        $this->assertInstanceOf(Connection::class, $connection);
+        $connection = static::getContainer()->get(Connection::class);
 
         $status = new DoctrineDatabaseInspector($connection, $this->migrations)->inspect();
 
@@ -74,7 +72,7 @@ final class DoctrineDatabaseInspectorTest extends KernelTestCase
 
         $this->assertFalse($status->reachable);
         $this->assertNotEmpty($status->error);
-        $this->assertStringNotContainsString('never-shown-9', (string) $status->error);
+        $this->assertStringNotContainsString('never-shown-9', $status->error);
         $this->assertSame([null, null, null, null, null], [$status->latencyMs, $status->version, $status->sizeBytes, $status->connections, $status->migrations]);
     }
 }

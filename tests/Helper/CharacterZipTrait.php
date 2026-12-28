@@ -51,6 +51,10 @@ trait CharacterZipTrait
 
     /**
      * Um PNG com o fundo transparente e um quadrado da cor pedida no meio.
+     *
+     * @param int<1, max> $width
+     * @param int<1, max> $height
+     * @param int<0, 255> $red
      */
     private function makePng(int $width, int $height, int $red = 255): string
     {

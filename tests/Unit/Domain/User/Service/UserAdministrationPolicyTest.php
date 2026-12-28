@@ -100,7 +100,7 @@ final class UserAdministrationPolicyTest extends TestCase
     {
         if (!$allowed) {
             $this->expectException(PermissionDeniedException::class);
-            $this->expectExceptionMessage("You cannot give the role {$role->value}");
+            $this->expectExceptionMessageIsOrContains("You cannot give the role {$role->value}");
         }
 
         $this->policy->assertCanAssign($this->user(1, $actor), $role);
