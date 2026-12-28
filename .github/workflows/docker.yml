@@ -34,9 +34,9 @@ jobs:
         run: |
           curl -fsS -o /dev/null -w '%{http_code} in %{time_total}s\n' http://localhost:8000/pt_BR/api/docs
 
-      - name: Check OPcache
+      - name: Check OPcache in the PHP that the Symfony server runs
         run: |
-          docker compose exec -T app php -d opcache.enable_cli=1 -r 'exit(opcache_get_status(false)["opcache_enabled"] ? 0 : 1);'
+          docker compose exec -T app sh -c 'echo "<?php exit(opcache_get_status(false)[\"opcache_enabled\"] ? 0 : 1);" > /tmp/opcache.php && php-cgi -q -f /tmp/opcache.php'
 
       - name: Show the log
         if: failure()
