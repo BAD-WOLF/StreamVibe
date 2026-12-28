@@ -17,7 +17,7 @@
     "ext-sodium": "*",
     "ext-zip": "*",
 
-    "api-platform/core": "^4.4.7",
+    "api-platform/core": "^4.4.12",
     "api-platform/doctrine-orm": "^4.1.9",
     "api-platform/graphql": "^4.1.9",
     "api-platform/symfony": "^4.1.9",
@@ -36,29 +36,29 @@
     "phpstan/phpdoc-parser": "^2.4.1",
     "sentry/sentry-symfony": "^5.15",
 
-    "symfony/asset": "^7.4 || ^8.1",
-    "symfony/console": "^7.4.23 || ^8.0",
-    "symfony/dotenv": "^7.4 || ^8.1.6",
-    "symfony/expression-language": "^7.4 || ^8.1.9",
+    "symfony/asset": "^7.4 || ^8.1.15",
+    "symfony/console": "^7.4.27 || ^8.0",
+    "symfony/dotenv": "^7.4 || ^8.1.15",
+    "symfony/expression-language": "^7.4 || ^8.1.15",
     "symfony/flex": "^2.12.0",
-    "symfony/framework-bundle": "^7.4.23 || ^8.0.15",
-    "symfony/http-client": "^7.4 || ^8.1.11",
-    "symfony/mailer": "^7.4 || ^8.1.10",
-    "symfony/property-access": "^7.4.23 || ^8.0",
-    "symfony/property-info": "^7.4 || ^8.1.11",
-    "symfony/runtime": "^7.4 || ^8.1.11",
-    "symfony/security-bundle": "^7.4.23 || ^8.0",
-    "symfony/serializer": "^7.4.23 || ^8.0.15",
-    "symfony/translation": "^7.4 || ^8.1.11",
-    "symfony/twig-bundle": "^7.4 || ^8.1.9",
-    "symfony/validator": "^7.4 || ^8.1.11",
-    "symfony/yaml": "^7.4 || ^8.1.11",
+    "symfony/framework-bundle": "^7.4.27 || ^8.0.15",
+    "symfony/http-client": "^7.4 || ^8.1.15",
+    "symfony/mailer": "^7.4 || ^8.1.15",
+    "symfony/property-access": "^7.4.27 || ^8.0",
+    "symfony/property-info": "^7.4 || ^8.1.15",
+    "symfony/runtime": "^7.4 || ^8.1.14",
+    "symfony/security-bundle": "^7.4.27 || ^8.0",
+    "symfony/serializer": "^7.4.27 || ^8.0.15",
+    "symfony/translation": "^7.4 || ^8.1.15",
+    "symfony/twig-bundle": "^7.4 || ^8.1.14",
+    "symfony/validator": "^7.4 || ^8.1.15",
+    "symfony/yaml": "^7.4 || ^8.1.15",
 
     "symfonycasts/reset-password-bundle": "^1.26.1",
     "symfonycasts/verify-email-bundle": "^1.18.0",
 
     "twig/extra-bundle": "^2.12|^3.29",
-    "twig/twig": "^2.12|^3.30.0"
+    "twig/twig": "^2.12|^3.32.1"
   },
 
   "config": {
@@ -93,7 +93,8 @@
     "symfony/polyfill-php74": "*",
     "symfony/polyfill-php80": "*",
     "symfony/polyfill-php81": "*",
-    "symfony/polyfill-php82": "*"
+    "symfony/polyfill-php82": "*",
+    "symfony/polyfill-php83": "*"
   },
 
   "scripts": {
@@ -156,10 +157,10 @@
     "phpunit/phpcov": "^13.3.2",
     "phpunit/phpunit": "^13.5.6",
     "squizlabs/php_codesniffer": "^4.0.4",
-    "symfony/browser-kit": "^7.4 || ^8.1.11",
+    "symfony/browser-kit": "^7.4 || ^8.1.15",
     "symfony/maker-bundle": "^1.68.0",
-    "symfony/phpunit-bridge": "^8.1.10",
-    "symfony/stopwatch": "^7.4 || ^8.1",
+    "symfony/phpunit-bridge": "^8.2.1",
+    "symfony/stopwatch": "^7.4 || ^8.1.13",
     "symfony/web-profiler-bundle": "^7.4 || ^8.0.15",
     "vimeo/psalm": "^7.56"
   }
