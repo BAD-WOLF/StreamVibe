@@ -62,6 +62,7 @@ final class ApiAccessControlTest extends WebTestCase
         yield "reset requests of a user" => ["/en/api/reset-password/requests/1"];
         // NOTA (nov/2026): a conta de quem está logado.
         yield "current user" => ["/en/api/me"];
+        yield "own sessions" => ["/en/api/me/sessions"];
         // NOTA (nov/2026): administração de contas e log de auditoria.
         yield "admin: accounts" => ["/en/api/admin/users"];
         yield "admin: an account" => ["/en/api/admin/users/1"];

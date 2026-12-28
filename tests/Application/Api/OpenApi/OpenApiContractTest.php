@@ -16,6 +16,7 @@ use App\Tests\Helper\UserTestBuilder;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use SymfonyCasts\Bundle\ResetPassword\ResetPasswordHelperInterface;
 use SymfonyCasts\Bundle\VerifyEmail\VerifyEmailHelperInterface;
 
@@ -160,6 +161,28 @@ final class OpenApiContractTest extends WebTestCase
      * NOTA (nov/2026): a administração de contas — todas as rotas, na ordem
      * em que um owner as usaria numa conta nova.
      */
+    /**
+     * Com um login de verdade: só o access token dele leva a sessão.
+     */
+    public function testOwnSessionsMatchTheirDocumentation(): void
+    {
+        $user = $this->makeUser("contract-sessions@example.com", verified: true);
+        $user->setPassword(static::getContainer()->get(UserPasswordHasherInterface::class)->hashPassword($user, "SecurePassword123!"));
+        $this->entityManager->flush();
+        $this->postJson($this->client, "/api/login_check", ["email" => "contract-sessions@example.com", "password" => "SecurePassword123!"]);
+        $this->client->setServerParameter("HTTP_AUTHORIZATION", "Bearer ".$this->responseData($this->client)["token"]);
+
+        $this->client->request("GET", "/en/api/me/sessions");
+        $this->assertResponseMatchesDocumentation("get", "/{_locale}/api/me/sessions", 200);
+        $current = $this->responseData($this->client)["data"]["current"];
+
+        $this->client->request("DELETE", "/en/api/me/sessions");
+        $this->assertResponseMatchesDocumentation("delete", "/{_locale}/api/me/sessions", 200);
+
+        $this->client->request("DELETE", "/en/api/me/sessions/".$current);
+        $this->assertResponseMatchesDocumentation("delete", "/{_locale}/api/me/sessions/{sessionId}", 200);
+    }
+
     public function testAdminRoutesMatchTheirDocumentation(): void
     {
         $owner = $this->makeUser("contract-owner@example.com", verified: true);

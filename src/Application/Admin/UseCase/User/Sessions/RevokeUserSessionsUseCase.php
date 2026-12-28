@@ -6,9 +6,9 @@ namespace App\Application\Admin\UseCase\User\Sessions;
 
 use App\Application\Admin\DTO\User\Sessions\Request\RevokeUserSessionsRequest;
 use App\Application\Admin\DTO\User\Sessions\Response\RevokeUserSessionsResponse;
-use App\Application\Admin\Port\UserSessionsInterface;
 use App\Application\Admin\Shared\AccountAdministration;
 use App\Application\Admin\Shared\AuditTrail;
+use App\Application\Authentication\Port\UserSessionsInterface;
 use App\Application\Shared\RequestValidator;
 use App\Domain\Audit\ValueObject\AuditAction;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -27,7 +27,7 @@ final readonly class RevokeUserSessionsUseCase
 {
     /**
      * @param \App\Application\Admin\Shared\AccountAdministration $accounts
-     * @param \App\Application\Admin\Port\UserSessionsInterface   $sessions
+     * @param \App\Application\Authentication\Port\UserSessionsInterface   $sessions
      * @param \App\Application\Admin\Shared\AuditTrail            $auditTrail
      * @param \App\Application\Shared\RequestValidator            $requestValidator
      * @param \Symfony\Contracts\Translation\TranslatorInterface  $translator

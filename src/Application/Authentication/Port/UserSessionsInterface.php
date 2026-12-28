@@ -2,7 +2,7 @@
 
 declare(strict_types = 1);
 
-namespace App\Application\Admin\Port;
+namespace App\Application\Authentication\Port;
 
 use App\Domain\User\Entity\User;
 
@@ -18,7 +18,8 @@ use App\Domain\User\Entity\User;
  * NOTA (nov/2026): criada com a administração de contas.
  *
  * NOTA (dez/2026): activeOf(), no lugar da contagem, e revoke(), para
- * encerrar uma só.
+ * encerrar uma só. Saiu da administração para cá quando a própria pessoa passou a
+ * ver as sessões dela, com o revokeOthers().
  */
 interface UserSessionsInterface
 {
@@ -49,6 +50,16 @@ interface UserSessionsInterface
      * @return int quantas ainda valiam
      */
     public function revokeAllFor(User $user): int;
+
+    /**
+     * Encerra todas menos uma.
+     *
+     * @param \App\Domain\User\Entity\User $user
+     * @param int|null                     $keep a que fica; null encerra todas
+     *
+     * @return int quantas das encerradas ainda valiam
+     */
+    public function revokeOthers(User $user, ?int $keep): int;
 
     /**
      * Quantas sessões ainda valem, de todas as contas.

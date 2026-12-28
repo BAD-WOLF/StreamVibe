@@ -2,13 +2,15 @@
 
 declare(strict_types = 1);
 
-namespace App\Application\Admin\DTO\Shared\Response\Model;
+namespace App\Application\Authentication\DTO\Shared\Response\Model;
 
+use App\Domain\Authentication\Entity\RefreshToken;
 use DateTimeImmutable;
 use Symfony\Component\Serializer\Attribute\SerializedName;
 
 /**
- * Uma sessão no detalhe da conta (`data.sessions` de GET /admin/users/{userId}):
+ * Uma sessão, no detalhe da conta (`data.sessions` de GET /admin/users/{userId}) e na
+ * lista da própria pessoa (GET /me/sessions):
  *
  *     {"id": 9, "created_at": "2026-12-27T12:00:00+00:00", "last_used_at": "2026-12-27T15:10:00+00:00",
  *      "expires_at": "2027-01-26T15:10:00+00:00", "ip": "203.0.113.10",
@@ -68,5 +70,22 @@ final class SessionSummary
              */ get => $this->userAgent;
         },
     ) {
+    }
+
+    /**
+     * @param \App\Domain\Authentication\Entity\RefreshToken $session
+     *
+     * @return self
+     */
+    public static function of(RefreshToken $session): self
+    {
+        return new self(
+            id: (int) $session->getId(),
+            createdAt: $session->createdAt,
+            lastUsedAt: $session->lastUsedAt(),
+            expiresAt: $session->expiresAt(),
+            ip: $session->ip,
+            userAgent: $session->userAgent,
+        );
     }
 }

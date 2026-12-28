@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Tests\Unit\Application\Admin;
 
 use App\Application\Admin\Port\AccountChangesInterface;
-use App\Application\Admin\Port\UserSessionsInterface;
 use App\Application\Admin\Shared\AccountAdministration;
 use App\Application\Admin\Shared\AuditTrail;
+use App\Application\Authentication\Port\UserSessionsInterface;
 use App\Application\Shared\RequestValidator;
 use App\Domain\Audit\Entity\AuditLogEntry;
 use App\Domain\Audit\Repository\AuditLogRepositoryInterface;
@@ -111,6 +111,11 @@ abstract class AdminTestCase extends TestCase
                 $this->active = 0;
 
                 return $revoked;
+            }
+
+            public function revokeOthers(User $user, ?int $keep): int
+            {
+                return 0;
             }
         };
     }

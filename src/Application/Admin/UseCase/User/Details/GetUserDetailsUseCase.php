@@ -4,14 +4,13 @@ declare(strict_types = 1);
 
 namespace App\Application\Admin\UseCase\User\Details;
 
-use App\Application\Admin\DTO\Shared\Response\Model\SessionSummary;
 use App\Application\Admin\DTO\User\Details\Request\GetUserDetailsRequest;
 use App\Application\Admin\DTO\User\Details\Response\GetUserDetailsResponse;
-use App\Application\Admin\Port\UserSessionsInterface;
 use App\Application\Admin\Shared\AccountAdministration;
 use App\Application\Authentication\DTO\ResetPassword\UserRequests\Response\Model\PasswordResetRequestSummary;
+use App\Application\Authentication\DTO\Shared\Response\Model\SessionSummary;
+use App\Application\Authentication\Port\UserSessionsInterface;
 use App\Application\Shared\RequestValidator;
-use App\Domain\Authentication\Entity\RefreshToken;
 use App\Domain\Authentication\Entity\ResetPasswordSolicitation;
 use App\Domain\Authentication\Repository\ResetPasswordSolicitationRepositoryInterface;
 use App\Domain\User\Entity\User;
@@ -36,7 +35,7 @@ final readonly class GetUserDetailsUseCase
     /**
      * @param \App\Application\Admin\Shared\AccountAdministration                                $accounts
      * @param \App\Domain\User\Service\UserAdministrationPolicy                                  $policy
-     * @param \App\Application\Admin\Port\UserSessionsInterface                                  $sessions
+     * @param \App\Application\Authentication\Port\UserSessionsInterface                                  $sessions
      * @param \App\Domain\Authentication\Repository\ResetPasswordSolicitationRepositoryInterface $resetRequestRepository
      * @param \App\Application\Shared\RequestValidator                                           $requestValidator
      * @param \Symfony\Contracts\Translation\TranslatorInterface                                 $translator
@@ -102,7 +101,7 @@ final readonly class GetUserDetailsUseCase
      * @param \App\Domain\User\Entity\User $actor
      * @param \App\Domain\User\Entity\User $user
      *
-     * @return list<\App\Application\Admin\DTO\Shared\Response\Model\SessionSummary>|null
+     * @return list<\App\Application\Authentication\DTO\Shared\Response\Model\SessionSummary>|null
      */
     private function sessionsOf(User $actor, User $user): ?array
     {
@@ -110,16 +109,6 @@ final readonly class GetUserDetailsUseCase
             return null;
         }
 
-        return array_map(
-            static fn(RefreshToken $session): SessionSummary => new SessionSummary(
-                id: (int) $session->getId(),
-                createdAt: $session->createdAt,
-                lastUsedAt: $session->lastUsedAt(),
-                expiresAt: $session->expiresAt(),
-                ip: $session->ip,
-                userAgent: $session->userAgent,
-            ),
-            $this->sessions->activeOf($user),
-        );
+        return array_map(SessionSummary::of(...), $this->sessions->activeOf($user));
     }
 }

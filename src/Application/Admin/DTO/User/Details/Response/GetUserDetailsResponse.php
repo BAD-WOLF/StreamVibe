@@ -48,7 +48,7 @@ final class GetUserDetailsResponse
      * @param \DateTimeImmutable|null                                                                                         $lastLoginAt
      * @param \DateTimeImmutable|null                                                                                         $blockedAt
      * @param string|null                                                                                                     $blockedReason
-     * @param list<\App\Application\Admin\DTO\Shared\Response\Model\SessionSummary>|null                                      $sessions
+     * @param list<\App\Application\Authentication\DTO\Shared\Response\Model\SessionSummary>|null                                      $sessions
      * @param list<\App\Application\Authentication\DTO\ResetPassword\UserRequests\Response\Model\PasswordResetRequestSummary> $passwordResetRequests
      * @param bool                                                                                                            $canManage
      * @param list<string>                                                                                                    $assignableRoles
@@ -101,7 +101,7 @@ final class GetUserDetailsResponse
         },
         public private(set) ?array $sessions {
             /**
-             * @return list<\App\Application\Admin\DTO\Shared\Response\Model\SessionSummary>|null
+             * @return list<\App\Application\Authentication\DTO\Shared\Response\Model\SessionSummary>|null
              */ get => $this->sessions;
         },
         #[SerializedName('password_reset_requests')]
@@ -140,7 +140,7 @@ final class GetUserDetailsResponse
      * @param \DateTimeImmutable|null                                                                                         $lastLoginAt
      * @param \DateTimeImmutable|null                                                                                         $blockedAt
      * @param string|null                                                                                                     $blockedReason
-     * @param list<\App\Application\Admin\DTO\Shared\Response\Model\SessionSummary>|null                                      $sessions
+     * @param list<\App\Application\Authentication\DTO\Shared\Response\Model\SessionSummary>|null                                      $sessions
      * @param list<\App\Application\Authentication\DTO\ResetPassword\UserRequests\Response\Model\PasswordResetRequestSummary> $passwordResetRequests
      * @param bool                                                                                                            $canManage
      * @param list<string>                                                                                                    $assignableRoles

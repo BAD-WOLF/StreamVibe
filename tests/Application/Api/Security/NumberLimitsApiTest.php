@@ -70,6 +70,7 @@ final class NumberLimitsApiTest extends WebTestCase
         yield 'resend the verification' => ['POST', $account.'/resend-verification'];
         yield 'end the sessions' => ['DELETE', $account.'/sessions'];
         yield 'end a session' => ['DELETE', '/en/api/admin/users/1/sessions/'.self::TOO_BIG];
+        yield 'end one of the own sessions' => ['DELETE', '/en/api/me/sessions/'.self::TOO_BIG];
         yield 'password resets of an account' => ['GET', '/en/api/reset-password/requests/'.self::TOO_BIG];
         yield 'audit log of an account' => ['GET', '/en/api/admin/audit-log?user_id='.self::TOO_BIG];
         yield 'page of the audit log' => ['GET', '/en/api/admin/audit-log?page='.PHP_INT_MAX];

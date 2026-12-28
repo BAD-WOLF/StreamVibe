@@ -107,7 +107,7 @@ services:
     alias: App\Infrastructure\Security\AfterResponseEmailQueue
 
   # NOTA (nov/2026): administração de contas.
-  App\Application\Admin\Port\UserSessionsInterface:
+  App\Application\Authentication\Port\UserSessionsInterface:
     alias: App\Infrastructure\Security\RefreshTokenSessions
 
   # NOTA (dez/2026): uma mudança de conta por vez.

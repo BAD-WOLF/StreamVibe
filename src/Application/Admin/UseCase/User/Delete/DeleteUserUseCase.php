@@ -6,9 +6,9 @@ namespace App\Application\Admin\UseCase\User\Delete;
 
 use App\Application\Admin\DTO\User\Delete\Request\DeleteUserRequest;
 use App\Application\Admin\DTO\User\Delete\Response\DeleteUserResponse;
-use App\Application\Admin\Port\UserSessionsInterface;
 use App\Application\Admin\Shared\AccountAdministration;
 use App\Application\Admin\Shared\AuditTrail;
+use App\Application\Authentication\Port\UserSessionsInterface;
 use App\Application\Shared\RequestValidator;
 use App\Domain\Audit\ValueObject\AuditAction;
 use App\Domain\User\Repository\UserRepositoryInterface;
@@ -38,7 +38,7 @@ final readonly class DeleteUserUseCase
      * @param \App\Application\Admin\Shared\AccountAdministration $accounts
      * @param \App\Domain\User\Repository\UserRepositoryInterface $userRepository
      * @param \App\Domain\User\Service\UserAdministrationPolicy   $policy
-     * @param \App\Application\Admin\Port\UserSessionsInterface   $sessions
+     * @param \App\Application\Authentication\Port\UserSessionsInterface   $sessions
      * @param \App\Application\Admin\Shared\AuditTrail            $auditTrail
      * @param \App\Application\Shared\RequestValidator            $requestValidator
      * @param \Symfony\Contracts\Translation\TranslatorInterface  $translator

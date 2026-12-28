@@ -17,7 +17,9 @@ use Symfony\Component\HttpFoundation\RequestStack;
  *   abre uma (e encerra a que este navegador tinha, talvez de outra conta),
  *   e a renovação troca o refresh token da atual. O refresh token novo fica
  *   na requisição, para o RefreshTokenCookieListener pôr no cookie;
- * - em cada requisição, o JWT de uma sessão que já acabou é recusado (401).
+ * - em cada requisição, o JWT de uma sessão que já acabou é recusado (401), e o
+ *   número da que vale fica na requisição (é como GET /me/sessions sabe qual é a de
+ *   quem está pedindo).
  *
  * Com isso, encerrar uma sessão vale na hora: o logout, a troca de senha, o
  * admin que encerra as sessões de uma conta e o refresh token copiado. Custa
@@ -33,6 +35,12 @@ use Symfony\Component\HttpFoundation\RequestStack;
 final readonly class AccessTokenSessionListener
 {
     public const string CLAIM = 'sid';
+
+    /**
+     * Onde fica, na requisição, o número da sessão de quem está pedindo (sem ele, o
+     * access token não é de uma sessão).
+     */
+    public const string REQUEST_ATTRIBUTE = '_session_id';
 
     private const string LOGIN_ROUTE = 'api_login_check';
 
@@ -84,9 +92,17 @@ final readonly class AccessTokenSessionListener
     {
         $sessionId = $event->getPayload()[self::CLAIM] ?? null;
 
-        if ($sessionId !== null && (!is_int($sessionId) || !$this->sessions->isOpen($sessionId))) {
-            $event->markAsInvalid();
+        if ($sessionId === null) {
+            return;
         }
+
+        if (!is_int($sessionId) || !$this->sessions->isOpen($sessionId)) {
+            $event->markAsInvalid();
+
+            return;
+        }
+
+        $this->requestStack->getCurrentRequest()?->attributes->set(self::REQUEST_ATTRIBUTE, $sessionId);
     }
 
     /**

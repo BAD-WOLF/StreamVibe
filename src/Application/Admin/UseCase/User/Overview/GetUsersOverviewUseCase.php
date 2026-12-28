@@ -7,7 +7,7 @@ namespace App\Application\Admin\UseCase\User\Overview;
 use App\Application\Admin\DTO\User\Overview\Response\GetUsersOverviewResponse;
 use App\Application\Admin\DTO\User\Overview\Response\Model\RecentAccounts;
 use App\Application\Admin\DTO\User\Overview\Response\Model\RoleTotal;
-use App\Application\Admin\Port\UserSessionsInterface;
+use App\Application\Authentication\Port\UserSessionsInterface;
 use App\Domain\User\Repository\UserRepositoryInterface;
 use App\Domain\User\ValueObject\Role;
 use DateTimeImmutable;
@@ -24,7 +24,7 @@ final readonly class GetUsersOverviewUseCase
 {
     /**
      * @param \App\Domain\User\Repository\UserRepositoryInterface $userRepository
-     * @param \App\Application\Admin\Port\UserSessionsInterface   $sessions
+     * @param \App\Application\Authentication\Port\UserSessionsInterface   $sessions
      * @param \Symfony\Contracts\Translation\TranslatorInterface   $translator
      */
     public function __construct(

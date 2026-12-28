@@ -4,7 +4,7 @@ declare(strict_types = 1);
 
 namespace App\Infrastructure\Security;
 
-use App\Application\Admin\Port\UserSessionsInterface;
+use App\Application\Authentication\Port\UserSessionsInterface;
 use App\Domain\Authentication\Entity\RefreshToken;
 use App\Domain\User\Entity\User;
 use DateTime;
@@ -80,6 +80,36 @@ final readonly class RefreshTokenSessions implements UserSessionsInterface
                              ->getSingleScalarResult();
 
         $this->refreshTokenRevoker->revokeAllFor($user);
+
+        return $active;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[\Override]
+    public function revokeOthers(User $user, ?int $keep): int
+    {
+        if ($keep === null) {
+            return $this->revokeAllFor($user);
+        }
+
+        $active = (int) $this->activeOfAccount($user)
+                             ->select('COUNT(session.id)')
+                             ->andWhere('session.id <> :keep')
+                             ->setParameter('keep', $keep)
+                             ->getQuery()
+                             ->getSingleScalarResult();
+
+        $this->entityManager
+            ->createQueryBuilder()
+            ->delete(RefreshToken::class, 'session')
+            ->where('session.username = :username')
+            ->andWhere('session.id <> :keep')
+            ->setParameter('username', $user->getUserIdentifier())
+            ->setParameter('keep', $keep)
+            ->getQuery()
+            ->execute();
 
         return $active;
     }
