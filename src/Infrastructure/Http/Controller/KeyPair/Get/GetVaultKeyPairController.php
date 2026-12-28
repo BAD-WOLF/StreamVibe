@@ -27,7 +27,8 @@ final class GetVaultKeyPairController extends AbstractController
      */
     public function __construct(
         private readonly GetVaultKeyPairUseCase $getVaultKeyPairUseCase,
-    ) {}
+    ) {
+    }
 
     /**
      * @return \Symfony\Component\HttpFoundation\JsonResponse

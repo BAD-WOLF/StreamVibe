@@ -70,5 +70,6 @@ use App\Infrastructure\Http\Controller\KeyPair\Get\GetVaultKeyPairController;
         formats: ['json' => ['application/json']],
     ),
 ]
-final class GetVaultKeyPairEntryPoint {
+final class GetVaultKeyPairEntryPoint
+{
 }

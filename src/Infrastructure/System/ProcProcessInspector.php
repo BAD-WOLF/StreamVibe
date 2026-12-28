@@ -28,7 +28,8 @@ use DateTimeImmutable;
  *
  * NOTA (nov/2026): criado com o painel do sistema (ROLE_DEV).
  */
-final readonly class ProcProcessInspector implements ProcessInspectorInterface {
+final readonly class ProcProcessInspector implements ProcessInspectorInterface
+{
     private const int TICKS_PER_SECOND = 100;
 
     private const int MAX_PROCESSES = 1_000;
@@ -62,7 +63,8 @@ final readonly class ProcProcessInspector implements ProcessInspectorInterface {
      * {@inheritDoc}
      */
     #[\Override]
-    public function processes(): array {
+    public function processes(): array
+    {
         $entries = is_dir($this->procRoot) ? @scandir($this->procRoot) : false;
 
         if ($entries === false) {
@@ -95,7 +97,8 @@ final readonly class ProcProcessInspector implements ProcessInspectorInterface {
      * PID 1 está em outro, ele é o da máquina.
      */
     #[\Override]
-    public function seesTheWholeMachine(): bool {
+    public function seesTheWholeMachine(): bool
+    {
         $first = $this->cgroup('1');
 
         return $first !== null && $first !== $this->cgroup('self');
@@ -109,7 +112,8 @@ final readonly class ProcProcessInspector implements ProcessInspectorInterface {
      *
      * @return \App\Application\System\DTO\Processes\Response\Model\ProcessInfo|null
      */
-    private function process(int $pid, ?int $bootTime, array $users, ?string $ownCgroup): ?ProcessInfo {
+    private function process(int $pid, ?int $bootTime, array $users, ?string $ownCgroup): ?ProcessInfo
+    {
         $stat = $this->read("{$this->procRoot}/{$pid}/stat");
         // o nome fica entre parênteses e pode ter espaços e parênteses: vale o último ")"
         $open = $stat === null ? false : strpos($stat, '(');
@@ -146,7 +150,7 @@ final readonly class ProcProcessInspector implements ProcessInspectorInterface {
             memoryBytes: isset($status['VmRSS']) ? (int) $status['VmRSS'] * 1024 : 0,
             cpuSeconds: round(((int) $fields[11] + (int) $fields[12]) / self::TICKS_PER_SECOND, 2),
             threads: (int) $fields[17],
-            startedAt: $bootTime === null ? null : new DateTimeImmutable('@' . ($bootTime + intdiv($startTicks, self::TICKS_PER_SECOND))),
+            startedAt: $bootTime === null ? null : new DateTimeImmutable('@'.($bootTime + intdiv($startTicks, self::TICKS_PER_SECOND))),
             apiContainer: $apiContainer,
         );
     }
@@ -158,7 +162,8 @@ final readonly class ProcProcessInspector implements ProcessInspectorInterface {
      *
      * @return array<string, string>
      */
-    private function status(int $pid): array {
+    private function status(int $pid): array
+    {
         $status = $this->read("{$this->procRoot}/{$pid}/status") ?? '';
         $fields = [];
 
@@ -178,7 +183,8 @@ final readonly class ProcProcessInspector implements ProcessInspectorInterface {
      *
      * @return string|null
      */
-    private function cgroup(string $process): ?string {
+    private function cgroup(string $process): ?string
+    {
         $cgroup = trim($this->read("{$this->procRoot}/{$process}/cgroup") ?? '');
 
         return $cgroup === '' ? null : $cgroup;
@@ -189,8 +195,9 @@ final readonly class ProcProcessInspector implements ProcessInspectorInterface {
      *
      * @return int|null
      */
-    private function bootTime(): ?int {
-        $stat = $this->read($this->procRoot . '/stat');
+    private function bootTime(): ?int
+    {
+        $stat = $this->read($this->procRoot.'/stat');
 
         return $stat !== null && preg_match('/^btime\s+(\d+)/m', $stat, $match) === 1 ? (int) $match[1] : null;
     }
@@ -198,7 +205,8 @@ final readonly class ProcProcessInspector implements ProcessInspectorInterface {
     /**
      * @return array<int, string> uid => nome do usuário
      */
-    private function users(): array {
+    private function users(): array
+    {
         $users = [];
 
         foreach (explode("\n", $this->read($this->passwdFile) ?? '') as $line) {
@@ -222,7 +230,8 @@ final readonly class ProcProcessInspector implements ProcessInspectorInterface {
      *
      * @return string|null
      */
-    private function read(string $path): ?string {
+    private function read(string $path): ?string
+    {
         $content = is_file($path) && is_readable($path) ? @file_get_contents($path) : false;
 
         return is_string($content) ? $content : null;

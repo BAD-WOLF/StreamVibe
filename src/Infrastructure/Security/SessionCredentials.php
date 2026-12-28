@@ -10,7 +10,8 @@ namespace App\Infrastructure\Security;
  *
  * NOTA (dez/2026): criado com o access token ligado à sessão.
  */
-final readonly class SessionCredentials {
+final readonly class SessionCredentials
+{
     /**
      * @param int    $sessionId    RefreshToken::getId()
      * @param string $refreshToken

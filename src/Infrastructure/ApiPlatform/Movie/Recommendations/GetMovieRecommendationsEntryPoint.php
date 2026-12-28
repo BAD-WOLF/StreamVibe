@@ -133,5 +133,6 @@ use App\Infrastructure\Http\Controller\Movie\Recommendations\GetMovieRecommendat
         formats: ['json' => ['application/json']],
     ),
 ]
-final class GetMovieRecommendationsEntryPoint {
+final class GetMovieRecommendationsEntryPoint
+{
 }

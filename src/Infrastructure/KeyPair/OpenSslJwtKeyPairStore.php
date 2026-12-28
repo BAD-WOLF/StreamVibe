@@ -28,7 +28,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  *
  * NOTA (dez/2026): criado com o par de chaves do JWT no painel do owner.
  */
-final readonly class OpenSslJwtKeyPairStore implements JwtKeyPairStoreInterface {
+final readonly class OpenSslJwtKeyPairStore implements JwtKeyPairStoreInterface
+{
     private const int GENERATED_BITS = 4096;
 
     private const int MINIMUM_BITS = 2048;
@@ -57,7 +58,8 @@ final readonly class OpenSslJwtKeyPairStore implements JwtKeyPairStoreInterface 
      * {@inheritDoc}
      */
     #[\Override]
-    public function summary(): JwtKeyPairSummary {
+    public function summary(): JwtKeyPairSummary
+    {
         clearstatcache();
         $private = self::read($this->privateKey);
         $public = self::read($this->publicKey);
@@ -69,7 +71,7 @@ final readonly class OpenSslJwtKeyPairStore implements JwtKeyPairStoreInterface 
             environment: $this->environment,
             fingerprint: $details === null ? null : self::fingerprint($details['key']),
             bits: $details['bits'] ?? null,
-            updatedAt: $modified === false ? null : (new DateTimeImmutable('@' . $modified))->format(DATE_ATOM),
+            updatedAt: $modified === false ? null : (new DateTimeImmutable('@'.$modified))->format(DATE_ATOM),
             problem: $this->problem($private, $public, $details)?->value,
             writable: $this->writable(),
         );
@@ -79,7 +81,8 @@ final readonly class OpenSslJwtKeyPairStore implements JwtKeyPairStoreInterface 
      * {@inheritDoc}
      */
     #[\Override]
-    public function generate(): JwtKeyPair {
+    public function generate(): JwtKeyPair
+    {
         $key = openssl_pkey_new([
             'digest_alg' => 'sha256',
             'private_key_type' => OPENSSL_KEYTYPE_RSA,
@@ -123,7 +126,8 @@ final readonly class OpenSslJwtKeyPairStore implements JwtKeyPairStoreInterface 
      * {@inheritDoc}
      */
     #[\Override]
-    public function replace(JwtKeyPair $keyPair, callable $onReplaced): void {
+    public function replace(JwtKeyPair $keyPair, callable $onReplaced): void
+    {
         KeyFiles::replace([
             $this->privateKey => ['content' => $keyPair->privateKey, 'mode' => 0600],
             $this->publicKey => ['content' => $keyPair->publicKey, 'mode' => 0644],
@@ -137,7 +141,8 @@ final readonly class OpenSslJwtKeyPairStore implements JwtKeyPairStoreInterface 
      *
      * @return \App\Domain\KeyPair\ValueObject\KeyPairProblem|null
      */
-    private function problem(#[SensitiveParameter] ?string $private, ?string $public, ?array $publicDetails): ?KeyPairProblem {
+    private function problem(#[SensitiveParameter] ?string $private, ?string $public, ?array $publicDetails): ?KeyPairProblem
+    {
         if ($private === null || $public === null) {
             return KeyPairProblem::Missing;
         }
@@ -157,7 +162,8 @@ final readonly class OpenSslJwtKeyPairStore implements JwtKeyPairStoreInterface 
      *
      * @return bool
      */
-    private function writable(): bool {
+    private function writable(): bool
+    {
         if (self::isPem($this->privateKey) || self::isPem($this->publicKey)) {
             return false;
         }
@@ -169,9 +175,11 @@ final readonly class OpenSslJwtKeyPairStore implements JwtKeyPairStoreInterface 
      * @param \OpenSSLAsymmetricKey $key
      *
      * @return \App\Application\KeyPair\Shared\JwtKeyPair
+     *
      * @psalm-suppress TypeDoesNotContainType o Psalm sabe que a função escreve um texto; o PHPStan não
      */
-    private function pack(OpenSSLAsymmetricKey $key): JwtKeyPair {
+    private function pack(OpenSSLAsymmetricKey $key): JwtKeyPair
+    {
         $exported = openssl_pkey_export($key, $privateKey, $this->passphrase === '' ? null : $this->passphrase, [
             'encrypt_key' => $this->passphrase !== '',
             'encrypt_key_cipher' => OPENSSL_CIPHER_AES_256_CBC,
@@ -191,7 +199,8 @@ final readonly class OpenSslJwtKeyPairStore implements JwtKeyPairStoreInterface 
      *
      * @return \App\Domain\Exception\UserValidationException
      */
-    private function rejected(string $field, string $message): UserValidationException {
+    private function rejected(string $field, string $message): UserValidationException
+    {
         return UserValidationException::multipleValidationErrors([$field => $this->translator->trans($message)]);
     }
 
@@ -202,7 +211,8 @@ final readonly class OpenSslJwtKeyPairStore implements JwtKeyPairStoreInterface 
      *
      * @return string|null
      */
-    private static function read(#[SensitiveParameter] string $value): ?string {
+    private static function read(#[SensitiveParameter] string $value): ?string
+    {
         return self::isPem($value) ? $value : KeyFiles::read($value);
     }
 
@@ -211,7 +221,8 @@ final readonly class OpenSslJwtKeyPairStore implements JwtKeyPairStoreInterface 
      *
      * @return bool
      */
-    private static function isPem(#[SensitiveParameter] string $value): bool {
+    private static function isPem(#[SensitiveParameter] string $value): bool
+    {
         return str_contains($value, '-----BEGIN');
     }
 
@@ -224,7 +235,8 @@ final readonly class OpenSslJwtKeyPairStore implements JwtKeyPairStoreInterface 
      *
      * @return \OpenSSLAsymmetricKey|null
      */
-    private static function openPrivate(#[SensitiveParameter] string $pem, #[SensitiveParameter] string $passphrase): ?OpenSSLAsymmetricKey {
+    private static function openPrivate(#[SensitiveParameter] string $pem, #[SensitiveParameter] string $passphrase): ?OpenSSLAsymmetricKey
+    {
         $key = str_starts_with(ltrim($pem), '-----BEGIN') ? openssl_pkey_get_private(ltrim($pem), $passphrase) : false;
         self::clearErrors();
 
@@ -236,7 +248,8 @@ final readonly class OpenSslJwtKeyPairStore implements JwtKeyPairStoreInterface 
      *
      * @return \OpenSSLAsymmetricKey|null
      */
-    private static function openPublic(string $pem): ?OpenSSLAsymmetricKey {
+    private static function openPublic(string $pem): ?OpenSSLAsymmetricKey
+    {
         $key = str_starts_with(ltrim($pem), '-----BEGIN') ? openssl_pkey_get_public(ltrim($pem)) : false;
         self::clearErrors();
 
@@ -250,7 +263,8 @@ final readonly class OpenSslJwtKeyPairStore implements JwtKeyPairStoreInterface 
      *
      * @return array{bits: int, key: string}|null
      */
-    private static function rsaDetails(OpenSSLAsymmetricKey $key): ?array {
+    private static function rsaDetails(OpenSSLAsymmetricKey $key): ?array
+    {
         $details = openssl_pkey_get_details($key);
 
         if ($details === false || $details['type'] !== OPENSSL_KEYTYPE_RSA || !is_int($details['bits']) || !is_string($details['key'])) {
@@ -268,7 +282,8 @@ final readonly class OpenSslJwtKeyPairStore implements JwtKeyPairStoreInterface 
      *
      * @return string
      */
-    private static function fingerprint(string $publicPem): string {
+    private static function fingerprint(string $publicPem): string
+    {
         $der = (string) base64_decode((string) preg_replace('/-----[^-]+-----|\s+/', '', $publicPem), true);
 
         return implode(':', str_split(hash('sha256', $der), 2));
@@ -279,7 +294,8 @@ final readonly class OpenSslJwtKeyPairStore implements JwtKeyPairStoreInterface 
      *
      * @return \RuntimeException
      */
-    private static function openSslFailure(string $action): RuntimeException {
+    private static function openSslFailure(string $action): RuntimeException
+    {
         self::clearErrors();
 
         return new RuntimeException("OpenSSL could not {$action}");
@@ -291,7 +307,8 @@ final readonly class OpenSslJwtKeyPairStore implements JwtKeyPairStoreInterface 
      *
      * @return void
      */
-    private static function clearErrors(): void {
+    private static function clearErrors(): void
+    {
         while (openssl_error_string() !== false) {
         }
     }

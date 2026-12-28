@@ -33,7 +33,8 @@ final class DeleteUserController extends AbstractController
      */
     public function __construct(
         private readonly DeleteUserUseCase $deleteUserUseCase,
-    ) {}
+    ) {
+    }
 
     /**
      * @param int                          $userId a conta (URL)

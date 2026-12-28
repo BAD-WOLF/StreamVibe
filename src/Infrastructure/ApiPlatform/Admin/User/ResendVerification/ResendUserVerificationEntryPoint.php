@@ -115,5 +115,6 @@ use App\Infrastructure\Http\Controller\Admin\User\ResendVerification\ResendUserV
         formats: ['json' => ['application/json']],
     ),
 ]
-final class ResendUserVerificationEntryPoint {
+final class ResendUserVerificationEntryPoint
+{
 }

@@ -103,7 +103,7 @@ use App\Infrastructure\Http\Controller\Setting\Reset\ResetSettingController;
                             in: 'path',
                             description: 'Name of the environment variable (LOG_LEVEL, FRONT_API_URL...)',
                             required: true,
-                            schema: ['type' => 'string', 'pattern' => '^' . RouteRequirement::ENV_NAME . '$'],
+                            schema: ['type' => 'string', 'pattern' => '^'.RouteRequirement::ENV_NAME.'$'],
                         ),
                     ],
                 ),
@@ -116,5 +116,6 @@ use App\Infrastructure\Http\Controller\Setting\Reset\ResetSettingController;
         formats: ['json' => ['application/json']],
     ),
 ]
-final class ResetSettingEntryPoint {
+final class ResetSettingEntryPoint
+{
 }

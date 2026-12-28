@@ -71,5 +71,6 @@ use App\Infrastructure\Http\Controller\System\Runtime\GetRuntimeStatusController
         formats: ['json' => ['application/json']],
     ),
 ]
-final class GetRuntimeStatusEntryPoint {
+final class GetRuntimeStatusEntryPoint
+{
 }

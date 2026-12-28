@@ -37,7 +37,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * nenhum na aplicação: dava para testar senhas sem parar — só o nginx de
  * produção limitava, por IP, a 1 requisição por segundo.
  */
-final readonly class LoginThrottlingListener {
+final readonly class LoginThrottlingListener
+{
     private const string LOGIN_FIREWALL_DISPATCHER = 'security.event_dispatcher.login';
 
     /**
@@ -59,10 +60,12 @@ final readonly class LoginThrottlingListener {
      * @param \Symfony\Component\Security\Http\Event\CheckPassportEvent $event
      *
      * @return void
+     *
      * @throws \Symfony\Component\Security\Core\Exception\TooManyLoginAttemptsAuthenticationException
      */
     #[AsEventListener(event: CheckPassportEvent::class, priority: 2080, dispatcher: self::LOGIN_FIREWALL_DISPATCHER)]
-    public function onCheckPassport(CheckPassportEvent $event): void {
+    public function onCheckPassport(CheckPassportEvent $event): void
+    {
         $request = $this->requestStack->getMainRequest();
 
         if ($request === null) {
@@ -88,7 +91,8 @@ final readonly class LoginThrottlingListener {
      * @return void
      */
     #[AsEventListener(event: LoginFailureEvent::class, dispatcher: self::LOGIN_FIREWALL_DISPATCHER)]
-    public function onLoginFailure(LoginFailureEvent $event): void {
+    public function onLoginFailure(LoginFailureEvent $event): void
+    {
         $ip = $this->clientIp($event->getRequest());
         $email = $this->emailOf($event->getPassport());
         $exception = $event->getException();
@@ -113,7 +117,8 @@ final readonly class LoginThrottlingListener {
      * @return void
      */
     #[AsEventListener(event: LoginSuccessEvent::class, dispatcher: self::LOGIN_FIREWALL_DISPATCHER)]
-    public function onLoginSuccess(LoginSuccessEvent $event): void {
+    public function onLoginSuccess(LoginSuccessEvent $event): void
+    {
         $email = $this->emailOf($event->getPassport());
 
         if ($email !== null) {
@@ -129,7 +134,8 @@ final readonly class LoginThrottlingListener {
      *
      * @return string|null
      */
-    private function emailOf(?Passport $passport): ?string {
+    private function emailOf(?Passport $passport): ?string
+    {
         if ($passport === null || !$passport->hasBadge(UserBadge::class)) {
             return null;
         }
@@ -144,7 +150,8 @@ final readonly class LoginThrottlingListener {
      *
      * @return string
      */
-    private function clientIp(Request $request): string {
+    private function clientIp(Request $request): string
+    {
         return $request->getClientIp() ?? '';
     }
 

@@ -179,5 +179,6 @@ use App\Infrastructure\Http\Controller\Movie\Search\SearchMoviesController;
         formats: ['json' => ['application/json']],
     ),
 ]
-final class SearchMoviesEntryPoint {
+final class SearchMoviesEntryPoint
+{
 }

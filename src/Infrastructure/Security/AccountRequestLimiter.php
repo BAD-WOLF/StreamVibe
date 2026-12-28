@@ -25,7 +25,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * NOTA (dez/2026): criado na revisão de segurança da fase 6. Só o nginx de
  * produção limitava estas rotas, por IP, a uma requisição por segundo.
  */
-final readonly class AccountRequestLimiter implements AccountRequestLimiterInterface {
+final readonly class AccountRequestLimiter implements AccountRequestLimiterInterface
+{
     /**
      * Pedidos para um mesmo email, por janela.
      */
@@ -62,12 +63,13 @@ final readonly class AccountRequestLimiter implements AccountRequestLimiterInter
      * {@inheritDoc}
      */
     #[\Override]
-    public function attempt(string $email): void {
+    public function attempt(string $email): void
+    {
         $ip = $this->requestStack->getMainRequest()?->getClientIp() ?? '';
 
         $wait = $this->counter->attempt('account-requests', [
-            'ip_' . hash('sha256', AttemptCounter::networkOf($ip)) => self::MAX_PER_IP,
-            'email_' . hash('sha256', User::normalizeEmail($email)) => self::MAX_PER_EMAIL,
+            'ip_'.hash('sha256', AttemptCounter::networkOf($ip)) => self::MAX_PER_IP,
+            'email_'.hash('sha256', User::normalizeEmail($email)) => self::MAX_PER_EMAIL,
         ]);
 
         if ($wait > 0) {

@@ -19,7 +19,8 @@ use App\Infrastructure\ApiPlatform\Shared\Attribute\AutoMapFromDto;
  * NOTA (dez/2026): criado com as configurações do owner.
  */
 #[AutoMapFromDto(GetFrontSettingsResponse::class)]
-final readonly class GetFrontSettingsOutput {
+final readonly class GetFrontSettingsOutput
+{
     /**
      * Sempre true nesta classe (erros saem do ExceptionListener).
      */

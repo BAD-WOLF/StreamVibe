@@ -124,5 +124,6 @@ use App\Infrastructure\Http\Controller\Movie\Trending\GetTrendingMoviesControlle
         formats: ['json' => ['application/json']],
     ),
 ]
-final class GetTrendingMoviesEntryPoint {
+final class GetTrendingMoviesEntryPoint
+{
 }

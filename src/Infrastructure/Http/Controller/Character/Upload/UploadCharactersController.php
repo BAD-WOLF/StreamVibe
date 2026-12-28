@@ -36,7 +36,8 @@ final class UploadCharactersController extends AbstractController
     public function __construct(
         private readonly UploadCharactersUseCase $uploadCharactersUseCase,
         private readonly TranslatorInterface $translator,
-    ) {}
+    ) {
+    }
 
     /**
      * @param \Symfony\Component\HttpFoundation\Request $request

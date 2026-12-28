@@ -117,5 +117,6 @@ use App\Infrastructure\Http\Controller\Admin\User\List\ListUsersController;
         formats: ['json' => ['application/json']],
     ),
 ]
-final class ListUsersEntryPoint {
+final class ListUsersEntryPoint
+{
 }

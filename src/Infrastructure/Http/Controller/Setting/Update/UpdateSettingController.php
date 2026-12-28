@@ -36,7 +36,8 @@ final class UpdateSettingController extends AbstractController
      */
     public function __construct(
         private readonly UpdateSettingUseCase $updateSettingUseCase,
-    ) {}
+    ) {
+    }
 
     /**
      * @param string                                    $name    a variável (URL)
@@ -44,6 +45,7 @@ final class UpdateSettingController extends AbstractController
      * @param \App\Domain\User\Entity\User              $owner   o usuário do JWT
      *
      * @return \Symfony\Component\HttpFoundation\JsonResponse
+     *
      * @psalm-taint-source input $name
      */
     public function __invoke(

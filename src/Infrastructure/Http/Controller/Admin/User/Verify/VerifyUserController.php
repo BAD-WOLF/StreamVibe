@@ -33,7 +33,8 @@ final class VerifyUserController extends AbstractController
      */
     public function __construct(
         private readonly VerifyUserUseCase $verifyUserUseCase,
-    ) {}
+    ) {
+    }
 
     /**
      * @param int                          $userId a conta (URL)

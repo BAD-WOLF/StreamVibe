@@ -92,5 +92,6 @@ use App\Infrastructure\Http\Controller\Authentication\ResendVerification\ResendV
         formats: ['json' => ['application/json']],
     ),
 ]
-final class ResendVerificationEmailEntryPoint {
+final class ResendVerificationEmailEntryPoint
+{
 }

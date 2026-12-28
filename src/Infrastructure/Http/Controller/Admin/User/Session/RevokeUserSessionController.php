@@ -33,7 +33,8 @@ final class RevokeUserSessionController extends AbstractController
      */
     public function __construct(
         private readonly RevokeUserSessionUseCase $revokeUserSessionUseCase,
-    ) {}
+    ) {
+    }
 
     /**
      * @param int                          $userId    a conta (URL)

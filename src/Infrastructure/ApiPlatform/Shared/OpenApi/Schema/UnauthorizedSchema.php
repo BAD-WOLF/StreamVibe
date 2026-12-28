@@ -18,11 +18,13 @@ use ArrayObject;
  *
  * @extends ArrayObject<array-key, mixed>
  */
-final class UnauthorizedSchema extends ArrayObject {
+final class UnauthorizedSchema extends ArrayObject
+{
     /**
      * @param string $message exemplo de mensagem do bundle
      */
-    public function __construct(string $message = 'JWT Token not found') {
+    public function __construct(string $message = 'JWT Token not found')
+    {
         parent::__construct([
             'application/json' => [
                 'schema' => [

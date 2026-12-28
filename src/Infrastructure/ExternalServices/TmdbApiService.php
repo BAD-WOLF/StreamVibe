@@ -49,7 +49,8 @@ use Throwable;
  * conferência do TMDB no painel do sistema) — assim o HttpClient e o
  * endereço do TMDB continuam só aqui.
  */
-final class TmdbApiService implements MovieDatabaseGatewayInterface, MovieDatabaseProbeInterface {
+final class TmdbApiService implements MovieDatabaseGatewayInterface, MovieDatabaseProbeInterface
+{
     private const string API_BASE_URL   = 'https://api.themoviedb.org/3';
     private const string IMAGE_BASE_URL = 'https://image.tmdb.org/t/p/';
     private const string SERVICE_NAME   = 'TMDB';
@@ -122,7 +123,8 @@ final class TmdbApiService implements MovieDatabaseGatewayInterface, MovieDataba
      * {@inheritDoc}
      */
     #[\Override]
-    public function getPopularMovies(int $page = 1, ?string $language = null): TmdbData {
+    public function getPopularMovies(int $page = 1, ?string $language = null): TmdbData
+    {
         return $this->requestJson('/movie/popular', [
             'page' => $page,
             'language' => $language,
@@ -133,7 +135,8 @@ final class TmdbApiService implements MovieDatabaseGatewayInterface, MovieDataba
      * {@inheritDoc}
      */
     #[\Override]
-    public function getTopRatedMovies(int $page = 1, ?string $language = null): TmdbData {
+    public function getTopRatedMovies(int $page = 1, ?string $language = null): TmdbData
+    {
         return $this->requestJson('/movie/top_rated', [
             'page' => $page,
             'language' => $language,
@@ -144,7 +147,8 @@ final class TmdbApiService implements MovieDatabaseGatewayInterface, MovieDataba
      * {@inheritDoc}
      */
     #[\Override]
-    public function getNowPlayingMovies(int $page = 1, ?string $language = null): TmdbData {
+    public function getNowPlayingMovies(int $page = 1, ?string $language = null): TmdbData
+    {
         return $this->requestJson('/movie/now_playing', [
             'page' => $page,
             'language' => $language,
@@ -155,7 +159,8 @@ final class TmdbApiService implements MovieDatabaseGatewayInterface, MovieDataba
      * {@inheritDoc}
      */
     #[\Override]
-    public function getMovieDetails(int $movieId, ?string $language = null): TmdbData {
+    public function getMovieDetails(int $movieId, ?string $language = null): TmdbData
+    {
         return $this->requestJson(
             "/movie/{$movieId}",
             ['language' => $language],
@@ -168,7 +173,8 @@ final class TmdbApiService implements MovieDatabaseGatewayInterface, MovieDataba
      * {@inheritDoc}
      */
     #[\Override]
-    public function getMovieCredits(int $movieId, ?string $language = null): TmdbData {
+    public function getMovieCredits(int $movieId, ?string $language = null): TmdbData
+    {
         return $this->requestJson(
             "/movie/{$movieId}/credits",
             ['language' => $language],
@@ -181,7 +187,8 @@ final class TmdbApiService implements MovieDatabaseGatewayInterface, MovieDataba
      * {@inheritDoc}
      */
     #[\Override]
-    public function getMovieImages(int $movieId, ?string $language = null): TmdbData {
+    public function getMovieImages(int $movieId, ?string $language = null): TmdbData
+    {
         return $this->requestJson(
             "/movie/{$movieId}/images",
             ['language' => $language],
@@ -194,7 +201,8 @@ final class TmdbApiService implements MovieDatabaseGatewayInterface, MovieDataba
      * {@inheritDoc}
      */
     #[\Override]
-    public function getMovieVideos(int $movieId, ?string $language = null): TmdbData {
+    public function getMovieVideos(int $movieId, ?string $language = null): TmdbData
+    {
         return $this->requestJson(
             "/movie/{$movieId}/videos",
             ['language' => $language],
@@ -241,7 +249,8 @@ final class TmdbApiService implements MovieDatabaseGatewayInterface, MovieDataba
      * {@inheritDoc}
      */
     #[\Override]
-    public function getPersonDetails(int $personId, ?string $language = null): TmdbData {
+    public function getPersonDetails(int $personId, ?string $language = null): TmdbData
+    {
         return $this->requestJson(
             "/person/{$personId}",
             ['language' => $language],
@@ -254,7 +263,8 @@ final class TmdbApiService implements MovieDatabaseGatewayInterface, MovieDataba
      * {@inheritDoc}
      */
     #[\Override]
-    public function getPersonMovieCredits(int $personId, ?string $language = null): TmdbData {
+    public function getPersonMovieCredits(int $personId, ?string $language = null): TmdbData
+    {
         return $this->requestJson(
             "/person/{$personId}/movie_credits",
             ['language' => $language],
@@ -267,7 +277,8 @@ final class TmdbApiService implements MovieDatabaseGatewayInterface, MovieDataba
      * {@inheritDoc}
      */
     #[\Override]
-    public function getPersonTvCredits(int $personId, ?string $language = null): TmdbData {
+    public function getPersonTvCredits(int $personId, ?string $language = null): TmdbData
+    {
         return $this->requestJson(
             "/person/{$personId}/tv_credits",
             ['language' => $language],
@@ -280,7 +291,8 @@ final class TmdbApiService implements MovieDatabaseGatewayInterface, MovieDataba
      * {@inheritDoc}
      */
     #[\Override]
-    public function getPersonImages(int $personId): TmdbData {
+    public function getPersonImages(int $personId): TmdbData
+    {
         return $this->requestJson(
             "/person/{$personId}/images",
             [],
@@ -293,7 +305,8 @@ final class TmdbApiService implements MovieDatabaseGatewayInterface, MovieDataba
      * {@inheritDoc}
      */
     #[\Override]
-    public function getPersonExternalIds(int $personId): TmdbData {
+    public function getPersonExternalIds(int $personId): TmdbData
+    {
         return $this->requestJson(
             "/person/{$personId}/external_ids",
             [],
@@ -306,7 +319,8 @@ final class TmdbApiService implements MovieDatabaseGatewayInterface, MovieDataba
      * {@inheritDoc}
      */
     #[\Override]
-    public function getImage(string $size, string $path): string {
+    public function getImage(string $size, string $path): string
+    {
         $url = self::IMAGE_BASE_URL.$size.'/'.ltrim($path, '/');
 
         try {
@@ -321,7 +335,8 @@ final class TmdbApiService implements MovieDatabaseGatewayInterface, MovieDataba
      *
      * @return \App\Application\Shared\TmdbData
      */
-    public function getUpcoming(int $page = 1, ?string $language = null): TmdbData {
+    public function getUpcoming(int $page = 1, ?string $language = null): TmdbData
+    {
         return $this->requestJson('/movie/upcoming', [
             'page' => $page,
             'language' => $language,
@@ -333,7 +348,8 @@ final class TmdbApiService implements MovieDatabaseGatewayInterface, MovieDataba
      *
      * @return \App\Application\Shared\TmdbData
      */
-    public function getMovieGenres(?string $language = null): TmdbData {
+    public function getMovieGenres(?string $language = null): TmdbData
+    {
         return $this->requestJson('/genre/movie/list', ['language' => $language]);
     }
 
@@ -344,7 +360,8 @@ final class TmdbApiService implements MovieDatabaseGatewayInterface, MovieDataba
      *
      * @return \App\Application\Shared\TmdbData
      */
-    public function discoverMovies(array $filters = []): TmdbData {
+    public function discoverMovies(array $filters = []): TmdbData
+    {
         return $this->requestJson('/discover/movie', $filters);
     }
 
@@ -358,7 +375,8 @@ final class TmdbApiService implements MovieDatabaseGatewayInterface, MovieDataba
      * NOTA (nov/2026): criado com o painel do sistema (ROLE_DEV).
      */
     #[\Override]
-    public function probe(#[SensitiveParameter] ?string $token = null): ExternalServiceStatus {
+    public function probe(#[SensitiveParameter] ?string $token = null): ExternalServiceStatus
+    {
         $options = $token === null ? $this->options : self::optionsFor($token);
         $started = hrtime(true);
 
@@ -397,7 +415,8 @@ final class TmdbApiService implements MovieDatabaseGatewayInterface, MovieDataba
      *
      * @return \App\Application\System\DTO\Dependencies\Response\Model\ExternalServiceStatus
      */
-    private static function unreachable(string $error): ExternalServiceStatus {
+    private static function unreachable(string $error): ExternalServiceStatus
+    {
         return new ExternalServiceStatus(reachable: false, latencyMs: null, statusCode: null, error: $error);
     }
 
@@ -408,7 +427,8 @@ final class TmdbApiService implements MovieDatabaseGatewayInterface, MovieDataba
      *
      * @return array{headers: array<string, string>}
      */
-    private static function optionsFor(#[SensitiveParameter] string $token): array {
+    private static function optionsFor(#[SensitiveParameter] string $token): array
+    {
         return [
             'headers' => [
                 'Authorization' => "Bearer {$token}",
@@ -529,7 +549,8 @@ final class TmdbApiService implements MovieDatabaseGatewayInterface, MovieDataba
      *
      * @return int|null
      */
-    private function retryAfter(ClientExceptionInterface $exception): ?int {
+    private function retryAfter(ClientExceptionInterface $exception): ?int
+    {
         try {
             $value = $exception->getResponse()->getHeaders(false)['retry-after'][0] ?? null;
         } catch (Throwable) {

@@ -40,7 +40,8 @@ final class GetMovieRecommendationsController extends AbstractController
      */
     public function __construct(
         private readonly GetMovieRecommendationsUseCase $getMovieRecommendationsUseCase,
-    ) {}
+    ) {
+    }
 
     public function __invoke(int $movieId, Request $request): JsonResponse
     {

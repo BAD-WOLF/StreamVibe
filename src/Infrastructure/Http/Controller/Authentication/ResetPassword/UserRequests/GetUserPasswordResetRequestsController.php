@@ -41,7 +41,8 @@ final class GetUserPasswordResetRequestsController extends AbstractController
      */
     public function __construct(
         private readonly GetUserPasswordResetRequestsUseCase $getUserPasswordResetRequestsUseCase,
-    ) {}
+    ) {
+    }
 
     /**
      * @param int                          $userId    de quem são as solicitações (URL)

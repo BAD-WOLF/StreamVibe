@@ -24,7 +24,8 @@ use SensitiveParameter;
  *
  * NOTA (dez/2026): criada na revisão da fase 4.
  */
-final readonly class LiveSettingValueTester implements SettingValueTesterInterface {
+final readonly class LiveSettingValueTester implements SettingValueTesterInterface
+{
     /**
      * @param \App\Application\System\Port\MailServerProbeInterface    $mailServer
      * @param \App\Application\System\Port\MovieDatabaseProbeInterface $movieDatabase
@@ -43,7 +44,8 @@ final readonly class LiveSettingValueTester implements SettingValueTesterInterfa
      * {@inheritDoc}
      */
     #[\Override]
-    public function violation(SettingDefinition $definition, #[SensitiveParameter] string $value): ?SettingValueViolation {
+    public function violation(SettingDefinition $definition, #[SensitiveParameter] string $value): ?SettingValueViolation
+    {
         return match (true) {
             !$this->enabled => null,
             $definition->name === 'MAILER_DSN' => $this->mailServerViolation($value),
@@ -57,7 +59,8 @@ final readonly class LiveSettingValueTester implements SettingValueTesterInterfa
      *
      * @return \App\Domain\Setting\ValueObject\SettingValueViolation|null
      */
-    private function mailServerViolation(#[SensitiveParameter] string $dsn): ?SettingValueViolation {
+    private function mailServerViolation(#[SensitiveParameter] string $dsn): ?SettingValueViolation
+    {
         $status = $this->mailServer->probe($dsn);
 
         return $status->reachable !== false ? null : new SettingValueViolation(
@@ -71,7 +74,8 @@ final readonly class LiveSettingValueTester implements SettingValueTesterInterfa
      *
      * @return \App\Domain\Setting\ValueObject\SettingValueViolation|null
      */
-    private function movieDatabaseViolation(#[SensitiveParameter] string $token): ?SettingValueViolation {
+    private function movieDatabaseViolation(#[SensitiveParameter] string $token): ?SettingValueViolation
+    {
         return in_array($this->movieDatabase->probe($token)->statusCode, [401, 403], true)
             ? new SettingValueViolation('TMDB did not accept this key')
             : null;

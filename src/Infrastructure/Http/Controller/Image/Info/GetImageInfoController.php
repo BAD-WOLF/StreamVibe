@@ -40,7 +40,8 @@ final class GetImageInfoController extends AbstractController
      */
     public function __construct(
         private readonly GetImageInfoUseCase $getImageInfoUseCase,
-    ) {}
+    ) {
+    }
 
     /**
      * @psalm-taint-source input $endpoint
@@ -49,7 +50,7 @@ final class GetImageInfoController extends AbstractController
     {
         $response = $this->getImageInfoUseCase->execute(
             new GetImageInfoRequest(
-                endpoint: '/' . ltrim($endpoint, '/'),
+                endpoint: '/'.ltrim($endpoint, '/'),
                 size: $request->query->getString('size', ImageSize::ORIGINAL),
             ),
         );

@@ -31,7 +31,8 @@ use ArrayObject;
  *
  * @extends ArrayObject<array-key, mixed>
  */
-final class ErrorResponseSchema extends ArrayObject {
+final class ErrorResponseSchema extends ArrayObject
+{
     /**
      * @param string        $type           valor de error.type (ex.: "business_logic_error")
      * @param string        $message        exemplo de error.message

@@ -33,7 +33,8 @@ final class CheckPasswordResetStatusController extends AbstractController
      */
     public function __construct(
         private readonly CheckPasswordResetStatusUseCase $checkPasswordResetStatusUseCase,
-    ) {}
+    ) {
+    }
 
     /**
      * @psalm-taint-source input $token

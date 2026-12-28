@@ -31,7 +31,8 @@ use App\Infrastructure\ApiPlatform\Shared\Attribute\AutoMapFromDto;
  * toArray() do GetImageResponse.
  */
 #[AutoMapFromDto(GetImageInfoResponse::class)]
-final readonly class GetImageInfoOutput {
+final readonly class GetImageInfoOutput
+{
     /**
      * Sempre true nesta classe (erros saem do ExceptionListener).
      */

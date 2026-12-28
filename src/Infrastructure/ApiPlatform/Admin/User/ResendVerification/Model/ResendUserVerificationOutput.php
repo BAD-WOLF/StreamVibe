@@ -20,7 +20,8 @@ use App\Infrastructure\ApiPlatform\Shared\Attribute\AutoMapFromDto;
  * NOTA (nov/2026): criado com a administração de contas.
  */
 #[AutoMapFromDto(ResendUserVerificationResponse::class)]
-final readonly class ResendUserVerificationOutput {
+final readonly class ResendUserVerificationOutput
+{
     /**
      * Sempre true nesta classe (erros saem do ExceptionListener).
      */

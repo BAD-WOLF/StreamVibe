@@ -27,7 +27,8 @@ use App\Infrastructure\ApiPlatform\Shared\Attribute\AutoMapFromDto;
  * cima).
  */
 #[AutoMapFromDto(ValidateEmailVerificationLinkResponse::class)]
-final readonly class ValidateEmailVerificationLinkOutput {
+final readonly class ValidateEmailVerificationLinkOutput
+{
     /**
      * Sempre true nesta classe (erros saem do ExceptionListener).
      */

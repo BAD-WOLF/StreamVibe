@@ -44,12 +44,14 @@ final readonly class JsonBody
      */
     private function __construct(
         private array $data,
-    ) {}
+    ) {
+    }
 
     /**
      * @param \Symfony\Component\HttpFoundation\Request $request
      *
      * @return self
+     *
      * @throws \App\Domain\Exception\UserValidationException corpo vazio, JSON malformado ou que não é um objeto
      */
     public static function fromRequest(Request $request): self
@@ -75,7 +77,9 @@ final readonly class JsonBody
      * @param string $key
      *
      * @return string
+     *
      * @throws \App\Domain\Exception\UserValidationException valor que não é string
+     *
      * @psalm-taint-source input
      */
     public function string(string $key): string
@@ -103,7 +107,9 @@ final readonly class JsonBody
      * @param string $key
      *
      * @return string|null
+     *
      * @throws \App\Domain\Exception\UserValidationException valor que não é string
+     *
      * @psalm-taint-source input
      */
     public function nullableString(string $key): ?string
@@ -129,6 +135,7 @@ final readonly class JsonBody
      * @param bool   $default valor quando o campo está ausente ou null
      *
      * @return bool
+     *
      * @throws \App\Domain\Exception\UserValidationException valor que não é booleano
      */
     public function bool(string $key, bool $default = false): bool

@@ -99,5 +99,6 @@ use App\Infrastructure\Http\Controller\Authentication\EmailVerification\Validate
         formats: ['json' => ['application/json']],
     ),
 ]
-final class ValidateEmailVerificationLinkEntryPoint {
+final class ValidateEmailVerificationLinkEntryPoint
+{
 }

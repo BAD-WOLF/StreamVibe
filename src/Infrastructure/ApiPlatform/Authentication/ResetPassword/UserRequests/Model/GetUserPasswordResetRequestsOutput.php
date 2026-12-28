@@ -31,7 +31,8 @@ use App\Infrastructure\ApiPlatform\Shared\Attribute\AutoMapFromDto;
  * `count` saiu: era o tamanho de active_requests.
  */
 #[AutoMapFromDto(GetUserPasswordResetRequestsResponse::class)]
-final readonly class GetUserPasswordResetRequestsOutput {
+final readonly class GetUserPasswordResetRequestsOutput
+{
     /**
      * Sempre true nesta classe (erros saem do ExceptionListener).
      */

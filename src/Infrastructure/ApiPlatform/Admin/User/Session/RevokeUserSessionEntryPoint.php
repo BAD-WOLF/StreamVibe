@@ -118,5 +118,6 @@ use App\Infrastructure\Http\Controller\Admin\User\Session\RevokeUserSessionContr
         formats: ['json' => ['application/json']],
     ),
 ]
-final class RevokeUserSessionEntryPoint {
+final class RevokeUserSessionEntryPoint
+{
 }

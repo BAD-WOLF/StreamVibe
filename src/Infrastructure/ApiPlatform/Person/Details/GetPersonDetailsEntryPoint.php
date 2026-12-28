@@ -125,5 +125,6 @@ use App\Infrastructure\Http\Controller\Person\Details\GetPersonDetailsController
         formats: ['json' => ['application/json']],
     ),
 ]
-final class GetPersonDetailsEntryPoint {
+final class GetPersonDetailsEntryPoint
+{
 }

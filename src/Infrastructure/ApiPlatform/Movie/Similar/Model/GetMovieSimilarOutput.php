@@ -40,7 +40,8 @@ use App\Infrastructure\ApiPlatform\Shared\Attribute\AutoMapFromDto;
  * fromArray(); `success` virou fixo (true).
  */
 #[AutoMapFromDto(GetMovieSimilarResponse::class)]
-final readonly class GetMovieSimilarOutput {
+final readonly class GetMovieSimilarOutput
+{
     /**
      * Sempre true nesta classe (erros saem do ExceptionListener).
      */

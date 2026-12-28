@@ -17,14 +17,16 @@ use SensitiveParameter;
  * NOTA (dez/2026): criado depois de um envio de personagens que voltou inteiro
  * em branco.
  */
-final class FlushedFile {
+final class FlushedFile
+{
     /**
      * @param string $path
      * @param string $content
      *
      * @return bool false = não está no disco (sem espaço, sem permissão...)
      */
-    public static function write(string $path, #[SensitiveParameter] string $content): bool {
+    public static function write(string $path, #[SensitiveParameter] string $content): bool
+    {
         $file = @fopen($path, 'wb');
 
         if ($file === false) {

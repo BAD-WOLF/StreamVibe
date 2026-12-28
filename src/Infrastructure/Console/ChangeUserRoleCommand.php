@@ -37,7 +37,8 @@ use Symfony\Component\Console\Style\SymfonyStyle;
         description: 'Gives a role to an account: ROLE_USER, ROLE_DEV, ROLE_ADMIN or ROLE_OWNER (the way to create the first owner).',
     ),
 ]
-final class ChangeUserRoleCommand extends Command {
+final class ChangeUserRoleCommand extends Command
+{
     /**
      * @param \App\Domain\User\Repository\UserRepositoryInterface                 $userRepository
      * @param \App\Application\Admin\UseCase\User\Role\ChangeUserRoleUseCase $changeUserRoleUseCase
@@ -53,7 +54,8 @@ final class ChangeUserRoleCommand extends Command {
      * @return void
      */
     #[\Override]
-    protected function configure(): void {
+    protected function configure(): void
+    {
         $this
             ->addArgument('email', InputArgument::REQUIRED, 'Email of the account')
             ->addArgument('role', InputArgument::REQUIRED, 'The new role: user, dev, admin or owner (with or without the ROLE_ prefix)');
@@ -66,13 +68,14 @@ final class ChangeUserRoleCommand extends Command {
      * @return int
      */
     #[\Override]
-    protected function execute(InputInterface $input, OutputInterface $output): int {
+    protected function execute(InputInterface $input, OutputInterface $output): int
+    {
         $io = new SymfonyStyle($input, $output);
         $email = trim($input->getArgument('email'));
         $role = strtoupper(trim($input->getArgument('role')));
 
         if (!str_starts_with($role, 'ROLE_')) {
-            $role = 'ROLE_' . $role;
+            $role = 'ROLE_'.$role;
         }
 
         $user = $this->userRepository->findByEmail($email);

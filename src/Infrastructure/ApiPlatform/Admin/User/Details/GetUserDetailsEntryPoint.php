@@ -100,5 +100,6 @@ use App\Infrastructure\Http\Controller\Admin\User\Details\GetUserDetailsControll
         formats: ['json' => ['application/json']],
     ),
 ]
-final class GetUserDetailsEntryPoint {
+final class GetUserDetailsEntryPoint
+{
 }

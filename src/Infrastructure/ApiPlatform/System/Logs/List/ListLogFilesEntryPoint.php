@@ -71,5 +71,6 @@ use App\Infrastructure\Http\Controller\System\Logs\List\ListLogFilesController;
         formats: ['json' => ['application/json']],
     ),
 ]
-final class ListLogFilesEntryPoint {
+final class ListLogFilesEntryPoint
+{
 }

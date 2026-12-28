@@ -29,7 +29,8 @@ use Exception;
  *
  * NOTA (nov/2026): criado com o painel do sistema (ROLE_DEV).
  */
-final readonly class LogFileReader implements LogReaderInterface {
+final readonly class LogFileReader implements LogReaderInterface
+{
     private const string NAME_PATTERN = '/^[A-Za-z0-9][A-Za-z0-9._-]*\.log(\.\d+)?$/D';
 
     private const string LINE_PATTERN = '/^\[(?<datetime>\d[^\]]*)\]\s+(?:(?<channel>[A-Za-z0-9_-]+)\.)?(?<level>[A-Za-z]+):\s?(?<message>.*)$/s';
@@ -50,7 +51,8 @@ final readonly class LogFileReader implements LogReaderInterface {
      * {@inheritDoc}
      */
     #[\Override]
-    public function directory(): string {
+    public function directory(): string
+    {
         return $this->logsDir;
     }
 
@@ -58,7 +60,8 @@ final readonly class LogFileReader implements LogReaderInterface {
      * {@inheritDoc}
      */
     #[\Override]
-    public function files(): array {
+    public function files(): array
+    {
         $names = is_dir($this->logsDir) ? @scandir($this->logsDir) : false;
         $files = [];
 
@@ -82,7 +85,8 @@ final readonly class LogFileReader implements LogReaderInterface {
      * {@inheritDoc}
      */
     #[\Override]
-    public function file(string $name): ?LogFileSummary {
+    public function file(string $name): ?LogFileSummary
+    {
         $path = $this->pathOf($name);
 
         if ($path === null) {
@@ -100,7 +104,7 @@ final readonly class LogFileReader implements LogReaderInterface {
         return new LogFileSummary(
             name: $name,
             sizeBytes: $size,
-            modifiedAt: new DateTimeImmutable('@' . $modifiedAt),
+            modifiedAt: new DateTimeImmutable('@'.$modifiedAt),
         );
     }
 
@@ -110,7 +114,8 @@ final readonly class LogFileReader implements LogReaderInterface {
      * @psalm-suppress TaintedFile, TaintedSSRF pathOf() só aceita o nome de um arquivo da pasta, sem barra
      */
     #[\Override]
-    public function entries(string $name): iterable {
+    public function entries(string $name): iterable
+    {
         $path = $this->pathOf($name);
         $handle = $path === null ? false : @fopen($path, 'rb');
 
@@ -134,7 +139,7 @@ final readonly class LogFileReader implements LogReaderInterface {
                     break;
                 }
 
-                $lines = explode("\n", $chunk . $carry);
+                $lines = explode("\n", $chunk.$carry);
                 $carry = substr(array_shift($lines), 0, self::MAX_LINE_BYTES);
 
                 for ($index = count($lines) - 1; $index >= 0; $index--) {
@@ -164,12 +169,13 @@ final readonly class LogFileReader implements LogReaderInterface {
      *
      * @return string|null
      */
-    private function pathOf(string $name): ?string {
+    private function pathOf(string $name): ?string
+    {
         if (preg_match(self::NAME_PATTERN, $name) !== 1) {
             return null;
         }
 
-        $path = rtrim($this->logsDir, '/') . '/' . $name;
+        $path = rtrim($this->logsDir, '/').'/'.$name;
 
         return is_file($path) && !is_link($path) ? $path : null;
     }
@@ -179,7 +185,8 @@ final readonly class LogFileReader implements LogReaderInterface {
      *
      * @return \App\Application\System\DTO\Logs\Read\Response\Model\LogEntry
      */
-    private function parse(string $line): LogEntry {
+    private function parse(string $line): LogEntry
+    {
         $line = mb_scrub(substr($line, 0, self::MAX_LINE_BYTES), 'UTF-8');
 
         if (preg_match(self::LINE_PATTERN, $line, $match) === 1) {
@@ -207,7 +214,8 @@ final readonly class LogFileReader implements LogReaderInterface {
      *
      * @return string|null
      */
-    private static function datetime(string $value): ?string {
+    private static function datetime(string $value): ?string
+    {
         try {
             return (new DateTimeImmutable($value))->format('Y-m-d\TH:i:s.vP');
         } catch (Exception) {

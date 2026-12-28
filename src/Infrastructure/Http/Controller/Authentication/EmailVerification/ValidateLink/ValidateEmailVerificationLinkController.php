@@ -44,7 +44,8 @@ final class ValidateEmailVerificationLinkController extends AbstractController
      */
     public function __construct(
         private readonly ValidateEmailVerificationLinkUseCase $validateEmailVerificationLinkUseCase,
-    ) {}
+    ) {
+    }
 
     public function __invoke(Request $request): JsonResponse
     {

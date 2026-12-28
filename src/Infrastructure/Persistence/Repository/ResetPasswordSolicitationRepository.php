@@ -28,13 +28,15 @@ use InvalidArgumentException;
  */
 final class ResetPasswordSolicitationRepository extends ServiceEntityRepository implements
     ResetPasswordSolicitationRepositoryInterface,
-    SymfonyResetPasswordRequestRepositoryInterface {
+    SymfonyResetPasswordRequestRepositoryInterface
+{
     use ResetPasswordRequestRepositoryTrait;
 
     /**
      * @param \Doctrine\Persistence\ManagerRegistry $registry
      */
-    public function __construct(ManagerRegistry $registry) {
+    public function __construct(ManagerRegistry $registry)
+    {
         parent::__construct($registry, ResetPasswordSolicitation::class);
     }
 
@@ -62,7 +64,8 @@ final class ResetPasswordSolicitationRepository extends ServiceEntityRepository 
      * @return \App\Domain\Authentication\Entity\ResetPasswordSolicitation|null
      */
     #[\Override]
-    public function findByUser(User $user): ?ResetPasswordSolicitation {
+    public function findByUser(User $user): ?ResetPasswordSolicitation
+    {
         return $this->findOneBy(['user' => $user], ['id' => 'DESC']);
     }
 
@@ -72,7 +75,8 @@ final class ResetPasswordSolicitationRepository extends ServiceEntityRepository 
      * @return \App\Domain\Authentication\Entity\ResetPasswordSolicitation|null
      */
     #[\Override]
-    public function findBySelector(string $selector): ?ResetPasswordSolicitation {
+    public function findBySelector(string $selector): ?ResetPasswordSolicitation
+    {
         return $this->findOneBy(['selector' => $selector]);
     }
 
@@ -112,7 +116,8 @@ final class ResetPasswordSolicitationRepository extends ServiceEntityRepository 
      * @return list<\App\Domain\Authentication\Entity\ResetPasswordSolicitation>
      */
     #[\Override]
-    public function findActiveRequestsForUser(User $user): array {
+    public function findActiveRequestsForUser(User $user): array
+    {
         return $this->createQueryBuilder('r')
                     ->andWhere('r.user = :user')
                     ->andWhere('r.expiresAt > :now')
@@ -219,7 +224,8 @@ final class ResetPasswordSolicitationRepository extends ServiceEntityRepository 
      * @return int
      */
     #[\Override]
-    public function removeExpiredResetPasswordRequests(): int {
+    public function removeExpiredResetPasswordRequests(): int
+    {
         return $this->removeExpiredRequests();
     }
 
@@ -227,7 +233,8 @@ final class ResetPasswordSolicitationRepository extends ServiceEntityRepository 
      * {@inheritDoc}
      */
     #[\Override]
-    public function removeExpiredRequestsFor(User $user): int {
+    public function removeExpiredRequestsFor(User $user): int
+    {
         return $this->createQueryBuilder('r')
                     ->delete()
                     ->where('r.user = :user')
@@ -242,7 +249,8 @@ final class ResetPasswordSolicitationRepository extends ServiceEntityRepository 
      * @return int
      */
     #[\Override]
-    public function removeExpiredRequests(): int {
+    public function removeExpiredRequests(): int
+    {
         return $this->createQueryBuilder('r')
                     ->delete()
                     ->where('r.expiresAt < :now')

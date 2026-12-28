@@ -46,7 +46,8 @@ final class GetPersonDetailsController extends AbstractController
      */
     public function __construct(
         private readonly GetPersonDetailsUseCase $getPersonDetailsUseCase,
-    ) {}
+    ) {
+    }
 
     public function __invoke(int $personId, Request $request): JsonResponse
     {

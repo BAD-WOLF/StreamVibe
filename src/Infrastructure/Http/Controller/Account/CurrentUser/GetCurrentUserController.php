@@ -33,7 +33,8 @@ final class GetCurrentUserController extends AbstractController
      */
     public function __construct(
         private readonly GetCurrentUserUseCase $getCurrentUserUseCase,
-    ) {}
+    ) {
+    }
 
     /**
      * @param \App\Domain\User\Entity\User $user o usuário do JWT

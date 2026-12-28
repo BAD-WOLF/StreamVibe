@@ -20,7 +20,8 @@ use App\Infrastructure\ApiPlatform\Shared\Attribute\AutoMapFromDto;
  * NOTA (nov/2026): criado com a administração de contas.
  */
 #[AutoMapFromDto(DeleteUserResponse::class)]
-final readonly class DeleteUserOutput {
+final readonly class DeleteUserOutput
+{
     /**
      * Sempre true nesta classe (erros saem do ExceptionListener).
      */

@@ -35,7 +35,8 @@ final class GenericOutputMapper implements OutputMapperInterface
         private array $fieldMap = [],
         private array $excludeFields = [],
         private string $strategy = 'auto',
-    ) {}
+    ) {
+    }
 
     /**
      * {@inheritDoc}
@@ -125,6 +126,41 @@ final class GenericOutputMapper implements OutputMapperInterface
                 $e,
             );
         }
+    }
+
+    /**
+     * Gets the AutoMapFromDto attribute from an output class
+     *
+     * @param class-string $outputClass
+     *
+     * @return AutoMapFromDto|null
+     */
+    public static function getAutoMapAttribute(string $outputClass): ?AutoMapFromDto
+    {
+        try {
+            $reflection = new ReflectionClass($outputClass);
+            $attributes = $reflection->getAttributes(AutoMapFromDto::class);
+
+            if ($attributes === []) {
+                return null;
+            }
+
+            return $attributes[0]->newInstance();
+        } catch (ReflectionException) {
+            return null;
+        }
+    }
+
+    /**
+     * Checks if an output class has the AutoMapFromDto attribute
+     *
+     * @param class-string $outputClass
+     *
+     * @return bool
+     */
+    public static function hasAutoMapAttribute(string $outputClass): bool
+    {
+        return self::getAutoMapAttribute($outputClass) !== null;
     }
 
     /**
@@ -219,9 +255,9 @@ final class GenericOutputMapper implements OutputMapperInterface
 
         // Strategy 2: Try getter methods
         $getterMethods = [
-            'get' . ucfirst($fieldName),
-            'is' . ucfirst($fieldName),
-            'has' . ucfirst($fieldName),
+            'get'.ucfirst($fieldName),
+            'is'.ucfirst($fieldName),
+            'has'.ucfirst($fieldName),
             $fieldName, // Direct method name
         ];
 
@@ -248,40 +284,4 @@ final class GenericOutputMapper implements OutputMapperInterface
         // Strategy 4: Return null for loose/auto mode
         return null;
     }
-
-    /**
-     * Gets the AutoMapFromDto attribute from an output class
-     *
-     * @param class-string $outputClass
-     *
-     * @return AutoMapFromDto|null
-     */
-    public static function getAutoMapAttribute(string $outputClass): ?AutoMapFromDto
-    {
-        try {
-            $reflection = new ReflectionClass($outputClass);
-            $attributes = $reflection->getAttributes(AutoMapFromDto::class);
-
-            if ($attributes === []) {
-                return null;
-            }
-
-            return $attributes[0]->newInstance();
-        } catch (ReflectionException) {
-            return null;
-        }
-    }
-
-    /**
-     * Checks if an output class has the AutoMapFromDto attribute
-     *
-     * @param class-string $outputClass
-     *
-     * @return bool
-     */
-    public static function hasAutoMapAttribute(string $outputClass): bool
-    {
-        return self::getAutoMapAttribute($outputClass) !== null;
-    }
 }
-

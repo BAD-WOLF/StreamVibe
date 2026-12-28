@@ -34,7 +34,8 @@ use App\Infrastructure\ApiPlatform\Shared\Attribute\AutoMapFromDto;
  * propriedades públicas) e fromArray(); `success` virou fixo (true).
  */
 #[AutoMapFromDto(GetMovieCreditsResponse::class)]
-final readonly class GetMovieCreditsOutput {
+final readonly class GetMovieCreditsOutput
+{
     /**
      * Sempre true nesta classe (erros saem do ExceptionListener).
      */

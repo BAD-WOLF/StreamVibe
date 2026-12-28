@@ -30,7 +30,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * troca a sessão passou a ser o AccessTokenSessionListener: o número dela
  * vai no access token, que é criado antes deste passo.
  */
-final readonly class RefreshTokenCookieListener {
+final readonly class RefreshTokenCookieListener
+{
     /**
      * @param \Symfony\Component\HttpFoundation\RequestStack                                  $requestStack
      * @param \Psr\Clock\ClockInterface                                                       $clock
@@ -55,7 +56,8 @@ final readonly class RefreshTokenCookieListener {
      * @return void
      */
     #[AsEventListener(event: Events::AUTHENTICATION_SUCCESS)]
-    public function onAuthenticationSuccess(AuthenticationSuccessEvent $event): void {
+    public function onAuthenticationSuccess(AuthenticationSuccessEvent $event): void
+    {
         $request = $this->requestStack->getCurrentRequest();
 
         if ($request === null) {

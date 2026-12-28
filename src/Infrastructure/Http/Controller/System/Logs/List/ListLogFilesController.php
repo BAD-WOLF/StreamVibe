@@ -29,7 +29,8 @@ final class ListLogFilesController extends AbstractController
      */
     public function __construct(
         private readonly ListLogFilesUseCase $listLogFilesUseCase,
-    ) {}
+    ) {
+    }
 
     /**
      * @return \Symfony\Component\HttpFoundation\JsonResponse

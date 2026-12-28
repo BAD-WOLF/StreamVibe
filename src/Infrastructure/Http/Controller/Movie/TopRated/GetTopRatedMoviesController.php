@@ -41,7 +41,8 @@ final class GetTopRatedMoviesController extends AbstractController
      */
     public function __construct(
         private readonly GetTopRatedMoviesUseCase $getTopRatedMoviesUseCase,
-    ) {}
+    ) {
+    }
 
     public function __invoke(Request $request): JsonResponse
     {

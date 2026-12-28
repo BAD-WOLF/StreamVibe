@@ -17,7 +17,8 @@ use Symfony\Component\HttpFoundation\Request;
  *
  * NOTA (dez/2026): criado com o detalhe das sessões.
  */
-final readonly class SessionClient {
+final readonly class SessionClient
+{
     private const int MAX_USER_AGENT_LENGTH = 255;
 
     /**
@@ -35,7 +36,8 @@ final readonly class SessionClient {
      *
      * @return self
      */
-    public static function fromRequest(Request $request): self {
+    public static function fromRequest(Request $request): self
+    {
         $userAgent = trim((string) preg_replace(
             '/[[:cntrl:][:space:]]+/',
             ' ',

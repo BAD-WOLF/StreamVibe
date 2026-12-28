@@ -27,7 +27,8 @@ use App\Infrastructure\ApiPlatform\Shared\Attribute\AutoMapFromDto;
  * fromArray(), toArray() e os getters.
  */
 #[AutoMapFromDto(ResendVerificationEmailResponse::class)]
-final readonly class ResendVerificationEmailOutput {
+final readonly class ResendVerificationEmailOutput
+{
     /**
      * Sempre true nesta classe (erros saem do ExceptionListener).
      */

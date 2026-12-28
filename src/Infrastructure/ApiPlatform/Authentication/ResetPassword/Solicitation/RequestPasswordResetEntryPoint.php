@@ -96,5 +96,6 @@ use App\Infrastructure\Http\Controller\Authentication\ResetPassword\Solicitation
         formats: ['json' => ['application/json']],
     ),
 ]
-final class RequestPasswordResetEntryPoint {
+final class RequestPasswordResetEntryPoint
+{
 }

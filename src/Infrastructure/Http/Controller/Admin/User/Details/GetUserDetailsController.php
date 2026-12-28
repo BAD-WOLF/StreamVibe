@@ -33,7 +33,8 @@ final class GetUserDetailsController extends AbstractController
      */
     public function __construct(
         private readonly GetUserDetailsUseCase $getUserDetailsUseCase,
-    ) {}
+    ) {
+    }
 
     /**
      * @param int                          $userId a conta (URL)

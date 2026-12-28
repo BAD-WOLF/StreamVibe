@@ -35,7 +35,8 @@ use App\Infrastructure\ApiPlatform\Shared\Attribute\AutoMapFromDto;
  * (true): erro sai do ExceptionListener.
  */
 #[AutoMapFromDto(GetTopRatedMoviesResponse::class)]
-final readonly class GetTopRatedMoviesOutput {
+final readonly class GetTopRatedMoviesOutput
+{
     /**
      * Sempre true nesta classe (erros saem do ExceptionListener).
      */

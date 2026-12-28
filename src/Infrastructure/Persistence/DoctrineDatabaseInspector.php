@@ -27,7 +27,8 @@ use Throwable;
  *
  * NOTA (nov/2026): criado com o painel do sistema (ROLE_DEV).
  */
-final readonly class DoctrineDatabaseInspector implements DatabaseInspectorInterface {
+final readonly class DoctrineDatabaseInspector implements DatabaseInspectorInterface
+{
     /**
      * @param \Doctrine\DBAL\Connection             $connection
      * @param \Doctrine\Migrations\DependencyFactory $migrations doctrine.migrations.dependency_factory
@@ -42,7 +43,8 @@ final readonly class DoctrineDatabaseInspector implements DatabaseInspectorInter
      * {@inheritDoc}
      */
     #[\Override]
-    public function inspect(): DatabaseStatus {
+    public function inspect(): DatabaseStatus
+    {
         try {
             $platform = $this->connection->getDatabasePlatform();
             $started = hrtime(true);
@@ -77,7 +79,8 @@ final readonly class DoctrineDatabaseInspector implements DatabaseInspectorInter
     /**
      * @return \App\Application\System\DTO\Dependencies\Response\Model\MigrationStatus|null
      */
-    private function migrations(): ?MigrationStatus {
+    private function migrations(): ?MigrationStatus
+    {
         try {
             $executed = $this->migrations->getMetadataStorage()->getExecutedMigrations();
             $pending = $this->migrations->getMigrationStatusCalculator()->getNewMigrations();
@@ -97,7 +100,8 @@ final readonly class DoctrineDatabaseInspector implements DatabaseInspectorInter
      *
      * @return int|null
      */
-    private function integer(string $sql): ?int {
+    private function integer(string $sql): ?int
+    {
         try {
             $value = $this->connection->fetchOne($sql);
         } catch (Throwable) {

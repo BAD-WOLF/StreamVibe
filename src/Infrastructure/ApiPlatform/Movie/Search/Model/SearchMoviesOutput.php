@@ -45,7 +45,8 @@ use App\Infrastructure\ApiPlatform\Shared\Attribute\AutoMapFromDto;
  *   construtor exige o DTO (TypeError).
  */
 #[AutoMapFromDto(SearchMoviesResponse::class)]
-final readonly class SearchMoviesOutput {
+final readonly class SearchMoviesOutput
+{
     /**
      * Sempre true nesta classe (ver NOTA acima).
      */

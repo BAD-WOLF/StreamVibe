@@ -34,7 +34,8 @@ use App\Infrastructure\ApiPlatform\Shared\Attribute\AutoMapFromDto;
  * getters.
  */
 #[AutoMapFromDto(GetImageSizesResponse::class)]
-final readonly class GetImageSizesOutput {
+final readonly class GetImageSizesOutput
+{
     /**
      * Sempre true nesta classe (erros saem do ExceptionListener).
      */

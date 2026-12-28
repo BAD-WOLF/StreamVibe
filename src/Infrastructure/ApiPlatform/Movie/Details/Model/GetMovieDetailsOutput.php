@@ -44,7 +44,8 @@ use App\Infrastructure\ApiPlatform\Shared\Attribute\AutoMapFromDto;
  * (ninguém chamava, e passaria um array onde o construtor exige o DTO).
  */
 #[AutoMapFromDto(GetMovieDetailsResponse::class)]
-final readonly class GetMovieDetailsOutput {
+final readonly class GetMovieDetailsOutput
+{
     /**
      * Sempre true nesta classe (erros saem do ExceptionListener).
      */

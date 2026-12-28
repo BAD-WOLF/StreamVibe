@@ -31,7 +31,8 @@ use Throwable;
  *
  * NOTA (dez/2026): criado com o par de chaves do cofre no painel do owner.
  */
-final readonly class SodiumVaultKeyPairStore implements VaultKeyPairStoreInterface {
+final readonly class SodiumVaultKeyPairStore implements VaultKeyPairStoreInterface
+{
     /** O conteúdo de um arquivo do cofre: return "\x3F\xA1...", com letras e números como estão. */
     private const string EXPORTED = '/^<\?php\s+(?:\/\/[^\n]*+\n\s*+)*+return "((?:\\\\x[0-9A-Fa-f]{2}|[A-Za-z0-9_.~-]++)*+)";\s*$/D';
 
@@ -54,7 +55,8 @@ final readonly class SodiumVaultKeyPairStore implements VaultKeyPairStoreInterfa
      * {@inheritDoc}
      */
     #[\Override]
-    public function summary(): VaultKeyPairSummary {
+    public function summary(): VaultKeyPairSummary
+    {
         clearstatcache();
         $public = $this->publicKey();
         $path = $this->path('encrypt.public');
@@ -64,7 +66,7 @@ final readonly class SodiumVaultKeyPairStore implements VaultKeyPairStoreInterfa
             environment: basename($this->directory),
             fingerprint: $public === null ? null : self::fingerprint($public),
             secrets: count($this->secretPaths()),
-            updatedAt: $modified === false ? null : (new DateTimeImmutable('@' . $modified))->format(DATE_ATOM),
+            updatedAt: $modified === false ? null : (new DateTimeImmutable('@'.$modified))->format(DATE_ATOM),
             problem: $this->problem($public)?->value,
             writable: !$this->isInEnvironment() && KeyFiles::writable([$this->directory, $this->backupDirectory]),
         );
@@ -74,7 +76,8 @@ final readonly class SodiumVaultKeyPairStore implements VaultKeyPairStoreInterfa
      * {@inheritDoc}
      */
     #[\Override]
-    public function generate(): VaultKeyPair {
+    public function generate(): VaultKeyPair
+    {
         return self::pack(sodium_crypto_box_keypair());
     }
 
@@ -82,7 +85,8 @@ final readonly class SodiumVaultKeyPairStore implements VaultKeyPairStoreInterfa
      * {@inheritDoc}
      */
     #[\Override]
-    public function import(#[SensitiveParameter] string $privateKey, string $publicKey): VaultKeyPair {
+    public function import(#[SensitiveParameter] string $privateKey, string $publicKey): VaultKeyPair
+    {
         $private = self::uploaded($privateKey, SODIUM_CRYPTO_BOX_KEYPAIRBYTES)
             ?? throw $this->rejected('private_key', 'This is not the private key of a Symfony vault (*.decrypt.private.php)');
         $public = self::uploaded($publicKey, SODIUM_CRYPTO_BOX_PUBLICKEYBYTES)
@@ -99,7 +103,8 @@ final readonly class SodiumVaultKeyPairStore implements VaultKeyPairStoreInterfa
      * {@inheritDoc}
      */
     #[\Override]
-    public function replace(VaultKeyPair $keyPair, callable $onReplaced): void {
+    public function replace(VaultKeyPair $keyPair, callable $onReplaced): void
+    {
         $files = [
             $this->path('decrypt.private') => ['content' => $this->export('decrypt.private', $keyPair->privateKey), 'mode' => 0600],
             $this->path('encrypt.public') => ['content' => $this->export('encrypt.public', $keyPair->publicKey), 'mode' => 0644],
@@ -128,7 +133,8 @@ final readonly class SodiumVaultKeyPairStore implements VaultKeyPairStoreInterfa
      *
      * @return \App\Domain\KeyPair\ValueObject\KeyPairProblem|null
      */
-    private function problem(?string $public): ?KeyPairProblem {
+    private function problem(?string $public): ?KeyPairProblem
+    {
         $private = $this->privateKey();
 
         if ($private === null || $public === null) {
@@ -154,7 +160,8 @@ final readonly class SodiumVaultKeyPairStore implements VaultKeyPairStoreInterfa
     /**
      * @return string|null
      */
-    private function publicKey(): ?string {
+    private function publicKey(): ?string
+    {
         return self::sized(self::parse(KeyFiles::read($this->path('encrypt.public'))), SODIUM_CRYPTO_BOX_PUBLICKEYBYTES);
     }
 
@@ -163,7 +170,8 @@ final readonly class SodiumVaultKeyPairStore implements VaultKeyPairStoreInterfa
      *
      * @return string|null
      */
-    private function privateKey(): ?string {
+    private function privateKey(): ?string
+    {
         try {
             $key = (string) $this->decryptionKey;
         } catch (Throwable) {
@@ -179,7 +187,8 @@ final readonly class SodiumVaultKeyPairStore implements VaultKeyPairStoreInterfa
      *
      * @return bool
      */
-    private function isInEnvironment(): bool {
+    private function isInEnvironment(): bool
+    {
         try {
             return (string) $this->decryptionKey !== '';
         } catch (Throwable) {
@@ -193,14 +202,15 @@ final readonly class SodiumVaultKeyPairStore implements VaultKeyPairStoreInterfa
      *
      * @return array<string, string>
      */
-    private function secretPaths(): array {
-        $prefix = basename($this->directory) . '.';
+    private function secretPaths(): array
+    {
+        $prefix = basename($this->directory).'.';
         $files = is_dir($this->directory) ? scandir($this->directory) : false;
         $paths = [];
 
         foreach ($files === false ? [] : $files as $file) {
-            if (preg_match('/^' . preg_quote($prefix, '/') . '(\w+\.[0-9a-f]{6})\.php$/D', $file, $match) === 1) {
-                $paths[$match[1]] = $this->directory . '/' . $file;
+            if (preg_match('/^'.preg_quote($prefix, '/').'(\w+\.[0-9a-f]{6})\.php$/D', $file, $match) === 1) {
+                $paths[$match[1]] = $this->directory.'/'.$file;
             }
         }
 
@@ -212,8 +222,9 @@ final readonly class SodiumVaultKeyPairStore implements VaultKeyPairStoreInterfa
      *
      * @return string
      */
-    private function path(string $name): string {
-        return $this->directory . '/' . basename($this->directory) . '.' . $name . '.php';
+    private function path(string $name): string
+    {
+        return $this->directory.'/'.basename($this->directory).'.'.$name.'.php';
     }
 
     /**
@@ -224,13 +235,14 @@ final readonly class SodiumVaultKeyPairStore implements VaultKeyPairStoreInterfa
      *
      * @return string
      */
-    private function export(string $name, #[SensitiveParameter] string $data): string {
+    private function export(string $name, #[SensitiveParameter] string $data): string
+    {
         return sprintf(
             "<?php // %s.%s on %s\n\n%sreturn \"%s\";\n",
             basename($this->directory),
             $name,
             date('r'),
-            $name === 'decrypt.private' ? '// SYMFONY_DECRYPTION_SECRET=' . base64_encode($data) . "\n" : '',
+            $name === 'decrypt.private' ? '// SYMFONY_DECRYPTION_SECRET='.base64_encode($data)."\n" : '',
             str_replace('%', '\x', rawurlencode($data)),
         );
     }
@@ -241,7 +253,8 @@ final readonly class SodiumVaultKeyPairStore implements VaultKeyPairStoreInterfa
      *
      * @return \App\Domain\Exception\UserValidationException
      */
-    private function rejected(string $field, string $message): UserValidationException {
+    private function rejected(string $field, string $message): UserValidationException
+    {
         return UserValidationException::multipleValidationErrors([$field => $this->translator->trans($message)]);
     }
 
@@ -252,7 +265,8 @@ final readonly class SodiumVaultKeyPairStore implements VaultKeyPairStoreInterfa
      *
      * @return string|null
      */
-    private static function parse(#[SensitiveParameter] ?string $php): ?string {
+    private static function parse(#[SensitiveParameter] ?string $php): ?string
+    {
         if ($php === null || preg_match(self::EXPORTED, $php, $match) !== 1) {
             return null;
         }
@@ -269,7 +283,8 @@ final readonly class SodiumVaultKeyPairStore implements VaultKeyPairStoreInterfa
      *
      * @return string|null
      */
-    private static function uploaded(#[SensitiveParameter] string $content, int $size): ?string {
+    private static function uploaded(#[SensitiveParameter] string $content, int $size): ?string
+    {
         $content = trim($content);
         $base64 = base64_decode($content, true);
 
@@ -282,7 +297,8 @@ final readonly class SodiumVaultKeyPairStore implements VaultKeyPairStoreInterfa
      *
      * @return string|null
      */
-    private static function sized(#[SensitiveParameter] ?string $key, int $size): ?string {
+    private static function sized(#[SensitiveParameter] ?string $key, int $size): ?string
+    {
         return $key !== null && strlen($key) === $size ? $key : null;
     }
 
@@ -292,7 +308,8 @@ final readonly class SodiumVaultKeyPairStore implements VaultKeyPairStoreInterfa
      *
      * @return string|null null = não abre com esta chave
      */
-    private static function open(?string $sealed, #[SensitiveParameter] ?string $private): ?string {
+    private static function open(?string $sealed, #[SensitiveParameter] ?string $private): ?string
+    {
         $value = $sealed === null || $private === null ? false : sodium_crypto_box_seal_open($sealed, $private);
 
         return $value === false ? null : $value;
@@ -307,7 +324,8 @@ final readonly class SodiumVaultKeyPairStore implements VaultKeyPairStoreInterfa
      *
      * @return bool
      */
-    private static function isPair(#[SensitiveParameter] string $private, string $public): bool {
+    private static function isPair(#[SensitiveParameter] string $private, string $public): bool
+    {
         return hash_equals($public, sodium_crypto_box_publickey($private))
             && hash_equals($public, sodium_crypto_box_publickey_from_secretkey(sodium_crypto_box_secretkey($private)));
     }
@@ -317,7 +335,8 @@ final readonly class SodiumVaultKeyPairStore implements VaultKeyPairStoreInterfa
      *
      * @return \App\Application\KeyPair\Shared\VaultKeyPair
      */
-    private static function pack(#[SensitiveParameter] string $private): VaultKeyPair {
+    private static function pack(#[SensitiveParameter] string $private): VaultKeyPair
+    {
         $public = sodium_crypto_box_publickey($private);
 
         return new VaultKeyPair($private, $public, self::fingerprint($public));
@@ -330,7 +349,8 @@ final readonly class SodiumVaultKeyPairStore implements VaultKeyPairStoreInterfa
      *
      * @return string
      */
-    private static function fingerprint(string $public): string {
+    private static function fingerprint(string $public): string
+    {
         return implode(':', str_split(hash('sha256', $public), 2));
     }
 }

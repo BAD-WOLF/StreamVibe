@@ -56,5 +56,6 @@ use App\Infrastructure\Http\Controller\Character\List\ListCharactersController;
         formats: ['json' => ['application/json']],
     ),
 ]
-final class ListCharactersEntryPoint {
+final class ListCharactersEntryPoint
+{
 }

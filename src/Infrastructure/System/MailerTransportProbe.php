@@ -22,7 +22,8 @@ use Symfony\Component\Mailer\Transport\Smtp\Stream\SocketStream;
  *
  * NOTA (dez/2026): criada na revisão da fase 3.
  */
-final readonly class MailerTransportProbe implements MailServerProbeInterface {
+final readonly class MailerTransportProbe implements MailServerProbeInterface
+{
     /**
      * Limite (segundos) de cada espera pelo servidor.
      */
@@ -45,7 +46,8 @@ final readonly class MailerTransportProbe implements MailServerProbeInterface {
      * @psalm-suppress InternalMethod o DSN do Mailer não tem uma opção para o tempo de espera
      */
     #[\Override]
-    public function probe(#[SensitiveParameter] ?string $dsn = null): MailServerStatus {
+    public function probe(#[SensitiveParameter] ?string $dsn = null): MailServerStatus
+    {
         try {
             $transport = $this->transports->fromString($dsn ?? $this->dsn);
         } catch (ExceptionInterface $exception) {

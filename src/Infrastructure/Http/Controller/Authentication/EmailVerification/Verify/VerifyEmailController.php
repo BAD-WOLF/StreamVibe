@@ -50,7 +50,8 @@ final class VerifyEmailController extends AbstractController
      */
     public function __construct(
         private readonly VerifyEmailUseCase $verifyEmailUseCase,
-    ) {}
+    ) {
+    }
 
     public function __invoke(Request $request): JsonResponse
     {

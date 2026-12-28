@@ -29,7 +29,8 @@ use App\Infrastructure\ApiPlatform\Shared\Attribute\AutoMapFromDto;
  * placeholder sempre null). Espelha o GetPersonMovieCreditsOutput.
  */
 #[AutoMapFromDto(GetPersonTvCreditsResponse::class)]
-final readonly class GetPersonTvCreditsOutput {
+final readonly class GetPersonTvCreditsOutput
+{
     /**
      * Sempre true nesta classe (erros saem do ExceptionListener).
      */

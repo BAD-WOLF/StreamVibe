@@ -106,5 +106,6 @@ use App\Infrastructure\Http\Controller\Movie\Popular\GetPopularMoviesController;
         formats: ['json' => ['application/json']],
     ),
 ]
-final class GetPopularMoviesEntryPoint {
+final class GetPopularMoviesEntryPoint
+{
 }

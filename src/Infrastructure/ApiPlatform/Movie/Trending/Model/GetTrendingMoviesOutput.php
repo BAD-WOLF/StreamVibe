@@ -37,7 +37,8 @@ use App\Infrastructure\ApiPlatform\Shared\Attribute\AutoMapFromDto;
  * `success` é fixo (true): erro sai do ExceptionListener.
  */
 #[AutoMapFromDto(GetTrendingMoviesResponse::class)]
-final readonly class GetTrendingMoviesOutput {
+final readonly class GetTrendingMoviesOutput
+{
     /**
      * Sempre true nesta classe (erros saem do ExceptionListener).
      */

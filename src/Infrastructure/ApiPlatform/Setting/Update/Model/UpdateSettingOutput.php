@@ -18,7 +18,8 @@ use App\Infrastructure\ApiPlatform\Shared\Attribute\AutoMapFromDto;
  * NOTA (dez/2026): criado com as configurações do owner.
  */
 #[AutoMapFromDto(UpdateSettingResponse::class)]
-final readonly class UpdateSettingOutput {
+final readonly class UpdateSettingOutput
+{
     /**
      * Sempre true nesta classe (erros saem do ExceptionListener).
      */

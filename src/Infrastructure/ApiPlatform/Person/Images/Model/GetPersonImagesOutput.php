@@ -28,7 +28,8 @@ use App\Infrastructure\ApiPlatform\Shared\Attribute\AutoMapFromDto;
  * placeholder sempre null). Espelha o GetMovieImagesOutput.
  */
 #[AutoMapFromDto(GetPersonImagesResponse::class)]
-final readonly class GetPersonImagesOutput {
+final readonly class GetPersonImagesOutput
+{
     /**
      * Sempre true nesta classe (erros saem do ExceptionListener).
      */

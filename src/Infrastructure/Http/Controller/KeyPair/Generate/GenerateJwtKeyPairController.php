@@ -32,7 +32,8 @@ final class GenerateJwtKeyPairController extends AbstractController
      */
     public function __construct(
         private readonly GenerateJwtKeyPairUseCase $generateJwtKeyPairUseCase,
-    ) {}
+    ) {
+    }
 
     /**
      * @param \Symfony\Component\HttpFoundation\Request $request

@@ -32,7 +32,8 @@ final class UploadJwtKeyPairController extends AbstractController
      */
     public function __construct(
         private readonly UploadJwtKeyPairUseCase $uploadJwtKeyPairUseCase,
-    ) {}
+    ) {
+    }
 
     /**
      * @param \Symfony\Component\HttpFoundation\Request $request

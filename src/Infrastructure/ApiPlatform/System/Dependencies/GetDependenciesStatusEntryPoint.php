@@ -71,5 +71,6 @@ use App\Infrastructure\Http\Controller\System\Dependencies\GetDependenciesStatus
         formats: ['json' => ['application/json']],
     ),
 ]
-final class GetDependenciesStatusEntryPoint {
+final class GetDependenciesStatusEntryPoint
+{
 }

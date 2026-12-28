@@ -32,7 +32,8 @@ final class UploadVaultKeyPairController extends AbstractController
      */
     public function __construct(
         private readonly UploadVaultKeyPairUseCase $uploadVaultKeyPairUseCase,
-    ) {}
+    ) {
+    }
 
     /**
      * @param \Symfony\Component\HttpFoundation\Request $request

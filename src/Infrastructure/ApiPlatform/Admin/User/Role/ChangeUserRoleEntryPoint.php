@@ -109,5 +109,6 @@ use App\Infrastructure\Http\Controller\Admin\User\Role\ChangeUserRoleController;
         formats: ['json' => ['application/json']],
     ),
 ]
-final class ChangeUserRoleEntryPoint {
+final class ChangeUserRoleEntryPoint
+{
 }

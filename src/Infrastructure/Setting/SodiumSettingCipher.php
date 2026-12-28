@@ -22,7 +22,8 @@ use SodiumException;
  *
  * NOTA (dez/2026): criado com as configurações do owner.
  */
-final readonly class SodiumSettingCipher implements SettingCipherInterface {
+final readonly class SodiumSettingCipher implements SettingCipherInterface
+{
     private const string PREFIX = 'v1:';
 
     private const int FINGERPRINT_LENGTH = 12;
@@ -40,17 +41,19 @@ final readonly class SodiumSettingCipher implements SettingCipherInterface {
      * {@inheritDoc}
      */
     #[\Override]
-    public function encrypt(#[\SensitiveParameter] string $value): string {
+    public function encrypt(#[\SensitiveParameter] string $value): string
+    {
         $nonce = random_bytes(SODIUM_CRYPTO_SECRETBOX_NONCEBYTES);
 
-        return self::PREFIX . base64_encode($nonce . sodium_crypto_secretbox($value, $nonce, $this->key('encryption')));
+        return self::PREFIX.base64_encode($nonce.sodium_crypto_secretbox($value, $nonce, $this->key('encryption')));
     }
 
     /**
      * {@inheritDoc}
      */
     #[\Override]
-    public function decrypt(string $encrypted): ?string {
+    public function decrypt(string $encrypted): ?string
+    {
         if (!str_starts_with($encrypted, self::PREFIX)) {
             return null;
         }
@@ -78,7 +81,8 @@ final readonly class SodiumSettingCipher implements SettingCipherInterface {
      * {@inheritDoc}
      */
     #[\Override]
-    public function fingerprint(#[\SensitiveParameter] string $value): string {
+    public function fingerprint(#[\SensitiveParameter] string $value): string
+    {
         return substr(hash_hmac('sha256', $value, $this->key('fingerprint')), 0, self::FINGERPRINT_LENGTH);
     }
 
@@ -87,11 +91,12 @@ final readonly class SodiumSettingCipher implements SettingCipherInterface {
      *
      * @return string
      */
-    private function key(string $purpose): string {
+    private function key(string $purpose): string
+    {
         if ($this->appSecret === '') {
             throw new LogicException('APP_SECRET is empty: the setting overrides cannot be encrypted');
         }
 
-        return hash_hkdf('sha256', $this->appSecret, SODIUM_CRYPTO_SECRETBOX_KEYBYTES, 'streamvibe/setting-override/' . $purpose);
+        return hash_hkdf('sha256', $this->appSecret, SODIUM_CRYPTO_SECRETBOX_KEYBYTES, 'streamvibe/setting-override/'.$purpose);
     }
 }

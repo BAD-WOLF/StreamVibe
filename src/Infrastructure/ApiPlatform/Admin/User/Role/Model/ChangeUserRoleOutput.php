@@ -21,7 +21,8 @@ use App\Infrastructure\ApiPlatform\Shared\Attribute\AutoMapFromDto;
  * NOTA (nov/2026): criado com a administração de contas.
  */
 #[AutoMapFromDto(ChangeUserRoleResponse::class)]
-final readonly class ChangeUserRoleOutput {
+final readonly class ChangeUserRoleOutput
+{
     /**
      * Sempre true nesta classe (erros saem do ExceptionListener).
      */

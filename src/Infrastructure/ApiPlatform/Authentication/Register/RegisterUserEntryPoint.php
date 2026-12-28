@@ -101,5 +101,6 @@ use App\Infrastructure\Http\Controller\Authentication\Register\RegisterUserContr
         formats: ['json' => ['application/json']],
     ),
 ]
-final class RegisterUserEntryPoint {
+final class RegisterUserEntryPoint
+{
 }

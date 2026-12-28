@@ -35,7 +35,8 @@ final class CancelPasswordResetController extends AbstractController
      */
     public function __construct(
         private readonly CancelPasswordResetUseCase $cancelPasswordResetUseCase,
-    ) {}
+    ) {
+    }
 
     public function __invoke(Request $request): JsonResponse
     {

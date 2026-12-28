@@ -20,7 +20,8 @@ use Symfony\Component\HttpFoundation\IpUtils;
  * NOTA (dez/2026): saiu do LoginAttemptLimiter, para o AccountRequestLimiter
  * contar do mesmo jeito.
  */
-final readonly class AttemptCounter {
+final readonly class AttemptCounter
+{
     /**
      * Quantos arquivos de trava existem, no máximo (os grupos se dividem entre eles).
      */
@@ -47,7 +48,8 @@ final readonly class AttemptCounter {
      *
      * @return string
      */
-    public static function networkOf(string $ip): string {
+    public static function networkOf(string $ip): string
+    {
         return filter_var($ip, FILTER_VALIDATE_IP) === false ? $ip : IpUtils::anonymize($ip, 0, 8);
     }
 
@@ -58,7 +60,8 @@ final readonly class AttemptCounter {
      *
      * @return int
      */
-    public function secondsUntilAllowed(array $limits): int {
+    public function secondsUntilAllowed(array $limits): int
+    {
         $now = $this->now();
         $wait = 0;
 
@@ -83,7 +86,8 @@ final readonly class AttemptCounter {
      *
      * @return int
      */
-    public function attempt(string $group, array $limits): int {
+    public function attempt(string $group, array $limits): int
+    {
         return $this->oneAtATime($group, function () use ($limits): int {
             $wait = $this->secondsUntilAllowed($limits);
 
@@ -106,7 +110,8 @@ final readonly class AttemptCounter {
      *
      * @return void
      */
-    public function release(string $group, string $keyToClear, string $keyToGiveBack): void {
+    public function release(string $group, string $keyToClear, string $keyToGiveBack): void
+    {
         $this->oneAtATime($group, function () use ($keyToClear, $keyToGiveBack): int {
             $this->cache->deleteItem($keyToClear);
             $this->add($keyToGiveBack, -1);
@@ -123,7 +128,8 @@ final readonly class AttemptCounter {
      *
      * @return void
      */
-    private function add(string $key, int $attempts): void {
+    private function add(string $key, int $attempts): void
+    {
         $now = $this->now();
         $window = $this->openWindow($key, $now) ?? [
             'attempts' => 0,
@@ -147,8 +153,9 @@ final readonly class AttemptCounter {
      *
      * @return int
      */
-    private function oneAtATime(string $group, Closure $task): int {
-        $file = sys_get_temp_dir() . '/streamvibe-attempts-' . (crc32($group) % self::LOCK_FILES) . '.lock';
+    private function oneAtATime(string $group, Closure $task): int
+    {
+        $file = sys_get_temp_dir().'/streamvibe-attempts-'.(crc32($group) % self::LOCK_FILES).'.lock';
         $lock = @fopen($file, 'c');
 
         if ($lock === false) {
@@ -172,7 +179,8 @@ final readonly class AttemptCounter {
      *
      * @return array{attempts: int, reset_at: int}|null
      */
-    private function openWindow(string $key, int $now): ?array {
+    private function openWindow(string $key, int $now): ?array
+    {
         $item = $this->cache->getItem($key);
 
         if (!$item->isHit()) {
@@ -196,7 +204,8 @@ final readonly class AttemptCounter {
     /**
      * @return int
      */
-    private function now(): int {
+    private function now(): int
+    {
         return $this->clock->now()->getTimestamp();
     }
 }

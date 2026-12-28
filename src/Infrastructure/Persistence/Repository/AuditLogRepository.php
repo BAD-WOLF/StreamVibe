@@ -17,11 +17,13 @@ use Doctrine\Persistence\ManagerRegistry;
  *
  * NOTA (nov/2026): criado com a administração de contas.
  */
-final class AuditLogRepository extends ServiceEntityRepository implements AuditLogRepositoryInterface {
+final class AuditLogRepository extends ServiceEntityRepository implements AuditLogRepositoryInterface
+{
     /**
      * @param \Doctrine\Persistence\ManagerRegistry $registry
      */
-    public function __construct(ManagerRegistry $registry) {
+    public function __construct(ManagerRegistry $registry)
+    {
         parent::__construct($registry, AuditLogEntry::class);
     }
 
@@ -29,7 +31,8 @@ final class AuditLogRepository extends ServiceEntityRepository implements AuditL
      * {@inheritDoc}
      */
     #[\Override]
-    public function save(AuditLogEntry $entry, bool $flush = true): void {
+    public function save(AuditLogEntry $entry, bool $flush = true): void
+    {
         $this->getEntityManager()->persist($entry);
 
         if ($flush) {
@@ -41,7 +44,8 @@ final class AuditLogRepository extends ServiceEntityRepository implements AuditL
      * {@inheritDoc}
      */
     #[\Override]
-    public function findPage(int $page, int $perPage, ?int $userId, ?string $search, ?AuditAction $action): array {
+    public function findPage(int $page, int $perPage, ?int $userId, ?string $search, ?AuditAction $action): array
+    {
         $filtered = $this->createQueryBuilder('entry');
 
         if ($userId !== null) {
@@ -51,7 +55,7 @@ final class AuditLogRepository extends ServiceEntityRepository implements AuditL
 
         if ($search !== null && $search !== '') {
             $filtered->andWhere('LOWER(entry.targetEmail) LIKE :search OR LOWER(entry.actorEmail) LIKE :search')
-                     ->setParameter('search', '%' . addcslashes(mb_strtolower($search), '%_\\') . '%');
+                     ->setParameter('search', '%'.addcslashes(mb_strtolower($search), '%_\\').'%');
         }
 
         if ($action !== null) {

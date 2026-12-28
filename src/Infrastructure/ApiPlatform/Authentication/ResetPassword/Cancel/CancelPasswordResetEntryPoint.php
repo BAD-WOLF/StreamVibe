@@ -83,5 +83,6 @@ use App\Infrastructure\Http\Controller\Authentication\ResetPassword\Cancel\Cance
         formats: ['json' => ['application/json']],
     ),
 ]
-final class CancelPasswordResetEntryPoint {
+final class CancelPasswordResetEntryPoint
+{
 }

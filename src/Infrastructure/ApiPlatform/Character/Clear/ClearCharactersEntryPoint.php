@@ -82,5 +82,6 @@ use App\Infrastructure\Http\Controller\Character\Clear\ClearCharactersController
         formats: ['json' => ['application/json']],
     ),
 ]
-final class ClearCharactersEntryPoint {
+final class ClearCharactersEntryPoint
+{
 }

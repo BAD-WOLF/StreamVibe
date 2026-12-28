@@ -25,7 +25,8 @@ use App\Infrastructure\ApiPlatform\Shared\Attribute\AutoMapFromDto;
  * EmailVerificationController, que montava esse JSON na mão.
  */
 #[AutoMapFromDto(VerifyEmailResponse::class)]
-final readonly class VerifyEmailOutput {
+final readonly class VerifyEmailOutput
+{
     /**
      * Sempre true nesta classe (erros saem do ExceptionListener).
      */

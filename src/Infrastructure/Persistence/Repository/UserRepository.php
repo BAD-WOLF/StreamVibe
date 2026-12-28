@@ -40,7 +40,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 final class UserRepository extends ServiceEntityRepository implements
     UserRepositoryInterface,
     UserLoaderInterface,
-    PasswordUpgraderInterface {
+    PasswordUpgraderInterface
+{
     /**
      * @param \Doctrine\Persistence\ManagerRegistry              $registry
      * @param \Symfony\Contracts\Translation\TranslatorInterface $translator
@@ -86,10 +87,12 @@ final class UserRepository extends ServiceEntityRepository implements
      * @param bool                         $flush
      *
      * @return void
+     *
      * @throws \App\Domain\Exception\UserAlreadyExistsException
      */
     #[\Override]
-    public function save(User $user, bool $flush = true): void {
+    public function save(User $user, bool $flush = true): void
+    {
         $this->getEntityManager()->persist($user);
 
         if (!$flush) {
@@ -114,7 +117,8 @@ final class UserRepository extends ServiceEntityRepository implements
      * @return void
      */
     #[\Override]
-    public function remove(User $user, bool $flush = true): void {
+    public function remove(User $user, bool $flush = true): void
+    {
         $this->getEntityManager()->remove($user);
 
         if ($flush) {
@@ -128,7 +132,8 @@ final class UserRepository extends ServiceEntityRepository implements
      * @return \App\Domain\User\Entity\User|null
      */
     #[\Override]
-    public function findByEmail(string $email): ?User {
+    public function findByEmail(string $email): ?User
+    {
         return $this->findOneBy(['email' => User::normalizeEmail($email)]);
     }
 
@@ -141,7 +146,8 @@ final class UserRepository extends ServiceEntityRepository implements
      * @return \App\Domain\User\Entity\User|null
      */
     #[\Override]
-    public function loadUserByIdentifier(string $identifier): ?User {
+    public function loadUserByIdentifier(string $identifier): ?User
+    {
         return $this->findByEmail($identifier);
     }
 
@@ -151,7 +157,8 @@ final class UserRepository extends ServiceEntityRepository implements
      * @return \App\Domain\User\Entity\User|null
      */
     #[\Override]
-    public function findById(int $id): ?User {
+    public function findById(int $id): ?User
+    {
         return $this->find($id);
     }
 
@@ -159,7 +166,8 @@ final class UserRepository extends ServiceEntityRepository implements
      * @return list<\App\Domain\User\Entity\User>
      */
     #[\Override]
-    public function findAll(): array {
+    public function findAll(): array
+    {
         return parent::findAll();
     }
 
@@ -167,7 +175,8 @@ final class UserRepository extends ServiceEntityRepository implements
      * @return list<\App\Domain\User\Entity\User>
      */
     #[\Override]
-    public function findVerifiedUsers(): array {
+    public function findVerifiedUsers(): array
+    {
         return $this->createQueryBuilder('u')
                     ->andWhere('u.isVerified = :verified')
                     ->setParameter('verified', true)
@@ -180,7 +189,8 @@ final class UserRepository extends ServiceEntityRepository implements
      * @return list<\App\Domain\User\Entity\User>
      */
     #[\Override]
-    public function findUnverifiedUsers(): array {
+    public function findUnverifiedUsers(): array
+    {
         return $this->createQueryBuilder('u')
                     ->andWhere('u.isVerified = :verified')
                     ->setParameter('verified', false)
@@ -208,18 +218,18 @@ final class UserRepository extends ServiceEntityRepository implements
 
         /** @var list<\App\Domain\User\Entity\User> $users */
         $users = $this->getEntityManager()
-                      ->createNativeQuery(
-                          sprintf(
-                              'SELECT %s FROM "user" u%s ORDER BY u.id DESC LIMIT %d OFFSET %d',
-                              $mapping->generateSelectClause(),
-                              $where,
-                              $perPage,
-                              ($page - 1) * $perPage,
-                          ),
-                          $mapping,
-                      )
-                      ->setParameters($parameters)
-                      ->getResult();
+            ->createNativeQuery(
+                sprintf(
+                    'SELECT %s FROM "user" u%s ORDER BY u.id DESC LIMIT %d OFFSET %d',
+                    $mapping->generateSelectClause(),
+                    $where,
+                    $perPage,
+                    ($page - 1) * $perPage,
+                ),
+                $mapping,
+            )
+            ->setParameters($parameters)
+            ->getResult();
 
         return ['users' => $users, 'total' => $this->countMatching($where, $parameters)];
     }
@@ -228,7 +238,8 @@ final class UserRepository extends ServiceEntityRepository implements
      * {@inheritDoc}
      */
     #[\Override]
-    public function countActiveWithRole(Role $role): int {
+    public function countActiveWithRole(Role $role): int
+    {
         [$where, $parameters] = $this->filters(null, $role, null, false);
 
         return $this->countMatching($where, $parameters);
@@ -238,7 +249,8 @@ final class UserRepository extends ServiceEntityRepository implements
      * {@inheritDoc}
      */
     #[\Override]
-    public function countByRole(DateTimeImmutable $weekAgo, DateTimeImmutable $monthAgo): array {
+    public function countByRole(DateTimeImmutable $weekAgo, DateTimeImmutable $monthAgo): array
+    {
         $highestRole = '';
         $parameters = ['week' => $weekAgo->format('Y-m-d H:i:s'), 'month' => $monthAgo->format('Y-m-d H:i:s')];
 
@@ -249,21 +261,21 @@ final class UserRepository extends ServiceEntityRepository implements
             }
         }
 
+        $sql = sprintf(<<<'SQL'
+            SELECT CASE%s ELSE '%s' END AS role,
+                   COUNT(*) AS total,
+                   COUNT(*) FILTER (WHERE u.is_verified) AS verified,
+                   COUNT(*) FILTER (WHERE u.blocked_at IS NOT NULL) AS blocked,
+                   COUNT(*) FILTER (WHERE u.created_at >= :week) AS created_week,
+                   COUNT(*) FILTER (WHERE u.created_at >= :month) AS created_month,
+                   COUNT(*) FILTER (WHERE u.last_login_at >= :week) AS logged_in_week,
+                   COUNT(*) FILTER (WHERE u.last_login_at >= :month) AS logged_in_month
+            FROM "user" u
+            GROUP BY 1
+            SQL, $highestRole, Role::User->value);
+
         /** @var array<string, array{total: int, verified: int, blocked: int, created_week: int, created_month: int, logged_in_week: int, logged_in_month: int}> $byRole */
-        $byRole = $this->getEntityManager()
-                       ->getConnection()
-                       ->fetchAllAssociativeIndexed(sprintf(<<<'SQL'
-                           SELECT CASE%s ELSE '%s' END AS role,
-                                  COUNT(*) AS total,
-                                  COUNT(*) FILTER (WHERE u.is_verified) AS verified,
-                                  COUNT(*) FILTER (WHERE u.blocked_at IS NOT NULL) AS blocked,
-                                  COUNT(*) FILTER (WHERE u.created_at >= :week) AS created_week,
-                                  COUNT(*) FILTER (WHERE u.created_at >= :month) AS created_month,
-                                  COUNT(*) FILTER (WHERE u.last_login_at >= :week) AS logged_in_week,
-                                  COUNT(*) FILTER (WHERE u.last_login_at >= :month) AS logged_in_month
-                           FROM "user" u
-                           GROUP BY 1
-                           SQL, $highestRole, Role::User->value), $parameters);
+        $byRole = $this->getEntityManager()->getConnection()->fetchAllAssociativeIndexed($sql, $parameters);
 
         return $byRole;
     }
@@ -285,17 +297,18 @@ final class UserRepository extends ServiceEntityRepository implements
      *
      * @return array{0: string, 1: array<string, string>}
      */
-    private function filters(?string $search, ?Role $role, ?bool $verified, ?bool $blocked): array {
+    private function filters(?string $search, ?Role $role, ?bool $verified, ?bool $blocked): array
+    {
         $conditions = [];
         $parameters = [];
 
         if ($search !== null && $search !== '') {
-            $parameters['search'] = '%' . addcslashes($search, '%_\\') . '%';
+            $parameters['search'] = '%'.addcslashes($search, '%_\\').'%';
             $conditions[] = 'u.email ILIKE :search';
 
             if (ctype_digit($search)) {
                 $parameters['id'] = $search;
-                $conditions[] = '(' . array_pop($conditions) . ' OR CAST(u.id AS TEXT) = :id)';
+                $conditions[] = '('.array_pop($conditions).' OR CAST(u.id AS TEXT) = :id)';
             }
         }
 
@@ -305,7 +318,7 @@ final class UserRepository extends ServiceEntityRepository implements
                     continue;
                 }
 
-                $parameter = 'role_' . strtolower($candidate->name);
+                $parameter = 'role_'.strtolower($candidate->name);
                 $parameters[$parameter] = json_encode([$candidate->value], JSON_THROW_ON_ERROR);
                 $contains = sprintf('CAST(u.roles AS JSONB) @> CAST(:%s AS JSONB)', $parameter);
                 $conditions[] = $candidate === $role ? $contains : sprintf('NOT (%s)', $contains);
@@ -320,7 +333,7 @@ final class UserRepository extends ServiceEntityRepository implements
             $conditions[] = $blocked ? 'u.blocked_at IS NOT NULL' : 'u.blocked_at IS NULL';
         }
 
-        return [$conditions === [] ? '' : ' WHERE ' . implode(' AND ', $conditions), $parameters];
+        return [$conditions === [] ? '' : ' WHERE '.implode(' AND ', $conditions), $parameters];
     }
 
     /**
@@ -332,7 +345,8 @@ final class UserRepository extends ServiceEntityRepository implements
      *
      * @return int
      */
-    private function countMatching(string $where, array $parameters): int {
+    private function countMatching(string $where, array $parameters): int
+    {
         $total = $this->getEntityManager()
                       ->getConnection()
                       ->fetchOne(sprintf('SELECT COUNT(*) FROM "user" u%s', $where), $parameters);

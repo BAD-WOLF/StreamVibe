@@ -57,5 +57,6 @@ use App\Infrastructure\Http\Controller\Setting\Front\GetFrontSettingsController;
         formats: ['json' => ['application/json']],
     ),
 ]
-final class GetFrontSettingsEntryPoint {
+final class GetFrontSettingsEntryPoint
+{
 }

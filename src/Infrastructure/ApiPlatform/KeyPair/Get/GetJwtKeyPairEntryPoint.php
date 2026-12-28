@@ -70,5 +70,6 @@ use App\Infrastructure\Http\Controller\KeyPair\Get\GetJwtKeyPairController;
         formats: ['json' => ['application/json']],
     ),
 ]
-final class GetJwtKeyPairEntryPoint {
+final class GetJwtKeyPairEntryPoint
+{
 }

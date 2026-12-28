@@ -94,5 +94,6 @@ use App\Infrastructure\Http\Controller\KeyPair\Generate\GenerateJwtKeyPairContro
         formats: ['json' => ['application/json']],
     ),
 ]
-final class GenerateJwtKeyPairEntryPoint {
+final class GenerateJwtKeyPairEntryPoint
+{
 }

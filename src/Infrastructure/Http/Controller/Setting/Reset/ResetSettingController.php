@@ -30,13 +30,15 @@ final class ResetSettingController extends AbstractController
      */
     public function __construct(
         private readonly ResetSettingUseCase $resetSettingUseCase,
-    ) {}
+    ) {
+    }
 
     /**
      * @param string                       $name  a variável (URL)
      * @param \App\Domain\User\Entity\User $owner o usuário do JWT
      *
      * @return \Symfony\Component\HttpFoundation\JsonResponse
+     *
      * @psalm-taint-source input $name
      */
     public function __invoke(

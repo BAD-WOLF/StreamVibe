@@ -26,7 +26,8 @@ use App\Infrastructure\ApiPlatform\Shared\Attribute\AutoMapFromDto;
  * sem envelope.
  */
 #[AutoMapFromDto(CheckPasswordResetStatusResponse::class)]
-final readonly class CheckPasswordResetStatusOutput {
+final readonly class CheckPasswordResetStatusOutput
+{
     /**
      * Sempre true nesta classe (erros saem do ExceptionListener).
      */

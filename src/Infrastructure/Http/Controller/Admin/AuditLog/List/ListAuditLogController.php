@@ -32,7 +32,8 @@ final class ListAuditLogController extends AbstractController
      */
     public function __construct(
         private readonly ListAuditLogUseCase $listAuditLogUseCase,
-    ) {}
+    ) {
+    }
 
     /**
      * @param \Symfony\Component\HttpFoundation\Request $request

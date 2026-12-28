@@ -107,5 +107,6 @@ use App\Infrastructure\Http\Controller\Movie\NowPlaying\GetNowPlayingMoviesContr
         formats: ['json' => ['application/json']],
     ),
 ]
-final class GetNowPlayingMoviesEntryPoint {
+final class GetNowPlayingMoviesEntryPoint
+{
 }

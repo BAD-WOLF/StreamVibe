@@ -29,7 +29,8 @@ final class ListProcessesController extends AbstractController
      */
     public function __construct(
         private readonly ListProcessesUseCase $listProcessesUseCase,
-    ) {}
+    ) {
+    }
 
     /**
      * @return \Symfony\Component\HttpFoundation\JsonResponse

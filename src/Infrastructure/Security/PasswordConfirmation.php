@@ -20,7 +20,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  *
  * NOTA (dez/2026): criado com o par de chaves do JWT no painel do owner.
  */
-final readonly class PasswordConfirmation implements PasswordConfirmationInterface {
+final readonly class PasswordConfirmation implements PasswordConfirmationInterface
+{
     /**
      * @param \Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface $passwordHasher
      * @param \App\Infrastructure\Security\LoginAttemptLimiter $limiter
@@ -37,7 +38,8 @@ final readonly class PasswordConfirmation implements PasswordConfirmationInterfa
      * {@inheritDoc}
      */
     #[\Override]
-    public function confirm(User $user, #[SensitiveParameter] string $password, string $ip): void {
+    public function confirm(User $user, #[SensitiveParameter] string $password, string $ip): void
+    {
         $email = (string) $user->getEmail();
 
         $wait = $this->limiter->attempt($ip, $email);

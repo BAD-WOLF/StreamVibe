@@ -80,5 +80,6 @@ use App\Infrastructure\Http\Controller\Authentication\ResetPassword\Confirm\Conf
         formats: ['json' => ['application/json']],
     ),
 ]
-final class ConfirmPasswordResetEntryPoint {
+final class ConfirmPasswordResetEntryPoint
+{
 }

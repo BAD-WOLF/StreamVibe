@@ -77,7 +77,8 @@ final class TestMappingController extends AbstractController
     public function __construct(
         private readonly OutputMapperRegistry $outputMapperRegistry,
         private readonly MovieListItemMapper $movieListItemMapper,
-    ) {}
+    ) {
+    }
 
     #[Route('/test/mapping', name: 'test_mapping', methods: ['GET'], env: 'dev')]
     public function __invoke(): JsonResponse

@@ -27,7 +27,8 @@ use Throwable;
  * NOTA (dez/2026): criado com as configurações do owner.
  */
 #[AsEventListener(event: KernelEvents::REQUEST, priority: 1024)]
-final readonly class LogLevelOverrideListener {
+final readonly class LogLevelOverrideListener
+{
     /**
      * @param \App\Infrastructure\Logging\FileLogger                      $fileLogger
      * @param \App\Application\Setting\Port\SettingOverrideCacheInterface $overrides
@@ -43,7 +44,8 @@ final readonly class LogLevelOverrideListener {
      *
      * @return void
      */
-    public function __invoke(RequestEvent $event): void {
+    public function __invoke(RequestEvent $event): void
+    {
         if (!$event->isMainRequest()) {
             return;
         }

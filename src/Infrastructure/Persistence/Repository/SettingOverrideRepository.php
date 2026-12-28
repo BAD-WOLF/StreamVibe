@@ -14,11 +14,13 @@ use Doctrine\Persistence\ManagerRegistry;
  * Os overrides das configurações (tabela setting_override).
  * NOTA (dez/2026): criado com as configurações do owner.
  */
-final class SettingOverrideRepository extends ServiceEntityRepository implements SettingOverrideRepositoryInterface {
+final class SettingOverrideRepository extends ServiceEntityRepository implements SettingOverrideRepositoryInterface
+{
     /**
      * @param \Doctrine\Persistence\ManagerRegistry $registry
      */
-    public function __construct(ManagerRegistry $registry) {
+    public function __construct(ManagerRegistry $registry)
+    {
         parent::__construct($registry, SettingOverride::class);
     }
 
@@ -26,7 +28,8 @@ final class SettingOverrideRepository extends ServiceEntityRepository implements
      * {@inheritDoc}
      */
     #[\Override]
-    public function all(): array {
+    public function all(): array
+    {
         $overrides = [];
 
         foreach ($this->findBy([], ['name' => 'ASC']) as $override) {
@@ -40,7 +43,8 @@ final class SettingOverrideRepository extends ServiceEntityRepository implements
      * {@inheritDoc}
      */
     #[\Override]
-    public function findByName(string $name): ?SettingOverride {
+    public function findByName(string $name): ?SettingOverride
+    {
         return $this->findOneBy(['name' => $name]);
     }
 
@@ -48,7 +52,8 @@ final class SettingOverrideRepository extends ServiceEntityRepository implements
      * {@inheritDoc}
      */
     #[\Override]
-    public function save(SettingOverride $override, bool $flush = true): void {
+    public function save(SettingOverride $override, bool $flush = true): void
+    {
         $this->getEntityManager()->persist($override);
 
         if ($flush) {
@@ -60,7 +65,8 @@ final class SettingOverrideRepository extends ServiceEntityRepository implements
      * {@inheritDoc}
      */
     #[\Override]
-    public function remove(SettingOverride $override, bool $flush = true): void {
+    public function remove(SettingOverride $override, bool $flush = true): void
+    {
         $this->getEntityManager()->remove($override);
 
         if ($flush) {

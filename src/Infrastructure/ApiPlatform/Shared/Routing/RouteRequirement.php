@@ -32,7 +32,8 @@ namespace App\Infrastructure\ApiPlatform\Shared\Routing;
  * controller (404 da rota); um no formato que não está no catálogo é o
  * 404 do UseCase.
  */
-final class RouteRequirement {
+final class RouteRequirement
+{
     /**
      * Inteiro não negativo que cabe em int (ids e página).
      */

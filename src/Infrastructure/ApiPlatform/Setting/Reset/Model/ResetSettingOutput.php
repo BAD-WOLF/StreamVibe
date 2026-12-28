@@ -20,7 +20,8 @@ use App\Infrastructure\ApiPlatform\Shared\Attribute\AutoMapFromDto;
  * NOTA (dez/2026): criado com as configurações do owner.
  */
 #[AutoMapFromDto(ResetSettingResponse::class)]
-final readonly class ResetSettingOutput {
+final readonly class ResetSettingOutput
+{
     /**
      * Sempre true nesta classe (erros saem do ExceptionListener).
      */

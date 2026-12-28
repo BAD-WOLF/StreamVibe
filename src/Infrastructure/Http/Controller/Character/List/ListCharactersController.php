@@ -27,7 +27,8 @@ final class ListCharactersController extends AbstractController
      */
     public function __construct(
         private readonly ListCharactersUseCase $listCharactersUseCase,
-    ) {}
+    ) {
+    }
 
     /**
      * @return \Symfony\Component\HttpFoundation\JsonResponse

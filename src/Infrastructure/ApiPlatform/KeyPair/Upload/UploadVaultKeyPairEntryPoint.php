@@ -94,5 +94,6 @@ use App\Infrastructure\Http\Controller\KeyPair\Upload\UploadVaultKeyPairControll
         formats: ['json' => ['application/json']],
     ),
 ]
-final class UploadVaultKeyPairEntryPoint {
+final class UploadVaultKeyPairEntryPoint
+{
 }

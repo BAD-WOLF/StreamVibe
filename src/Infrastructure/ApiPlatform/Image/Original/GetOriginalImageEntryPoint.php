@@ -151,6 +151,7 @@ use App\Infrastructure\Http\Controller\Image\Original\GetOriginalImageController
         formats: ['json' => ['application/json']],
     ),
 ]
-final class GetOriginalImageEntryPoint {
+final class GetOriginalImageEntryPoint
+{
     public const string ROUTE_NAME = 'get_image_original';
 }

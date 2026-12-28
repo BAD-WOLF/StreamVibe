@@ -50,7 +50,8 @@ use Throwable;
  * banco (a conexão registra as consultas nele). O LogLevelOverrideListener
  * o aplica no começo de cada requisição.
  */
-final class FileLogger extends AbstractLogger implements DebugLoggerInterface {
+final class FileLogger extends AbstractLogger implements DebugLoggerInterface
+{
     public const int MAX_FILE_BYTES = 10 * 1024 * 1024;
 
     private const string CHANNEL = 'app';
@@ -123,7 +124,8 @@ final class FileLogger extends AbstractLogger implements DebugLoggerInterface {
      *
      * @return void
      */
-    public function overrideMinimumLevel(?string $level): void {
+    public function overrideMinimumLevel(?string $level): void
+    {
         $this->minimumSeverity = $level === null
             ? $this->environmentSeverity
             : self::SEVERITY[strtolower(trim($level))] ?? $this->environmentSeverity;
@@ -139,7 +141,8 @@ final class FileLogger extends AbstractLogger implements DebugLoggerInterface {
      * @return void
      */
     #[\Override]
-    public function log($level, string|Stringable $message, array $context = []): void {
+    public function log($level, string|Stringable $message, array $context = []): void
+    {
         // um nível inválido faz o logger padrão lançar a exceção do PSR-3, como antes
         $this->inner->log($level, $message, $context);
 
@@ -154,7 +157,8 @@ final class FileLogger extends AbstractLogger implements DebugLoggerInterface {
      * {@inheritDoc}
      */
     #[\Override]
-    public function getLogs(?Request $request = null): array {
+    public function getLogs(?Request $request = null): array
+    {
         return $this->inner instanceof DebugLoggerInterface ? $this->inner->getLogs($request) : [];
     }
 
@@ -162,7 +166,8 @@ final class FileLogger extends AbstractLogger implements DebugLoggerInterface {
      * {@inheritDoc}
      */
     #[\Override]
-    public function countErrors(?Request $request = null): int {
+    public function countErrors(?Request $request = null): int
+    {
         return $this->inner instanceof DebugLoggerInterface ? $this->inner->countErrors($request) : 0;
     }
 
@@ -170,7 +175,8 @@ final class FileLogger extends AbstractLogger implements DebugLoggerInterface {
      * {@inheritDoc}
      */
     #[\Override]
-    public function clear(): void {
+    public function clear(): void
+    {
         if ($this->inner instanceof DebugLoggerInterface) {
             $this->inner->clear();
         }
@@ -181,8 +187,9 @@ final class FileLogger extends AbstractLogger implements DebugLoggerInterface {
      *
      * @return string
      */
-    private function path(): string {
-        return rtrim($this->logsDir, '/') . '/' . $this->environment . '.log';
+    private function path(): string
+    {
+        return rtrim($this->logsDir, '/').'/'.$this->environment.'.log';
     }
 
     /**
@@ -194,7 +201,8 @@ final class FileLogger extends AbstractLogger implements DebugLoggerInterface {
      *
      * @return string
      */
-    private function format(string $level, string $message, array $context): string {
+    private function format(string $level, string $message, array $context): string
+    {
         $line = sprintf(
             '[%s] %s.%s: %s',
             (new DateTimeImmutable())->format('Y-m-d\TH:i:s.vP'),
@@ -207,11 +215,11 @@ final class FileLogger extends AbstractLogger implements DebugLoggerInterface {
             $json = json_encode(self::normalize($context, 0), self::JSON_FLAGS);
 
             if (is_string($json)) {
-                $line .= ' ' . $json;
+                $line .= ' '.$json;
             }
         }
 
-        return $line . "\n";
+        return $line."\n";
     }
 
     /**
@@ -231,7 +239,8 @@ final class FileLogger extends AbstractLogger implements DebugLoggerInterface {
      *
      * @return void
      */
-    private function write(string $line): void {
+    private function write(string $line): void
+    {
         if ($this->busy || $this->unavailable) {
             return;
         }
@@ -256,7 +265,8 @@ final class FileLogger extends AbstractLogger implements DebugLoggerInterface {
     /**
      * @return resource|null
      */
-    private function open() {
+    private function open()
+    {
         $path = $this->path();
 
         if (!is_dir($this->logsDir) && !@mkdir($this->logsDir, 0777, true) && !is_dir($this->logsDir)) {
@@ -268,7 +278,7 @@ final class FileLogger extends AbstractLogger implements DebugLoggerInterface {
         clearstatcache(true, $path);
 
         if (is_file($path) && (int) @filesize($path) > self::MAX_FILE_BYTES) {
-            @rename($path, $path . '.1');
+            @rename($path, $path.'.1');
         }
 
         $handle = @fopen($path, 'ab');
@@ -290,7 +300,8 @@ final class FileLogger extends AbstractLogger implements DebugLoggerInterface {
      *
      * @return string
      */
-    private static function interpolate(string $message, array $context): string {
+    private static function interpolate(string $message, array $context): string
+    {
         if (!str_contains($message, '{')) {
             return $message;
         }
@@ -298,14 +309,14 @@ final class FileLogger extends AbstractLogger implements DebugLoggerInterface {
         $replacements = [];
 
         foreach ($context as $key => $value) {
-            $replacements['{' . $key . '}'] = match (true) {
+            $replacements['{'.$key.'}'] = match (true) {
                 $value === null => '',
                 is_bool($value) => $value ? 'true' : 'false',
                 is_scalar($value) => (string) $value,
                 $value instanceof DateTimeInterface => $value->format(DateTimeInterface::RFC3339),
                 $value instanceof Stringable => (string) $value,
-                is_object($value) => '[object ' . $value::class . ']',
-                default => '[' . get_debug_type($value) . ']',
+                is_object($value) => '[object '.$value::class.']',
+                default => '['.get_debug_type($value).']',
             };
         }
 
@@ -320,13 +331,14 @@ final class FileLogger extends AbstractLogger implements DebugLoggerInterface {
      *
      * @return mixed
      */
-    private static function normalize(mixed $value, int $depth): mixed {
+    private static function normalize(mixed $value, int $depth): mixed
+    {
         if ($value === null || is_scalar($value)) {
             return $value;
         }
 
         if ($depth >= self::MAX_CONTEXT_DEPTH) {
-            return '[' . get_debug_type($value) . ']';
+            return '['.get_debug_type($value).']';
         }
 
         if (is_array($value)) {
@@ -338,7 +350,7 @@ final class FileLogger extends AbstractLogger implements DebugLoggerInterface {
                 'class' => $value::class,
                 'message' => $value->getMessage(),
                 'code' => $value->getCode(),
-                'file' => $value->getFile() . ':' . $value->getLine(),
+                'file' => $value->getFile().':'.$value->getLine(),
             ];
 
             if ($value->getPrevious() !== null) {
@@ -352,8 +364,8 @@ final class FileLogger extends AbstractLogger implements DebugLoggerInterface {
             $value instanceof DateTimeInterface => $value->format('Y-m-d\TH:i:s.vP'),
             $value instanceof JsonSerializable => self::normalize($value->jsonSerialize(), $depth + 1),
             $value instanceof Stringable => (string) $value,
-            is_object($value) => '[object ' . $value::class . ']',
-            default => '[' . get_debug_type($value) . ']',
+            is_object($value) => '[object '.$value::class.']',
+            default => '['.get_debug_type($value).']',
         };
     }
 }

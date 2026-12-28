@@ -29,7 +29,8 @@ final class GetServerStatusController extends AbstractController
      */
     public function __construct(
         private readonly GetServerStatusUseCase $getServerStatusUseCase,
-    ) {}
+    ) {
+    }
 
     /**
      * @return \Symfony\Component\HttpFoundation\JsonResponse

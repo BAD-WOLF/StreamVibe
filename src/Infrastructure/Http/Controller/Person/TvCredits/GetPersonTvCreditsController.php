@@ -32,7 +32,8 @@ final class GetPersonTvCreditsController extends AbstractController
      */
     public function __construct(
         private readonly GetPersonTvCreditsUseCase $getPersonTvCreditsUseCase,
-    ) {}
+    ) {
+    }
 
     public function __invoke(int $personId, Request $request): JsonResponse
     {
