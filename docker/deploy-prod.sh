@@ -73,11 +73,18 @@ check_env() {
     local missing_vars=()
     local name
 
-    for name in APP_DOMAIN APP_SECRET POSTGRES_PASSWORD; do
+    # JWT_PASSPHRASE: sem ela, a chave do login nasceria com a frase do .env, que é pública
+    for name in APP_DOMAIN APP_SECRET POSTGRES_PASSWORD JWT_PASSPHRASE; do
         if [[ -z "$(value_of "$name")" ]]; then
             missing_vars+=("$name")
         fi
     done
+
+    # a senha entra no meio de um endereço (DATABASE_URL), onde @, /, # e % mudam o sentido
+    if [[ -n "$(value_of POSTGRES_PASSWORD)" && ! "$(value_of POSTGRES_PASSWORD)" =~ ^[A-Za-z0-9._~-]+$ ]]; then
+        print_status "ERROR" "Use only letters, numbers and . _ ~ - in POSTGRES_PASSWORD (openssl rand -hex 32 makes a good one)"
+        exit 1
+    fi
 
     if [[ -z "$(value_of TMDB_TOKEN)" ]]; then
         print_status "WARNING" "TMDB_TOKEN not set - movie functionality will be limited"
@@ -109,16 +116,35 @@ check_env() {
 }
 
 # Function to backup database
+# NOTA (dez/2026): só quem fez a cópia a lê (ela tem os emails e as senhas cifradas), e
+# uma que para no meio não fica com cara de boa.
 backup_database() {
-    local backup_file="backup_$(date +%Y%m%d_%H%M%S).sql"
+    local backup_file
+    backup_file="./backups/backup_$(date +%Y%m%d_%H%M%S).sql"
     print_status "STEP" "Creating database backup: $backup_file"
 
-    if $COMPOSE_CMD ps database | grep -q "Up"; then
-        $COMPOSE_CMD exec -T database pg_dump -U ${POSTGRES_USER:-streamvibe} ${POSTGRES_DB:-streamvibe_prod} > "./backups/$backup_file"
-        print_status "SUCCESS" "Database backup created: ./backups/$backup_file"
-    else
+    if ! $COMPOSE_CMD ps --services --filter "status=running" | grep -qx "database"; then
         print_status "WARNING" "Database container not running - skipping backup"
+        return
     fi
+
+    if (umask 077 && $COMPOSE_CMD exec -T database pg_dump -U "${POSTGRES_USER:-streamvibe}" "${POSTGRES_DB:-streamvibe_prod}" > "$backup_file.part"); then
+        mv "$backup_file.part" "$backup_file"
+        print_status "SUCCESS" "Database backup created: $backup_file"
+    else
+        rm -f "$backup_file.part"
+        print_status "ERROR" "The database backup failed, so nothing else was done"
+        exit 1
+    fi
+}
+
+# Function to download the images that are not built here
+# NOTA (dez/2026): sem isto, o nginx, o Postgres e o Redis ficavam para sempre na versão
+# do primeiro deploy, sem as correções de segurança. As de base da API e do front vêm
+# com o --pull do build.
+fetch_images() {
+    print_status "STEP" "Getting the new versions of nginx, PostgreSQL and Redis..."
+    $COMPOSE_CMD pull --quiet
 }
 
 # Function to get the front, which is a submodule
@@ -150,24 +176,23 @@ show_usage() {
     echo "  backup       Create database backup"
     echo "  restore      Restore database from backup"
     echo "  migrate      Run database migrations"
-    echo "  scale        Scale application instances"
-    echo "  update       Update application (backup + rebuild + migrate)"
-    echo "  rollback     Rollback to previous version"
+    echo "  update       Update application (backup + new images + rebuild + migrate)"
+    echo "  rollback     Bring the latest database backup back (not the code)"
     echo "  monitoring   Show resource usage"
-    echo "  security     Run security checks"
+    echo "  security     Show the open ports and the known flaws of the packages"
     echo "  ssl          Show the HTTPS certificate"
-    echo "  cleanup      Clean up old images and containers"
+    echo "  cleanup      Delete the old images and the build cache that nothing uses"
     echo ""
     echo "Examples:"
     echo "  $0 deploy           # Full production deployment"
     echo "  $0 update           # Update with backup and migrations"
-    echo "  $0 scale app=3      # Scale app service to 3 replicas"
     echo "  $0 backup           # Create database backup"
     echo ""
     echo "Environment Variables Required (exported, or in .env.prod.local):"
     echo "  APP_DOMAIN          # Address of the site, without https:// (streamvibe.example.com)"
     echo "  POSTGRES_PASSWORD   # Database password"
     echo "  APP_SECRET          # Symfony app secret"
+    echo "  JWT_PASSPHRASE      # Passphrase of the login keys (set it before the first deploy)"
     echo "  TMDB_TOKEN          # TMDB API token (optional)"
     echo "  MAILER_DSN          # Server that sends the emails (optional)"
     echo "  SYMFONY_DECRYPTION_SECRET # base64 of the prod vault decryption key"
@@ -216,9 +241,10 @@ case "${1:-}" in
         print_status "STEP" "Creating backup..."
         backup_database
 
+        fetch_images
         print_status "STEP" "Building the API and the front..."
         fetch_front
-        $COMPOSE_CMD build
+        $COMPOSE_CMD build --pull
 
         # NOTA (dez/2026): o --wait espera os testes de saúde de cada um, no lugar
         # de dois "sleep". As migrations quem roda é o entrypoint da API.
@@ -274,7 +300,7 @@ case "${1:-}" in
         print_status "HEADER" "Force Rebuilding StreamVibe Application"
         check_env
         fetch_front
-        $COMPOSE_CMD build --no-cache
+        $COMPOSE_CMD build --pull --no-cache
         print_status "SUCCESS" "Production rebuild completed"
         ;;
 
@@ -359,14 +385,35 @@ case "${1:-}" in
             print_status "ERROR" "Backup file not found: $backup_file"
             exit 1
         fi
+        # a última linha do pg_dump: sem ela, a cópia parou no meio
+        if ! tail -n 10 "$backup_file" | grep -q "PostgreSQL database dump complete"; then
+            print_status "ERROR" "This backup is not complete: $backup_file"
+            exit 1
+        fi
 
         print_status "HEADER" "Restoring Database from Backup"
         print_status "WARNING" "This will overwrite the current database"
         read -p "Are you sure? (y/N): " -n 1 -r
         echo
         if [[ $REPLY =~ ^[Yy]$ ]]; then
+            # a de agora, para poder desfazer
+            backup_database
+
+            # NOTA (dez/2026): a cópia cria as tabelas. Num banco que já as tem, cada comando
+            # falhava, nada voltava, e no fim aparecia "restored". Agora o banco é refeito numa
+            # transação só: ou volta inteiro, ou fica como está.
             print_status "STEP" "Restoring from: $backup_file"
-            cat "$backup_file" | $COMPOSE_CMD exec -T database psql -U ${POSTGRES_USER:-streamvibe} -d ${POSTGRES_DB:-streamvibe_prod}
+            if ! { echo 'SET client_min_messages = warning; DROP SCHEMA public CASCADE; CREATE SCHEMA public;' && cat "$backup_file"; } \
+                | $COMPOSE_CMD exec -T database psql --quiet --single-transaction --set ON_ERROR_STOP=1 --output /dev/null \
+                    -U "${POSTGRES_USER:-streamvibe}" -d "${POSTGRES_DB:-streamvibe_prod}"; then
+                print_status "ERROR" "The backup could not be restored: the database is as it was"
+                exit 1
+            fi
+
+            # uma cópia de antes de um update não tem as migrations dele
+            if $COMPOSE_CMD ps --services --filter "status=running" | grep -qx "app"; then
+                $COMPOSE_CMD exec -T app php bin/console doctrine:migrations:migrate --no-interaction --allow-no-migration
+            fi
             print_status "SUCCESS" "Database restored from backup"
         else
             print_status "INFO" "Restore cancelled"
@@ -379,17 +426,6 @@ case "${1:-}" in
         print_status "SUCCESS" "Migrations completed"
         ;;
 
-    "scale")
-        if [[ -z "${2:-}" ]]; then
-            print_status "ERROR" "Please specify scale: $0 scale app=3"
-            exit 1
-        fi
-
-        print_status "HEADER" "Scaling Production Services"
-        $COMPOSE_CMD up -d --scale "$2"
-        print_status "SUCCESS" "Scaling completed"
-        ;;
-
     "update")
         print_status "HEADER" "Updating Production Application"
         check_env
@@ -397,9 +433,10 @@ case "${1:-}" in
         print_status "STEP" "Creating backup..."
         backup_database
 
+        fetch_images
         print_status "STEP" "Rebuilding the API and the front..."
         fetch_front
-        $COMPOSE_CMD build --no-cache
+        $COMPOSE_CMD build --pull --no-cache
 
         # as migrations e o cache são do entrypoint da API
         print_status "STEP" "Restarting services..."
@@ -409,24 +446,14 @@ case "${1:-}" in
         ;;
 
     "rollback")
-        print_status "HEADER" "Rolling Back to Previous Version"
-        print_status "WARNING" "This will restore from the latest backup"
-
-        latest_backup=$(ls -t ./backups/*.sql 2>/dev/null | head -n1)
+        # só o banco: o código volta com o git checkout da versão anterior e um deploy
+        latest_backup="$(find ./backups -name '*.sql' -printf '%T@ %p\n' | sort -rn | head -n 1 | cut -d ' ' -f 2-)"
         if [[ -z "$latest_backup" ]]; then
             print_status "ERROR" "No backup files found"
             exit 1
         fi
 
-        print_status "INFO" "Latest backup: $latest_backup"
-        read -p "Proceed with rollback? (y/N): " -n 1 -r
-        echo
-        if [[ $REPLY =~ ^[Yy]$ ]]; then
-            $0 restore "$latest_backup"
-            print_status "SUCCESS" "Rollback completed"
-        else
-            print_status "INFO" "Rollback cancelled"
-        fi
+        exec "$SCRIPT_DIR/deploy-prod.sh" restore "$latest_backup"
         ;;
 
     "monitoring")
@@ -447,17 +474,14 @@ case "${1:-}" in
     "security")
         print_status "HEADER" "Running Security Checks"
 
-        # Check for exposed ports
-        print_status "STEP" "Checking exposed ports..."
-        netstat -tlnp 2>/dev/null | grep -E ":(80|443|5432|6379|1025|8000|8025)" || true
+        # NOTA (dez/2026): isto rodava uma imagem de outra pessoa, na versão que estivesse no
+        # ar, com o controle do Docker inteiro (que é o da máquina).
+        print_status "STEP" "Ports open to the outside (only nginx should have any)..."
+        $COMPOSE_CMD ps
 
-        # Check Docker security
-        print_status "STEP" "Checking Docker security..."
-        docker run --rm -it --name sec-check \
-            -v /var/run/docker.sock:/var/run/docker.sock \
-            aquasec/docker-bench-security:latest || true
-
-        print_status "INFO" "Security check completed"
+        print_status "STEP" "Known flaws of the packages of the API..."
+        $COMPOSE_CMD exec -T app composer audit --locked --no-dev
+        print_status "SUCCESS" "Security check completed"
         ;;
 
     "ssl")
@@ -476,12 +500,14 @@ case "${1:-}" in
 
     "cleanup")
         print_status "HEADER" "Cleaning Up Docker Resources"
-        print_status "WARNING" "This will remove unused images and containers"
+        print_status "WARNING" "This deletes the images without a name (the old versions) and the build cache that nothing uses"
         read -p "Proceed with cleanup? (y/N): " -n 1 -r
         echo
         if [[ $REPLY =~ ^[Yy]$ ]]; then
-            docker system prune -a -f
-            docker volume prune -f
+            # NOTA (dez/2026): era o "docker system prune -a", que apaga também os contêineres
+            # parados e as imagens dos outros projetos da máquina.
+            docker image prune -f
+            docker builder prune -f
             print_status "SUCCESS" "Cleanup completed"
         else
             print_status "INFO" "Cleanup cancelled"
