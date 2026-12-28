@@ -110,6 +110,10 @@ services:
   App\Application\Admin\Port\UserSessionsInterface:
     alias: App\Infrastructure\Security\RefreshTokenSessions
 
+  # NOTA (dez/2026): uma mudança de conta por vez.
+  App\Application\Admin\Port\AccountChangesInterface:
+    alias: App\Infrastructure\Persistence\PostgresAccountChanges
+
   # NOTA (dez/2026): a senha de quem troca as chaves da API ou confirma o email.
   App\Application\Shared\Port\PasswordConfirmationInterface:
     alias: App\Infrastructure\Security\PasswordConfirmation

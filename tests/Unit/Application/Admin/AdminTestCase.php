@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Application\Admin;
 
+use App\Application\Admin\Port\AccountChangesInterface;
 use App\Application\Admin\Port\UserSessionsInterface;
 use App\Application\Admin\Shared\AccountAdministration;
 use App\Application\Admin\Shared\AuditTrail;
@@ -16,6 +17,7 @@ use App\Domain\User\Entity\User;
 use App\Domain\User\Repository\UserRepositoryInterface;
 use App\Domain\User\Service\UserAdministrationPolicy;
 use App\Domain\User\ValueObject\Role;
+use Closure;
 use DateTimeImmutable;
 use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
@@ -32,6 +34,9 @@ use Symfony\Component\Validator\Validation;
  * "save:<id>", "remove:<id>" e "revoke:<id>".
  *
  * NOTA (nov/2026): criada com a administração de contas.
+ *
+ * NOTA (dez/2026): contar owners, gravar e excluir uma conta só dentro da vez
+ * dela (AccountChangesInterface), senão o teste falha.
  */
 abstract class AdminTestCase extends TestCase
 {
@@ -46,6 +51,8 @@ abstract class AdminTestCase extends TestCase
     protected array $entries = [];
 
     protected int $activeOwners = 1;
+
+    protected bool $changing = false;
 
     /**
      * Chamado pelo log de auditoria em memória.
@@ -153,11 +160,17 @@ abstract class AdminTestCase extends TestCase
 
         $repository = $this->createStub(UserRepositoryInterface::class);
         $repository->method('findById')->willReturnCallback(static fn(int $id): ?User => $byId[$id] ?? null);
-        $repository->method('countActiveWithRole')->willReturnCallback(fn(Role $role): int => $role === Role::Owner ? $this->activeOwners : 0);
+        $repository->method('countActiveWithRole')->willReturnCallback(function (Role $role): int {
+            self::assertTrue($this->changing, 'the owners were counted out of turn');
+
+            return $role === Role::Owner ? $this->activeOwners : 0;
+        });
         $repository->method('save')->willReturnCallback(function (User $user): void {
+            self::assertTrue($this->changing, 'the account was saved out of turn');
             $this->events[] = 'save:'.$user->getId();
         });
         $repository->method('remove')->willReturnCallback(function (User $user): void {
+            self::assertTrue($this->changing, 'the account was deleted out of turn');
             $this->events[] = 'remove:'.$user->getId();
             $user->id = null;
         });
@@ -167,7 +180,18 @@ abstract class AdminTestCase extends TestCase
 
     protected function accounts(UserRepositoryInterface $users): AccountAdministration
     {
-        return new AccountAdministration($users, new UserAdministrationPolicy());
+        $changes = $this->createStub(AccountChangesInterface::class);
+        $changes->method('oneAtATime')->willReturnCallback(function (Closure $change): mixed {
+            $this->changing = true;
+
+            try {
+                return $change();
+            } finally {
+                $this->changing = false;
+            }
+        });
+
+        return new AccountAdministration($users, new UserAdministrationPolicy(), $changes);
     }
 
     protected function auditTrail(): AuditTrail

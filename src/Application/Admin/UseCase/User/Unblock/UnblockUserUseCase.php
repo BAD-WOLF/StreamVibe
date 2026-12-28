@@ -22,6 +22,9 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * 409 quando a conta não está bloqueada.
  *
  * NOTA (nov/2026): criado com a administração de contas.
+ *
+ * NOTA (dez/2026): uma mudança de conta por vez, com a conta lida depois que a
+ * vez dela chega (AccountAdministration::change()).
  */
 final readonly class UnblockUserUseCase
 {
@@ -55,6 +58,16 @@ final readonly class UnblockUserUseCase
     {
         $this->requestValidator->validate($request, 'admin_unblock_user_request', ['user_id' => $request->userId]);
 
+        return $this->accounts->change(fn (): UnblockUserResponse => $this->unblock($request));
+    }
+
+    /**
+     * @param \App\Application\Admin\DTO\User\Unblock\Request\UnblockUserRequest $request
+     *
+     * @return \App\Application\Admin\DTO\User\Unblock\Response\UnblockUserResponse
+     */
+    private function unblock(UnblockUserRequest $request): UnblockUserResponse
+    {
         $actor = $this->accounts->actor($request->actorId);
         $user = $this->accounts->managedAccount($actor, $request->userId);
 
