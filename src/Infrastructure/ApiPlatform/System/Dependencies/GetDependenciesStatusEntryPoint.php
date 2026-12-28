@@ -16,8 +16,8 @@ use App\Infrastructure\ApiPlatform\System\Dependencies\Model\GetDependenciesStat
 use App\Infrastructure\Http\Controller\System\Dependencies\GetDependenciesStatusController;
 
 /**
- * GET /{_locale}/api/system/dependencies — o banco de dados e o TMDB,
- * conferidos na hora (ROLE_DEV).
+ * GET /{_locale}/api/system/dependencies — o banco de dados, o TMDB, o
+ * servidor de email e o Redis, conferidos na hora (ROLE_DEV).
  *
  * Classe vazia de propósito: só declara a rota e a documentação. Quem
  * atende é o GetDependenciesStatusController, e o corpo de sucesso é o
@@ -37,7 +37,7 @@ use App\Infrastructure\Http\Controller\System\Dependencies\GetDependenciesStatus
                     tags: ['System'],
                     responses: [
                         200 => new Response(
-                            description: 'OK — the database, TMDB and the mail server (also when one of them is down)',
+                            description: 'OK — the database, TMDB, the mail server and Redis (also when one of them is down)',
                         ),
                         401 => new Response(
                             description: 'Unauthorized — JWT missing, invalid or expired, or the account is blocked',
@@ -51,8 +51,8 @@ use App\Infrastructure\Http\Controller\System\Dependencies\GetDependenciesStatus
                             ),
                         ),
                     ],
-                    summary: 'Check the database, TMDB and the mail server',
-                    description: 'Checks the database (SELECT 1, version, size, open connections, migrations), TMDB (GET /3/authentication, 5 s limit) and the mail server of MAILER_DSN (opens the connection and logs in, without sending anything; reachable null when that cannot be told without sending) at the time of the request. Always 200: a dependency that is down comes with reachable false and the error, with secrets replaced by "***". ROLE_DEV.',
+                    summary: 'Check the database, TMDB, the mail server and Redis',
+                    description: 'Checks the database (SELECT 1, version, size, open connections, migrations), TMDB (GET /3/authentication, 5 s limit), the mail server of MAILER_DSN (opens the connection and logs in, without sending anything; reachable null when that cannot be told without sending) and the Redis that keeps the answers of TMDB for `seconds` (its version, memory, answers kept, hits and misses; reachable null when `seconds` is 0, which turns it off) at the time of the request. Always 200: a dependency that is down comes with reachable false and the error, with secrets replaced by "***". ROLE_DEV.',
                     parameters: [
                         new Parameter(
                             name: '_locale',

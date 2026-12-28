@@ -54,15 +54,19 @@ jobs:
           account='{"email":"someone@example.com","password":"only-for-this-run-7a1c","agreeTerms":true}'
           ask() { curl -fsS -H 'Content-Type: application/json' "$@"; }
           ask -d "$account" http://localhost:8000/en/api/register
-          docker compose exec -T database psql -U app app -c 'UPDATE "user" SET is_verified = true'
+          docker compose exec -T database psql -U app app -c "UPDATE \"user\" SET is_verified = true, roles = '[\"ROLE_DEV\"]'"
           token="$(ask -d "$account" http://localhost:8000/api/login_check | jq -r .token)"
           echo "::add-mask::$token"
-          popular() { ask -o /dev/null -w '%{http_code} in %{time_total}s\n' -H "Authorization: Bearer $token" http://localhost:8000/en/api/movies/popular; }
+          get() { ask -H "Authorization: Bearer $token" "$@"; }
+          popular() { get -o /dev/null -w '%{http_code} in %{time_total}s\n' http://localhost:8000/en/api/movies/popular; }
+          panel() { get http://localhost:8000/en/api/system/dependencies | jq -c .data.redis; }
           popular
           popular
-          docker compose exec -T redis redis-cli dbsize | grep -x 1
+          # uma resposta guardada, que atendeu o segundo pedido
+          panel | tee /dev/stderr | jq -e '.reachable and .answers == 1 and .hits == 1 and .misses == 1'
           docker compose stop redis
           popular
+          panel | tee /dev/stderr | jq -e '.reachable == false and .error != null'
 
       - name: Show the log
         if: failure()
