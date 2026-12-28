@@ -80,6 +80,12 @@ check_env() {
         fi
     done
 
+    # a senha entra no meio de um endereço (DATABASE_URL), onde @, /, # e % mudam o sentido
+    if [[ -n "$(value_of POSTGRES_PASSWORD)" && ! "$(value_of POSTGRES_PASSWORD)" =~ ^[A-Za-z0-9._~-]+$ ]]; then
+        print_status "ERROR" "Use only letters, numbers and . _ ~ - in POSTGRES_PASSWORD (openssl rand -hex 32 makes a good one)"
+        exit 1
+    fi
+
     if [[ -z "$(value_of TMDB_TOKEN)" ]]; then
         print_status "WARNING" "TMDB_TOKEN not set - movie functionality will be limited"
     fi
