@@ -25,7 +25,7 @@ use Symfony\Component\HttpKernel\KernelEvents;
  * - Cache-Control: no-store, nas respostas JSON em que ninguém escolheu
  *   outra coisa: contas, sessões, chaves e logs não ficam guardados no
  *   disco de quem abriu o site num computador que outros usam. Os filmes
- *   escolhem os 5 minutos deles (OutputMappingTrait);
+ *   escolhem o minuto deles (OutputMappingTrait);
  * - Strict-Transport-Security, só em requisição HTTPS (atrás de um proxy,
  *   com ele em trusted_proxies): o navegador passa a usar só HTTPS para a
  *   API por um ano.

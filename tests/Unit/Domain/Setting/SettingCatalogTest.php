@@ -50,6 +50,7 @@ final class SettingCatalogTest extends TestCase
             'JWT_REFRESH_COOKIE_SECURE',
             'MAILER_DSN',
             'TMDB_TOKEN',
+            'MOVIE_CACHE_SECONDS',
             'LOG_LEVEL',
             'FRONT_API_URL',
             'FRONT_ALLOWED_HOSTS',
@@ -62,7 +63,7 @@ final class SettingCatalogTest extends TestCase
 
     public function testTheReadOnlyOnes(): void
     {
-        foreach (['APP_ENV', 'APP_SECRET', 'DATABASE_URL', 'JWT_SECRET_KEY', 'JWT_PUBLIC_KEY', 'JWT_PASSPHRASE', 'SENTRY_DSN'] as $name) {
+        foreach (['APP_ENV', 'APP_SECRET', 'DATABASE_URL', 'JWT_SECRET_KEY', 'JWT_PUBLIC_KEY', 'JWT_PASSPHRASE', 'REDIS_URL', 'SENTRY_DSN'] as $name) {
             self::assertFalse($this->catalog->find($name)->overridable ?? true, $name);
         }
     }

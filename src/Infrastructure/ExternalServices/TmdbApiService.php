@@ -48,6 +48,9 @@ use Throwable;
  * App\Application\System\Port\MovieDatabaseProbeInterface (probe(), a
  * conferência do TMDB no painel do sistema) — assim o HttpClient e o
  * endereço do TMDB continuam só aqui.
+ *
+ * NOTA (dez/2026): cada resposta em JSON fica alguns minutos no Redis
+ * (TmdbAnswerCache). As imagens e o probe() sempre vão ao TMDB.
  */
 final class TmdbApiService implements MovieDatabaseGatewayInterface, MovieDatabaseProbeInterface
 {
@@ -69,11 +72,13 @@ final class TmdbApiService implements MovieDatabaseGatewayInterface, MovieDataba
     /**
      * @param \Symfony\Contracts\HttpClient\HttpClientInterface $client
      * @param \Psr\Log\LoggerInterface                          $logger
+     * @param TmdbAnswerCache                                   $answers
      * @param string                                            $tmdbToken
      */
     public function __construct(
         private readonly HttpClientInterface $client,
         private readonly LoggerInterface $logger,
+        private readonly TmdbAnswerCache $answers,
         #[SensitiveParameter]
         string $tmdbToken,
     ) {
@@ -438,8 +443,8 @@ final class TmdbApiService implements MovieDatabaseGatewayInterface, MovieDataba
     }
 
     /**
-     * GET na API do TMDB e decodificação do JSON. Parâmetros null não vão
-     * para a query.
+     * GET na API do TMDB e decodificação do JSON, ou a resposta que o Redis
+     * ainda guarda para o mesmo endereço. Parâmetros null não vão para a query.
      *
      * @param string                     $path       caminho a partir de /3 (ex.: "/movie/603")
      * @param array<string, scalar|null> $query
@@ -461,7 +466,10 @@ final class TmdbApiService implements MovieDatabaseGatewayInterface, MovieDataba
         $url = self::API_BASE_URL.$path.($query === [] ? '' : '?'.http_build_query($query));
 
         try {
-            return new TmdbData($this->client->request('GET', $url, $this->options)->toArray());
+            return new TmdbData($this->answers->remember(
+                $url,
+                fn(): array => $this->client->request('GET', $url, $this->options)->toArray(),
+            ));
         } catch (HttpClientExceptionInterface $e) {
             throw $this->translate($e, $path, $resource, $identifier);
         }
