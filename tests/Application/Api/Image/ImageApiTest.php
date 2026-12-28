@@ -92,6 +92,24 @@ final class ImageApiTest extends WebTestCase
     }
 
     /**
+     * NOTA (dez/2026): voltar de um filme para a lista pedia tudo de novo à API
+     * e ao TMDB. O teste vale para as rotas de filmes e de pessoas, que
+     * respondem do mesmo jeito.
+     */
+    public function testTheBrowserKeepsTheAnswerForAFewMinutesButNeverAnError(): void
+    {
+        $this->client->request("GET", "/en/api/images/sizes");
+
+        $this->assertResponseHeaderSame("Cache-Control", "max-age=300, private");
+        $this->assertSame(["Authorization", "Origin"], $this->client->getResponse()->getVary());
+
+        $this->client->request("GET", "/en/api/images/info/poster.jpg?size=w1");
+
+        $this->assertResponseStatusCodeSame(Response::HTTP_BAD_REQUEST);
+        $this->assertResponseHeaderSame("Cache-Control", "no-cache, private");
+    }
+
+    /**
      * Os exemplos saíam sem o prefixo de locale (inutilizáveis).
      */
     public function testUsageExamplesUseTheLocaleOfTheRequest(): void

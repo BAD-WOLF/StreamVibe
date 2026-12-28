@@ -51,6 +51,6 @@ final class GetImageInfoController extends AbstractController
             ),
         );
 
-        return $this->mapToJsonResponse(dto: $response, status: 200);
+        return $this->mapToContentResponse($response);
     }
 }

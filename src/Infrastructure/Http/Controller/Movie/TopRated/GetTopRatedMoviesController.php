@@ -25,7 +25,7 @@ use Symfony\Component\HttpKernel\Attribute\AsController;
  *   do TMDB) segue para o ExceptionListener, que responde com o status
  *   certo (400/404/502/503). O catch (Exception) devolvia 500 para tudo,
  *   com a mensagem crua da exceção.
- * - A resposta sai pelo auto-mapping (mapToJsonResponse -> GetTopRatedMoviesOutput),
+ * - A resposta sai pelo auto-mapping (mapToContentResponse -> GetTopRatedMoviesOutput),
  *   o mesmo modelo que o Swagger documenta.
  * - Página inválida (0, -1, > 500) agora responde 400; antes era
  *   corrigida em silêncio para 1 (max(1, $page)).
@@ -51,6 +51,6 @@ final class GetTopRatedMoviesController extends AbstractController
             ),
         );
 
-        return $this->mapToJsonResponse(dto: $response, status: 200);
+        return $this->mapToContentResponse($response);
     }
 }
