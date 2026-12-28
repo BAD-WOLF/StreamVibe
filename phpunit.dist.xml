@@ -1,13 +1,29 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- https://phpunit.readthedocs.io/en/latest/configuration.html -->
-<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd" backupGlobals="false" colors="true" bootstrap="tests/bootstrap.php" cacheDirectory=".phpunit.cache">
+<!-- https://docs.phpunit.de/en/13.5/configuration.html -->
+<!--
+  NOTA (dez/2026): PHPUnit 13, mais exigente. Um aviso do PHP, uma função
+  obsoleta (deprecation) usada pelo nosso código, um teste pulado, incompleto ou
+  sem assert, ou um texto impresso no meio dos testes deixam a execução vermelha,
+  com o arquivo e a linha. Antes ela terminava em "OK, but there were issues!", e
+  nove testes eram pulados no CI sem ninguém ver.
+  A ordem dos testes é sorteada a cada execução, para nenhum depender do que
+  rodou antes dele. Para repetir uma ordem, use a opção random-order-seed com o
+  número que aparece no começo ("Random Seed").
+-->
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="tests/bootstrap.php"
+         cacheDirectory=".phpunit.cache"
+         colors="true"
+         executionOrder="random"
+         failOnAllIssues="true"
+         displayDetailsOnAllIssues="true"
+         beStrictAboutOutputDuringTests="true">
   <php>
     <ini name="display_errors" value="1"/>
     <ini name="error_reporting" value="-1"/>
     <server name="APP_ENV" value="test" force="true"/>
     <server name="SHELL_VERBOSITY" value="-1"/>
-    <server name="SYMFONY_PHPUNIT_REMOVE" value=""/>
-    <server name="SYMFONY_PHPUNIT_VERSION" value="10.5"/>
     <!--
       NOTA (out/2026): saiu o DATABASE_URL daqui. Ele apontava para o
       banco app_test, e no ambiente test o Doctrine ainda acrescenta o
@@ -16,7 +32,6 @@
       compose ganha de um <env> sem force), e fora deles o .env.test
       já define o endereço certo (banco app + sufixo = app_test).
     -->
-    <env name="SYMFONY_DEPRECATIONS_HELPER" value="weak"/>
     <!--
       NOTA (out/2026): null://null forçado. Era smtp://mailer:1025, sem
       force: os testes mandavam email de verdade para o Mailpit e
@@ -44,6 +59,11 @@
     <env name="JWT_PASSPHRASE" value="test" force="true"/>
     <env name="CORS_ALLOW_ORIGIN" value="*"/>
   </php>
+  <!--
+    NOTA (dez/2026): saíram as suítes All e Safe. Elas repetiam os arquivos das
+    três de baixo, e sem a opção testsuite cada arquivo repetido virava um aviso.
+    Agora o PHPUnit sem nenhuma opção também roda cada teste uma vez só.
+  -->
   <testsuites>
     <testsuite name="Unit">
       <directory>tests/Unit</directory>
@@ -54,20 +74,27 @@
     <testsuite name="Application">
       <directory>tests/Application</directory>
     </testsuite>
-    <testsuite name="All">
-      <directory>tests</directory>
-    </testsuite>
-    <testsuite name="Safe">
-      <directory>tests/Unit</directory>
-      <file>tests/Integration/SimpleRepositoryTest.php</file>
-    </testsuite>
   </testsuites>
-  <source restrictNotices="true" restrictWarnings="true" ignoreIndirectDeprecations="true">
+  <!--
+    NOTA (dez/2026): contam os avisos que saem do src/, inclusive os de função
+    obsoleta que uma dependência avisa quando o nosso código a chama. Os que uma
+    dependência causa em outra ficam de fora: quem resolve são elas.
+  -->
+  <source restrictNotices="true" restrictWarnings="true" ignoreIndirectDeprecations="true" ignoreSuppressionOfDeprecations="true">
     <include>
       <directory>src</directory>
     </include>
+    <deprecationTrigger>
+      <function>trigger_deprecation</function>
+      <method>Doctrine\Deprecations\Deprecation::trigger</method>
+      <method>Doctrine\Deprecations\Deprecation::delegateTriggerToBackend</method>
+    </deprecationTrigger>
+    <issueTriggerResolvers>
+      <issueTriggerResolver className="Symfony\Bridge\PhpUnit\DebugClassLoaderIssueTriggerResolver"/>
+    </issueTriggerResolvers>
   </source>
   <extensions>
+    <bootstrap class="Symfony\Bridge\PhpUnit\SymfonyExtension"/>
     <bootstrap class="DAMA\DoctrineTestBundle\PHPUnit\PHPUnitExtension"/>
   </extensions>
   <coverage>

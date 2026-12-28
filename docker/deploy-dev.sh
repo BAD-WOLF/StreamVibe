@@ -247,9 +247,7 @@ case "${1:-}" in
         # app_test não existe no Postgres de dev. Os testes rodam no stack de
         # teste (compose.test.yaml), que sobe junto com o dev sem conflito. O
         # --wait espera o entrypoint terminar (migrations + cache:clear). As
-        # suítes rodam uma de cada vez pelo run-tests.sh: sem --testsuite, as
-        # suítes All e Safe do phpunit.dist.xml repetem arquivos das outras e
-        # cada repetição vira um aviso do PHPUnit.
+        # suítes rodam uma de cada vez pelo run-tests.sh.
         $COMPOSE_CMD -f compose.test.yaml up --build -d --wait
         bash run-tests.sh all
         ;;

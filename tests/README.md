@@ -65,7 +65,7 @@ tests/
 ## Running Tests
 
 > NOTA (out/2026): os comandos abaixo eram `php bin/phpunit`, mas o projeto
-> não tem `bin/phpunit` (o PHPUnit 12 fica em `vendor/bin/phpunit`), e os
+> não tem `bin/phpunit` (o PHPUnit fica em `vendor/bin/phpunit`), e os
 > testes rodam no stack de teste isolado (`compose.test.yaml`), que sobe
 > junto com o de dev sem conflito.
 
@@ -87,11 +87,12 @@ are mounted, so code changes need no rebuild. After changing
 ./run-tests.sh all
 ```
 
-> Rode **uma suíte de cada vez**, como o `run-tests.sh` faz. Sem `--testsuite`,
-> o PHPUnit carrega todas as suítes do `phpunit.dist.xml`, e as suítes `All` e
-> `Safe` repetem arquivos das outras: cada repetição vira um aviso ("Cannot add
-> file ... as it was already added") e o resultado sai como "OK, but there were
-> issues!".
+> Rode **uma suíte de cada vez**, como o `run-tests.sh` faz.
+>
+> NOTA (dez/2026): qualquer aviso deixa a execução vermelha: teste pulado ou sem
+> assert, aviso do PHP, função obsoleta chamada pelo nosso código. A ordem é
+> sorteada; para repetir uma, use `--random-order-seed` com o número que aparece
+> no começo ("Random Seed").
 
 ### Run by Test Suite
 ```bash

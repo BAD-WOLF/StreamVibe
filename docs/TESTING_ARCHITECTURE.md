@@ -310,10 +310,7 @@ final class UserTestBuilder {
 > do ParaTest, que não está instalado. A configuração real é o `phpunit.dist.xml`.
 >
 > Rode **uma suíte de cada vez** (`--testsuite=Unit`, `Integration`, `Application`, ou o
-> `./run-tests.sh`). Sem `--testsuite`, o PHPUnit carrega todas as suítes do
-> `phpunit.dist.xml`, e as suítes `All` e `Safe` repetem arquivos das outras: cada repetição
-> vira um aviso ("Cannot add file ... as it was already added") e o resultado sai como
-> "OK, but there were issues!".
+> `./run-tests.sh`).
 
 ### Comandos Básicos
 ```bash
@@ -418,9 +415,6 @@ public function testUserMethodsPerformance(): void {
         </testsuite>
         <testsuite name="Application">
             <directory>tests/Application</directory>
-        </testsuite>
-        <testsuite name="All">
-            <directory>tests</directory>
         </testsuite>
     </testsuites>
 </phpunit>

@@ -6,9 +6,6 @@
 #
 # Uma suíte só: docker compose -f compose.test.yaml exec app \
 #   vendor/bin/phpunit --testsuite=Unit (ou Integration, Application).
-# Sem --testsuite o PHPUnit carrega todas as suítes do phpunit.dist.xml, e
-# All/Safe repetem arquivos das outras: sai "OK, but there were issues!",
-# com um aviso por arquivo repetido.
 #
 # (o --wait só devolve o terminal quando o app fica healthy, isto é, depois
 # que o entrypoint aplicou as migrations e refez o cache; rodar o PHPUnit

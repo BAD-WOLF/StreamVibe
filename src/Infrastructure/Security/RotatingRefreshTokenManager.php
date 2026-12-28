@@ -202,42 +202,42 @@ final readonly class RotatingRefreshTokenManager implements RefreshTokenManagerI
     /**
      * {@inheritDoc}
      */
-    public function create() {
+    public function create(): RefreshTokenInterface {
         return $this->inner->create();
     }
 
     /**
      * {@inheritDoc}
      */
-    public function getLastFromUsername($username) {
+    public function getLastFromUsername($username): ?RefreshTokenInterface {
         return $this->inner->getLastFromUsername($username);
     }
 
     /**
      * {@inheritDoc}
      */
-    public function save(RefreshTokenInterface $refreshToken) {
+    public function save(RefreshTokenInterface $refreshToken): void {
         $this->inner->save($refreshToken);
     }
 
     /**
      * {@inheritDoc}
      */
-    public function delete(RefreshTokenInterface $refreshToken) {
+    public function delete(RefreshTokenInterface $refreshToken): void {
         $this->inner->delete($refreshToken);
     }
 
     /**
      * {@inheritDoc}
      */
-    public function revokeAllInvalid($datetime = null) {
+    public function revokeAllInvalid($datetime = null): array {
         return $this->inner->revokeAllInvalid($datetime);
     }
 
     /**
      * {@inheritDoc}
      */
-    public function getClass() {
+    public function getClass(): string {
         return $this->inner->getClass();
     }
 

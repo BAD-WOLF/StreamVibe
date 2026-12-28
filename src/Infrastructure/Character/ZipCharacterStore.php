@@ -157,7 +157,9 @@ final readonly class ZipCharacterStore implements CharacterStoreInterface {
             return 'ignored';
         }
 
-        $content = $archive->getFromIndex($index);
+        // Estragada no caminho (a soma não bate), o PHP devolve false e avisa. Em
+        // dev o Symfony faz do aviso um erro, e o envio inteiro caía por causa dela.
+        $content = @$archive->getFromIndex($index);
 
         if ($content === false || strlen($content) !== $entry['size'] || crc32($content) !== $entry['crc']) {
             return 'damaged';
