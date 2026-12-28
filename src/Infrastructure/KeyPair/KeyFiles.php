@@ -4,6 +4,7 @@ declare(strict_types = 1);
 
 namespace App\Infrastructure\KeyPair;
 
+use App\Infrastructure\File\FlushedFile;
 use DateTimeImmutable;
 use RuntimeException;
 use SensitiveParameter;
@@ -12,8 +13,9 @@ use Throwable;
 /**
  * Os arquivos de chaves no disco, para o par do JWT e o do cofre:
  *
- * - cada arquivo é trocado de uma vez (um temporário na mesma pasta e
- *   rename()): ninguém lê uma chave pela metade;
+ * - cada arquivo é trocado de uma vez (um temporário na mesma pasta, já no
+ *   disco, e rename()): ninguém lê uma chave pela metade, nem com a máquina
+ *   desligando no meio;
  * - os anteriores vão antes para a pasta de cópias, fora do git e da imagem,
  *   legíveis só por quem roda a API;
  * - se algo falhar no meio, os anteriores voltam.
@@ -141,7 +143,7 @@ final class KeyFiles {
         }
 
         if (
-            file_put_contents($temporary, $content) !== strlen($content)
+            !FlushedFile::write($temporary, $content)
             || !chmod($temporary, $current === false ? $mode : $current['mode'] & 0777)
             || !rename($temporary, $path)
         ) {

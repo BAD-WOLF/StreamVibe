@@ -117,6 +117,29 @@ final class ZipCharacterStoreTest extends TestCase
         $this->assertCount(1, $this->store->names());
     }
 
+    /**
+     * NOTA (dez/2026): a máquina desligou logo depois do envio, e as imagens
+     * voltaram vazias. Elas iam para as telas, e o navegador as guardava.
+     */
+    public function testAnImageLostWithTheMachineIsNotShownAndTheSameZipBringsItBack(): void
+    {
+        $zip = $this->makeZip(['1.png' => $this->makePng(40, 40, 10), '2.png' => $this->makePng(40, 40, 90), '3.png' => $this->makePng(40, 40, 200)]);
+        $this->store->unpack($zip);
+        [$empty, $cut, $good] = $this->store->names();
+        $content = (string) file_get_contents($this->root . '/images/' . $cut);
+        file_put_contents($this->root . '/images/' . $empty, '');
+        file_put_contents($this->root . '/images/' . $cut, substr($content, 0, -10));
+
+        $this->assertSame([$good], $this->store->names());
+        $this->assertNull($this->store->path($empty));
+        $this->assertNull($this->store->path($cut));
+
+        $unpacked = $this->store->unpack($zip);
+        $this->assertSame([2, 1], [$unpacked->added, $unpacked->repeated]);
+        $this->assertSame([$empty, $cut, $good], $this->store->names());
+        $this->assertSame($content, file_get_contents((string) $this->store->path($cut)));
+    }
+
     public function testAZipCutInHalfIsRefused(): void
     {
         $path = $this->makeZip(['one.png' => $this->makePng(40, 40)]);
@@ -153,8 +176,10 @@ final class ZipCharacterStoreTest extends TestCase
     public function testClearDeletesEveryImage(): void
     {
         $this->store->unpack($this->makeZip(['1.png' => $this->makePng(40, 40, 1), '2.png' => $this->makePng(40, 40, 99)]));
+        // a que se estragou também sai
+        file_put_contents($this->root . '/images/' . $this->store->names()[0], '');
 
         $this->assertSame(2, $this->store->clear());
-        $this->assertSame([], $this->store->names());
+        $this->assertSame(['.', '..'], scandir($this->root . '/images'));
     }
 }
