@@ -5,6 +5,10 @@ declare(strict_types = 1);
 namespace App\Application\Movie\DTO\Details\Response;
 
 use App\Application\Movie\DTO\Details\Response\Model\BelongsToCollection;
+use App\Application\Movie\DTO\Details\Response\Model\Genre;
+use App\Application\Movie\DTO\Details\Response\Model\ProductionCompany;
+use App\Application\Movie\DTO\Details\Response\Model\ProductionCountry;
+use App\Application\Movie\DTO\Details\Response\Model\SpokenLanguage;
 use Symfony\Component\Serializer\Attribute\Ignore;
 
 /**
@@ -38,6 +42,17 @@ use Symfony\Component\Serializer\Attribute\Ignore;
  *   antigo, divergente do contrato.
  * - Os #[ApiProperty] vazios saíram: não mudavam nada no Swagger e
  *   prendiam o Application ao API Platform.
+ *
+ * @phpstan-type MovieDetails array{
+ *     adult: bool, backdrop_path: string|null, belongs_to_collection: BelongsToCollection|null, budget: int,
+ *     genres: list<Genre>, homepage: string|null, id: int, imdb_id: string|null, origin_country: list<string>,
+ *     original_language: string, original_title: string, overview: string, popularity: float,
+ *     poster_path: string|null, production_companies: list<ProductionCompany>,
+ *     production_countries: list<ProductionCountry>, release_date: string, revenue: int, runtime: int|null,
+ *     spoken_languages: list<SpokenLanguage>, status: string, tagline: string|null, title: string, video: bool,
+ *     vote_average: float, vote_count: int, poster_url: string|null, backdrop_url: string|null,
+ *     thumbnail_url: string|null, release_year: int|null, rating_percentage: int, formatted_runtime: string|null
+ * }
  */
 final class GetMovieDetailsResponse {
     /**
@@ -248,19 +263,12 @@ final class GetMovieDetailsResponse {
     }
 
     /**
-     * NOTA (correção do bug original): antes, success() tinha 7
-     * parâmetros posicionais genéricos ($movieDetails, $credits, ...)
-     * repassados posicionalmente pro construtor — que tem vários
-     * parâmetros nomeados, todos diferentes. Isso fazia $movieDetails
-     * (um array) cair na posição de $adult (que exige bool), gerando
-     * TypeError. Agora cada campo do array $movieDetails é extraído e
-     * mapeado explicitamente pro parâmetro nomeado correspondente do
-     * construtor. ($credits, $videos, $images, $recommendations e
-     * $similar saíram depois — ver NOTA no topo da classe.)
+     * NOTA (dez/2026): os campos chegam prontos do UseCase, com o tipo de cada
+     * um (MovieDetails, no topo da classe), e entram pelo nome. Antes eram lidos
+     * de novo, um a um, do array do TMDB.
      *
-     * @param array<string, mixed> $movieDetails campos do TMDB já processados pelo UseCase
-     *                                           (itens de ./Model + campos derivados)
-     * @param string|null          $message
+     * @param MovieDetails $movieDetails
+     * @param string|null  $message
      *
      * @return self
      */
@@ -268,40 +276,6 @@ final class GetMovieDetailsResponse {
         array $movieDetails,
         ?string $message = null,
     ): self {
-        return new self(
-            adult: (bool) ($movieDetails['adult'] ?? false),
-            backdrop_path: $movieDetails['backdrop_path'] ?? null,
-            belongs_to_collection: $movieDetails['belongs_to_collection'] ?? null,
-            budget: (int) ($movieDetails['budget'] ?? 0),
-            genres: $movieDetails['genres'] ?? [],
-            homepage: $movieDetails['homepage'] ?? null,
-            id: (int) ($movieDetails['id'] ?? 0),
-            imdb_id: $movieDetails['imdb_id'] ?? null,
-            origin_country: $movieDetails['origin_country'] ?? [],
-            original_language: (string) ($movieDetails['original_language'] ?? ''),
-            original_title: (string) ($movieDetails['original_title'] ?? ''),
-            overview: (string) ($movieDetails['overview'] ?? ''),
-            popularity: (float) ($movieDetails['popularity'] ?? 0.0),
-            poster_path: $movieDetails['poster_path'] ?? null,
-            production_companies: $movieDetails['production_companies'] ?? [],
-            production_countries: $movieDetails['production_countries'] ?? [],
-            release_date: (string) ($movieDetails['release_date'] ?? ''),
-            revenue: (int) ($movieDetails['revenue'] ?? 0),
-            runtime: isset($movieDetails['runtime']) ? (int) $movieDetails['runtime'] : null,
-            spoken_languages: $movieDetails['spoken_languages'] ?? [],
-            status: (string) ($movieDetails['status'] ?? ''),
-            tagline: $movieDetails['tagline'] ?? null,
-            title: (string) ($movieDetails['title'] ?? ''),
-            video: (bool) ($movieDetails['video'] ?? false),
-            vote_average: (float) ($movieDetails['vote_average'] ?? 0.0),
-            vote_count: (int) ($movieDetails['vote_count'] ?? 0),
-            poster_url: $movieDetails['poster_url'] ?? null,
-            backdrop_url: $movieDetails['backdrop_url'] ?? null,
-            thumbnail_url: $movieDetails['thumbnail_url'] ?? null,
-            release_year: $movieDetails['release_year'] ?? null,
-            rating_percentage: (int) ($movieDetails['rating_percentage'] ?? 0),
-            formatted_runtime: $movieDetails['formatted_runtime'] ?? null,
-            message: $message,
-        );
+        return new self(...$movieDetails, message: $message);
     }
 }

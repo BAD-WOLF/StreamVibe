@@ -81,7 +81,7 @@ final readonly class AccessTokenSessionListener {
     public function onJwtDecoded(JWTDecodedEvent $event): void {
         $sessionId = $event->getPayload()[self::CLAIM] ?? null;
 
-        if ($sessionId !== null && !$this->sessions->isOpen((int) $sessionId)) {
+        if ($sessionId !== null && (!is_int($sessionId) || !$this->sessions->isOpen($sessionId))) {
             $event->markAsInvalid();
         }
     }

@@ -102,7 +102,7 @@ final readonly class AuditTrail {
      *
      * @param \App\Domain\Audit\ValueObject\AuditAction $action
      * @param \App\Domain\User\Entity\User              $actor
-     * @param array<string, mixed>                       $details impressões digitais; nunca as chaves
+     * @param array<string, scalar|null>                 $details impressões digitais; nunca as chaves
      *
      * @return void
      */

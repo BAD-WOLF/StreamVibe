@@ -5,6 +5,7 @@ declare(strict_types = 1);
 namespace App\Infrastructure\ExternalServices;
 
 use App\Application\Shared\Gateway\MovieDatabaseGatewayInterface;
+use App\Application\Shared\TmdbData;
 use App\Application\System\DTO\Dependencies\Response\Model\ExternalServiceStatus;
 use App\Application\System\Port\MovieDatabaseProbeInterface;
 use App\Domain\Exception\BusinessLogicException;
@@ -89,7 +90,7 @@ class TmdbApiService implements MovieDatabaseGatewayInterface, MovieDatabaseProb
         ?string $region = null,
         ?int $year = null,
         ?int $primaryReleaseYear = null,
-    ): array {
+    ): TmdbData {
         return $this->requestJson('/search/movie', [
             'query' => $query,
             'page' => $page,
@@ -108,7 +109,7 @@ class TmdbApiService implements MovieDatabaseGatewayInterface, MovieDatabaseProb
         string $timeWindow,
         int $page = 1,
         ?string $language = null,
-    ): array {
+    ): TmdbData {
         return $this->requestJson("/trending/movie/{$timeWindow}", [
             'page' => $page,
             'language' => $language,
@@ -118,7 +119,7 @@ class TmdbApiService implements MovieDatabaseGatewayInterface, MovieDatabaseProb
     /**
      * {@inheritDoc}
      */
-    public function getPopularMovies(int $page = 1, ?string $language = null): array {
+    public function getPopularMovies(int $page = 1, ?string $language = null): TmdbData {
         return $this->requestJson('/movie/popular', [
             'page' => $page,
             'language' => $language,
@@ -128,7 +129,7 @@ class TmdbApiService implements MovieDatabaseGatewayInterface, MovieDatabaseProb
     /**
      * {@inheritDoc}
      */
-    public function getTopRatedMovies(int $page = 1, ?string $language = null): array {
+    public function getTopRatedMovies(int $page = 1, ?string $language = null): TmdbData {
         return $this->requestJson('/movie/top_rated', [
             'page' => $page,
             'language' => $language,
@@ -138,7 +139,7 @@ class TmdbApiService implements MovieDatabaseGatewayInterface, MovieDatabaseProb
     /**
      * {@inheritDoc}
      */
-    public function getNowPlayingMovies(int $page = 1, ?string $language = null): array {
+    public function getNowPlayingMovies(int $page = 1, ?string $language = null): TmdbData {
         return $this->requestJson('/movie/now_playing', [
             'page' => $page,
             'language' => $language,
@@ -148,7 +149,7 @@ class TmdbApiService implements MovieDatabaseGatewayInterface, MovieDatabaseProb
     /**
      * {@inheritDoc}
      */
-    public function getMovieDetails(int $movieId, ?string $language = null): array {
+    public function getMovieDetails(int $movieId, ?string $language = null): TmdbData {
         return $this->requestJson(
             "/movie/{$movieId}",
             ['language' => $language],
@@ -160,7 +161,7 @@ class TmdbApiService implements MovieDatabaseGatewayInterface, MovieDatabaseProb
     /**
      * {@inheritDoc}
      */
-    public function getMovieCredits(int $movieId, ?string $language = null): array {
+    public function getMovieCredits(int $movieId, ?string $language = null): TmdbData {
         return $this->requestJson(
             "/movie/{$movieId}/credits",
             ['language' => $language],
@@ -172,7 +173,7 @@ class TmdbApiService implements MovieDatabaseGatewayInterface, MovieDatabaseProb
     /**
      * {@inheritDoc}
      */
-    public function getMovieImages(int $movieId, ?string $language = null): array {
+    public function getMovieImages(int $movieId, ?string $language = null): TmdbData {
         return $this->requestJson(
             "/movie/{$movieId}/images",
             ['language' => $language],
@@ -184,7 +185,7 @@ class TmdbApiService implements MovieDatabaseGatewayInterface, MovieDatabaseProb
     /**
      * {@inheritDoc}
      */
-    public function getMovieVideos(int $movieId, ?string $language = null): array {
+    public function getMovieVideos(int $movieId, ?string $language = null): TmdbData {
         return $this->requestJson(
             "/movie/{$movieId}/videos",
             ['language' => $language],
@@ -200,7 +201,7 @@ class TmdbApiService implements MovieDatabaseGatewayInterface, MovieDatabaseProb
         int $movieId,
         int $page = 1,
         ?string $language = null,
-    ): array {
+    ): TmdbData {
         return $this->requestJson(
             "/movie/{$movieId}/similar",
             ['page' => $page, 'language' => $language],
@@ -216,7 +217,7 @@ class TmdbApiService implements MovieDatabaseGatewayInterface, MovieDatabaseProb
         int $movieId,
         int $page = 1,
         ?string $language = null,
-    ): array {
+    ): TmdbData {
         return $this->requestJson(
             "/movie/{$movieId}/recommendations",
             ['page' => $page, 'language' => $language],
@@ -228,7 +229,7 @@ class TmdbApiService implements MovieDatabaseGatewayInterface, MovieDatabaseProb
     /**
      * {@inheritDoc}
      */
-    public function getPersonDetails(int $personId, ?string $language = null): array {
+    public function getPersonDetails(int $personId, ?string $language = null): TmdbData {
         return $this->requestJson(
             "/person/{$personId}",
             ['language' => $language],
@@ -240,7 +241,7 @@ class TmdbApiService implements MovieDatabaseGatewayInterface, MovieDatabaseProb
     /**
      * {@inheritDoc}
      */
-    public function getPersonMovieCredits(int $personId, ?string $language = null): array {
+    public function getPersonMovieCredits(int $personId, ?string $language = null): TmdbData {
         return $this->requestJson(
             "/person/{$personId}/movie_credits",
             ['language' => $language],
@@ -252,7 +253,7 @@ class TmdbApiService implements MovieDatabaseGatewayInterface, MovieDatabaseProb
     /**
      * {@inheritDoc}
      */
-    public function getPersonTvCredits(int $personId, ?string $language = null): array {
+    public function getPersonTvCredits(int $personId, ?string $language = null): TmdbData {
         return $this->requestJson(
             "/person/{$personId}/tv_credits",
             ['language' => $language],
@@ -264,7 +265,7 @@ class TmdbApiService implements MovieDatabaseGatewayInterface, MovieDatabaseProb
     /**
      * {@inheritDoc}
      */
-    public function getPersonImages(int $personId): array {
+    public function getPersonImages(int $personId): TmdbData {
         return $this->requestJson(
             "/person/{$personId}/images",
             [],
@@ -276,7 +277,7 @@ class TmdbApiService implements MovieDatabaseGatewayInterface, MovieDatabaseProb
     /**
      * {@inheritDoc}
      */
-    public function getPersonExternalIds(int $personId): array {
+    public function getPersonExternalIds(int $personId): TmdbData {
         return $this->requestJson(
             "/person/{$personId}/external_ids",
             [],
@@ -301,9 +302,9 @@ class TmdbApiService implements MovieDatabaseGatewayInterface, MovieDatabaseProb
     /**
      * Get upcoming movies
      *
-     * @return array<string, mixed>
+     * @return \App\Application\Shared\TmdbData
      */
-    public function getUpcoming(int $page = 1, ?string $language = null): array {
+    public function getUpcoming(int $page = 1, ?string $language = null): TmdbData {
         return $this->requestJson('/movie/upcoming', [
             'page' => $page,
             'language' => $language,
@@ -313,9 +314,9 @@ class TmdbApiService implements MovieDatabaseGatewayInterface, MovieDatabaseProb
     /**
      * Get movie genres
      *
-     * @return array<string, mixed>
+     * @return \App\Application\Shared\TmdbData
      */
-    public function getMovieGenres(?string $language = null): array {
+    public function getMovieGenres(?string $language = null): TmdbData {
         return $this->requestJson('/genre/movie/list', ['language' => $language]);
     }
 
@@ -324,9 +325,9 @@ class TmdbApiService implements MovieDatabaseGatewayInterface, MovieDatabaseProb
      *
      * @param array<string, scalar|null> $filters
      *
-     * @return array<string, mixed>
+     * @return \App\Application\Shared\TmdbData
      */
-    public function discoverMovies(array $filters = []): array {
+    public function discoverMovies(array $filters = []): TmdbData {
         return $this->requestJson('/discover/movie', $filters);
     }
 
@@ -349,8 +350,13 @@ class TmdbApiService implements MovieDatabaseGatewayInterface, MovieDatabaseProb
                 'max_duration' => self::PROBE_TIMEOUT,
             ]);
             $status = $response->getStatusCode();
+            $cause = $response->getInfo('error');
             // 0: a conexão caiu antes de uma resposta HTTP
-            $error = $status === 0 ? (string) ($response->getInfo('error') ?? 'No answer from TMDB') : null;
+            $error = match (true) {
+                $status !== 0 => null,
+                is_string($cause) => $cause,
+                default => 'No answer from TMDB',
+            };
         } catch (TransportExceptionInterface $exception) {
             $error = $exception->getMessage();
         }
@@ -397,14 +403,14 @@ class TmdbApiService implements MovieDatabaseGatewayInterface, MovieDatabaseProb
      * @param string|null                $resource   nome do recurso para o 404 (ex.: "Movie")
      * @param int|string|null            $identifier id do recurso para o 404
      *
-     * @return array<string, mixed>
+     * @return \App\Application\Shared\TmdbData
      */
     private function requestJson(
         string $path,
         array $query = [],
         ?string $resource = null,
         int|string|null $identifier = null,
-    ): array {
+    ): TmdbData {
         $query = array_filter(
             $query,
             static fn(mixed $value): bool => $value !== null,
@@ -412,7 +418,7 @@ class TmdbApiService implements MovieDatabaseGatewayInterface, MovieDatabaseProb
         $url = self::API_BASE_URL.$path.($query === [] ? '' : '?'.http_build_query($query));
 
         try {
-            return $this->client->request('GET', $url, $this->options)->toArray();
+            return new TmdbData($this->client->request('GET', $url, $this->options)->toArray());
         } catch (HttpClientExceptionInterface $e) {
             throw $this->translate($e, $path, $resource, $identifier);
         }

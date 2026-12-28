@@ -59,7 +59,7 @@ class UserValidationException extends ValidationException
             400,
             null,
             $context
-        );
+        )->withFieldErrors($fieldErrors);
     }
 
     public static function requiredFieldMissing(string $fieldName): self

@@ -224,7 +224,7 @@ final readonly class ExceptionListener
     {
         $errors = [];
 
-        foreach ($exception->getContext()["field_errors"] ?? $exception->getErrors() as $field => $message) {
+        foreach ($exception->getFieldErrors() as $field => $message) {
             $message = $this->translator->trans($message);
             $errors[] = is_int($field) ? $message : sprintf("%s: %s", $this->fieldLabel($field), $message);
         }
@@ -310,7 +310,7 @@ final readonly class ExceptionListener
      *
      * @param array<string, mixed>  $error
      * @param int                   $status
-     * @param array<string, string> $headers
+     * @param array<mixed>          $headers
      * @param \Throwable            $exception
      * @param array<string, mixed>  $debug dados do `debug` além de arquivo, linha e trace
      *

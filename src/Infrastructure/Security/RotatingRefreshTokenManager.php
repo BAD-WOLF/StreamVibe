@@ -176,12 +176,12 @@ final readonly class RotatingRefreshTokenManager implements RefreshTokenManagerI
             ->getQuery()
             ->getSingleColumnResult()[0] ?? null;
 
-        return $generation === null
-            ? null
-            : new SessionCredentials(
+        return is_numeric($generation)
+            ? new SessionCredentials(
                 (int) $session->getId(),
                 $this->codec->write((string) $session->getRefreshToken(), (int) $generation),
-            );
+            )
+            : null;
     }
 
     /**

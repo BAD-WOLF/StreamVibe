@@ -9,6 +9,7 @@ use App\Application\Movie\DTO\Images\Response\GetMovieImagesResponse;
 use App\Application\Movie\DTO\Images\Response\Model\MovieImage;
 use App\Application\Shared\Gateway\MovieDatabaseGatewayInterface;
 use App\Application\Shared\RequestValidator;
+use App\Application\Shared\TmdbData;
 use App\Application\Shared\TmdbImageUrlBuilder;
 use App\Domain\Exception\BusinessLogicException;
 use Psr\Log\LoggerInterface;
@@ -62,7 +63,7 @@ final readonly class GetMovieImagesUseCase {
             $request->language,
         );
 
-        if (!isset($images['id'])) {
+        if (!$images->has('id')) {
             $this->logger->warning('Movie not found for images lookup', [
                 'movie_id' => $request->movieId,
             ]);
@@ -70,9 +71,9 @@ final readonly class GetMovieImagesUseCase {
             throw BusinessLogicException::notFound('Movie', $request->movieId);
         }
 
-        $backdrops = array_map($this->processImage(...), $images['backdrops'] ?? []);
-        $posters = array_map($this->processImage(...), $images['posters'] ?? []);
-        $logos = array_map($this->processImage(...), $images['logos'] ?? []);
+        $backdrops = array_map($this->processImage(...), $images->objects('backdrops'));
+        $posters = array_map($this->processImage(...), $images->objects('posters'));
+        $logos = array_map($this->processImage(...), $images->objects('logos'));
 
         $this->logger->info('Movie images retrieved successfully', [
             'movie_id' => $request->movieId,
@@ -83,9 +84,9 @@ final readonly class GetMovieImagesUseCase {
 
         return GetMovieImagesResponse::success(
             movieId: $request->movieId,
-            backdrops: array_values($backdrops),
-            posters: array_values($posters),
-            logos: array_values($logos),
+            backdrops: $backdrops,
+            posters: $posters,
+            logos: $logos,
             message: $this->translator->trans(
                 'Movie images retrieved successfully',
             ),
@@ -93,21 +94,21 @@ final readonly class GetMovieImagesUseCase {
     }
 
     /**
-     * @param array<string, mixed> $image imagem no formato do TMDB
+     * @param \App\Application\Shared\TmdbData $image
      *
      * @return \App\Application\Movie\DTO\Images\Response\Model\MovieImage
      */
-    private function processImage(array $image): MovieImage {
-        $filePath = (string) ($image['file_path'] ?? '');
+    private function processImage(TmdbData $image): MovieImage {
+        $filePath = $image->string('file_path');
 
         return new MovieImage(
             file_path: $filePath,
-            width: (int) ($image['width'] ?? 0),
-            height: (int) ($image['height'] ?? 0),
-            aspect_ratio: (float) ($image['aspect_ratio'] ?? 0),
-            vote_average: (float) ($image['vote_average'] ?? 0),
-            vote_count: (int) ($image['vote_count'] ?? 0),
-            iso_639_1: $image['iso_639_1'] ?? null,
+            width: $image->int('width'),
+            height: $image->int('height'),
+            aspect_ratio: $image->float('aspect_ratio'),
+            vote_average: $image->float('vote_average'),
+            vote_count: $image->int('vote_count'),
+            iso_639_1: $image->nullableString('iso_639_1'),
             url_original: $this->imageUrlBuilder->build($filePath, 'original'),
             url_w500: $this->imageUrlBuilder->build($filePath, 'w500'),
             url_w780: $this->imageUrlBuilder->build($filePath, 'w780'),

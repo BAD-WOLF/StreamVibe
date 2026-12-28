@@ -17,6 +17,9 @@ class ValidationException extends DomainException {
         }
     }
 
+    /** @var array<int|string, string> */
+    private array $fieldErrors = [];
+
     /**
      * @param string               $message
      * @param list<string>         $errors
@@ -56,6 +59,30 @@ class ValidationException extends DomainException {
      */
     public function getErrors(): array {
         return $this->errors;
+    }
+
+    /**
+     * Os mesmos erros com o campo de cada um; um erro sem campo tem um número
+     * no lugar do nome.
+     *
+     * @return array<int|string, string>
+     */
+    public function getFieldErrors(): array {
+        return $this->fieldErrors === [] ? $this->errors : $this->fieldErrors;
+    }
+
+    /**
+     * NOTA (dez/2026): criado para quem responde (o ExceptionListener) saber o
+     * campo de cada erro sem procurar no contexto, que é só para o log.
+     *
+     * @param array<int|string, string> $fieldErrors
+     *
+     * @return $this
+     */
+    public function withFieldErrors(array $fieldErrors): static {
+        $this->fieldErrors = $fieldErrors;
+
+        return $this;
     }
 
     /**

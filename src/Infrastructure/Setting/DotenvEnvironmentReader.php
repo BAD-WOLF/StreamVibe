@@ -52,7 +52,7 @@ final class DotenvEnvironmentReader implements EnvironmentReaderInterface, Reset
     private ?array $vaultList = null;
 
     /**
-     * @var array<string, mixed>|null
+     * @var array<string|\Stringable>|null
      */
     private ?array $vaultVars = null;
 

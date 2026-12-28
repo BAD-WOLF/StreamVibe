@@ -10,6 +10,7 @@ use App\Application\Movie\DTO\Credits\Response\Model\CastMember;
 use App\Application\Movie\DTO\Credits\Response\Model\CrewMember;
 use App\Application\Shared\Gateway\MovieDatabaseGatewayInterface;
 use App\Application\Shared\RequestValidator;
+use App\Application\Shared\TmdbData;
 use App\Domain\Exception\BusinessLogicException;
 use Psr\Log\LoggerInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -59,7 +60,7 @@ final readonly class GetMovieCreditsUseCase {
             $request->language,
         );
 
-        if (!isset($credits['id'])) {
+        if (!$credits->has('id')) {
             $this->logger->warning('Movie not found for credits lookup', [
                 'movie_id' => $request->movieId,
             ]);
@@ -68,38 +69,38 @@ final readonly class GetMovieCreditsUseCase {
         }
 
         $cast = array_map(
-            static fn(array $member) => new CastMember(
-                adult: (bool) ($member['adult'] ?? false),
-                gender: (int) ($member['gender'] ?? 0),
-                id: (int) ($member['id'] ?? 0),
-                known_for_department: (string) ($member['known_for_department'] ?? ''),
-                name: (string) ($member['name'] ?? ''),
-                original_name: (string) ($member['original_name'] ?? ''),
-                popularity: (float) ($member['popularity'] ?? 0.0),
-                profile_path: $member['profile_path'] ?? null,
-                cast_id: (int) ($member['cast_id'] ?? 0),
-                character: (string) ($member['character'] ?? ''),
-                credit_id: (string) ($member['credit_id'] ?? ''),
-                order: (int) ($member['order'] ?? 0),
+            static fn(TmdbData $member): CastMember => new CastMember(
+                adult: $member->bool('adult'),
+                gender: $member->int('gender'),
+                id: $member->int('id'),
+                known_for_department: $member->string('known_for_department'),
+                name: $member->string('name'),
+                original_name: $member->string('original_name'),
+                popularity: $member->float('popularity'),
+                profile_path: $member->nullableString('profile_path'),
+                cast_id: $member->int('cast_id'),
+                character: $member->string('character'),
+                credit_id: $member->string('credit_id'),
+                order: $member->int('order'),
             ),
-            $credits['cast'] ?? [],
+            $credits->objects('cast'),
         );
 
         $crew = array_map(
-            static fn(array $member) => new CrewMember(
-                adult: (bool) ($member['adult'] ?? false),
-                gender: (int) ($member['gender'] ?? 0),
-                id: (int) ($member['id'] ?? 0),
-                known_for_department: (string) ($member['known_for_department'] ?? ''),
-                name: (string) ($member['name'] ?? ''),
-                original_name: (string) ($member['original_name'] ?? ''),
-                popularity: (float) ($member['popularity'] ?? 0.0),
-                profile_path: $member['profile_path'] ?? null,
-                credit_id: (string) ($member['credit_id'] ?? ''),
-                department: (string) ($member['department'] ?? ''),
-                job: (string) ($member['job'] ?? ''),
+            static fn(TmdbData $member): CrewMember => new CrewMember(
+                adult: $member->bool('adult'),
+                gender: $member->int('gender'),
+                id: $member->int('id'),
+                known_for_department: $member->string('known_for_department'),
+                name: $member->string('name'),
+                original_name: $member->string('original_name'),
+                popularity: $member->float('popularity'),
+                profile_path: $member->nullableString('profile_path'),
+                credit_id: $member->string('credit_id'),
+                department: $member->string('department'),
+                job: $member->string('job'),
             ),
-            $credits['crew'] ?? [],
+            $credits->objects('crew'),
         );
 
         $this->logger->info('Movie credits retrieved successfully', [
@@ -109,9 +110,9 @@ final readonly class GetMovieCreditsUseCase {
         ]);
 
         return GetMovieCreditsResponse::success(
-            movieId: (int) $credits['id'],
-            cast: array_values($cast),
-            crew: array_values($crew),
+            movieId: $credits->int('id'),
+            cast: $cast,
+            crew: $crew,
             message: $this->translator->trans(
                 'Movie credits retrieved successfully',
             ),

@@ -371,6 +371,6 @@ final readonly class ZipCharacterStore implements CharacterStoreInterface {
     private static function number(string $content, int $at): int {
         $bytes = unpack('V', $content, $at);
 
-        return $bytes === false ? 0 : (int) $bytes[1];
+        return $bytes !== false && is_int($bytes[1]) ? $bytes[1] : 0;
     }
 }

@@ -7,6 +7,7 @@ namespace App\Application\Movie\Shared;
 use App\Application\Movie\DTO\Shared\Response\Model\MovieListItem;
 use App\Application\Shared\DateYearExtractor;
 use App\Application\Shared\RatingPercentageCalculator;
+use App\Application\Shared\TmdbData;
 use App\Application\Shared\TmdbImageUrlBuilder;
 use App\Domain\Exception\ExternalServiceException;
 
@@ -48,78 +49,78 @@ final readonly class MovieListItemMapper {
      * Converte uma resposta paginada do TMDB (page, results, total_pages,
      * total_results) numa MovieListPage.
      *
-     * @param array<string, mixed> $payload       resposta do TMDB
-     * @param int    $requestedPage página pedida (usada se o TMDB não devolver "page")
-     * @param string $source        nome do endpoint do TMDB, para a mensagem de erro
-     * @param array<string, mixed> $context       dados extras para o contexto do erro
+     * @param \App\Application\Shared\TmdbData $payload       resposta do TMDB
+     * @param int                              $requestedPage página pedida (usada se o TMDB não devolver "page")
+     * @param string                           $source        nome do endpoint do TMDB, para a mensagem de erro
+     * @param array<string, mixed>             $context       dados extras para o contexto do erro
      *
      * @return \App\Application\Movie\Shared\MovieListPage
      * @throws \App\Domain\Exception\ExternalServiceException quando falta o array "results"
      */
     public function mapPage(
-        array $payload,
+        TmdbData $payload,
         int $requestedPage,
         string $source,
         array $context = [],
     ): MovieListPage {
-        if (!isset($payload['results']) || !is_array($payload['results'])) {
+        if (!$payload->hasList('results')) {
             throw ExternalServiceException::invalidResponse(
                 $source,
                 "Response missing 'results' array",
-                $context + ['response_keys' => array_keys($payload)],
+                $context + ['response_keys' => $payload->names()],
             );
         }
 
-        $movies = $this->mapList($payload['results']);
+        $movies = $this->mapList($payload->objects('results'));
 
         return new MovieListPage(
             movies: $movies,
-            page: (int) ($payload['page'] ?? $requestedPage),
-            totalPages: (int) ($payload['total_pages'] ?? 1),
-            totalResults: (int) ($payload['total_results'] ?? count($movies)),
+            page: $payload->nullableInt('page') ?? $requestedPage,
+            totalPages: $payload->nullableInt('total_pages') ?? 1,
+            totalResults: $payload->nullableInt('total_results') ?? count($movies),
         );
     }
 
     /**
-     * @param array<int, array<string, mixed>> $movies filmes no formato do TMDB
+     * @param list<\App\Application\Shared\TmdbData> $movies
      *
      * @return list<\App\Application\Movie\DTO\Shared\Response\Model\MovieListItem>
      */
     public function mapList(array $movies): array {
-        return array_values(array_map($this->mapOne(...), $movies));
+        return array_map($this->mapOne(...), $movies);
     }
 
     /**
-     * @param array<string, mixed> $movie filme no formato do TMDB
+     * @param \App\Application\Shared\TmdbData $movie
      *
      * @return \App\Application\Movie\DTO\Shared\Response\Model\MovieListItem
      */
-    public function mapOne(array $movie): MovieListItem {
-        $posterPath = $movie['poster_path'] ?? null;
-        $backdropPath = $movie['backdrop_path'] ?? null;
-        $voteAverage = (float) ($movie['vote_average'] ?? 0);
+    public function mapOne(TmdbData $movie): MovieListItem {
+        $posterPath = $movie->nullableString('poster_path');
+        $backdropPath = $movie->nullableString('backdrop_path');
+        $voteAverage = $movie->float('vote_average');
 
         return new MovieListItem(
-            id: (int) ($movie['id'] ?? 0),
-            title: (string) ($movie['title'] ?? ''),
-            original_title: (string) ($movie['original_title'] ?? ''),
-            overview: (string) ($movie['overview'] ?? ''),
-            release_date: $movie['release_date'] ?? null,
+            id: $movie->int('id'),
+            title: $movie->string('title'),
+            original_title: $movie->string('original_title'),
+            overview: $movie->string('overview'),
+            release_date: $movie->nullableString('release_date'),
             poster_path: $posterPath,
             backdrop_path: $backdropPath,
             vote_average: $voteAverage,
-            vote_count: (int) ($movie['vote_count'] ?? 0),
-            popularity: (float) ($movie['popularity'] ?? 0),
-            genre_ids: array_values(array_map('intval', $movie['genre_ids'] ?? [])),
-            adult: (bool) ($movie['adult'] ?? false),
-            video: (bool) ($movie['video'] ?? false),
-            original_language: (string) ($movie['original_language'] ?? ''),
+            vote_count: $movie->int('vote_count'),
+            popularity: $movie->float('popularity'),
+            genre_ids: $movie->ints('genre_ids'),
+            adult: $movie->bool('adult'),
+            video: $movie->bool('video'),
+            original_language: $movie->string('original_language'),
             poster_url: $this->imageUrlBuilder->build($posterPath, 'w500'),
             backdrop_url: $this->imageUrlBuilder->build($backdropPath, 'w1280'),
             thumbnail_url: $this->imageUrlBuilder->build($posterPath, 'w342'),
             rating_percentage: $this->ratingCalculator->calculatePercentage($voteAverage),
-            release_year: $this->yearExtractor->extractYear($movie['release_date'] ?? null),
-            formatted_overview: $this->formatOverview($movie['overview'] ?? null),
+            release_year: $this->yearExtractor->extractYear($movie->nullableString('release_date')),
+            formatted_overview: $this->formatOverview($movie->nullableString('overview')),
         );
     }
 

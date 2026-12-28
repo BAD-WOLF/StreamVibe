@@ -9,6 +9,7 @@ use App\Application\Person\DTO\Images\Response\GetPersonImagesResponse;
 use App\Application\Person\DTO\Images\Response\Model\PersonImage;
 use App\Application\Shared\Gateway\MovieDatabaseGatewayInterface;
 use App\Application\Shared\RequestValidator;
+use App\Application\Shared\TmdbData;
 use App\Application\Shared\TmdbImageUrlBuilder;
 use App\Domain\Exception\BusinessLogicException;
 use Psr\Log\LoggerInterface;
@@ -58,7 +59,7 @@ final readonly class GetPersonImagesUseCase {
 
         $images = $this->movieDatabaseGateway->getPersonImages($request->personId);
 
-        if (!isset($images['id'])) {
+        if (!$images->has('id')) {
             $this->logger->warning('Person not found for images lookup', [
                 'person_id' => $request->personId,
             ]);
@@ -66,7 +67,7 @@ final readonly class GetPersonImagesUseCase {
             throw BusinessLogicException::notFound('Person', $request->personId);
         }
 
-        $profiles = array_map($this->processImage(...), $images['profiles'] ?? []);
+        $profiles = array_map($this->processImage(...), $images->objects('profiles'));
 
         $this->logger->info('Person images retrieved successfully', [
             'person_id' => $request->personId,
@@ -74,8 +75,8 @@ final readonly class GetPersonImagesUseCase {
         ]);
 
         return GetPersonImagesResponse::success(
-            personId: (int) $images['id'],
-            profiles: array_values($profiles),
+            personId: $images->int('id'),
+            profiles: $profiles,
             message: $this->translator->trans(
                 'Person images retrieved successfully',
             ),
@@ -83,21 +84,21 @@ final readonly class GetPersonImagesUseCase {
     }
 
     /**
-     * @param array<string, mixed> $image imagem no formato do TMDB
+     * @param \App\Application\Shared\TmdbData $image
      *
      * @return \App\Application\Person\DTO\Images\Response\Model\PersonImage
      */
-    private function processImage(array $image): PersonImage {
-        $filePath = (string) ($image['file_path'] ?? '');
+    private function processImage(TmdbData $image): PersonImage {
+        $filePath = $image->string('file_path');
 
         return new PersonImage(
             file_path: $filePath,
-            width: (int) ($image['width'] ?? 0),
-            height: (int) ($image['height'] ?? 0),
-            aspect_ratio: (float) ($image['aspect_ratio'] ?? 0),
-            vote_average: (float) ($image['vote_average'] ?? 0),
-            vote_count: (int) ($image['vote_count'] ?? 0),
-            iso_639_1: $image['iso_639_1'] ?? null,
+            width: $image->int('width'),
+            height: $image->int('height'),
+            aspect_ratio: $image->float('aspect_ratio'),
+            vote_average: $image->float('vote_average'),
+            vote_count: $image->int('vote_count'),
+            iso_639_1: $image->nullableString('iso_639_1'),
             url_original: $this->imageUrlBuilder->build($filePath, 'original'),
             url_w185: $this->imageUrlBuilder->build($filePath, 'w185'),
             url_h632: $this->imageUrlBuilder->build($filePath, 'h632'),

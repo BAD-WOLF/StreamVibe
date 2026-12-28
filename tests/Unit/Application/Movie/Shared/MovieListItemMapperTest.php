@@ -7,6 +7,7 @@ namespace App\Tests\Unit\Application\Movie\Shared;
 use App\Application\Movie\Shared\MovieListItemMapper;
 use App\Application\Shared\DateYearExtractor;
 use App\Application\Shared\RatingPercentageCalculator;
+use App\Application\Shared\TmdbData;
 use App\Application\Shared\TmdbImageUrlBuilder;
 use App\Domain\Exception\ExternalServiceException;
 use PHPUnit\Framework\TestCase;
@@ -23,7 +24,7 @@ final class MovieListItemMapperTest extends TestCase
 {
     public function testMapsTheTmdbFieldsAndTheDerivedOnes(): void
     {
-        $item = $this->mapper()->mapOne([
+        $item = $this->mapper()->mapOne(new TmdbData([
             "id" => 550,
             "title" => "Clube da Luta",
             "original_title" => "Fight Club",
@@ -38,7 +39,7 @@ final class MovieListItemMapperTest extends TestCase
             "adult" => false,
             "video" => false,
             "original_language" => "en",
-        ]);
+        ]));
 
         self::assertSame(550, $item->id);
         self::assertSame("Clube da Luta", $item->title);
@@ -53,7 +54,7 @@ final class MovieListItemMapperTest extends TestCase
 
     public function testMissingOptionalFieldsBecomeNull(): void
     {
-        $item = $this->mapper()->mapOne(["id" => 1, "title" => "Untitled"]);
+        $item = $this->mapper()->mapOne(new TmdbData(["id" => 1, "title" => "Untitled"]));
 
         self::assertNull($item->release_date);
         self::assertNull($item->poster_url);
@@ -67,7 +68,7 @@ final class MovieListItemMapperTest extends TestCase
     {
         $overview = str_repeat("Ação é ótima. ", 40);
 
-        $item = $this->mapper()->mapOne(["id" => 1, "title" => "Filme", "overview" => $overview]);
+        $item = $this->mapper()->mapOne(new TmdbData(["id" => 1, "title" => "Filme", "overview" => $overview]));
 
         $formatted = (string) $item->formatted_overview;
         self::assertTrue(mb_check_encoding($formatted, "UTF-8"), "formatted_overview is not valid UTF-8");
@@ -81,13 +82,13 @@ final class MovieListItemMapperTest extends TestCase
         $this->expectException(ExternalServiceException::class);
         $this->expectExceptionCode(502);
 
-        $this->mapper()->mapPage(["status_message" => "?"], 1, "TMDB popular movies");
+        $this->mapper()->mapPage(new TmdbData(["status_message" => "?"]), 1, "TMDB popular movies");
     }
 
     public function testPageKeepsThePagination(): void
     {
         $page = $this->mapper()->mapPage(
-            ["page" => 3, "total_pages" => 10, "total_results" => 200, "results" => [["id" => 1, "title" => "A"]]],
+            new TmdbData(["page" => 3, "total_pages" => 10, "total_results" => 200, "results" => [["id" => 1, "title" => "A"]]]),
             3,
             "TMDB popular movies",
         );

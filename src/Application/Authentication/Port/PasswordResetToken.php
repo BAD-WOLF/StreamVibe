@@ -24,7 +24,7 @@ final readonly class PasswordResetToken {
      * @param string               $token                o token do link (40 caracteres)
      * @param \DateTimeImmutable   $expiresAt
      * @param string               $expirationMessageKey ex.: "%count% hour|%count% hours"
-     * @param array<string, mixed> $expirationMessageData ex.: ["%count%" => 1]
+     * @param array<mixed>         $expirationMessageData ex.: ["%count%" => 1]
      */
     public function __construct(
         public string $token,

@@ -12,6 +12,7 @@ use App\Application\Shared\DateYearExtractor;
 use App\Application\Shared\Gateway\MovieDatabaseGatewayInterface;
 use App\Application\Shared\RatingPercentageCalculator;
 use App\Application\Shared\RequestValidator;
+use App\Application\Shared\TmdbData;
 use App\Application\Shared\TmdbImageUrlBuilder;
 use App\Domain\Exception\BusinessLogicException;
 use Psr\Log\LoggerInterface;
@@ -71,7 +72,7 @@ final readonly class GetPersonTvCreditsUseCase {
             $request->language,
         );
 
-        if (!isset($credits['id'])) {
+        if (!$credits->has('id')) {
             $this->logger->warning('Person not found for TV credits lookup', [
                 'person_id' => $request->personId,
             ]);
@@ -80,22 +81,22 @@ final readonly class GetPersonTvCreditsUseCase {
         }
 
         $cast = array_map(
-            fn(array $show): TvCastCredit => new TvCastCredit(
+            fn(TmdbData $show): TvCastCredit => new TvCastCredit(
                 ...$this->tvFields($show),
-                character: (string) ($show['character'] ?? ''),
-                credit_id: (string) ($show['credit_id'] ?? ''),
+                character: $show->string('character'),
+                credit_id: $show->string('credit_id'),
             ),
-            $credits['cast'] ?? [],
+            $credits->objects('cast'),
         );
 
         $crew = array_map(
-            fn(array $show): TvCrewCredit => new TvCrewCredit(
+            fn(TmdbData $show): TvCrewCredit => new TvCrewCredit(
                 ...$this->tvFields($show),
-                job: (string) ($show['job'] ?? ''),
-                department: (string) ($show['department'] ?? ''),
-                credit_id: (string) ($show['credit_id'] ?? ''),
+                job: $show->string('job'),
+                department: $show->string('department'),
+                credit_id: $show->string('credit_id'),
             ),
-            $credits['crew'] ?? [],
+            $credits->objects('crew'),
         );
 
         $this->logger->info('Person TV credits retrieved successfully', [
@@ -105,9 +106,9 @@ final readonly class GetPersonTvCreditsUseCase {
         ]);
 
         return GetPersonTvCreditsResponse::success(
-            personId: (int) $credits['id'],
-            cast: array_values($cast),
-            crew: array_values($crew),
+            personId: $credits->int('id'),
+            cast: $cast,
+            crew: $crew,
             message: $this->translator->trans(
                 'Person TV credits retrieved successfully',
             ),
@@ -118,7 +119,7 @@ final readonly class GetPersonTvCreditsUseCase {
      * Campos de série comuns a TvCastCredit e TvCrewCredit, como
      * argumentos nomeados.
      *
-     * @param array<string, mixed> $show crédito no formato do TMDB
+     * @param \App\Application\Shared\TmdbData $show
      *
      * @return array{
      *     id: int, name: string, original_name: string, episode_count: int, first_air_date: string|null,
@@ -127,30 +128,30 @@ final readonly class GetPersonTvCreditsUseCase {
      *     poster_url: string|null, backdrop_url: string|null, first_air_year: int|null, rating_percentage: int
      * }
      */
-    private function tvFields(array $show): array {
-        $posterPath = $show['poster_path'] ?? null;
-        $backdropPath = $show['backdrop_path'] ?? null;
-        $voteAverage = (float) ($show['vote_average'] ?? 0);
+    private function tvFields(TmdbData $show): array {
+        $posterPath = $show->nullableString('poster_path');
+        $backdropPath = $show->nullableString('backdrop_path');
+        $voteAverage = $show->float('vote_average');
 
         return [
-            'id' => (int) ($show['id'] ?? 0),
-            'name' => (string) ($show['name'] ?? ''),
-            'original_name' => (string) ($show['original_name'] ?? ''),
-            'episode_count' => (int) ($show['episode_count'] ?? 0),
-            'first_air_date' => $show['first_air_date'] ?? null,
+            'id' => $show->int('id'),
+            'name' => $show->string('name'),
+            'original_name' => $show->string('original_name'),
+            'episode_count' => $show->int('episode_count'),
+            'first_air_date' => $show->nullableString('first_air_date'),
             'poster_path' => $posterPath,
             'backdrop_path' => $backdropPath,
             'vote_average' => $voteAverage,
-            'vote_count' => (int) ($show['vote_count'] ?? 0),
-            'popularity' => (float) ($show['popularity'] ?? 0),
-            'adult' => (bool) ($show['adult'] ?? false),
-            'genre_ids' => array_values(array_map('intval', $show['genre_ids'] ?? [])),
-            'origin_country' => array_values(array_map('strval', $show['origin_country'] ?? [])),
-            'original_language' => (string) ($show['original_language'] ?? ''),
-            'overview' => (string) ($show['overview'] ?? ''),
+            'vote_count' => $show->int('vote_count'),
+            'popularity' => $show->float('popularity'),
+            'adult' => $show->bool('adult'),
+            'genre_ids' => $show->ints('genre_ids'),
+            'origin_country' => $show->strings('origin_country'),
+            'original_language' => $show->string('original_language'),
+            'overview' => $show->string('overview'),
             'poster_url' => $this->imageUrlBuilder->build($posterPath, 'w342'),
             'backdrop_url' => $this->imageUrlBuilder->build($backdropPath, 'w780'),
-            'first_air_year' => $this->yearExtractor->extractYear($show['first_air_date'] ?? null),
+            'first_air_year' => $this->yearExtractor->extractYear($show->nullableString('first_air_date')),
             'rating_percentage' => $this->ratingCalculator->calculatePercentage($voteAverage),
         ];
     }

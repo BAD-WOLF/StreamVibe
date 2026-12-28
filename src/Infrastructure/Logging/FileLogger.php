@@ -184,9 +184,9 @@ final class FileLogger extends AbstractLogger implements DebugLoggerInterface {
     /**
      * Uma linha no formato do Monolog, com a quebra de linha no fim.
      *
-     * @param string               $level
-     * @param string               $message
-     * @param array<string, mixed> $context
+     * @param string       $level
+     * @param string       $message
+     * @param array<mixed> $context
      *
      * @return string
      */
@@ -281,8 +281,8 @@ final class FileLogger extends AbstractLogger implements DebugLoggerInterface {
     /**
      * Preenche os {placeholders} do PSR-3 com o contexto.
      *
-     * @param string               $message
-     * @param array<string, mixed> $context
+     * @param string       $message
+     * @param array<mixed> $context
      *
      * @return string
      */

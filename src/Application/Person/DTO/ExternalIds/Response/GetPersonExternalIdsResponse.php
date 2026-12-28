@@ -4,6 +4,7 @@ declare(strict_types = 1);
 
 namespace App\Application\Person\DTO\ExternalIds\Response;
 
+use App\Application\Shared\TmdbData;
 use Symfony\Component\Serializer\Attribute\Ignore;
 use Symfony\Component\Serializer\Attribute\SerializedName;
 
@@ -106,46 +107,33 @@ final class GetPersonExternalIdsResponse {
     }
 
     /**
-     * @param int $personId
-     * @param array<string, mixed> $externalIds resposta do TMDB (/person/{id}/external_ids)
-     * @param string|null $message
+     * O TMDB manda "" em alguns ids ausentes (em vez de null); a API devolve
+     * sempre null para "não tem".
+     *
+     * @param int                              $personId
+     * @param \App\Application\Shared\TmdbData $externalIds resposta do TMDB (/person/{id}/external_ids)
+     * @param string|null                      $message
      *
      * @return self
      */
     public static function success(
         int $personId,
-        array $externalIds,
+        TmdbData $externalIds,
         ?string $message = null,
     ): self {
         return new self(
             personId: $personId,
-            imdb_id: self::nullableString($externalIds['imdb_id'] ?? null),
-            wikidata_id: self::nullableString($externalIds['wikidata_id'] ?? null),
-            facebook_id: self::nullableString($externalIds['facebook_id'] ?? null),
-            instagram_id: self::nullableString($externalIds['instagram_id'] ?? null),
-            tiktok_id: self::nullableString($externalIds['tiktok_id'] ?? null),
-            twitter_id: self::nullableString($externalIds['twitter_id'] ?? null),
-            youtube_id: self::nullableString($externalIds['youtube_id'] ?? null),
-            freebase_mid: self::nullableString($externalIds['freebase_mid'] ?? null),
-            freebase_id: self::nullableString($externalIds['freebase_id'] ?? null),
-            tvrage_id: isset($externalIds['tvrage_id']) ? (int) $externalIds['tvrage_id'] : null,
+            imdb_id: $externalIds->nullableString('imdb_id') ?: null,
+            wikidata_id: $externalIds->nullableString('wikidata_id') ?: null,
+            facebook_id: $externalIds->nullableString('facebook_id') ?: null,
+            instagram_id: $externalIds->nullableString('instagram_id') ?: null,
+            tiktok_id: $externalIds->nullableString('tiktok_id') ?: null,
+            twitter_id: $externalIds->nullableString('twitter_id') ?: null,
+            youtube_id: $externalIds->nullableString('youtube_id') ?: null,
+            freebase_mid: $externalIds->nullableString('freebase_mid') ?: null,
+            freebase_id: $externalIds->nullableString('freebase_id') ?: null,
+            tvrage_id: $externalIds->nullableInt('tvrage_id'),
             message: $message,
         );
-    }
-
-    /**
-     * O TMDB manda "" em alguns ids ausentes (em vez de null); a API
-     * devolve sempre null para "não tem".
-     *
-     * @param mixed $value
-     *
-     * @return string|null
-     */
-    private static function nullableString(mixed $value): ?string {
-        if ($value === null || $value === '') {
-            return null;
-        }
-
-        return (string) $value;
     }
 }

@@ -12,6 +12,7 @@ use App\Application\Shared\DateYearExtractor;
 use App\Application\Shared\Gateway\MovieDatabaseGatewayInterface;
 use App\Application\Shared\RatingPercentageCalculator;
 use App\Application\Shared\RequestValidator;
+use App\Application\Shared\TmdbData;
 use App\Application\Shared\TmdbImageUrlBuilder;
 use App\Domain\Exception\BusinessLogicException;
 use Psr\Log\LoggerInterface;
@@ -79,7 +80,7 @@ final readonly class GetPersonMovieCreditsUseCase {
             $request->language,
         );
 
-        if (!isset($credits['id'])) {
+        if (!$credits->has('id')) {
             $this->logger->warning('Person not found for movie credits lookup', [
                 'person_id' => $request->personId,
             ]);
@@ -88,23 +89,23 @@ final readonly class GetPersonMovieCreditsUseCase {
         }
 
         $cast = array_map(
-            fn(array $movie): MovieCastCredit => new MovieCastCredit(
+            fn(TmdbData $movie): MovieCastCredit => new MovieCastCredit(
                 ...$this->movieFields($movie),
-                character: (string) ($movie['character'] ?? ''),
-                credit_id: (string) ($movie['credit_id'] ?? ''),
-                order: (int) ($movie['order'] ?? 0),
+                character: $movie->string('character'),
+                credit_id: $movie->string('credit_id'),
+                order: $movie->int('order'),
             ),
-            $credits['cast'] ?? [],
+            $credits->objects('cast'),
         );
 
         $crew = array_map(
-            fn(array $movie): MovieCrewCredit => new MovieCrewCredit(
+            fn(TmdbData $movie): MovieCrewCredit => new MovieCrewCredit(
                 ...$this->movieFields($movie),
-                job: (string) ($movie['job'] ?? ''),
-                department: (string) ($movie['department'] ?? ''),
-                credit_id: (string) ($movie['credit_id'] ?? ''),
+                job: $movie->string('job'),
+                department: $movie->string('department'),
+                credit_id: $movie->string('credit_id'),
             ),
-            $credits['crew'] ?? [],
+            $credits->objects('crew'),
         );
 
         $this->logger->info('Person movie credits retrieved successfully', [
@@ -114,9 +115,9 @@ final readonly class GetPersonMovieCreditsUseCase {
         ]);
 
         return GetPersonMovieCreditsResponse::success(
-            personId: (int) $credits['id'],
-            cast: array_values($cast),
-            crew: array_values($crew),
+            personId: $credits->int('id'),
+            cast: $cast,
+            crew: $crew,
             message: $this->translator->trans(
                 'Person movie credits retrieved successfully',
             ),
@@ -127,7 +128,7 @@ final readonly class GetPersonMovieCreditsUseCase {
      * Campos de filme comuns a MovieCastCredit e MovieCrewCredit, como
      * argumentos nomeados.
      *
-     * @param array<string, mixed> $movie crédito no formato do TMDB
+     * @param \App\Application\Shared\TmdbData $movie
      *
      * @return array{
      *     id: int, title: string, original_title: string, release_date: string|null, poster_path: string|null,
@@ -136,29 +137,29 @@ final readonly class GetPersonMovieCreditsUseCase {
      *     backdrop_url: string|null, release_year: int|null, rating_percentage: int
      * }
      */
-    private function movieFields(array $movie): array {
-        $posterPath = $movie['poster_path'] ?? null;
-        $backdropPath = $movie['backdrop_path'] ?? null;
-        $voteAverage = (float) ($movie['vote_average'] ?? 0);
+    private function movieFields(TmdbData $movie): array {
+        $posterPath = $movie->nullableString('poster_path');
+        $backdropPath = $movie->nullableString('backdrop_path');
+        $voteAverage = $movie->float('vote_average');
 
         return [
-            'id' => (int) ($movie['id'] ?? 0),
-            'title' => (string) ($movie['title'] ?? ''),
-            'original_title' => (string) ($movie['original_title'] ?? ''),
-            'release_date' => $movie['release_date'] ?? null,
+            'id' => $movie->int('id'),
+            'title' => $movie->string('title'),
+            'original_title' => $movie->string('original_title'),
+            'release_date' => $movie->nullableString('release_date'),
             'poster_path' => $posterPath,
             'backdrop_path' => $backdropPath,
             'vote_average' => $voteAverage,
-            'vote_count' => (int) ($movie['vote_count'] ?? 0),
-            'popularity' => (float) ($movie['popularity'] ?? 0),
-            'adult' => (bool) ($movie['adult'] ?? false),
-            'genre_ids' => array_values(array_map('intval', $movie['genre_ids'] ?? [])),
-            'original_language' => (string) ($movie['original_language'] ?? ''),
-            'overview' => (string) ($movie['overview'] ?? ''),
-            'video' => (bool) ($movie['video'] ?? false),
+            'vote_count' => $movie->int('vote_count'),
+            'popularity' => $movie->float('popularity'),
+            'adult' => $movie->bool('adult'),
+            'genre_ids' => $movie->ints('genre_ids'),
+            'original_language' => $movie->string('original_language'),
+            'overview' => $movie->string('overview'),
+            'video' => $movie->bool('video'),
             'poster_url' => $this->imageUrlBuilder->build($posterPath, 'w342'),
             'backdrop_url' => $this->imageUrlBuilder->build($backdropPath, 'w780'),
-            'release_year' => $this->yearExtractor->extractYear($movie['release_date'] ?? null),
+            'release_year' => $this->yearExtractor->extractYear($movie->nullableString('release_date')),
             'rating_percentage' => $this->ratingCalculator->calculatePercentage($voteAverage),
         ];
     }

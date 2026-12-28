@@ -321,8 +321,10 @@ class UserRepository extends ServiceEntityRepository implements
      * @return int
      */
     private function countMatching(string $where, array $parameters): int {
-        return (int) $this->getEntityManager()
-                          ->getConnection()
-                          ->fetchOne(sprintf('SELECT COUNT(*) FROM "user" u%s', $where), $parameters);
+        $total = $this->getEntityManager()
+                      ->getConnection()
+                      ->fetchOne(sprintf('SELECT COUNT(*) FROM "user" u%s', $where), $parameters);
+
+        return is_numeric($total) ? (int) $total : 0;
     }
 }

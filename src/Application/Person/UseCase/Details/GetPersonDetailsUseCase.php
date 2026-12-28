@@ -9,6 +9,7 @@ use App\Application\Person\DTO\Details\Response\GetPersonDetailsResponse;
 use App\Application\Shared\DateYearExtractor;
 use App\Application\Shared\Gateway\MovieDatabaseGatewayInterface;
 use App\Application\Shared\RequestValidator;
+use App\Application\Shared\TmdbData;
 use App\Application\Shared\TmdbImageUrlBuilder;
 use App\Domain\Exception\BusinessLogicException;
 use DateTimeImmutable;
@@ -40,6 +41,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  *   (TMDB). O catch (Exception) genérico saiu.
  * - `language` é repassado ao TMDB (antes era aceito e ignorado).
  * - calculateAge()/formatDate() usam DateTimeImmutable; a regra é a mesma.
+ *
+ * @phpstan-import-type PersonDetails from GetPersonDetailsResponse
  */
 final readonly class GetPersonDetailsUseCase {
     /**
@@ -82,10 +85,10 @@ final readonly class GetPersonDetailsUseCase {
             $request->language,
         );
 
-        if (!isset($personDetails['id'])) {
+        if (!$personDetails->has('id')) {
             $this->logger->warning('Person not found in TMDB API', [
                 'person_id' => $request->personId,
-                'response_keys' => array_keys($personDetails),
+                'response_keys' => $personDetails->names(),
             ]);
 
             throw BusinessLogicException::notFound('Person', $request->personId);
@@ -95,7 +98,7 @@ final readonly class GetPersonDetailsUseCase {
 
         $this->logger->info('Person details retrieved successfully', [
             'person_id' => $request->personId,
-            'person_name' => $processedDetails['name'] ?? 'Unknown',
+            'person_name' => $processedDetails['name'],
         ]);
 
         return GetPersonDetailsResponse::success(
@@ -107,35 +110,44 @@ final readonly class GetPersonDetailsUseCase {
     }
 
     /**
-     * Mantém os campos do TMDB e acrescenta os derivados expostos pelo
-     * GetPersonDetailsResponse.
+     * Os campos do TMDB e os derivados expostos pelo GetPersonDetailsResponse.
      *
-     * @param array<string, mixed> $personDetails pessoa no formato do TMDB
+     * @param \App\Application\Shared\TmdbData $person
      *
-     * @return array<string, mixed>
+     * @return PersonDetails
      */
-    private function processPersonDetails(array $personDetails): array {
-        $profilePath = $personDetails['profile_path'] ?? null;
-        $birthday = $personDetails['birthday'] ?? null;
-        $deathday = $personDetails['deathday'] ?? null;
+    private function processPersonDetails(TmdbData $person): array {
+        $profilePath = $person->nullableString('profile_path');
+        $birthday = $person->nullableString('birthday');
+        $deathday = $person->nullableString('deathday');
 
         return [
+            'id' => $person->int('id'),
+            'name' => $person->string('name'),
+            'biography' => $person->string('biography'),
+            'birthday' => $birthday,
+            'deathday' => $deathday,
+            'place_of_birth' => $person->nullableString('place_of_birth'),
+            'profile_path' => $profilePath,
+            'known_for_department' => $person->nullableString('known_for_department'),
+            'popularity' => $person->float('popularity'),
+            'gender' => $person->int('gender'),
+            'adult' => $person->bool('adult'),
+            'also_known_as' => $person->strings('also_known_as'),
+            'homepage' => $person->nullableString('homepage'),
+            'imdb_id' => $person->nullableString('imdb_id'),
             'profile_url' => $this->imageUrlBuilder->build($profilePath, 'w185'),
             'profile_large_url' => $this->imageUrlBuilder->build($profilePath, 'w500'),
             'profile_original_url' => $this->imageUrlBuilder->build($profilePath, 'original'),
-            'formatted_biography' => $this->formatBiography(
-                $personDetails['biography'] ?? null,
-            ),
+            'formatted_biography' => $this->formatBiography($person->nullableString('biography')),
             'age' => $this->calculateAge($birthday, $deathday),
             'is_alive' => $deathday === null || $deathday === '',
-            'gender_display' => $this->getGenderDisplay(
-                (int) ($personDetails['gender'] ?? 0),
-            ),
+            'gender_display' => $this->getGenderDisplay($person->int('gender')),
             'birth_year' => $this->yearExtractor->extractYear($birthday),
             'death_year' => $this->yearExtractor->extractYear($deathday),
             'formatted_birth_date' => $this->formatDate($birthday),
             'formatted_death_date' => $this->formatDate($deathday),
-        ] + $personDetails;
+        ];
     }
 
     /**

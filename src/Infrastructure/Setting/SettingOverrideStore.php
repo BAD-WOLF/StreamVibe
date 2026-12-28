@@ -144,9 +144,12 @@ final class SettingOverrideStore implements SettingOverrideCacheInterface, Reset
             $rows = [];
 
             if ($connection->createSchemaManager()->tableExists(self::TABLE)) {
-                foreach ($connection->fetchAllAssociative('SELECT name, value, encrypted FROM ' . self::TABLE) as $row) {
-                    $rows[(string) $row['name']] = [
-                        (string) $row['value'],
+                /** @var list<array{name: string, value: string, encrypted: mixed}> $found */
+                $found = $connection->fetchAllAssociative('SELECT name, value, encrypted FROM ' . self::TABLE);
+
+                foreach ($found as $row) {
+                    $rows[$row['name']] = [
+                        $row['value'],
                         (bool) $connection->convertToPHPValue($row['encrypted'], Types::BOOLEAN),
                     ];
                 }

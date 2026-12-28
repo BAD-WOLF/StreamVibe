@@ -40,7 +40,7 @@ use Symfony\Component\HttpFoundation\Request;
 final readonly class JsonBody
 {
     /**
-     * @param array<string, mixed> $data
+     * @param array<mixed> $data
      */
     private function __construct(
         private array $data,
