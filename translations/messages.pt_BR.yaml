@@ -110,6 +110,7 @@
 "Use one of: {choices}": "Use um destes: {choices}"
 "Use an address that starts with http:// or https://, without ? or #": "Use um endereço que comece com http:// ou https://, sem ? nem #"
 "Use a DSN like scheme://user:password@host:port": "Use um DSN como esquema://usuario:senha@host:porta"
+"Use the DSN of a Sentry project, like https://key@host/123": "Use o DSN de um projeto do Sentry, como https://chave@host/123"
 "Use a valid regular expression (without delimiters), or *": "Use uma expressão regular válida (sem delimitadores), ou *"
 "Start with ^ and end with $: without them, any address that contains the text is allowed": "Comece com ^ e termine com $: sem eles, qualquer endereço que contenha o texto é aceito"
 "Use host names separated by commas (.example.com covers the subdomains), or * alone": "Use nomes de host separados por vírgula (.example.com vale para os subdomínios), ou só *"

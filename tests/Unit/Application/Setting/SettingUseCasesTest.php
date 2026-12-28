@@ -274,6 +274,7 @@ final class SettingUseCasesTest extends AdminTestCase
         self::assertSame([], $response->cspConnectSrc);
         self::assertSame(['https://images.example'], $response->cspImgSrc);
         self::assertSame(['https://www.youtube.com', 'https://www.youtube-nocookie.com'], $response->cspFrameSrc);
+        self::assertNull($response->sentryDsn, 'an empty FRONT_SENTRY_DSN reports nothing');
     }
 
     private function update(string $name, ?string $value, ?string $origin = null, bool $secure = false): UpdateSettingResponse
@@ -342,7 +343,7 @@ final class SettingUseCasesTest extends AdminTestCase
             {
                 return match ($name) {
                     'LOG_LEVEL' => [new EnvironmentLayer('default', 'info', true)],
-                    'FRONT_API_URL', 'FRONT_CSP_CONNECT_SRC' => [new EnvironmentLayer('.env', '', true)],
+                    'FRONT_API_URL', 'FRONT_CSP_CONNECT_SRC', 'FRONT_SENTRY_DSN' => [new EnvironmentLayer('.env', '', true)],
                     'FRONT_ALLOWED_HOSTS' => [new EnvironmentLayer('.env', 'ui.example', true)],
                     'FRONT_CSP_IMG_SRC' => [new EnvironmentLayer('.env', 'https://image.tmdb.org', true)],
                     'FRONT_CSP_FRAME_SRC' => [new EnvironmentLayer('.env', 'https://www.youtube.com,https://www.youtube-nocookie.com', true)],
@@ -353,7 +354,7 @@ final class SettingUseCasesTest extends AdminTestCase
 
             public function names(): array
             {
-                return ['FRONT_API_URL', 'FRONT_ALLOWED_HOSTS', 'FRONT_CSP_CONNECT_SRC', 'FRONT_CSP_IMG_SRC', 'FRONT_CSP_FRAME_SRC', 'KERNEL_CLASS'];
+                return ['FRONT_API_URL', 'FRONT_ALLOWED_HOSTS', 'FRONT_CSP_CONNECT_SRC', 'FRONT_CSP_IMG_SRC', 'FRONT_CSP_FRAME_SRC', 'FRONT_SENTRY_DSN', 'KERNEL_CLASS'];
             }
         };
 

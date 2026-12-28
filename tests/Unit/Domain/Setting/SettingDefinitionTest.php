@@ -60,6 +60,8 @@ final class SettingDefinitionTest extends TestCase
         yield 'dsn' => [SettingType::Dsn, 'smtp://user:pass@smtp.example.com:587?verify_peer=0'];
         yield 'null dsn' => [SettingType::Dsn, 'null://null'];
         yield 'failover dsn' => [SettingType::Dsn, 'failover(smtp://a:b@x:25 smtp://c:d@y:25)'];
+        yield 'dsn of sentry' => [SettingType::SentryDsn, 'https://0a1b2c3d@o123.ingest.us.sentry.io/4567'];
+        yield 'dsn of a sentry of your own' => [SettingType::SentryDsn, 'http://key@sentry.example:9000/sub/7'];
     }
 
     #[DataProvider('validValueProvider')]
@@ -93,6 +95,10 @@ final class SettingDefinitionTest extends TestCase
         yield 'origin without scheme' => [SettingType::OriginList, 'image.tmdb.org', 'Use origins like https://example.com, separated by commas'];
         yield 'origin with a path' => [SettingType::OriginList, 'https://example.com/path', 'Use origins like https://example.com, separated by commas'];
         yield 'dsn without scheme' => [SettingType::Dsn, 'mailer:1025', 'Use a DSN like scheme://user:password@host:port'];
+        yield 'dsn of the email in the place of the sentry one' => [SettingType::SentryDsn, 'smtp://user:pass@smtp.example.com:587', 'Use the DSN of a Sentry project, like https://key@host/123'];
+        yield 'dsn of sentry with the secret' => [SettingType::SentryDsn, 'https://key:secret@o1.ingest.sentry.io/42', 'Use the DSN of a Sentry project, like https://key@host/123'];
+        yield 'dsn of sentry without the project' => [SettingType::SentryDsn, 'https://key@o1.ingest.sentry.io', 'Use the DSN of a Sentry project, like https://key@host/123'];
+        yield 'dsn of sentry with a query' => [SettingType::SentryDsn, 'https://key@o1.ingest.sentry.io/42?a=1', 'Use the DSN of a Sentry project, like https://key@host/123'];
         yield 'empty failover' => [SettingType::Dsn, 'failover( )', 'Use a DSN like scheme://user:password@host:port'];
     }
 

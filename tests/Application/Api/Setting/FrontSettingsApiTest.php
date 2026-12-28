@@ -52,7 +52,7 @@ final class FrontSettingsApiTest extends WebTestCase
         $body = $this->responseData($this->client);
         $this->assertTrue($body['success']);
         $this->assertSame('Front settings retrieved successfully', $body['message']);
-        $this->assertSame(['api_url', 'allowed_hosts', 'csp_connect_src', 'csp_img_src', 'csp_frame_src'], array_keys($body['data']));
+        $this->assertSame(['api_url', 'allowed_hosts', 'csp_connect_src', 'csp_img_src', 'csp_frame_src', 'sentry_dsn'], array_keys($body['data']));
     }
 
     public function testTheEnvironment(): void
@@ -72,14 +72,16 @@ final class FrontSettingsApiTest extends WebTestCase
         $this->override('FRONT_API_URL', 'https://{hostname}:8443');
         $this->override('FRONT_ALLOWED_HOSTS', '*');
         $this->override('FRONT_CSP_IMG_SRC', '');
-        $this->override('FRONT_CSP_CONNECT_SRC', 'https://o1.ingest.sentry.io,https://cdn.example');
+        $this->override('FRONT_CSP_CONNECT_SRC', 'https://live.example,https://cdn.example');
+        $this->override('FRONT_SENTRY_DSN', 'https://abc123@o1.ingest.sentry.io/42');
 
         $data = $this->front();
 
         $this->assertSame('https://{hostname}:8443', $data['api_url']);
         $this->assertSame(['*'], $data['allowed_hosts']);
         $this->assertSame([], $data['csp_img_src'], 'an empty override clears the list');
-        $this->assertSame(['https://o1.ingest.sentry.io', 'https://cdn.example'], $data['csp_connect_src']);
+        $this->assertSame('https://abc123@o1.ingest.sentry.io/42', $data['sentry_dsn']);
+        $this->assertSame(['https://live.example', 'https://cdn.example'], $data['csp_connect_src']);
         $this->assertSame($this->fromEnvironment('FRONT_CSP_FRAME_SRC'), $data['csp_frame_src']);
     }
 
