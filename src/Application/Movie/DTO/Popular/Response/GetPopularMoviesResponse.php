@@ -4,7 +4,7 @@ declare(strict_types = 1);
 
 namespace App\Application\Movie\DTO\Popular\Response;
 
-use App\Application\Movie\DTO\Shared\Response\PaginatedMovieListResponse;
+use App\Application\Movie\DTO\Shared\Response\AbstractPaginatedMovieListResponse;
 
 /**
  * Resposta do GetPopularMoviesUseCase: `data` dos filmes populares.
@@ -13,7 +13,8 @@ use App\Application\Movie\DTO\Shared\Response\PaginatedMovieListResponse;
  * próprio (e Output próprio) para fechar o espelhamento por endpoint; o
  * conteúdo de `data` é o mesmo formato de lista paginada da busca.
  */
-final class GetPopularMoviesResponse extends PaginatedMovieListResponse {
+final class GetPopularMoviesResponse extends AbstractPaginatedMovieListResponse
+{
     /**
      * @param list<\App\Application\Movie\DTO\Shared\Response\Model\MovieListItem> $movies
      * @param int                                                                  $page

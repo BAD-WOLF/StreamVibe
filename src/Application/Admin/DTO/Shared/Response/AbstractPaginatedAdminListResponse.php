@@ -10,7 +10,7 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
 /**
  * Base das listas paginadas da administração (as contas e o log de
  * auditoria), com a mesma paginação achatada das listas de filmes
- * (PaginatedMovieListResponse): current_page, total_pages, total_results,
+ * (AbstractPaginatedMovieListResponse): current_page, total_pages, total_results,
  * has_next, has_previous, next_page e previous_page. A lista em si
  * (`users`, `entries`) é declarada em cada subclasse.
  *
@@ -20,7 +20,8 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
  *
  * NOTA (nov/2026): criada com a administração de contas.
  */
-abstract class PaginatedAdminListResponse {
+abstract class AbstractPaginatedAdminListResponse
+{
     /**
      * @param int         $page
      * @param int         $totalPages
@@ -96,7 +97,8 @@ abstract class PaginatedAdminListResponse {
      *
      * @return int
      */
-    protected static function pagesFor(int $totalResults, int $perPage): int {
+    protected static function pagesFor(int $totalResults, int $perPage): int
+    {
         return max(1, intdiv($totalResults + $perPage - 1, $perPage));
     }
 }

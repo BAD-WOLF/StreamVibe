@@ -21,7 +21,8 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
  *
  * NOTA (dez/2026): saiu o email_sent: era ele que dizia se o email tem conta.
  */
-final class ResendVerificationEmailResponse {
+final class ResendVerificationEmailResponse
+{
     /**
      * @param int         $expiresIn
      * @param string|null $message
@@ -48,7 +49,8 @@ final class ResendVerificationEmailResponse {
      *
      * @return self
      */
-    public static function success(int $expiresIn, ?string $message = null): self {
+    public static function success(int $expiresIn, ?string $message = null): self
+    {
         return new self(expiresIn: $expiresIn, message: $message);
     }
 }

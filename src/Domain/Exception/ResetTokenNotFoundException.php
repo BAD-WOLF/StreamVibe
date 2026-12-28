@@ -41,7 +41,7 @@ final class ResetTokenNotFoundException extends DomainException
             404,
             null,
             [
-                'token' => substr($token, 0, 8) . '***',
+                'token' => substr($token, 0, 8).'***',
                 'token_length' => strlen($token),
             ]
         );

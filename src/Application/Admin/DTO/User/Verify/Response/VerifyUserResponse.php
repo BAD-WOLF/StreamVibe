@@ -16,7 +16,8 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
  *
  * NOTA (nov/2026): criado com a administração de contas.
  */
-final class VerifyUserResponse {
+final class VerifyUserResponse
+{
     /**
      * @param int         $userId
      * @param bool        $verified

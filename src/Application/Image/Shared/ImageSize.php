@@ -23,7 +23,8 @@ namespace App\Application\Image\Shared;
  * w300). O endpoint de tamanhos anunciava w45/w300 e a rota de imagem
  * respondia 404 para eles. Agora as três saem daqui.
  */
-final class ImageSize {
+final class ImageSize
+{
     public const string ORIGINAL = 'original';
 
     /**

@@ -37,7 +37,8 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
  *
  * NOTA (dez/2026): sessions, no lugar da contagem (active_sessions).
  */
-final class GetUserDetailsResponse {
+final class GetUserDetailsResponse
+{
     /**
      * @param int                                                                                                             $id
      * @param string                                                                                                          $email

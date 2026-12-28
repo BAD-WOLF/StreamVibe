@@ -13,7 +13,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  *
  * NOTA (dez/2026): criado com o par de chaves do JWT no painel do owner.
  */
-final readonly class GetJwtKeyPairUseCase {
+final readonly class GetJwtKeyPairUseCase
+{
     /**
      * @param \App\Application\KeyPair\Port\JwtKeyPairStoreInterface $store
      * @param \Symfony\Contracts\Translation\TranslatorInterface $translator
@@ -27,7 +28,8 @@ final readonly class GetJwtKeyPairUseCase {
     /**
      * @return \App\Application\KeyPair\DTO\Get\Response\GetJwtKeyPairResponse
      */
-    public function execute(): GetJwtKeyPairResponse {
+    public function execute(): GetJwtKeyPairResponse
+    {
         return GetJwtKeyPairResponse::success(
             keyPair: $this->store->summary(),
             message: $this->translator->trans('Key pair retrieved successfully'),

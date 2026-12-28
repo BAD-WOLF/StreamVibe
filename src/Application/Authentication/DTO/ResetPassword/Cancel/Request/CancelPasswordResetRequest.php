@@ -14,7 +14,8 @@ use Symfony\Component\Validator\Constraints as Assert;
  * o Length(min: 1) (repetia o NotBlank), asArray/toArray() e os getters
  * de compatibilidade.
  */
-final class CancelPasswordResetRequest {
+final class CancelPasswordResetRequest
+{
     /**
      * @param string $token
      */

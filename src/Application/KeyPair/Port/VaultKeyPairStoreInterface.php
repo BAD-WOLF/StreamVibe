@@ -14,7 +14,8 @@ use SensitiveParameter;
  *
  * NOTA (dez/2026): criado com o par de chaves do cofre no painel do owner.
  */
-interface VaultKeyPairStoreInterface {
+interface VaultKeyPairStoreInterface
+{
     /**
      * @return \App\Application\KeyPair\DTO\Shared\Response\Model\VaultKeyPairSummary
      */
@@ -35,6 +36,7 @@ interface VaultKeyPairStoreInterface {
      * @param string $publicKey
      *
      * @return \App\Application\KeyPair\Shared\VaultKeyPair
+     *
      * @throws \App\Domain\Exception\UserValidationException
      */
     public function import(#[SensitiveParameter] string $privateKey, string $publicKey): VaultKeyPair;
@@ -48,6 +50,7 @@ interface VaultKeyPairStoreInterface {
      * @param callable(): void $onReplaced roda com o par novo já no lugar
      *
      * @return void
+     *
      * @throws \App\Domain\Exception\BusinessLogicException um segredo não abre com o par atual nem com o novo: ele se perderia (409)
      */
     public function replace(VaultKeyPair $keyPair, callable $onReplaced): void;

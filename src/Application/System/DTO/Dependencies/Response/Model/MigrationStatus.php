@@ -16,7 +16,8 @@ namespace App\Application\System\DTO\Dependencies\Response\Model;
  *
  * NOTA (nov/2026): criado com o painel do sistema (ROLE_DEV).
  */
-final class MigrationStatus {
+final class MigrationStatus
+{
     /**
      * @param int         $executed
      * @param int         $pending

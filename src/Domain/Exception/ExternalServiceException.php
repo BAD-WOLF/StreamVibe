@@ -9,7 +9,8 @@ use Throwable;
 /**
  *
  */
-final class ExternalServiceException extends DomainException {
+final class ExternalServiceException extends DomainException
+{
     /**
      * @param string               $message
      * @param int                  $code
@@ -29,7 +30,8 @@ final class ExternalServiceException extends DomainException {
      * @return string
      */
     #[\Override]
-    public function getErrorType(): string {
+    public function getErrorType(): string
+    {
         return 'external_service_error';
     }
 
@@ -40,15 +42,19 @@ final class ExternalServiceException extends DomainException {
      *
      * @return self
      */
-    public static function clientError(string $service, string $error, array $context = []): self {
+    public static function clientError(string $service, string $error, array $context = []): self
+    {
         $message = sprintf('Client error from %s: %s', $service, $error);
 
         return new self(
-            $message, 400, null, array_merge($context, [
-            'service' => $service,
-            'error_type' => 'client_error',
-            'original_error' => $error,
-        ])
+            $message,
+            400,
+            null,
+            array_merge($context, [
+                'service' => $service,
+                'error_type' => 'client_error',
+                'original_error' => $error,
+            ])
         );
     }
 
@@ -59,15 +65,19 @@ final class ExternalServiceException extends DomainException {
      *
      * @return self
      */
-    public static function serverError(string $service, string $error, array $context = []): self {
+    public static function serverError(string $service, string $error, array $context = []): self
+    {
         $message = sprintf('Server error from %s: %s', $service, $error);
 
         return new self(
-            $message, 502, null, array_merge($context, [
-            'service' => $service,
-            'error_type' => 'server_error',
-            'original_error' => $error,
-        ])
+            $message,
+            502,
+            null,
+            array_merge($context, [
+                'service' => $service,
+                'error_type' => 'server_error',
+                'original_error' => $error,
+            ])
         );
     }
 
@@ -78,18 +88,22 @@ final class ExternalServiceException extends DomainException {
      *
      * @return self
      */
-    public static function connectionFailed(string $service, string $reason = '', array $context = []): self {
+    public static function connectionFailed(string $service, string $reason = '', array $context = []): self
+    {
         $message = sprintf('Connection failed to %s', $service);
         if ($reason !== '') {
             $message .= sprintf(': %s', $reason);
         }
 
         return new self(
-            $message, 503, null, array_merge($context, [
-            'service' => $service,
-            'error_type' => 'connection_failed',
-            'reason' => $reason,
-        ])
+            $message,
+            503,
+            null,
+            array_merge($context, [
+                'service' => $service,
+                'error_type' => 'connection_failed',
+                'reason' => $reason,
+            ])
         );
     }
 
@@ -100,18 +114,22 @@ final class ExternalServiceException extends DomainException {
      *
      * @return self
      */
-    public static function invalidResponse(string $service, string $reason = '', array $context = []): self {
+    public static function invalidResponse(string $service, string $reason = '', array $context = []): self
+    {
         $message = sprintf('Invalid response from %s', $service);
         if ($reason !== '') {
             $message .= sprintf(': %s', $reason);
         }
 
         return new self(
-            $message, 502, null, array_merge($context, [
-            'service' => $service,
-            'error_type' => 'invalid_response',
-            'reason' => $reason,
-        ])
+            $message,
+            502,
+            null,
+            array_merge($context, [
+                'service' => $service,
+                'error_type' => 'invalid_response',
+                'reason' => $reason,
+            ])
         );
     }
 
@@ -132,13 +150,17 @@ final class ExternalServiceException extends DomainException {
      *
      * @return self
      */
-    public static function rateLimited(string $service, ?int $retryAfter = null, array $context = []): self {
+    public static function rateLimited(string $service, ?int $retryAfter = null, array $context = []): self
+    {
         return new self(
-            sprintf('Rate limit reached on %s', $service), 503, null, array_merge($context, [
-            'service' => $service,
-            'error_type' => 'rate_limited',
-            'retry_after' => $retryAfter,
-        ])
+            sprintf('Rate limit reached on %s', $service),
+            503,
+            null,
+            array_merge($context, [
+                'service' => $service,
+                'error_type' => 'rate_limited',
+                'retry_after' => $retryAfter,
+            ])
         );
     }
 }

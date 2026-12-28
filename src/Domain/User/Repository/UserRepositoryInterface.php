@@ -22,12 +22,14 @@ use DateTimeImmutable;
  * NOTA (nov/2026): findPage() e countActiveWithRole(), para a
  * administração de contas (a lista com filtros e a regra do último owner).
  */
-interface UserRepositoryInterface {
+interface UserRepositoryInterface
+{
     /**
      * @param \App\Domain\User\Entity\User $user
      * @param bool                         $flush
      *
      * @return void
+     *
      * @throws \App\Domain\Exception\UserAlreadyExistsException quando o email já existe no banco
      */
     public function save(User $user, bool $flush = true): void;

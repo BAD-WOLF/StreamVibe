@@ -17,7 +17,8 @@ use Symfony\Component\Validator\Constraints as Assert;
  * solicitações de qualquer outro. A regra "só o próprio ou ROLE_ADMIN" é
  * do UseCase; o controller só informa quem está pedindo.
  */
-final class GetUserPasswordResetRequestsRequest {
+final class GetUserPasswordResetRequestsRequest
+{
     /**
      * @param int  $userId
      * @param int  $requesterId

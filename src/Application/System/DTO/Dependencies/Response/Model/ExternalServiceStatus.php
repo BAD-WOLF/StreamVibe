@@ -19,7 +19,8 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
  *
  * NOTA (nov/2026): criado com o painel do sistema (ROLE_DEV).
  */
-final class ExternalServiceStatus {
+final class ExternalServiceStatus
+{
     /**
      * @param bool        $reachable
      * @param float|null  $latencyMs
@@ -60,7 +61,8 @@ final class ExternalServiceStatus {
      *
      * @return self
      */
-    public function withError(?string $error): self {
+    public function withError(?string $error): self
+    {
         return new self(
             reachable: $this->reachable,
             latencyMs: $this->latencyMs,

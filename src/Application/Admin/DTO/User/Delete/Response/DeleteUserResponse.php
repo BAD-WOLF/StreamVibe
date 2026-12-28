@@ -17,7 +17,8 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
  *
  * NOTA (nov/2026): criado com a administração de contas.
  */
-final class DeleteUserResponse {
+final class DeleteUserResponse
+{
     /**
      * @param int         $userId
      * @param int         $revokedSessions

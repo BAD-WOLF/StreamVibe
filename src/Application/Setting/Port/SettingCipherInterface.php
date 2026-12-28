@@ -14,7 +14,8 @@ namespace App\Application\Setting\Port;
  *
  * NOTA (dez/2026): criada com as configurações do owner.
  */
-interface SettingCipherInterface {
+interface SettingCipherInterface
+{
     /**
      * @param string $value
      *

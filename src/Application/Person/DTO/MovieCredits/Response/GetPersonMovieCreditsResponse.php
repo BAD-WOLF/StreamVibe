@@ -30,7 +30,8 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
  *   formato de `data` mudou: {"cast", "crew"} → {"person_id", "cast",
  *   "crew"}.
  */
-final class GetPersonMovieCreditsResponse {
+final class GetPersonMovieCreditsResponse
+{
     /**
      * @param int                                                                           $personId
      * @param list<\App\Application\Person\DTO\MovieCredits\Response\Model\MovieCastCredit> $cast

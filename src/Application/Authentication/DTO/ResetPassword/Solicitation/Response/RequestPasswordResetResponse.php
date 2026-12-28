@@ -23,7 +23,8 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
  * NOTA (dez/2026): saíram email_sent e expires_at. Os dois mudavam quando o
  * email tinha conta.
  */
-final class RequestPasswordResetResponse {
+final class RequestPasswordResetResponse
+{
     /**
      * @param int         $expiresIn
      * @param string|null $message
@@ -50,7 +51,8 @@ final class RequestPasswordResetResponse {
      *
      * @return self
      */
-    public static function success(int $expiresIn, ?string $message = null): self {
+    public static function success(int $expiresIn, ?string $message = null): self
+    {
         return new self(expiresIn: $expiresIn, message: $message);
     }
 }

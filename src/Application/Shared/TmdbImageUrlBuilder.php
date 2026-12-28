@@ -9,14 +9,16 @@ namespace App\Application\Shared;
  * TMDB. Extraído de várias UseCases (Movie e Person) que
  * reimplementavam a mesma lógica.
  */
-final class TmdbImageUrlBuilder {
+final class TmdbImageUrlBuilder
+{
     /**
      * @param string|null $path
      * @param string      $size
      *
      * @return string|null
      */
-    public function build(?string $path, string $size = 'original'): ?string {
+    public function build(?string $path, string $size = 'original'): ?string
+    {
         if ($path === null || $path === '') {
             return null;
         }

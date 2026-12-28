@@ -15,7 +15,8 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
  *
  * NOTA (dez/2026): criado com o par de chaves do JWT no painel do owner.
  */
-final class GenerateJwtKeyPairResponse {
+final class GenerateJwtKeyPairResponse
+{
     /**
      * @param \App\Application\KeyPair\DTO\Shared\Response\Model\JwtKeyPairSummary $keyPair
      * @param string|null $message
@@ -42,7 +43,8 @@ final class GenerateJwtKeyPairResponse {
      *
      * @return self
      */
-    public static function success(JwtKeyPairSummary $keyPair, ?string $message = null): self {
+    public static function success(JwtKeyPairSummary $keyPair, ?string $message = null): self
+    {
         return new self(keyPair: $keyPair, message: $message);
     }
 }

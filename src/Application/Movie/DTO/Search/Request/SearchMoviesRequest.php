@@ -21,7 +21,8 @@ use Symfony\Component\Validator\Constraints as Assert;
  * - Os "getters de compatibilidade" e o asArray/toArray saíram: quem usa
  *   lê as propriedades direto.
  */
-final class SearchMoviesRequest {
+final class SearchMoviesRequest
+{
     /**
      * @param string      $query
      * @param int         $page

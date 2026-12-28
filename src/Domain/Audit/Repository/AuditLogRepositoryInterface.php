@@ -13,7 +13,8 @@ use App\Domain\Audit\ValueObject\AuditAction;
  *
  * NOTA (nov/2026): criado com a administração de contas.
  */
-interface AuditLogRepositoryInterface {
+interface AuditLogRepositoryInterface
+{
     /**
      * Com $flush = false, a entrada entra no banco junto com a próxima
      * gravação (a da conta afetada), na mesma transação: a ação e o

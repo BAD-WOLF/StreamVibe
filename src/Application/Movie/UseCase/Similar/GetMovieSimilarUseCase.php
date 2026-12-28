@@ -25,7 +25,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  *   por filme) saiu: os itens vêm do MovieListItemMapper, o mesmo da busca.
  * - A página pedida (?page=) chega ao TMDB; antes era sempre a 1.
  */
-final readonly class GetMovieSimilarUseCase {
+final readonly class GetMovieSimilarUseCase
+{
     /**
      * @param \App\Application\Shared\Gateway\MovieDatabaseGatewayInterface $movieDatabaseGateway
      * @param \App\Application\Shared\RequestValidator                      $requestValidator
@@ -46,11 +47,13 @@ final readonly class GetMovieSimilarUseCase {
      * @param \App\Application\Movie\DTO\Similar\Request\GetMovieSimilarRequest $request
      *
      * @return \App\Application\Movie\DTO\Similar\Response\GetMovieSimilarResponse
+     *
      * @throws \App\Domain\Exception\UserValidationException
      * @throws \App\Domain\Exception\ExternalServiceException
      * @throws \App\Domain\Exception\BusinessLogicException
      */
-    public function execute(GetMovieSimilarRequest $request): GetMovieSimilarResponse {
+    public function execute(GetMovieSimilarRequest $request): GetMovieSimilarResponse
+    {
         $this->requestValidator->validate(
             $request,
             'movie_similar_request',

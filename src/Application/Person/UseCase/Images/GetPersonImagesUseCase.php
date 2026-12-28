@@ -25,7 +25,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * Espelha o GetMovieImagesUseCase (validação, erros 400/404/502/503 e
  * processImage()).
  */
-final readonly class GetPersonImagesUseCase {
+final readonly class GetPersonImagesUseCase
+{
     /**
      * @param \App\Application\Shared\Gateway\MovieDatabaseGatewayInterface $movieDatabaseGateway
      * @param \App\Application\Shared\RequestValidator                      $requestValidator
@@ -46,11 +47,13 @@ final readonly class GetPersonImagesUseCase {
      * @param \App\Application\Person\DTO\Images\Request\GetPersonImagesRequest $request
      *
      * @return \App\Application\Person\DTO\Images\Response\GetPersonImagesResponse
+     *
      * @throws \App\Domain\Exception\UserValidationException
      * @throws \App\Domain\Exception\BusinessLogicException
      * @throws \App\Domain\Exception\ExternalServiceException
      */
-    public function execute(GetPersonImagesRequest $request): GetPersonImagesResponse {
+    public function execute(GetPersonImagesRequest $request): GetPersonImagesResponse
+    {
         $this->requestValidator->validate(
             $request,
             'person_images_request',
@@ -88,7 +91,8 @@ final readonly class GetPersonImagesUseCase {
      *
      * @return \App\Application\Person\DTO\Images\Response\Model\PersonImage
      */
-    private function processImage(TmdbData $image): PersonImage {
+    private function processImage(TmdbData $image): PersonImage
+    {
         $filePath = $image->string('file_path');
 
         return new PersonImage(

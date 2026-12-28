@@ -21,7 +21,8 @@ namespace App\Application\Setting\Shared;
  *
  * NOTA (dez/2026): criado com as configurações do owner.
  */
-final readonly class EnvironmentLayer {
+final readonly class EnvironmentLayer
+{
     /**
      * @param string      $origin
      * @param string|null $value

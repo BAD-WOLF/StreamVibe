@@ -22,7 +22,8 @@ use Symfony\Component\Validator\Constraints as Assert;
  *
  * NOTA (nov/2026): criado com o painel do sistema (ROLE_DEV).
  */
-final class ReadLogFileRequest {
+final class ReadLogFileRequest
+{
     /**
      * @param string      $file
      * @param int         $limit

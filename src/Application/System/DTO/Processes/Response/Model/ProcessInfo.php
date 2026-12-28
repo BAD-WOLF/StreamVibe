@@ -32,7 +32,8 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
  *
  * NOTA (dez/2026): api_container, com os processos da máquina inteira.
  */
-final class ProcessInfo {
+final class ProcessInfo
+{
     /**
      * @param int                     $pid
      * @param int                     $parentPid
@@ -118,7 +119,8 @@ final class ProcessInfo {
      *
      * @return self
      */
-    public function withCommand(string $command): self {
+    public function withCommand(string $command): self
+    {
         return new self(
             pid: $this->pid,
             parentPid: $this->parentPid,

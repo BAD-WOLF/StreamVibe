@@ -19,7 +19,8 @@ namespace App\Application\System\DTO\Logs\Read\Response\Model;
  *
  * NOTA (nov/2026): criado com o painel do sistema (ROLE_DEV).
  */
-final class LogEntry {
+final class LogEntry
+{
     /**
      * @param string|null $datetime
      * @param string|null $channel
@@ -58,7 +59,8 @@ final class LogEntry {
      *
      * @return self
      */
-    public function withMessage(string $message): self {
+    public function withMessage(string $message): self
+    {
         return new self(
             datetime: $this->datetime,
             channel: $this->channel,

@@ -13,7 +13,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  *
  * NOTA (dez/2026): criado com o par de chaves do cofre no painel do owner.
  */
-final readonly class GetVaultKeyPairUseCase {
+final readonly class GetVaultKeyPairUseCase
+{
     /**
      * @param \App\Application\KeyPair\Port\VaultKeyPairStoreInterface $store
      * @param \Symfony\Contracts\Translation\TranslatorInterface $translator
@@ -27,7 +28,8 @@ final readonly class GetVaultKeyPairUseCase {
     /**
      * @return \App\Application\KeyPair\DTO\Get\Response\GetVaultKeyPairResponse
      */
-    public function execute(): GetVaultKeyPairResponse {
+    public function execute(): GetVaultKeyPairResponse
+    {
         return GetVaultKeyPairResponse::success(
             keyPair: $this->store->summary(),
             message: $this->translator->trans('Key pair retrieved successfully'),

@@ -19,7 +19,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  *
  * NOTA (dez/2026): criado com o par de chaves do cofre no painel do owner.
  */
-final readonly class UploadVaultKeyPairUseCase {
+final readonly class UploadVaultKeyPairUseCase
+{
     /**
      * @param \App\Application\KeyPair\Port\VaultKeyPairStoreInterface $store
      * @param \App\Application\KeyPair\Shared\VaultKeyPairReplacer $replacer
@@ -38,11 +39,13 @@ final readonly class UploadVaultKeyPairUseCase {
      * @param \App\Application\KeyPair\DTO\Upload\Request\UploadVaultKeyPairRequest $request
      *
      * @return \App\Application\KeyPair\DTO\Upload\Response\UploadVaultKeyPairResponse
+     *
      * @throws \App\Domain\Exception\UserValidationException
      * @throws \App\Domain\Exception\UserNotFoundException
      * @throws \App\Domain\Exception\BusinessLogicException
      */
-    public function execute(UploadVaultKeyPairRequest $request): UploadVaultKeyPairResponse {
+    public function execute(UploadVaultKeyPairRequest $request): UploadVaultKeyPairResponse
+    {
         $this->requestValidator->validate($request, 'owner_upload_vault_key_pair_request', ['actor' => $request->actorId]);
 
         $keyPair = $this->replacer->replace(

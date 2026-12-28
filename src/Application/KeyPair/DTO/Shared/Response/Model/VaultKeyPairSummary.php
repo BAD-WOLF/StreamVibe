@@ -12,7 +12,8 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
  *
  * NOTA (dez/2026): criado com o par de chaves do cofre no painel do owner.
  */
-final class VaultKeyPairSummary {
+final class VaultKeyPairSummary
+{
     /**
      * @param string $environment o ambiente que está rodando (dev, prod...)
      * @param string|null $fingerprint SHA-256 da chave pública do cofre; null = não dá para ler

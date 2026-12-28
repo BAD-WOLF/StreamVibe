@@ -14,7 +14,8 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
  *
  * NOTA (nov/2026): criado com a administração de contas.
  */
-final class ChangeUserRoleResponse {
+final class ChangeUserRoleResponse
+{
     /**
      * @param int         $userId
      * @param string      $role

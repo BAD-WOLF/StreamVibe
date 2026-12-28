@@ -1,0 +1,70 @@
+<?xml version="1.0"?>
+<!--
+    https://symfony.com/doc/current/contributing/code/standards.html
+
+    NOTA (dez/2026): o estilo do código, conferido em todo PR: o padrão do Symfony
+    (chave na linha de baixo em classes e métodos, 'a'.$b sem espaço em volta do
+    ponto, vírgula depois do último item, linha em branco antes do return...).
+    Rode com ./run-quality.sh phpcs. O que uma máquina sabe consertar, ela conserta:
+    ./run-quality.sh fix
+-->
+<ruleset name="StreamVibe">
+    <description>O padrão do Symfony, menos o que não serve a este projeto.</description>
+
+    <arg name="basepath" value="."/>
+    <arg name="cache" value="var/phpcs.cache"/>
+    <arg name="colors"/>
+    <arg name="extensions" value="php"/>
+    <arg name="parallel" value="4"/>
+    <arg value="sp"/>
+
+    <!-- fora bin e public, que são os arquivos de entrada do próprio Symfony -->
+    <file>config</file>
+    <file>migrations</file>
+    <file>src</file>
+    <file>tests</file>
+    <!-- gerados pelo Symfony -->
+    <exclude-pattern>config/reference.php</exclude-pattern>
+    <exclude-pattern>config/secrets/*</exclude-pattern>
+
+    <rule ref="vendor/escapestudios/symfony2-coding-standard/Symfony">
+        <!-- O cabeçalho de licença é dos arquivos do próprio Symfony. -->
+        <exclude name="Symfony.Commenting.License"/>
+        <!-- O padrão de hoje pede PHPDoc só quando ele acrescenta algo; estas regras
+             ainda são as antigas, que o exigem em tudo. Um @param com o nome errado
+             o PHPStan aponta. -->
+        <exclude name="Symfony.Commenting.ClassComment.Missing"/>
+        <exclude name="Symfony.Commenting.FunctionComment"/>
+        <!-- O nome dos campos do JSON (release_date) é o que o TMDB e o front usam. -->
+        <exclude name="Zend.NamingConventions.ValidVariableName"/>
+        <!-- null === $x existe para um = no lugar do === dar erro. O PHPStan já aponta. -->
+        <exclude name="Symfony.ControlStructure.YodaConditions"/>
+        <!-- Não conhece a exceção do próprio padrão: um construtor que declara as
+             propriedades nos parâmetros tem um por linha. -->
+        <exclude name="Symfony.Functions.Arguments"/>
+        <!-- if ( com a primeira condição na linha de baixo é o jeito do PSR-12; esta
+             regra é a do PSR-2. -->
+        <exclude name="PSR2.ControlStructures.ControlStructureSpacing.SpacingAfterOpenBrace"/>
+        <!-- Ainda não conhecem os hooks do PHP 8.4 (public string $x { get => ... }). -->
+        <exclude name="PSR2.Classes.PropertyDeclaration.Multiple"/>
+        <exclude name="PSR2.Classes.PropertyDeclaration.ScopeMissing"/>
+        <exclude name="Squiz.Functions.MultiLineFunctionDeclaration.EmptyLine"/>
+        <exclude name="Squiz.Functions.MultiLineFunctionDeclaration.Indent"/>
+        <exclude name="Squiz.Scope.MemberVarScope.Missing"/>
+    </rule>
+
+    <!-- Perde a conta das chaves num hook com corpo (set { ... }). -->
+    <rule ref="Generic.WhiteSpace.ScopeIndent">
+        <exclude-pattern>tests/Helper/UserTestBuilder.php</exclude-pattern>
+    </rule>
+    <!-- DomainException é o nome do conceito; o dos testes é a exceção do padrão. -->
+    <rule ref="Generic.NamingConventions.AbstractClassNamePrefix">
+        <exclude-pattern>src/Domain/Exception/DomainException.php</exclude-pattern>
+        <exclude-pattern>tests/*TestCase.php</exclude-pattern>
+    </rule>
+    <!-- os nomes que a documentação do PHPStan usa -->
+    <rule ref="Symfony.Files.AlphanumericFilename">
+        <exclude-pattern>tests/console-application.php</exclude-pattern>
+        <exclude-pattern>tests/object-manager.php</exclude-pattern>
+    </rule>
+</ruleset>

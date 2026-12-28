@@ -16,7 +16,8 @@ use Symfony\Component\Validator\Constraints as Assert;
  * sempre true. Saíram também asArray/toArray() e os getters de
  * compatibilidade.
  */
-final class RequestPasswordResetRequest {
+final class RequestPasswordResetRequest
+{
     /**
      * @param string $email
      */

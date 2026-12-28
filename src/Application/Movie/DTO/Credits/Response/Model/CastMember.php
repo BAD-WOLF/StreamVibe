@@ -21,7 +21,8 @@ namespace App\Application\Movie\DTO\Credits\Response\Model;
  * - Propriedades promovidas no construtor, como nos outros Response/Model
  *   (MovieListItem, Genre...).
  */
-final class CastMember {
+final class CastMember
+{
     /**
      * @param bool        $adult
      * @param int         $gender               0 não informado, 1 feminino, 2 masculino, 3 não binário

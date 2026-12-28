@@ -29,7 +29,8 @@ use Symfony\Component\Serializer\Attribute\Ignore;
  * - Saíram success/errors, isSuccess(), getMessage(), getErrors() e o
  *   asArray/toArray(): o JSON sai do GetImageSizesOutput.
  */
-final class GetImageSizesResponse {
+final class GetImageSizesResponse
+{
     /**
      * @param array<string, list<string>> $supported_sizes   tamanhos por tipo de imagem
      * @param list<string>                $supported_formats

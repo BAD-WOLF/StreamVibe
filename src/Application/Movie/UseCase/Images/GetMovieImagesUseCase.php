@@ -26,7 +26,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * `images` (ver NOTA do GetMovieImagesResponse), e cada imagem virou um
  * MovieImage (antes um array com as mesmas chaves).
  */
-final readonly class GetMovieImagesUseCase {
+final readonly class GetMovieImagesUseCase
+{
     /**
      * @param \App\Application\Shared\Gateway\MovieDatabaseGatewayInterface $movieDatabaseGateway
      * @param \App\Application\Shared\RequestValidator                      $requestValidator
@@ -47,11 +48,13 @@ final readonly class GetMovieImagesUseCase {
      * @param \App\Application\Movie\DTO\Images\Request\GetMovieImagesRequest $request
      *
      * @return \App\Application\Movie\DTO\Images\Response\GetMovieImagesResponse
+     *
      * @throws \App\Domain\Exception\UserValidationException
      * @throws \App\Domain\Exception\ExternalServiceException
      * @throws \App\Domain\Exception\BusinessLogicException
      */
-    public function execute(GetMovieImagesRequest $request): GetMovieImagesResponse {
+    public function execute(GetMovieImagesRequest $request): GetMovieImagesResponse
+    {
         $this->requestValidator->validate(
             $request,
             'movie_images_request',
@@ -98,7 +101,8 @@ final readonly class GetMovieImagesUseCase {
      *
      * @return \App\Application\Movie\DTO\Images\Response\Model\MovieImage
      */
-    private function processImage(TmdbData $image): MovieImage {
+    private function processImage(TmdbData $image): MovieImage
+    {
         $filePath = $image->string('file_path');
 
         return new MovieImage(

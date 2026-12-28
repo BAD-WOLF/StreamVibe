@@ -29,14 +29,16 @@ use App\Domain\User\ValueObject\Role;
  *
  * NOTA (nov/2026): criado com a administração de contas.
  */
-final readonly class UserAdministrationPolicy {
+final readonly class UserAdministrationPolicy
+{
     /**
      * @param \App\Domain\User\Entity\User $actor
      * @param \App\Domain\User\Entity\User $target
      *
      * @return bool
      */
-    public function canManage(User $actor, User $target): bool {
+    public function canManage(User $actor, User $target): bool
+    {
         if ($this->isSameAccount($actor, $target)) {
             return false;
         }
@@ -55,9 +57,11 @@ final readonly class UserAdministrationPolicy {
      * @param \App\Domain\User\Entity\User $target
      *
      * @return void
+     *
      * @throws \App\Domain\Exception\PermissionDeniedException
      */
-    public function assertCanManage(User $actor, User $target): void {
+    public function assertCanManage(User $actor, User $target): void
+    {
         if ($this->isSameAccount($actor, $target)) {
             throw PermissionDeniedException::ownAccount();
         }
@@ -72,9 +76,11 @@ final readonly class UserAdministrationPolicy {
      * @param \App\Domain\User\ValueObject\Role $role
      *
      * @return void
+     *
      * @throws \App\Domain\Exception\PermissionDeniedException
      */
-    public function assertCanAssign(User $actor, Role $role): void {
+    public function assertCanAssign(User $actor, Role $role): void
+    {
         $actorRole = $actor->getRole();
 
         if ($actorRole !== Role::Owner && !$actorRole->outranks($role)) {
@@ -91,7 +97,8 @@ final readonly class UserAdministrationPolicy {
      *
      * @return list<\App\Domain\User\ValueObject\Role>
      */
-    public function assignableRoles(User $actor, User $target): array {
+    public function assignableRoles(User $actor, User $target): array
+    {
         if (!$this->canManage($actor, $target)) {
             return [];
         }
@@ -113,9 +120,11 @@ final readonly class UserAdministrationPolicy {
      * @param int                          $activeOwners quantos owners ativos há hoje (com $target)
      *
      * @return void
+     *
      * @throws \App\Domain\Exception\BusinessLogicException
      */
-    public function assertKeepsAnOwner(User $target, int $activeOwners): void {
+    public function assertKeepsAnOwner(User $target, int $activeOwners): void
+    {
         if ($target->getRole() === Role::Owner && !$target->isBlocked() && $activeOwners <= 1) {
             throw BusinessLogicException::lastOwner();
         }
@@ -127,7 +136,8 @@ final readonly class UserAdministrationPolicy {
      *
      * @return bool
      */
-    private function isSameAccount(User $actor, User $target): bool {
+    private function isSameAccount(User $actor, User $target): bool
+    {
         return $actor === $target || ($actor->getId() !== null && $actor->getId() === $target->getId());
     }
 }

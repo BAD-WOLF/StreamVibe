@@ -33,7 +33,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  *
  * NOTA (nov/2026): criado com a hierarquia de papéis.
  */
-final readonly class ChangeUserRoleUseCase {
+final readonly class ChangeUserRoleUseCase
+{
     /**
      * @param \App\Application\Admin\Shared\AccountAdministration $accounts
      * @param \App\Domain\User\Repository\UserRepositoryInterface $userRepository
@@ -56,12 +57,14 @@ final readonly class ChangeUserRoleUseCase {
      * @param \App\Application\Admin\DTO\User\Role\Request\ChangeUserRoleRequest $request
      *
      * @return \App\Application\Admin\DTO\User\Role\Response\ChangeUserRoleResponse
+     *
      * @throws \App\Domain\Exception\UserValidationException
      * @throws \App\Domain\Exception\UserNotFoundException
      * @throws \App\Domain\Exception\PermissionDeniedException
      * @throws \App\Domain\Exception\BusinessLogicException
      */
-    public function execute(ChangeUserRoleRequest $request): ChangeUserRoleResponse {
+    public function execute(ChangeUserRoleRequest $request): ChangeUserRoleResponse
+    {
         $this->requestValidator->validate($request, 'admin_change_user_role_request', ['user_id' => $request->userId]);
 
         $role = Role::from($request->role);

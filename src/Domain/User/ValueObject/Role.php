@@ -22,7 +22,8 @@ namespace App\Domain\User\ValueObject;
  * NOTA (nov/2026): criado com a hierarquia de papéis e a administração
  * de contas.
  */
-enum Role: string {
+enum Role: string
+{
     case User = 'ROLE_USER';
     case Dev = 'ROLE_DEV';
     case Admin = 'ROLE_ADMIN';
@@ -33,7 +34,8 @@ enum Role: string {
      *
      * @return int
      */
-    public function level(): int {
+    public function level(): int
+    {
         return match ($this) {
             self::User => 0,
             self::Dev => 1,
@@ -49,7 +51,8 @@ enum Role: string {
      *
      * @return bool
      */
-    public function includes(self $other): bool {
+    public function includes(self $other): bool
+    {
         return $this->level() >= $other->level();
     }
 
@@ -60,7 +63,8 @@ enum Role: string {
      *
      * @return bool
      */
-    public function outranks(self $other): bool {
+    public function outranks(self $other): bool
+    {
         return $this->level() > $other->level();
     }
 
@@ -69,7 +73,8 @@ enum Role: string {
      *
      * @return list<self>
      */
-    public function withInherited(): array {
+    public function withInherited(): array
+    {
         $roles = array_filter(
             self::cases(),
             fn(self $role): bool => $this->includes($role),
@@ -87,7 +92,8 @@ enum Role: string {
      *
      * @return self
      */
-    public static function highestOf(array $roles): self {
+    public static function highestOf(array $roles): self
+    {
         $highest = self::User;
 
         foreach ($roles as $name) {
@@ -106,7 +112,8 @@ enum Role: string {
      *
      * @return list<string>
      */
-    public static function values(): array {
+    public static function values(): array
+    {
         return array_map(static fn(self $role): string => $role->value, self::cases());
     }
 }

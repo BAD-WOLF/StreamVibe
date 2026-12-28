@@ -25,7 +25,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * HttpClient — o adaptador já devolve exceção de domínio (filme
  * inexistente = 404). Passou a enviar `language` e a preencher `message`.
  */
-final readonly class GetMovieCreditsUseCase {
+final readonly class GetMovieCreditsUseCase
+{
     /**
      * @param \App\Application\Shared\Gateway\MovieDatabaseGatewayInterface $movieDatabaseGateway
      * @param \App\Application\Shared\RequestValidator                      $requestValidator
@@ -44,11 +45,13 @@ final readonly class GetMovieCreditsUseCase {
      * @param \App\Application\Movie\DTO\Credits\Request\GetMovieCreditsRequest $request
      *
      * @return \App\Application\Movie\DTO\Credits\Response\GetMovieCreditsResponse
+     *
      * @throws \App\Domain\Exception\UserValidationException
      * @throws \App\Domain\Exception\ExternalServiceException
      * @throws \App\Domain\Exception\BusinessLogicException
      */
-    public function execute(GetMovieCreditsRequest $request): GetMovieCreditsResponse {
+    public function execute(GetMovieCreditsRequest $request): GetMovieCreditsResponse
+    {
         $this->requestValidator->validate(
             $request,
             'movie_credits_request',

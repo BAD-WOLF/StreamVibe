@@ -24,7 +24,8 @@ use Symfony\Component\Serializer\Attribute\Ignore;
  *
  * NOTA (dez/2026): mailer.
  */
-final class GetDependenciesStatusResponse {
+final class GetDependenciesStatusResponse
+{
     /**
      * @param \App\Application\System\DTO\Dependencies\Response\Model\DatabaseStatus        $database
      * @param \App\Application\System\DTO\Dependencies\Response\Model\ExternalServiceStatus $tmdb

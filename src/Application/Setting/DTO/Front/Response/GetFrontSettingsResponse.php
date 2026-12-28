@@ -27,7 +27,8 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
  *
  * NOTA (dez/2026): criado com as configurações do owner.
  */
-final class GetFrontSettingsResponse {
+final class GetFrontSettingsResponse
+{
     /**
      * @param string|null  $apiUrl
      * @param list<string> $allowedHosts

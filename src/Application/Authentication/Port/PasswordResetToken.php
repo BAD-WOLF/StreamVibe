@@ -19,7 +19,8 @@ use DateTimeImmutable;
  * NOTA (out/2026): criado junto com a PasswordResetInterface, para o
  * Application não depender do ResetPasswordToken do bundle.
  */
-final readonly class PasswordResetToken {
+final readonly class PasswordResetToken
+{
     /**
      * @param string               $token                o token do link (40 caracteres)
      * @param \DateTimeImmutable   $expiresAt

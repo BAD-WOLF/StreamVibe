@@ -32,7 +32,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * NOTA (dez/2026): respondia 404 para uma conta que não existe e "já
  * confirmada" sem conferir o link: bastava o número dela.
  */
-final readonly class ValidateEmailVerificationLinkUseCase {
+final readonly class ValidateEmailVerificationLinkUseCase
+{
     /**
      * @param \App\Domain\User\Repository\UserRepositoryInterface             $userRepository
      * @param \App\Application\Authentication\Port\EmailVerificationInterface $emailVerification
@@ -51,6 +52,7 @@ final readonly class ValidateEmailVerificationLinkUseCase {
      * @param \App\Application\Authentication\DTO\EmailVerification\ValidateLink\Request\ValidateEmailVerificationLinkRequest $request
      *
      * @return \App\Application\Authentication\DTO\EmailVerification\ValidateLink\Response\ValidateEmailVerificationLinkResponse
+     *
      * @throws \App\Domain\Exception\UserValidationException
      */
     public function execute(
@@ -88,7 +90,8 @@ final readonly class ValidateEmailVerificationLinkUseCase {
      *
      * @return bool
      */
-    private function accepts(string $signedUrl, User $user): bool {
+    private function accepts(string $signedUrl, User $user): bool
+    {
         try {
             $this->emailVerification->validateLink($signedUrl, $user);
         } catch (InvalidVerificationLinkException $exception) {

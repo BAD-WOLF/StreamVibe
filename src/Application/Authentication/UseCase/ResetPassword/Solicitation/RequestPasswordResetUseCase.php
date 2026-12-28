@@ -38,7 +38,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * apareciam quando havia conta. O limite agora é o
  * AccountRequestLimiterInterface, com conta ou sem.
  */
-final readonly class RequestPasswordResetUseCase {
+final readonly class RequestPasswordResetUseCase
+{
     /**
      * @param \App\Domain\User\Repository\UserRepositoryInterface                                $userRepository
      * @param \App\Domain\Authentication\Repository\ResetPasswordSolicitationRepositoryInterface $resetRequestRepository
@@ -65,6 +66,7 @@ final readonly class RequestPasswordResetUseCase {
      * @param \App\Application\Authentication\DTO\ResetPassword\Solicitation\Request\RequestPasswordResetRequest $request
      *
      * @return \App\Application\Authentication\DTO\ResetPassword\Solicitation\Response\RequestPasswordResetResponse
+     *
      * @throws \App\Domain\Exception\UserValidationException
      * @throws \App\Domain\Exception\RateLimitExceededException
      * @throws \App\Domain\Exception\EmailDeliveryException
@@ -96,9 +98,11 @@ final readonly class RequestPasswordResetUseCase {
      * @param \App\Domain\User\Entity\User $user
      *
      * @return void
+     *
      * @throws \App\Domain\Exception\EmailDeliveryException
      */
-    private function sendLink(User $user): void {
+    private function sendLink(User $user): void
+    {
         $this->resetRequestRepository->removeExpiredRequestsFor($user);
         $this->passwordReset->sendResetEmail($user, $this->passwordReset->generateToken($user));
 

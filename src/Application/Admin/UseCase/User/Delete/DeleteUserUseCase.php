@@ -29,7 +29,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  *
  * NOTA (nov/2026): criado com a administração de contas.
  */
-final readonly class DeleteUserUseCase {
+final readonly class DeleteUserUseCase
+{
     /**
      * @param \App\Application\Admin\Shared\AccountAdministration $accounts
      * @param \App\Domain\User\Repository\UserRepositoryInterface $userRepository
@@ -54,12 +55,14 @@ final readonly class DeleteUserUseCase {
      * @param \App\Application\Admin\DTO\User\Delete\Request\DeleteUserRequest $request
      *
      * @return \App\Application\Admin\DTO\User\Delete\Response\DeleteUserResponse
+     *
      * @throws \App\Domain\Exception\UserValidationException
      * @throws \App\Domain\Exception\UserNotFoundException
      * @throws \App\Domain\Exception\PermissionDeniedException
      * @throws \App\Domain\Exception\BusinessLogicException
      */
-    public function execute(DeleteUserRequest $request): DeleteUserResponse {
+    public function execute(DeleteUserRequest $request): DeleteUserResponse
+    {
         $this->requestValidator->validate($request, 'admin_delete_user_request', ['user_id' => $request->userId]);
 
         $actor = $this->accounts->actor($request->actorId);

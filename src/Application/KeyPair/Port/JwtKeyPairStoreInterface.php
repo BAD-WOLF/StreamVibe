@@ -14,7 +14,8 @@ use SensitiveParameter;
  *
  * NOTA (dez/2026): criado com o par de chaves do JWT no painel do owner.
  */
-interface JwtKeyPairStoreInterface {
+interface JwtKeyPairStoreInterface
+{
     /**
      * @return \App\Application\KeyPair\DTO\Shared\Response\Model\JwtKeyPairSummary
      */
@@ -37,6 +38,7 @@ interface JwtKeyPairStoreInterface {
      * @param string|null $passphrase null = a JWT_PASSPHRASE do ambiente
      *
      * @return \App\Application\KeyPair\Shared\JwtKeyPair
+     *
      * @throws \App\Domain\Exception\UserValidationException
      */
     public function import(

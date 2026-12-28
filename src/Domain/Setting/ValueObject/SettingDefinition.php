@@ -21,7 +21,8 @@ namespace App\Domain\Setting\ValueObject;
  *
  * NOTA (dez/2026): criado com as configurações do owner.
  */
-final readonly class SettingDefinition {
+final readonly class SettingDefinition
+{
     public const int MAX_LENGTH = 2000;
 
     /**
@@ -53,7 +54,8 @@ final readonly class SettingDefinition {
      *
      * @return string
      */
-    public function normalize(string $value): string {
+    public function normalize(string $value): string
+    {
         $value = trim($value);
 
         return match ($this->type) {
@@ -75,7 +77,8 @@ final readonly class SettingDefinition {
      *
      * @return \App\Domain\Setting\ValueObject\SettingValueViolation|null
      */
-    public function violation(string $value): ?SettingValueViolation {
+    public function violation(string $value): ?SettingValueViolation
+    {
         if (mb_strlen($value) > self::MAX_LENGTH) {
             return new SettingValueViolation('The value cannot be longer than {max} characters', ['{max}' => (string) self::MAX_LENGTH]);
         }
@@ -118,7 +121,8 @@ final readonly class SettingDefinition {
      *
      * @return list<string>
      */
-    public function items(string $value): array {
+    public function items(string $value): array
+    {
         return array_values(array_filter(
             array_map('trim', explode(',', $value)),
             static fn(string $item): bool => $item !== '',
@@ -136,12 +140,13 @@ final readonly class SettingDefinition {
      *
      * @return \App\Domain\Setting\ValueObject\SettingValueViolation|null
      */
-    private static function regexViolation(string $value): ?SettingValueViolation {
+    private static function regexViolation(string $value): ?SettingValueViolation
+    {
         if ($value === '*') {
             return null;
         }
 
-        if (@preg_match('{' . $value . '}i', '') === false) {
+        if (@preg_match('{'.$value.'}i', '') === false) {
             return new SettingValueViolation('Use a valid regular expression (without delimiters), or *');
         }
 
@@ -162,7 +167,8 @@ final readonly class SettingDefinition {
      *
      * @return non-empty-list<string>
      */
-    private static function alternatives(string $regex): array {
+    private static function alternatives(string $regex): array
+    {
         $alternatives = [];
         $current = '';
         $depth = 0;
@@ -195,7 +201,8 @@ final readonly class SettingDefinition {
      *
      * @return \App\Domain\Setting\ValueObject\SettingValueViolation|null
      */
-    private function hostListViolation(string $value): ?SettingValueViolation {
+    private function hostListViolation(string $value): ?SettingValueViolation
+    {
         $hosts = $this->items($value);
 
         if ($hosts === ['*']) {
@@ -216,7 +223,8 @@ final readonly class SettingDefinition {
      *
      * @return \App\Domain\Setting\ValueObject\SettingValueViolation|null
      */
-    private function originListViolation(string $value): ?SettingValueViolation {
+    private function originListViolation(string $value): ?SettingValueViolation
+    {
         foreach ($this->items($value) as $origin) {
             if (preg_match('#^https?://(\*\.)?[a-z0-9.-]+(:\d{1,5})?$#i', $origin) !== 1) {
                 return new SettingValueViolation('Use origins like https://example.com, separated by commas');
@@ -234,7 +242,8 @@ final readonly class SettingDefinition {
      *
      * @return bool
      */
-    private static function isDsn(string $value): bool {
+    private static function isDsn(string $value): bool
+    {
         if (preg_match('/^(?:failover|roundrobin)\((.+)\)$/i', $value, $group) === 1) {
             $dsns = preg_split('/\s+/', trim($group[1])) ?: [];
 
@@ -249,7 +258,8 @@ final readonly class SettingDefinition {
      *
      * @return bool
      */
-    private static function isSentryDsn(string $value): bool {
+    private static function isSentryDsn(string $value): bool
+    {
         return preg_match('#^https?://[^\s:@/?\#]+@[^\s:@/?\#]+(?::\d+)?(?:/[^\s?\#/]+)*/\d+$#i', $value) === 1;
     }
 
@@ -260,7 +270,8 @@ final readonly class SettingDefinition {
      *
      * @return bool
      */
-    private static function isUrl(string $value): bool {
+    private static function isUrl(string $value): bool
+    {
         $url = str_replace('{hostname}', 'hostname.invalid', $value);
         $parts = parse_url($url);
 

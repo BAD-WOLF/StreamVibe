@@ -17,7 +17,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  *
  * NOTA (nov/2026): criado com o painel do sistema (ROLE_DEV).
  */
-final readonly class ListLogFilesUseCase {
+final readonly class ListLogFilesUseCase
+{
     /**
      * @param \App\Application\System\Port\LogReaderInterface    $logs
      * @param \Symfony\Contracts\Translation\TranslatorInterface $translator
@@ -31,7 +32,8 @@ final readonly class ListLogFilesUseCase {
     /**
      * @return \App\Application\System\DTO\Logs\List\Response\ListLogFilesResponse
      */
-    public function execute(): ListLogFilesResponse {
+    public function execute(): ListLogFilesResponse
+    {
         return ListLogFilesResponse::success(
             directory: $this->logs->directory(),
             files: $this->logs->files(),

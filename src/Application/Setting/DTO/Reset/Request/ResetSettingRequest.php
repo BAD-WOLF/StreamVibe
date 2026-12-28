@@ -16,7 +16,8 @@ use Symfony\Component\Validator\Constraints as Assert;
  *
  * NOTA (dez/2026): criado com as configurações do owner.
  */
-final class ResetSettingRequest {
+final class ResetSettingRequest
+{
     /**
      * @param string   $name
      * @param int|null $actorId

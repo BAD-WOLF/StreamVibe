@@ -16,7 +16,8 @@ use Symfony\Component\Validator\Constraints as Assert;
  * definir a senha nova. A senha segue as mesmas regras do cadastro
  * (NewPassword).
  */
-final class ConfirmPasswordResetRequest {
+final class ConfirmPasswordResetRequest
+{
     /**
      * @param string $token
      * @param string $password

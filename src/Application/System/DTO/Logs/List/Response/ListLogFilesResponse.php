@@ -18,7 +18,8 @@ use Symfony\Component\Serializer\Attribute\Ignore;
  *
  * NOTA (nov/2026): criado com o painel do sistema (ROLE_DEV).
  */
-final class ListLogFilesResponse {
+final class ListLogFilesResponse
+{
     /**
      * @param string                                                                 $directory
      * @param list<\App\Application\System\DTO\Shared\Response\Model\LogFileSummary> $files

@@ -17,7 +17,8 @@ use DateTimeImmutable;
  * ser a do token conferido. O adaptador agora busca a solicitação do
  * próprio token.
  */
-final readonly class ValidatedPasswordResetToken {
+final readonly class ValidatedPasswordResetToken
+{
     /**
      * @param \App\Domain\User\Entity\User $user
      * @param \DateTimeImmutable           $expiresAt

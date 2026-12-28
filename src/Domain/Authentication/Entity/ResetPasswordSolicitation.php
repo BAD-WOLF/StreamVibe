@@ -18,7 +18,8 @@ use DateTimeInterface;
  * Tabela, colunas e chave estrangeira continuam as mesmas da migration
  * Version20260822104709.
  */
-final class ResetPasswordSolicitation implements ResetPasswordRequestInterface {
+final class ResetPasswordSolicitation implements ResetPasswordRequestInterface
+{
     use ResetPasswordRequestTrait;
 
     public private(set) ?int $id = null {
@@ -57,7 +58,8 @@ final class ResetPasswordSolicitation implements ResetPasswordRequestInterface {
     /**
      * @return int|null
      */
-    public function getId(): ?int {
+    public function getId(): ?int
+    {
         return $this->id;
     }
 
@@ -65,7 +67,8 @@ final class ResetPasswordSolicitation implements ResetPasswordRequestInterface {
      * @return \App\Domain\User\Entity\User
      */
     #[\Override]
-    public function getUser(): User {
+    public function getUser(): User
+    {
         return $this->user;
     }
 }

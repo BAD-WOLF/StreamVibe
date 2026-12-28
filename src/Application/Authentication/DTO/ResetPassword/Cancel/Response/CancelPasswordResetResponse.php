@@ -16,7 +16,8 @@ use Symfony\Component\Serializer\Attribute\Ignore;
  * (o mesmo do pedido de troca), com request_id/expires_at/email_sent/
  * user_id todos vazios. Agora tem DTO próprio.
  */
-final class CancelPasswordResetResponse {
+final class CancelPasswordResetResponse
+{
     /**
      * @param string|null $message
      */
@@ -45,7 +46,8 @@ final class CancelPasswordResetResponse {
      *
      * @return self
      */
-    public static function success(?string $message = null): self {
+    public static function success(?string $message = null): self
+    {
         return new self(message: $message);
     }
 }

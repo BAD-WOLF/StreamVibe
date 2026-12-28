@@ -52,7 +52,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * o user_id das outras. A entidade não passa mais pelo validador: a conta já
  * foi procurada aqui, e o índice único do banco cuida do cadastro duplo.
  */
-final readonly class RegisterUserUseCase {
+final readonly class RegisterUserUseCase
+{
     /**
      * @param \App\Domain\User\Repository\UserRepositoryInterface                  $userRepository
      * @param \Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface $passwordHasher
@@ -79,11 +80,13 @@ final readonly class RegisterUserUseCase {
      * @param \App\Application\Authentication\DTO\Register\Request\RegisterUserRequest $request
      *
      * @return \App\Application\Authentication\DTO\Register\Response\RegisterUserResponse
+     *
      * @throws \App\Domain\Exception\UserValidationException
      * @throws \App\Domain\Exception\RateLimitExceededException
      * @throws \App\Domain\Exception\EmailDeliveryException
      */
-    public function execute(RegisterUserRequest $request): RegisterUserResponse {
+    public function execute(RegisterUserRequest $request): RegisterUserResponse
+    {
         $this->requestValidator->validate($request, 'register_user_request');
         $this->requestLimiter->attempt($request->email);
         $this->emailQueue->ensureAvailable();
@@ -109,7 +112,8 @@ final readonly class RegisterUserUseCase {
      *
      * @return void
      */
-    private function create(string $email, string $password): void {
+    private function create(string $email, string $password): void
+    {
         $user = new User();
         $user->setEmail($email);
         $user->setPassword($password);
@@ -137,7 +141,8 @@ final readonly class RegisterUserUseCase {
      *
      * @return void
      */
-    private function repeat(User $user, string $password): void {
+    private function repeat(User $user, string $password): void
+    {
         $this->logger->info('Registration repeated for an existing account', [
             'user_id' => $user->getId(),
             'verified' => $user->isVerified(),

@@ -20,7 +20,8 @@ use Throwable;
  * esta exceção chega ao cliente pelo ExceptionListener como 403
  * {"type": "permission_denied_error"}.
  */
-final class PermissionDeniedException extends DomainException {
+final class PermissionDeniedException extends DomainException
+{
     /**
      * @param string               $message
      * @param int                  $code
@@ -40,7 +41,8 @@ final class PermissionDeniedException extends DomainException {
      * @return string
      */
     #[\Override]
-    public function getErrorType(): string {
+    public function getErrorType(): string
+    {
         return 'permission_denied_error';
     }
 
@@ -53,7 +55,8 @@ final class PermissionDeniedException extends DomainException {
      *
      * @return self
      */
-    public static function notOwner(string $resource, int $ownerId, int $requesterId): self {
+    public static function notOwner(string $resource, int $ownerId, int $requesterId): self
+    {
         return new self(context: [
             'resource' => $resource,
             'owner_id' => $ownerId,
@@ -67,7 +70,8 @@ final class PermissionDeniedException extends DomainException {
      *
      * @return self
      */
-    public static function ownAccount(): self {
+    public static function ownAccount(): self
+    {
         return new self('You cannot do this to your own account', 403, null, ['rule' => 'own_account']);
     }
 
@@ -79,7 +83,8 @@ final class PermissionDeniedException extends DomainException {
      *
      * @return self
      */
-    public static function higherRole(string $targetRole): self {
+    public static function higherRole(string $targetRole): self
+    {
         return new self(context: ['rule' => 'higher_role', 'target_role' => $targetRole])
             ->withMessage('Only a role above {role} can manage this account', ['{role}' => $targetRole]);
     }
@@ -92,7 +97,8 @@ final class PermissionDeniedException extends DomainException {
      *
      * @return self
      */
-    public static function roleAboveYours(string $role): self {
+    public static function roleAboveYours(string $role): self
+    {
         return new self(context: ['rule' => 'role_above_yours', 'role' => $role])
             ->withMessage('You cannot give the role {role}', ['{role}' => $role]);
     }

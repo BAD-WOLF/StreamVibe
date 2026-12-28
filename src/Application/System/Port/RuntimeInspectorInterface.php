@@ -15,7 +15,8 @@ use App\Application\System\DTO\Runtime\Response\Model\SymfonyInfo;
  *
  * NOTA (nov/2026): criada com o painel do sistema (ROLE_DEV).
  */
-interface RuntimeInspectorInterface {
+interface RuntimeInspectorInterface
+{
     /**
      * @return \App\Application\System\DTO\Runtime\Response\Model\PhpInfo
      */

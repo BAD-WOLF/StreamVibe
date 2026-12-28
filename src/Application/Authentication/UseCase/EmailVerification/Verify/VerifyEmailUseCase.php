@@ -42,7 +42,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * NOTA (dez/2026): entrou a senha. E respondia 404 para uma conta que não
  * existe e "já confirmada" sem conferir o link: bastava o número dela.
  */
-final readonly class VerifyEmailUseCase {
+final readonly class VerifyEmailUseCase
+{
     /**
      * @param \App\Domain\User\Repository\UserRepositoryInterface             $userRepository
      * @param \App\Application\Authentication\Port\EmailVerificationInterface $emailVerification
@@ -65,11 +66,13 @@ final readonly class VerifyEmailUseCase {
      * @param \App\Application\Authentication\DTO\EmailVerification\Verify\Request\VerifyEmailRequest $request
      *
      * @return \App\Application\Authentication\DTO\EmailVerification\Verify\Response\VerifyEmailResponse
+     *
      * @throws \App\Domain\Exception\UserValidationException
      * @throws \App\Domain\Exception\BusinessLogicException
      * @throws \App\Domain\Exception\InvalidVerificationLinkException
      */
-    public function execute(VerifyEmailRequest $request): VerifyEmailResponse {
+    public function execute(VerifyEmailRequest $request): VerifyEmailResponse
+    {
         $this->requestValidator->validate(
             $request,
             'verify_email_request',

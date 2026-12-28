@@ -9,7 +9,8 @@ namespace App\Domain\KeyPair\ValueObject;
  *
  * NOTA (dez/2026): criado com o par de chaves do JWT no painel do owner.
  */
-enum KeyPairProblem: string {
+enum KeyPairProblem: string
+{
     /** falta a chave privada, a pública ou as duas */
     case Missing = 'missing';
 

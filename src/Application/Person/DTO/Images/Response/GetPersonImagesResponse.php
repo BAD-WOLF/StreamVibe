@@ -19,7 +19,8 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
  * GetMovieImagesResponse ({"movie_id", "backdrops", "posters", "logos"});
  * para pessoa o TMDB só tem `profiles`.
  */
-final class GetPersonImagesResponse {
+final class GetPersonImagesResponse
+{
     /**
      * @param int                                                                 $personId
      * @param list<\App\Application\Person\DTO\Images\Response\Model\PersonImage> $profiles

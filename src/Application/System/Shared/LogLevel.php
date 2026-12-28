@@ -15,7 +15,8 @@ namespace App\Application\System\Shared;
  *
  * NOTA (nov/2026): criado com o painel do sistema (ROLE_DEV).
  */
-enum LogLevel: string {
+enum LogLevel: string
+{
     case Debug = 'debug';
     case Info = 'info';
     case Notice = 'notice';
@@ -30,7 +31,8 @@ enum LogLevel: string {
      *
      * @return int
      */
-    public function severity(): int {
+    public function severity(): int
+    {
         return match ($this) {
             self::Debug => 0,
             self::Info => 1,
@@ -50,7 +52,8 @@ enum LogLevel: string {
      *
      * @return bool
      */
-    public function isAtLeast(self $minimum): bool {
+    public function isAtLeast(self $minimum): bool
+    {
         return $this->severity() >= $minimum->severity();
     }
 
@@ -62,7 +65,8 @@ enum LogLevel: string {
      *
      * @return self|null
      */
-    public static function fromName(string $name): ?self {
+    public static function fromName(string $name): ?self
+    {
         return self::tryFrom(strtolower($name));
     }
 
@@ -71,7 +75,8 @@ enum LogLevel: string {
      *
      * @return list<string>
      */
-    public static function values(): array {
+    public static function values(): array
+    {
         return array_map(static fn(self $level): string => $level->value, self::cases());
     }
 }

@@ -14,7 +14,8 @@ namespace App\Application\Movie\DTO\Details\Response\Model;
  * construtor, como os outros Response/Model; o #[ApiProperty] vazio saiu
  * (não tinha efeito e prendia o Application ao API Platform).
  */
-final class ProductionCountry {
+final class ProductionCountry
+{
     /**
      * @param string $iso_3166_1
      * @param string $name

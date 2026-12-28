@@ -21,7 +21,8 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
  *
  * NOTA (nov/2026): criado com o painel do sistema (ROLE_DEV).
  */
-final class ContainerInfo {
+final class ContainerInfo
+{
     /**
      * @param int        $cgroupVersion
      * @param int|null   $memoryLimitBytes

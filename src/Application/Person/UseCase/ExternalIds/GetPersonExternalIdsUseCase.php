@@ -22,7 +22,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * Mesma estrutura dos outros UseCases de pessoa (validação, erros
  * 400/404/502/503).
  */
-final readonly class GetPersonExternalIdsUseCase {
+final readonly class GetPersonExternalIdsUseCase
+{
     /**
      * @param \App\Application\Shared\Gateway\MovieDatabaseGatewayInterface $movieDatabaseGateway
      * @param \App\Application\Shared\RequestValidator                      $requestValidator
@@ -41,6 +42,7 @@ final readonly class GetPersonExternalIdsUseCase {
      * @param \App\Application\Person\DTO\ExternalIds\Request\GetPersonExternalIdsRequest $request
      *
      * @return \App\Application\Person\DTO\ExternalIds\Response\GetPersonExternalIdsResponse
+     *
      * @throws \App\Domain\Exception\UserValidationException
      * @throws \App\Domain\Exception\BusinessLogicException
      * @throws \App\Domain\Exception\ExternalServiceException

@@ -14,7 +14,8 @@ use Symfony\Component\Serializer\Attribute\Ignore;
  *
  * NOTA (dez/2026): criado com as configurações do owner.
  */
-final class ListSettingsResponse {
+final class ListSettingsResponse
+{
     /**
      * @param list<\App\Application\Setting\DTO\Shared\Response\Model\SettingSummary> $settings
      * @param string|null                                                            $message
@@ -40,7 +41,8 @@ final class ListSettingsResponse {
      *
      * @return self
      */
-    public static function success(array $settings, ?string $message = null): self {
+    public static function success(array $settings, ?string $message = null): self
+    {
         return new self(settings: $settings, message: $message);
     }
 }

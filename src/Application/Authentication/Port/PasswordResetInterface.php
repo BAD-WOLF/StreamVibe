@@ -24,7 +24,8 @@ use App\Domain\User\Entity\User;
  * bundle (um link por hora, só para quem tem conta) para o
  * AccountRequestLimiterInterface.
  */
-interface PasswordResetInterface {
+interface PasswordResetInterface
+{
     /**
      * Cria uma solicitação de troca de senha e devolve o token.
      *
@@ -41,6 +42,7 @@ interface PasswordResetInterface {
      * @param \App\Application\Authentication\Port\PasswordResetToken $token
      *
      * @return void
+     *
      * @throws \App\Domain\Exception\EmailDeliveryException se o email não puder ser enviado
      */
     public function sendResetEmail(User $user, PasswordResetToken $token): void;
@@ -58,6 +60,7 @@ interface PasswordResetInterface {
      * @param string $token
      *
      * @return \App\Application\Authentication\Port\ValidatedPasswordResetToken
+     *
      * @throws \App\Domain\Exception\InvalidResetTokenException token mal formado ou inexistente
      * @throws \App\Domain\Exception\ExpiredResetTokenException token vencido
      */
@@ -69,6 +72,7 @@ interface PasswordResetInterface {
      * @param string $token
      *
      * @return void
+     *
      * @throws \App\Domain\Exception\ResetTokenNotFoundException se não houver solicitação com esse token
      */
     public function removeToken(string $token): void;

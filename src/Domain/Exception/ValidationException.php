@@ -9,7 +9,8 @@ use Throwable;
 /**
  *
  */
-class ValidationException extends DomainException {
+class ValidationException extends DomainException
+{
     /** @var list<string> */
     public array $errors = [] {
         get {
@@ -41,7 +42,8 @@ class ValidationException extends DomainException {
     /**
      * @return bool
      */
-    public function hasErrors(): bool {
+    public function hasErrors(): bool
+    {
         return $this->errors !== [];
     }
 
@@ -57,7 +59,8 @@ class ValidationException extends DomainException {
      *
      * @return list<string>
      */
-    public function getErrors(): array {
+    public function getErrors(): array
+    {
         return $this->errors;
     }
 
@@ -67,7 +70,8 @@ class ValidationException extends DomainException {
      *
      * @return array<int|string, string>
      */
-    public function getFieldErrors(): array {
+    public function getFieldErrors(): array
+    {
         return $this->fieldErrors === [] ? $this->errors : $this->fieldErrors;
     }
 
@@ -79,7 +83,8 @@ class ValidationException extends DomainException {
      *
      * @return $this
      */
-    public function withFieldErrors(array $fieldErrors): static {
+    public function withFieldErrors(array $fieldErrors): static
+    {
         $this->fieldErrors = $fieldErrors;
 
         return $this;
@@ -89,7 +94,8 @@ class ValidationException extends DomainException {
      * @return string
      */
     #[\Override]
-    public function getErrorType(): string {
+    public function getErrorType(): string
+    {
         return 'validation_error';
     }
 }

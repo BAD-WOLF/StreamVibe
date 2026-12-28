@@ -18,14 +18,16 @@ use Symfony\Component\Validator\Constraints\Compound;
  * todos os Request DTOs de conteúdo usem exatamente a mesma regra.
  */
 #[Attribute(Attribute::TARGET_PROPERTY | Attribute::TARGET_METHOD)]
-final class LanguageCode extends Compound {
+final class LanguageCode extends Compound
+{
     /**
      * @param array<string, mixed> $options
      *
      * @return \Symfony\Component\Validator\Constraint[]
      */
     #[\Override]
-    protected function getConstraints(array $options): array {
+    protected function getConstraints(array $options): array
+    {
         return [
             new Assert\Regex(
                 pattern: '/^[a-z]{2}(-[A-Z]{2})?$/',

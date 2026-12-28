@@ -24,7 +24,8 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
  * NOTA (dez/2026): mount_points, no lugar de mount_point. Cada pasta que o
  * Docker monta aparecia como um disco, com os mesmos números.
  */
-final class DiskInfo {
+final class DiskInfo
+{
     /**
      * @param list<string> $mountPoints
      * @param string       $filesystem

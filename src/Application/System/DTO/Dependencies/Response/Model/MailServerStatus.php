@@ -22,7 +22,8 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
  * NOTA (dez/2026): criado na revisão da fase 3. Com o email fora do ar
  * ninguém confirma o cadastro nem redefine a senha, e o painel não avisava.
  */
-final class MailServerStatus {
+final class MailServerStatus
+{
     /**
      * @param string|null $transport
      * @param bool|null   $reachable
@@ -61,7 +62,8 @@ final class MailServerStatus {
      *
      * @return self
      */
-    public function withError(?string $error): self {
+    public function withError(?string $error): self
+    {
         return new self(
             transport: $this->transport,
             reachable: $this->reachable,

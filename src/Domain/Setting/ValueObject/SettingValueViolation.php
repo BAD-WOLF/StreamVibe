@@ -10,7 +10,8 @@ namespace App\Domain\Setting\ValueObject;
  *
  * NOTA (dez/2026): criado com as configurações do owner.
  */
-final readonly class SettingValueViolation {
+final readonly class SettingValueViolation
+{
     /**
      * @param string                $message
      * @param array<string, string> $parameters

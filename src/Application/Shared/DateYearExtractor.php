@@ -10,13 +10,15 @@ namespace App\Application\Shared;
  * quanto pra nascimento/morte de pessoa (mesma operação, domínios
  * diferentes).
  */
-final class DateYearExtractor {
+final class DateYearExtractor
+{
     /**
      * @param string|null $date
      *
      * @return int|null
      */
-    public function extractYear(?string $date): ?int {
+    public function extractYear(?string $date): ?int
+    {
         if ($date === null || $date === '') {
             return null;
         }

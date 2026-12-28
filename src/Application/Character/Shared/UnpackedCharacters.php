@@ -9,7 +9,8 @@ namespace App\Application\Character\Shared;
  *
  * NOTA (dez/2026): criado com o envio das personagens pelo painel do owner.
  */
-final readonly class UnpackedCharacters {
+final readonly class UnpackedCharacters
+{
     /**
      * @param int $added imagens novas
      * @param int $repeated imagens que já estavam guardadas (ou vieram duas vezes no zip)

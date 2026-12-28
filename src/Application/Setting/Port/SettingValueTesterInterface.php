@@ -17,7 +17,8 @@ use SensitiveParameter;
  * errado derrubava o cadastro e a troca de senha (500), e uma chave errada
  * do TMDB, todos os filmes.
  */
-interface SettingValueTesterInterface {
+interface SettingValueTesterInterface
+{
     /**
      * O que deu errado, ou null: funciona, a configuração não tem o que
      * testar, ou não dá para saber daqui.

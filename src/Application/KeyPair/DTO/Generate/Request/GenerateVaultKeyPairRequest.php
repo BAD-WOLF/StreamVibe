@@ -18,7 +18,8 @@ use Symfony\Component\Validator\Constraints as Assert;
  *
  * NOTA (dez/2026): criado com o par de chaves do cofre no painel do owner.
  */
-final class GenerateVaultKeyPairRequest {
+final class GenerateVaultKeyPairRequest
+{
     /**
      * @param int $actorId
      * @param string $ip

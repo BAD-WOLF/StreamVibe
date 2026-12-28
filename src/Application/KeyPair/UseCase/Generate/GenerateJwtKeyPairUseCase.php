@@ -19,7 +19,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  *
  * NOTA (dez/2026): criado com o par de chaves do JWT no painel do owner.
  */
-final readonly class GenerateJwtKeyPairUseCase {
+final readonly class GenerateJwtKeyPairUseCase
+{
     /**
      * @param \App\Application\KeyPair\Port\JwtKeyPairStoreInterface $store
      * @param \App\Application\KeyPair\Shared\JwtKeyPairReplacer $replacer
@@ -38,11 +39,13 @@ final readonly class GenerateJwtKeyPairUseCase {
      * @param \App\Application\KeyPair\DTO\Generate\Request\GenerateJwtKeyPairRequest $request
      *
      * @return \App\Application\KeyPair\DTO\Generate\Response\GenerateJwtKeyPairResponse
+     *
      * @throws \App\Domain\Exception\UserValidationException
      * @throws \App\Domain\Exception\UserNotFoundException
      * @throws \App\Domain\Exception\BusinessLogicException
      */
-    public function execute(GenerateJwtKeyPairRequest $request): GenerateJwtKeyPairResponse {
+    public function execute(GenerateJwtKeyPairRequest $request): GenerateJwtKeyPairResponse
+    {
         $this->requestValidator->validate($request, 'owner_generate_jwt_key_pair_request', ['actor' => $request->actorId]);
 
         $keyPair = $this->replacer->replace(

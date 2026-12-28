@@ -20,7 +20,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * argumentos soltos) e depende da porta MovieDatabaseGatewayInterface.
  * O time window que chega ao TMDB é o da rota (/trending/{timeWindow}).
  */
-final readonly class GetTrendingMoviesUseCase {
+final readonly class GetTrendingMoviesUseCase
+{
     /**
      * @param \App\Application\Shared\Gateway\MovieDatabaseGatewayInterface $movieDatabaseGateway
      * @param \App\Application\Shared\RequestValidator                      $requestValidator
@@ -41,10 +42,12 @@ final readonly class GetTrendingMoviesUseCase {
      * @param \App\Application\Movie\DTO\Trending\Request\GetTrendingMoviesRequest $request
      *
      * @return \App\Application\Movie\DTO\Trending\Response\GetTrendingMoviesResponse
+     *
      * @throws \App\Domain\Exception\UserValidationException
      * @throws \App\Domain\Exception\ExternalServiceException
      */
-    public function execute(GetTrendingMoviesRequest $request): GetTrendingMoviesResponse {
+    public function execute(GetTrendingMoviesRequest $request): GetTrendingMoviesResponse
+    {
         $this->requestValidator->validate(
             $request,
             'movie_trending_request',

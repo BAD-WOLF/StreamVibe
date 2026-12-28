@@ -35,7 +35,8 @@ use App\Domain\Setting\ValueObject\SettingType;
  *
  * NOTA (dez/2026): criado com as configurações do owner.
  */
-final readonly class SettingResolver {
+final readonly class SettingResolver
+{
     /**
      * Usuário e senha de cada DSN do texto (vários num failover(...)). A
      * senha vai até o último @ antes do host — uma senha com @ sem escapar
@@ -63,7 +64,8 @@ final readonly class SettingResolver {
      *
      * @return list<\App\Domain\Setting\ValueObject\SettingDefinition>
      */
-    public function definitions(): array {
+    public function definitions(): array
+    {
         $definitions = $this->catalog->all();
         $known = array_map(static fn(SettingDefinition $definition): string => $definition->name, $definitions);
         $others = array_values(array_diff($this->environment->names(), $known));
@@ -84,7 +86,8 @@ final readonly class SettingResolver {
      *
      * @return \App\Domain\Setting\ValueObject\SettingDefinition|null
      */
-    public function definition(string $name): ?SettingDefinition {
+    public function definition(string $name): ?SettingDefinition
+    {
         return $this->catalog->find($name)
             ?? (in_array($name, $this->environment->names(), true) ? $this->catalog->unknown($name) : null);
     }
@@ -97,7 +100,8 @@ final readonly class SettingResolver {
      *
      * @return \App\Application\Setting\DTO\Shared\Response\Model\SettingSummary
      */
-    public function summary(SettingDefinition $definition, ?SettingOverride $override): SettingSummary {
+    public function summary(SettingDefinition $definition, ?SettingOverride $override): SettingSummary
+    {
         return new SettingSummary(
             name: $definition->name,
             group: $definition->group->value,
@@ -128,7 +132,8 @@ final readonly class SettingResolver {
      *
      * @return string|null
      */
-    public function value(SettingDefinition $definition, ?string $override): ?string {
+    public function value(SettingDefinition $definition, ?string $override): ?string
+    {
         if ($definition->overridable && $override !== null) {
             return $override;
         }
@@ -149,7 +154,8 @@ final readonly class SettingResolver {
      *
      * @return string|null
      */
-    public function overrideValue(SettingOverride $override): ?string {
+    public function overrideValue(SettingOverride $override): ?string
+    {
         return $override->encrypted ? $this->cipher->decrypt($override->value) : $override->value;
     }
 
@@ -159,7 +165,8 @@ final readonly class SettingResolver {
      *
      * @return \App\Application\Setting\DTO\Shared\Response\Model\SettingOverrideSummary
      */
-    private function overrideSummary(SettingDefinition $definition, SettingOverride $override): SettingOverrideSummary {
+    private function overrideSummary(SettingDefinition $definition, SettingOverride $override): SettingOverrideSummary
+    {
         $value = $this->overrideValue($override);
 
         return new SettingOverrideSummary(
@@ -180,7 +187,8 @@ final readonly class SettingResolver {
      *
      * @return string|null
      */
-    private function display(SettingDefinition $definition, ?string $value): ?string {
+    private function display(SettingDefinition $definition, ?string $value): ?string
+    {
         if ($value === null || $value === '' || !$definition->secret) {
             return $value;
         }
@@ -192,8 +200,8 @@ final readonly class SettingResolver {
         $masked = preg_replace_callback(
             self::DSN_CREDENTIALS,
             static fn(array $dsn): string => match (true) {
-                ($dsn[3] ?? '') !== '' => $dsn[1] . $dsn[2] . ':***@',
-                $dsn[2] !== '' => $dsn[1] . '***@',
+                ($dsn[3] ?? '') !== '' => $dsn[1].$dsn[2].':***@',
+                $dsn[2] !== '' => $dsn[1].'***@',
                 default => $dsn[0],
             },
             $value,
@@ -208,7 +216,8 @@ final readonly class SettingResolver {
      *
      * @return string|null
      */
-    private function fingerprintOf(SettingDefinition $definition, ?string $value): ?string {
+    private function fingerprintOf(SettingDefinition $definition, ?string $value): ?string
+    {
         return $definition->secret && $value !== null && $value !== '' ? $this->cipher->fingerprint($value) : null;
     }
 }

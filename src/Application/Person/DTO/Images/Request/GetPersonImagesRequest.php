@@ -14,7 +14,8 @@ use Symfony\Component\Validator\Constraints as Assert;
  * null no GetPersonDetailsUseCase. Sem `language`: o endpoint de imagens
  * de pessoa do TMDB não tem esse parâmetro.
  */
-final class GetPersonImagesRequest {
+final class GetPersonImagesRequest
+{
     /**
      * @param int $personId
      */

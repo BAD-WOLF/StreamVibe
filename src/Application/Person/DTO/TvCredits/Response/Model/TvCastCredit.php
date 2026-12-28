@@ -15,7 +15,8 @@ namespace App\Application\Person\DTO\TvCredits\Response\Model;
  * title/original_title, first_air_date/first_air_year no lugar de
  * release_date/release_year, e episode_count/origin_country.
  */
-final class TvCastCredit {
+final class TvCastCredit
+{
     /**
      * @param int          $id                id da série no TMDB
      * @param string       $name

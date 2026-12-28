@@ -34,7 +34,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * - Saiu o catch (Exception) que transformava qualquer erro de banco em
  *   lista vazia (200).
  */
-final readonly class GetUserPasswordResetRequestsUseCase {
+final readonly class GetUserPasswordResetRequestsUseCase
+{
     /**
      * @param \App\Domain\User\Repository\UserRepositoryInterface                                $userRepository
      * @param \App\Domain\Authentication\Repository\ResetPasswordSolicitationRepositoryInterface $resetRequestRepository
@@ -53,6 +54,7 @@ final readonly class GetUserPasswordResetRequestsUseCase {
      * @param \App\Application\Authentication\DTO\ResetPassword\UserRequests\Request\GetUserPasswordResetRequestsRequest $request
      *
      * @return \App\Application\Authentication\DTO\ResetPassword\UserRequests\Response\GetUserPasswordResetRequestsResponse
+     *
      * @throws \App\Domain\Exception\UserValidationException
      * @throws \App\Domain\Exception\PermissionDeniedException
      * @throws \App\Domain\Exception\UserNotFoundException

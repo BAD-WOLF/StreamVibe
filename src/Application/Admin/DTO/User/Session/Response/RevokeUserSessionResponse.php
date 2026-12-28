@@ -17,7 +17,8 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
  *
  * NOTA (dez/2026): criado na revisão da fase 2.
  */
-final class RevokeUserSessionResponse {
+final class RevokeUserSessionResponse
+{
     /**
      * @param int         $userId
      * @param int         $sessionId

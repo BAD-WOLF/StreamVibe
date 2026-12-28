@@ -26,7 +26,8 @@ namespace App\Application\Setting\DTO\Shared\Response\Model;
  *
  * NOTA (dez/2026): criado com as configurações do owner.
  */
-final class SettingSource {
+final class SettingSource
+{
     /**
      * @param string      $origin
      * @param string|null $value

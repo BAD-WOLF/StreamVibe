@@ -18,7 +18,8 @@ use Symfony\Component\Validator\Constraints as Assert;
  * - getMovieId(), asArray e toArray() saíram (getters de compatibilidade):
  *   quem usa lê $request->movieId direto.
  */
-final class GetMovieCreditsRequest {
+final class GetMovieCreditsRequest
+{
     /**
      * @param int         $movieId
      * @param string|null $language

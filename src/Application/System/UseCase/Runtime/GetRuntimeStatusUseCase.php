@@ -16,7 +16,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  *
  * NOTA (nov/2026): criado com o painel do sistema (ROLE_DEV).
  */
-final readonly class GetRuntimeStatusUseCase {
+final readonly class GetRuntimeStatusUseCase
+{
     /**
      * @param \App\Application\System\Port\RuntimeInspectorInterface $runtime
      * @param \Symfony\Contracts\Translation\TranslatorInterface     $translator
@@ -30,7 +31,8 @@ final readonly class GetRuntimeStatusUseCase {
     /**
      * @return \App\Application\System\DTO\Runtime\Response\GetRuntimeStatusResponse
      */
-    public function execute(): GetRuntimeStatusResponse {
+    public function execute(): GetRuntimeStatusResponse
+    {
         return GetRuntimeStatusResponse::success(
             php: $this->runtime->php(),
             opcache: $this->runtime->opcache(),

@@ -15,7 +15,8 @@ namespace App\Application\Movie\DTO\Images\Response\Model;
  * GetMovieImagesUseCase::processImage(). O JSON continua o mesmo (mesmas
  * chaves, mesma ordem); a classe dá tipo ao item e o documenta no Swagger.
  */
-final class MovieImage {
+final class MovieImage
+{
     /**
      * @param string      $file_path
      * @param int         $width

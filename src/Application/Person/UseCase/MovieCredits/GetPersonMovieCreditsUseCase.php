@@ -37,7 +37,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  *   de movieFields(), em vez de dois arrays quase iguais.
  * - `language` é repassado ao TMDB.
  */
-final readonly class GetPersonMovieCreditsUseCase {
+final readonly class GetPersonMovieCreditsUseCase
+{
     /**
      * @param \App\Application\Shared\Gateway\MovieDatabaseGatewayInterface $movieDatabaseGateway
      * @param \App\Application\Shared\RequestValidator                      $requestValidator
@@ -62,6 +63,7 @@ final readonly class GetPersonMovieCreditsUseCase {
      * @param \App\Application\Person\DTO\MovieCredits\Request\GetPersonMovieCreditsRequest $request
      *
      * @return \App\Application\Person\DTO\MovieCredits\Response\GetPersonMovieCreditsResponse
+     *
      * @throws \App\Domain\Exception\UserValidationException
      * @throws \App\Domain\Exception\BusinessLogicException
      * @throws \App\Domain\Exception\ExternalServiceException
@@ -137,7 +139,8 @@ final readonly class GetPersonMovieCreditsUseCase {
      *     backdrop_url: string|null, release_year: int|null, rating_percentage: int
      * }
      */
-    private function movieFields(TmdbData $movie): array {
+    private function movieFields(TmdbData $movie): array
+    {
         $posterPath = $movie->nullableString('poster_path');
         $backdropPath = $movie->nullableString('backdrop_path');
         $voteAverage = $movie->float('vote_average');

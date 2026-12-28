@@ -4,7 +4,7 @@ declare(strict_types = 1);
 
 namespace App\Application\Admin\DTO\User\List\Response;
 
-use App\Application\Admin\DTO\Shared\Response\PaginatedAdminListResponse;
+use App\Application\Admin\DTO\Shared\Response\AbstractPaginatedAdminListResponse;
 
 /**
  * Resposta do ListUsersUseCase (GET /admin/users): uma página das contas,
@@ -15,7 +15,8 @@ use App\Application\Admin\DTO\Shared\Response\PaginatedAdminListResponse;
  *
  * NOTA (nov/2026): criado com a administração de contas.
  */
-final class ListUsersResponse extends PaginatedAdminListResponse {
+final class ListUsersResponse extends AbstractPaginatedAdminListResponse
+{
     /**
      * @param list<\App\Application\Admin\DTO\Shared\Response\Model\AdminUserSummary> $users
      * @param int         $page

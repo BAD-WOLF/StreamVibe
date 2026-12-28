@@ -32,7 +32,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  *
  * NOTA (nov/2026): criado com a administração de contas.
  */
-final readonly class BlockUserUseCase {
+final readonly class BlockUserUseCase
+{
     /**
      * @param \App\Application\Admin\Shared\AccountAdministration $accounts
      * @param \App\Domain\User\Repository\UserRepositoryInterface $userRepository
@@ -57,12 +58,14 @@ final readonly class BlockUserUseCase {
      * @param \App\Application\Admin\DTO\User\Block\Request\BlockUserRequest $request
      *
      * @return \App\Application\Admin\DTO\User\Block\Response\BlockUserResponse
+     *
      * @throws \App\Domain\Exception\UserValidationException
      * @throws \App\Domain\Exception\UserNotFoundException
      * @throws \App\Domain\Exception\PermissionDeniedException
      * @throws \App\Domain\Exception\BusinessLogicException
      */
-    public function execute(BlockUserRequest $request): BlockUserResponse {
+    public function execute(BlockUserRequest $request): BlockUserResponse
+    {
         $this->requestValidator->validate($request, 'admin_block_user_request', ['user_id' => $request->userId]);
 
         $actor = $this->accounts->actor($request->actorId);

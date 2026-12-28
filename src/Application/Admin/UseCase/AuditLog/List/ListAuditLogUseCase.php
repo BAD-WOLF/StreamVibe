@@ -22,7 +22,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  *
  * NOTA (nov/2026): criado com a administração de contas.
  */
-final readonly class ListAuditLogUseCase {
+final readonly class ListAuditLogUseCase
+{
     private const int PER_PAGE = 20;
 
     /**
@@ -41,9 +42,11 @@ final readonly class ListAuditLogUseCase {
      * @param \App\Application\Admin\DTO\AuditLog\List\Request\ListAuditLogRequest $request
      *
      * @return \App\Application\Admin\DTO\AuditLog\List\Response\ListAuditLogResponse
+     *
      * @throws \App\Domain\Exception\UserValidationException
      */
-    public function execute(ListAuditLogRequest $request): ListAuditLogResponse {
+    public function execute(ListAuditLogRequest $request): ListAuditLogResponse
+    {
         $this->requestValidator->validate($request, 'admin_audit_log_request', ['page' => $request->page]);
 
         $search = trim((string) $request->search);
@@ -80,7 +83,8 @@ final readonly class ListAuditLogUseCase {
      *
      * @return \App\Application\Admin\DTO\Shared\Response\Model\AuditLogAccount|null
      */
-    private static function account(?int $id, ?string $email): ?AuditLogAccount {
+    private static function account(?int $id, ?string $email): ?AuditLogAccount
+    {
         return $id === null || $email === null ? null : new AuditLogAccount(id: $id, email: $email);
     }
 }

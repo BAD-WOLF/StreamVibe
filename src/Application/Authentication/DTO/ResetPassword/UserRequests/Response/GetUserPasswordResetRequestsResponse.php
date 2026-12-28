@@ -18,7 +18,8 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
  * DTO). Agora tem DTO e Output. O `count` saiu: era só o tamanho de
  * active_requests, repetido.
  */
-final class GetUserPasswordResetRequestsResponse {
+final class GetUserPasswordResetRequestsResponse
+{
     /**
      * @param int                                                                                                             $userId
      * @param list<\App\Application\Authentication\DTO\ResetPassword\UserRequests\Response\Model\PasswordResetRequestSummary> $activeRequests
@@ -53,7 +54,8 @@ final class GetUserPasswordResetRequestsResponse {
      *
      * @return self
      */
-    public static function success(int $userId, array $activeRequests, ?string $message = null): self {
+    public static function success(int $userId, array $activeRequests, ?string $message = null): self
+    {
         return new self(userId: $userId, activeRequests: $activeRequests, message: $message);
     }
 }

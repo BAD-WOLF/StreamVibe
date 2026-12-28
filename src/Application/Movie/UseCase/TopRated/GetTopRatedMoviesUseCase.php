@@ -22,7 +22,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * saiu: o adaptador do TMDB já devolve exceção de domínio, e a checagem de
  * "results" ficou no MovieListItemMapper::mapPage().
  */
-final readonly class GetTopRatedMoviesUseCase {
+final readonly class GetTopRatedMoviesUseCase
+{
     /**
      * @param \App\Application\Shared\Gateway\MovieDatabaseGatewayInterface $movieDatabaseGateway
      * @param \App\Application\Shared\RequestValidator                      $requestValidator
@@ -43,10 +44,12 @@ final readonly class GetTopRatedMoviesUseCase {
      * @param \App\Application\Movie\DTO\TopRated\Request\GetTopRatedMoviesRequest $request
      *
      * @return \App\Application\Movie\DTO\TopRated\Response\GetTopRatedMoviesResponse
+     *
      * @throws \App\Domain\Exception\UserValidationException
      * @throws \App\Domain\Exception\ExternalServiceException
      */
-    public function execute(GetTopRatedMoviesRequest $request): GetTopRatedMoviesResponse {
+    public function execute(GetTopRatedMoviesRequest $request): GetTopRatedMoviesResponse
+    {
         $this->requestValidator->validate(
             $request,
             'movie_top_rated_request',

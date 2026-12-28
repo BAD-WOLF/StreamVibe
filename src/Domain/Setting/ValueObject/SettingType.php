@@ -24,7 +24,8 @@ namespace App\Domain\Setting\ValueObject;
  *
  * NOTA (dez/2026): criado com as configurações do owner.
  */
-enum SettingType: string {
+enum SettingType: string
+{
     case Text = 'text';
     case Boolean = 'boolean';
     case Choice = 'choice';

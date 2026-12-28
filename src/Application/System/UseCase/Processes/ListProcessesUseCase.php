@@ -22,7 +22,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  *
  * NOTA (nov/2026): criado com o painel do sistema (ROLE_DEV).
  */
-final readonly class ListProcessesUseCase {
+final readonly class ListProcessesUseCase
+{
     /**
      * @param \App\Application\System\Port\ProcessInspectorInterface $processes
      * @param \App\Application\System\Port\ServerInspectorInterface  $server
@@ -40,7 +41,8 @@ final readonly class ListProcessesUseCase {
     /**
      * @return \App\Application\System\DTO\Processes\Response\ListProcessesResponse
      */
-    public function execute(): ListProcessesResponse {
+    public function execute(): ListProcessesResponse
+    {
         $host = $this->server->host();
 
         return ListProcessesResponse::success(

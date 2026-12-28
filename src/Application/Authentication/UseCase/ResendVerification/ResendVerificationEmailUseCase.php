@@ -37,7 +37,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * NOTA (dez/2026): respondia 409 para uma conta pronta e dizia, no
  * email_sent, se havia conta. O dono do email também não recebia nada.
  */
-final readonly class ResendVerificationEmailUseCase {
+final readonly class ResendVerificationEmailUseCase
+{
     /**
      * @param \App\Domain\User\Repository\UserRepositoryInterface                 $userRepository
      * @param \App\Application\Authentication\Port\EmailVerificationInterface     $emailVerification
@@ -62,6 +63,7 @@ final readonly class ResendVerificationEmailUseCase {
      * @param \App\Application\Authentication\DTO\ResendVerification\Request\ResendVerificationEmailRequest $request
      *
      * @return \App\Application\Authentication\DTO\ResendVerification\Response\ResendVerificationEmailResponse
+     *
      * @throws \App\Domain\Exception\UserValidationException
      * @throws \App\Domain\Exception\RateLimitExceededException
      * @throws \App\Domain\Exception\EmailDeliveryException
@@ -93,9 +95,11 @@ final readonly class ResendVerificationEmailUseCase {
      * @param \App\Domain\User\Entity\User $user
      *
      * @return void
+     *
      * @throws \App\Domain\Exception\EmailDeliveryException
      */
-    private function send(User $user): void {
+    private function send(User $user): void
+    {
         if ($user->isVerified()) {
             $this->emailVerification->sendAccountExistsEmail($user);
         } else {

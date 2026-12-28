@@ -23,7 +23,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  *
  * NOTA (nov/2026): criado com a administração de contas.
  */
-final readonly class VerifyUserUseCase {
+final readonly class VerifyUserUseCase
+{
     /**
      * @param \App\Application\Admin\Shared\AccountAdministration $accounts
      * @param \App\Domain\User\Repository\UserRepositoryInterface $userRepository
@@ -44,12 +45,14 @@ final readonly class VerifyUserUseCase {
      * @param \App\Application\Admin\DTO\User\Verify\Request\VerifyUserRequest $request
      *
      * @return \App\Application\Admin\DTO\User\Verify\Response\VerifyUserResponse
+     *
      * @throws \App\Domain\Exception\UserValidationException
      * @throws \App\Domain\Exception\UserNotFoundException
      * @throws \App\Domain\Exception\PermissionDeniedException
      * @throws \App\Domain\Exception\BusinessLogicException
      */
-    public function execute(VerifyUserRequest $request): VerifyUserResponse {
+    public function execute(VerifyUserRequest $request): VerifyUserResponse
+    {
         $this->requestValidator->validate($request, 'admin_verify_user_request', ['user_id' => $request->userId]);
 
         $actor = $this->accounts->actor($request->actorId);

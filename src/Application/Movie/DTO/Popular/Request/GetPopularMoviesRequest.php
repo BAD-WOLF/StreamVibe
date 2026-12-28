@@ -15,7 +15,8 @@ use Symfony\Component\Validator\Constraints as Assert;
  * página fora de 1..500 (o limite do TMDB) responde 400, como na busca.
  * `language` é opcional e vai para o TMDB.
  */
-final class GetPopularMoviesRequest {
+final class GetPopularMoviesRequest
+{
     /**
      * @param int         $page
      * @param string|null $language

@@ -30,7 +30,8 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
  *
  * NOTA (dez/2026): cpu_model e cpu_times.
  */
-final class HostInfo {
+final class HostInfo
+{
     /**
      * @param string                                                            $hostname
      * @param string|null                                                       $os

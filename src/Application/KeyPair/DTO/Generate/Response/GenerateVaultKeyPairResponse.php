@@ -15,7 +15,8 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
  *
  * NOTA (dez/2026): criado com o par de chaves do cofre no painel do owner.
  */
-final class GenerateVaultKeyPairResponse {
+final class GenerateVaultKeyPairResponse
+{
     /**
      * @param \App\Application\KeyPair\DTO\Shared\Response\Model\VaultKeyPairSummary $keyPair
      * @param string|null $message
@@ -42,7 +43,8 @@ final class GenerateVaultKeyPairResponse {
      *
      * @return self
      */
-    public static function success(VaultKeyPairSummary $keyPair, ?string $message = null): self {
+    public static function success(VaultKeyPairSummary $keyPair, ?string $message = null): self
+    {
         return new self(keyPair: $keyPair, message: $message);
     }
 }

@@ -11,7 +11,8 @@ namespace App\Domain\Setting\ValueObject;
  *
  * NOTA (dez/2026): criado com as configurações do owner.
  */
-enum SettingGroup: string {
+enum SettingGroup: string
+{
     case Application = 'application';
     case Security = 'security';
     case Email = 'email';

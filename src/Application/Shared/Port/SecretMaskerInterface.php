@@ -17,7 +17,8 @@ namespace App\Application\Shared\Port;
  *
  * NOTA (nov/2026): criada com o painel do sistema (ROLE_DEV).
  */
-interface SecretMaskerInterface {
+interface SecretMaskerInterface
+{
     /**
      * O texto com os segredos trocados por "***".
      *

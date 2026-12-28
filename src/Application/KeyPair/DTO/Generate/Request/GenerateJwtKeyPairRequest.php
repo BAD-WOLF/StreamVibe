@@ -18,7 +18,8 @@ use Symfony\Component\Validator\Constraints as Assert;
  *
  * NOTA (dez/2026): criado com o par de chaves do JWT no painel do owner.
  */
-final class GenerateJwtKeyPairRequest {
+final class GenerateJwtKeyPairRequest
+{
     /**
      * @param int $actorId
      * @param string $ip

@@ -19,7 +19,8 @@ use App\Application\System\DTO\Server\Response\Model\HostInfo;
  *
  * NOTA (nov/2026): criada com o painel do sistema (ROLE_DEV).
  */
-interface ServerInspectorInterface {
+interface ServerInspectorInterface
+{
     /**
      * A máquina: hostname, sistema, kernel, CPUs, carga, memória e tempo
      * ligado.

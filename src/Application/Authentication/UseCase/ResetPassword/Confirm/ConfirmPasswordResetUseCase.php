@@ -39,7 +39,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * recebe o link: é a saída de quem descobre que outra pessoa cadastrou o seu
  * email com uma senha que não é a sua.
  */
-final readonly class ConfirmPasswordResetUseCase {
+final readonly class ConfirmPasswordResetUseCase
+{
     /**
      * @param \App\Domain\User\Repository\UserRepositoryInterface                  $userRepository
      * @param \App\Application\Authentication\Port\PasswordResetInterface          $passwordReset
@@ -64,6 +65,7 @@ final readonly class ConfirmPasswordResetUseCase {
      * @param \App\Application\Authentication\DTO\ResetPassword\Confirm\Request\ConfirmPasswordResetRequest $request
      *
      * @return \App\Application\Authentication\DTO\ResetPassword\Confirm\Response\ConfirmPasswordResetResponse
+     *
      * @throws \App\Domain\Exception\UserValidationException
      * @throws \App\Domain\Exception\InvalidResetTokenException
      * @throws \App\Domain\Exception\ExpiredResetTokenException

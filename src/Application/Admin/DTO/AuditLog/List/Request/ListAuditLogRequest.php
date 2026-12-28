@@ -23,7 +23,8 @@ use Symfony\Component\Validator\Constraints as Assert;
  * AuditAction; a lista escrita à mão tinha ficado para trás. userId também
  * acha o que a conta fez, e o search é novo.
  */
-final class ListAuditLogRequest {
+final class ListAuditLogRequest
+{
     /**
      * @param int         $page
      * @param int|null    $userId

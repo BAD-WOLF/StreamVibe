@@ -38,7 +38,8 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
  * - Três construtores nomeados, um por formato: binary(), base64() e
  *   url().
  */
-final class GetImageResponse {
+final class GetImageResponse
+{
     /**
      * @param string      $endpoint      caminho do arquivo no TMDB
      * @param string      $size          tamanho do TMDB (w500, original...)

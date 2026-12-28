@@ -23,7 +23,8 @@ use Symfony\Component\Validator\Constraints as Assert;
  *
  * NOTA (nov/2026): criado com a administração de contas.
  */
-final class BlockUserRequest {
+final class BlockUserRequest
+{
     /**
      * @param int    $userId  a conta (URL)
      * @param int    $actorId o admin (usuário do JWT)

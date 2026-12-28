@@ -25,7 +25,8 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
  *
  * NOTA (dez/2026): criada na revisão da fase 2.
  */
-final class GetUsersOverviewResponse {
+final class GetUsersOverviewResponse
+{
     /**
      * @param int                                                                         $total
      * @param int                                                                         $verified

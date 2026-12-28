@@ -22,7 +22,8 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
  * NOTA (dez/2026): saiu o user_id. Ele só existia quando a conta existia, e
  * com ele qualquer pessoa consultava a situação dela.
  */
-final class RegisterUserResponse {
+final class RegisterUserResponse
+{
     /**
      * @param int         $expiresIn
      * @param string|null $message
@@ -49,7 +50,8 @@ final class RegisterUserResponse {
      *
      * @return self
      */
-    public static function success(int $expiresIn, ?string $message = null): self {
+    public static function success(int $expiresIn, ?string $message = null): self
+    {
         return new self(expiresIn: $expiresIn, message: $message);
     }
 }

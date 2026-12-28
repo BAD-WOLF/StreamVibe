@@ -16,7 +16,8 @@ use Symfony\Component\Validator\Constraints as Assert;
  * sempre null no GetPersonDetailsUseCase. Espelha o
  * GetPersonMovieCreditsRequest.
  */
-final class GetPersonTvCreditsRequest {
+final class GetPersonTvCreditsRequest
+{
     /**
      * @param int         $personId
      * @param string|null $language

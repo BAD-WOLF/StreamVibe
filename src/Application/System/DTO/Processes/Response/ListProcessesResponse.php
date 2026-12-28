@@ -29,7 +29,8 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
  *
  * NOTA (dez/2026): os processos da máquina inteira.
  */
-final class ListProcessesResponse {
+final class ListProcessesResponse
+{
     /**
      * @param bool                                                                   $wholeMachine
      * @param int|null                                                               $memoryTotalBytes

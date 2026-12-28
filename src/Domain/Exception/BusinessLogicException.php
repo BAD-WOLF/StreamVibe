@@ -9,7 +9,8 @@ use Throwable;
 /**
  *
  */
-final class BusinessLogicException extends DomainException {
+final class BusinessLogicException extends DomainException
+{
     /**
      * @param string               $message
      * @param int                  $code
@@ -29,7 +30,8 @@ final class BusinessLogicException extends DomainException {
      * @return string
      */
     #[\Override]
-    public function getErrorType(): string {
+    public function getErrorType(): string
+    {
         return 'business_logic_error';
     }
 
@@ -39,7 +41,8 @@ final class BusinessLogicException extends DomainException {
      *
      * @return self
      */
-    public static function notFound(string $resource, int|string|null $identifier = null): self {
+    public static function notFound(string $resource, int|string|null $identifier = null): self
+    {
         return new self(code: 404, context: ['resource' => $resource, 'identifier' => $identifier])->withMessage(
             $identifier === null ? '{resource} not found' : '{resource} with identifier "{identifier}" not found',
             ['{resource}' => $resource, '{identifier}' => (string) $identifier],
@@ -52,7 +55,8 @@ final class BusinessLogicException extends DomainException {
      *
      * @return self
      */
-    public static function invalidOperation(string $operation, string $reason = ''): self {
+    public static function invalidOperation(string $operation, string $reason = ''): self
+    {
         return new self(context: ['operation' => $operation, 'reason' => $reason])->withMessage(
             $reason === '' ? 'Invalid operation: {operation}' : 'Invalid operation: {operation} ({reason})',
             ['{operation}' => $operation, '{reason}' => $reason],
@@ -65,7 +69,8 @@ final class BusinessLogicException extends DomainException {
      *
      * @return self
      */
-    public static function lastOwner(): self {
+    public static function lastOwner(): self
+    {
         return new self(
             'The last owner cannot lose the owner role, be blocked or be deleted',
             409,
@@ -82,7 +87,8 @@ final class BusinessLogicException extends DomainException {
      *
      * @return self
      */
-    public static function vaultLocked(string $reason): self {
+    public static function vaultLocked(string $reason): self
+    {
         return new self($reason, 409, null, ['rule' => 'vault_locked']);
     }
 
@@ -95,7 +101,8 @@ final class BusinessLogicException extends DomainException {
      *
      * @return self
      */
-    public static function noChange(string $reason): self {
+    public static function noChange(string $reason): self
+    {
         return new self($reason, 409, null, ['rule' => 'no_change']);
     }
 
@@ -107,7 +114,8 @@ final class BusinessLogicException extends DomainException {
      *
      * @return self
      */
-    public static function readOnlyServer(string $reason): self {
+    public static function readOnlyServer(string $reason): self
+    {
         return new self($reason, 409, null, ['rule' => 'read_only_server']);
     }
 
@@ -119,7 +127,8 @@ final class BusinessLogicException extends DomainException {
      *
      * @return self
      */
-    public static function tooManyAttempts(string $reason, int $retryAfter): self {
+    public static function tooManyAttempts(string $reason, int $retryAfter): self
+    {
         return new self($reason, 429, null, ['rule' => 'too_many_attempts', 'retry_after' => $retryAfter]);
     }
 }

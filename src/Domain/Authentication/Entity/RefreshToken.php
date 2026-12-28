@@ -35,7 +35,8 @@ use Gesdinet\JWTRefreshTokenBundle\Model\AbstractRefreshToken as BaseRefreshToke
  * navegador, que o admin vê no detalhe da conta. Sai tudo junto com a linha,
  * quando a sessão acaba.
  */
-final class RefreshToken extends BaseRefreshToken {
+final class RefreshToken extends BaseRefreshToken
+{
     /**
      * Por quantos segundos o token anterior ainda vale depois de trocado.
      */
@@ -87,7 +88,8 @@ final class RefreshToken extends BaseRefreshToken {
     /**
      * O Doctrine não chama o construtor ao carregar uma sessão do banco.
      */
-    public function __construct() {
+    public function __construct()
+    {
         $this->createdAt = new DateTimeImmutable();
     }
 
@@ -100,7 +102,8 @@ final class RefreshToken extends BaseRefreshToken {
      *
      * @return static
      */
-    public function openedBy(DateTimeImmutable $at, ?string $ip, ?string $userAgent): static {
+    public function openedBy(DateTimeImmutable $at, ?string $ip, ?string $userAgent): static
+    {
         $this->createdAt = $at;
         $this->ip = $ip;
         $this->userAgent = $userAgent;
@@ -114,7 +117,8 @@ final class RefreshToken extends BaseRefreshToken {
      *
      * @return \DateTimeImmutable
      */
-    public function lastUsedAt(): DateTimeImmutable {
+    public function lastUsedAt(): DateTimeImmutable
+    {
         return $this->rotatedAt ?? $this->createdAt;
     }
 
@@ -124,7 +128,8 @@ final class RefreshToken extends BaseRefreshToken {
      *
      * @return \DateTimeImmutable
      */
-    public function expiresAt(): DateTimeImmutable {
+    public function expiresAt(): DateTimeImmutable
+    {
         return DateTimeImmutable::createFromInterface($this->valid ?? $this->createdAt);
     }
 
@@ -132,7 +137,8 @@ final class RefreshToken extends BaseRefreshToken {
      * @return int|null
      */
     #[\Override]
-    public function getId(): ?int {
+    public function getId(): ?int
+    {
         return $this->id === null ? null : (int) $this->id;
     }
 
@@ -143,7 +149,8 @@ final class RefreshToken extends BaseRefreshToken {
      *
      * @return bool
      */
-    public function wasJustRotated(DateTimeImmutable $now): bool {
+    public function wasJustRotated(DateTimeImmutable $now): bool
+    {
         return $this->rotatedAt !== null
             && $now->getTimestamp() - $this->rotatedAt->getTimestamp() <= self::GRACE_SECONDS;
     }

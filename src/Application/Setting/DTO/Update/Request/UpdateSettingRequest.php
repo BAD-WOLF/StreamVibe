@@ -25,7 +25,8 @@ use Symfony\Component\Validator\Constraints as Assert;
  *
  * NOTA (dez/2026): criado com as configurações do owner.
  */
-final class UpdateSettingRequest {
+final class UpdateSettingRequest
+{
     /**
      * @param string      $name
      * @param int         $actorId
