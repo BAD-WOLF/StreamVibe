@@ -71,14 +71,15 @@ COPY templates/ templates/
 COPY translations/ translations/
 
 # NOTA (dez/2026): a API não roda mais como root. Ela só escreve em var/ (cache,
-# logs, personagens, cópias das chaves) e em config/jwt (as chaves do login), as
-# duas do www-data: quem achar uma falha nela não consegue mudar o código. Os
-# volumes de produção nascem com o dono que está aqui.
+# logs, personagens, cópias das chaves), em config/jwt (as chaves do login) e em
+# public/bundles (os arquivos da página de documentação, que o nginx serve), as três
+# do www-data: quem achar uma falha nela não consegue mudar o código. Os volumes de
+# produção nascem com o dono que está aqui.
 # Optimized autoloader with the application classes + script permissions
 RUN composer dump-autoload --optimize \
     && chmod +x /app/docker/scripts/entrypoint.sh \
-    && mkdir -p var/characters config/jwt \
-    && chown -R www-data:www-data var config/jwt
+    && mkdir -p var/characters config/jwt public/bundles \
+    && chown -R www-data:www-data var config/jwt public/bundles
 
 USER www-data
 

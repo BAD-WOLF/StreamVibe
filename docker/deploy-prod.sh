@@ -58,26 +58,41 @@ check_compose() {
     print_status "SUCCESS" "Docker Compose is available"
 }
 
+# The value of a variable: like in Docker Compose, the terminal wins over the file
+value_of() {
+    local name=$1
+    if [[ -n "${!name:-}" ]]; then
+        echo "${!name}"
+    else
+        sed -n "s/^${name}=//p" "$ENV_FILE" | tail -n 1 | tr -d "\"'"
+    fi
+}
+
 # Function to check environment variables
 check_env() {
     local missing_vars=()
+    local name
 
-    if [[ -z "${POSTGRES_PASSWORD:-}" ]]; then
-        missing_vars+=("POSTGRES_PASSWORD")
-    fi
+    for name in APP_DOMAIN APP_SECRET POSTGRES_PASSWORD; do
+        if [[ -z "$(value_of "$name")" ]]; then
+            missing_vars+=("$name")
+        fi
+    done
 
-    if [[ -z "${APP_SECRET:-}" ]]; then
-        missing_vars+=("APP_SECRET")
-    fi
-
-    if [[ -z "${TMDB_TOKEN:-}" ]]; then
+    if [[ -z "$(value_of TMDB_TOKEN)" ]]; then
         print_status "WARNING" "TMDB_TOKEN not set - movie functionality will be limited"
+    fi
+
+    # NOTA (dez/2026): sem ele os emails (confirmação da conta, troca de senha) ficam
+    # no Mailpit do próprio stack, que não entrega para ninguém.
+    if [[ -z "$(value_of MAILER_DSN)" ]]; then
+        print_status "WARNING" "MAILER_DSN not set - no email leaves the server"
     fi
 
     # NOTA (out/2026): a chave do cofre de produção não vai mais na imagem
     # (.dockerignore). Sem esta variável, segredos que só existem no cofre
     # (config/secrets/prod) não são lidos.
-    if [[ -z "${SYMFONY_DECRYPTION_SECRET:-}" ]]; then
+    if [[ -z "$(value_of SYMFONY_DECRYPTION_SECRET)" ]]; then
         print_status "WARNING" "SYMFONY_DECRYPTION_SECRET not set - secrets from config/secrets/prod will not be readable"
     fi
 
@@ -98,11 +113,19 @@ backup_database() {
     local backup_file="backup_$(date +%Y%m%d_%H%M%S).sql"
     print_status "STEP" "Creating database backup: $backup_file"
 
-    if docker compose -f compose.prod.yaml ps database | grep -q "Up"; then
-        docker compose -f compose.prod.yaml exec -T database pg_dump -U ${POSTGRES_USER:-streamvibe} ${POSTGRES_DB:-streamvibe_prod} > "./backups/$backup_file"
+    if $COMPOSE_CMD ps database | grep -q "Up"; then
+        $COMPOSE_CMD exec -T database pg_dump -U ${POSTGRES_USER:-streamvibe} ${POSTGRES_DB:-streamvibe_prod} > "./backups/$backup_file"
         print_status "SUCCESS" "Database backup created: ./backups/$backup_file"
     else
         print_status "WARNING" "Database container not running - skipping backup"
+    fi
+}
+
+# Function to get the front, which is a submodule
+fetch_front() {
+    if [[ ! -f assets/react/docker/Dockerfile ]]; then
+        print_status "STEP" "Getting the front (assets/react)..."
+        git submodule update --init assets/react
     fi
 }
 
@@ -117,8 +140,8 @@ show_usage() {
     echo "  up           Start all production services"
     echo "  down         Stop all services gracefully"
     echo "  restart      Restart all services"
-    echo "  build        Build application container for production"
-    echo "  rebuild      Force rebuild application container"
+    echo "  build        Build the API and the front for production"
+    echo "  rebuild      Force rebuild of the API and the front"
     echo "  logs         Show logs from all services"
     echo "  logs-app     Show logs from app service only"
     echo "  logs-nginx   Show logs from nginx service"
@@ -132,7 +155,7 @@ show_usage() {
     echo "  rollback     Rollback to previous version"
     echo "  monitoring   Show resource usage"
     echo "  security     Run security checks"
-    echo "  ssl          Setup SSL certificates"
+    echo "  ssl          Show the HTTPS certificate"
     echo "  cleanup      Clean up old images and containers"
     echo ""
     echo "Examples:"
@@ -141,10 +164,12 @@ show_usage() {
     echo "  $0 scale app=3      # Scale app service to 3 replicas"
     echo "  $0 backup           # Create database backup"
     echo ""
-    echo "Environment Variables Required:"
+    echo "Environment Variables Required (exported, or in .env.prod.local):"
+    echo "  APP_DOMAIN          # Address of the site, without https:// (streamvibe.example.com)"
     echo "  POSTGRES_PASSWORD   # Database password"
     echo "  APP_SECRET          # Symfony app secret"
     echo "  TMDB_TOKEN          # TMDB API token (optional)"
+    echo "  MAILER_DSN          # Server that sends the emails (optional)"
     echo "  SYMFONY_DECRYPTION_SECRET # base64 of the prod vault decryption key"
 }
 
@@ -158,11 +183,25 @@ cd "$PROJECT_DIR" || exit 1
 check_docker
 check_compose
 
+# NOTA (dez/2026): as variáveis de produção vêm do terminal ou do .env.prod.local
+# (fora do git). Sem o --env-file o Docker Compose lê o .env, que é o de dev, e o
+# servidor de email dele não existe aqui.
+ENV_FILE=/dev/null
+if [[ -f .env.prod.local ]]; then
+    ENV_FILE=.env.prod.local
+fi
+
+# the ones that this script uses too
+for name in POSTGRES_USER POSTGRES_DB NGINX_HTTP_PORT NGINX_HTTPS_PORT; do
+    printf -v "$name" '%s' "$(value_of "$name")"
+done
+
 # Determine compose command
+export COMPOSE_FILE="${COMPOSE_FILE:-compose.prod.yaml}"
 if command -v docker-compose > /dev/null 2>&1; then
-    COMPOSE_CMD="docker-compose -f compose.prod.yaml"
+    COMPOSE_CMD="docker-compose --env-file $ENV_FILE"
 else
-    COMPOSE_CMD="docker compose -f compose.prod.yaml"
+    COMPOSE_CMD="docker compose --env-file $ENV_FILE"
 fi
 
 # Create backup directory if it doesn't exist
@@ -177,36 +216,36 @@ case "${1:-}" in
         print_status "STEP" "Creating backup..."
         backup_database
 
-        print_status "STEP" "Building application..."
-        $COMPOSE_CMD build app
+        print_status "STEP" "Building the API and the front..."
+        fetch_front
+        $COMPOSE_CMD build
 
+        # NOTA (dez/2026): o --wait espera os testes de saúde de cada um, no lugar
+        # de dois "sleep". As migrations quem roda é o entrypoint da API.
         print_status "STEP" "Starting services..."
-        $COMPOSE_CMD up -d
-
-        print_status "STEP" "Running migrations..."
-        sleep 10  # Wait for services to be ready
-        $COMPOSE_CMD exec app php bin/console doctrine:migrations:migrate --no-interaction
+        $COMPOSE_CMD up -d --wait --wait-timeout 300
 
         print_status "STEP" "Running health checks..."
-        sleep 5
         # NOTA (out/2026): era http://localhost:8000/api/images/sizes — sem o
         # locale a rota não existe, ela exige JWT, e o app (PHP-FPM) não tem
         # mais porta no host. O /health passa por nginx + FPM + Symfony.
         if curl -f -s "http://localhost:${NGINX_HTTP_PORT:-80}/health" > /dev/null; then
             print_status "SUCCESS" "Production deployment completed successfully!"
-            print_status "INFO" "Application: http://localhost"
-            print_status "INFO" "API Health: http://localhost/health"
+            print_status "INFO" "Application: https://$(value_of APP_DOMAIN)"
+            print_status "INFO" "API Health: https://$(value_of APP_DOMAIN)/health"
         else
             print_status "ERROR" "Health check failed - please check logs"
+            exit 1
         fi
         ;;
 
     "up")
         print_status "HEADER" "Starting StreamVibe Production Services"
         check_env
+        fetch_front
         $COMPOSE_CMD up -d
         print_status "SUCCESS" "Production services started"
-        print_status "INFO" "Application: http://localhost"
+        print_status "INFO" "Application: https://$(value_of APP_DOMAIN)"
         ;;
 
     "down")
@@ -226,14 +265,16 @@ case "${1:-}" in
     "build")
         print_status "HEADER" "Building StreamVibe Application for Production"
         check_env
-        $COMPOSE_CMD build app
+        fetch_front
+        $COMPOSE_CMD build
         print_status "SUCCESS" "Production build completed"
         ;;
 
     "rebuild")
         print_status "HEADER" "Force Rebuilding StreamVibe Application"
         check_env
-        $COMPOSE_CMD build --no-cache app
+        fetch_front
+        $COMPOSE_CMD build --no-cache
         print_status "SUCCESS" "Production rebuild completed"
         ;;
 
@@ -263,7 +304,7 @@ case "${1:-}" in
         print_status "HEADER" "Running Comprehensive Health Checks"
 
         # Check services
-        services=("app" "database" "nginx" "mailer")
+        services=("app" "front" "database" "nginx" "mailer")
         for service in "${services[@]}"; do
             if $COMPOSE_CMD ps --services --filter "status=running" | grep -q "$service"; then
                 print_status "SUCCESS" "$service service is running"
@@ -280,6 +321,7 @@ case "${1:-}" in
         endpoints=(
             "http://localhost:${NGINX_HTTP_PORT:-80}/health|Health endpoint"
             "http://localhost:${NGINX_HTTP_PORT:-80}/en/api/docs.jsonopenapi|API endpoint"
+            "http://localhost:${NGINX_HTTP_PORT:-80}/en/auth|Front"
         )
 
         for endpoint in "${endpoints[@]}"; do
@@ -355,18 +397,13 @@ case "${1:-}" in
         print_status "STEP" "Creating backup..."
         backup_database
 
-        print_status "STEP" "Rebuilding application..."
-        $COMPOSE_CMD build --no-cache app
+        print_status "STEP" "Rebuilding the API and the front..."
+        fetch_front
+        $COMPOSE_CMD build --no-cache
 
+        # as migrations e o cache são do entrypoint da API
         print_status "STEP" "Restarting services..."
-        $COMPOSE_CMD up -d
-
-        print_status "STEP" "Running migrations..."
-        sleep 10
-        $COMPOSE_CMD exec app php bin/console doctrine:migrations:migrate --no-interaction
-
-        print_status "STEP" "Clearing cache..."
-        $COMPOSE_CMD exec app php bin/console cache:clear --env=prod
+        $COMPOSE_CMD up -d --wait --wait-timeout 300
 
         print_status "SUCCESS" "Production update completed"
         ;;
@@ -424,17 +461,17 @@ case "${1:-}" in
         ;;
 
     "ssl")
-        print_status "HEADER" "Setting Up SSL Certificates"
-        print_status "INFO" "Creating SSL directory..."
-        mkdir -p ./docker/ssl
+        print_status "HEADER" "HTTPS Certificate"
+        domain="$(value_of APP_DOMAIN)"
+        print_status "INFO" "nginx asks Let's Encrypt for it and renews it by itself (docker/nginx/letsencrypt.conf)"
 
-        print_status "WARNING" "Please place your SSL certificates in ./docker/ssl/"
-        print_status "INFO" "Expected files:"
-        echo "  - cert.pem (certificate)"
-        echo "  - key.pem (private key)"
-        echo "  - chain.pem (certificate chain, optional)"
-
-        print_status "INFO" "Then uncomment HTTPS configuration in docker/nginx/default.conf"
+        if certificate="$(openssl s_client -connect "localhost:${NGINX_HTTPS_PORT:-443}" -servername "$domain" < /dev/null 2> /dev/null | openssl x509 -noout -issuer -enddate 2> /dev/null)"; then
+            print_status "SUCCESS" "$domain has a certificate"
+            echo "$certificate"
+        else
+            print_status "ERROR" "No certificate yet. ${domain:-APP_DOMAIN} has to point to this server, with the port 80 open to the internet"
+            $COMPOSE_CMD logs nginx | grep -i acme | tail -n 5 || true
+        fi
         ;;
 
     "cleanup")

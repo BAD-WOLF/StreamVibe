@@ -1,0 +1,28 @@
+# Só no CI. No lugar do Let's Encrypt, o Pebble, a autoridade de certificados de
+# teste dele: o nginx pede o certificado do mesmo jeito que em produção.
+# https://github.com/letsencrypt/pebble
+services:
+  nginx:
+    volumes:
+      - ./.github/pebble/nginx.conf:/etc/nginx/letsencrypt.conf:ro
+    networks:
+      streamvibe:
+        # por este nome o Pebble confere que o site é daqui
+        aliases: [ streamvibe.test ]
+    depends_on:
+      pebble:
+        condition: service_started
+
+  pebble:
+    image: ghcr.io/letsencrypt/pebble:latest
+    command: -config /streamvibe.json
+    environment:
+      # sem as esperas e os erros sorteados
+      PEBBLE_VA_NOSLEEP: 1
+      PEBBLE_WFE_NONCEREJECT: 0
+    ports:
+      - "127.0.0.1:15000:15000"
+    volumes:
+      - ./.github/pebble/pebble.json:/streamvibe.json:ro
+    networks:
+      - streamvibe

@@ -68,6 +68,7 @@ yarn-error.log
 ###> development files ###
 /docker/db/data/
 /docker/ssl/
+/backups/
 *.log
 *.pid
 *.seed
