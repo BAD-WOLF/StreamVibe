@@ -24,10 +24,9 @@ use App\Infrastructure\Http\Controller\Authentication\EmailVerification\Verify\V
  * atende é o VerifyEmailController; o corpo da requisição é a senha do
  * VerifyEmailRequest, e o de sucesso é o VerifyEmailOutput.
  *
- * - ROUTE_NAME: a rota para a qual o EmailVerifier gera o link assinado
- *   (e que o ValidateEmailVerificationLinkController reconstrói);
- * - LINK_PARAMETERS: os parâmetros de query do link — `id` (nosso) e
- *   `expires`, `signature` e `token` (do VerifyEmailBundle).
+ * - ROUTE_NAME: o nome da rota, com que o EmailVerifier pede o link assinado;
+ * - LINK_PARAMETERS: os parâmetros de query do link, que são o que a assinatura
+ *   cobre — `id` (nosso) e `expires`, `signature` e `token` (do VerifyEmailBundle).
  *
  * NOTA (out/2026): criada quando a verificação saiu do
  * EmailVerificationController. Antes a rota era um #[Route] em

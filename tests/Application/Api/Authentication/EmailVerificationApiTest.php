@@ -7,6 +7,7 @@ namespace App\Tests\Application\Api\Authentication;
 use App\Domain\User\Entity\User;
 use App\Infrastructure\ApiPlatform\Authentication\EmailVerification\Verify\VerifyEmailEntryPoint;
 use App\Infrastructure\Persistence\Repository\UserRepository;
+use App\Infrastructure\Security\ConfirmationLinkAddress;
 use App\Tests\Helper\ApiRequestTrait;
 use App\Tests\Helper\DatabaseTestTrait;
 use App\Tests\Helper\UserTestBuilder;
@@ -15,6 +16,7 @@ use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\UriSigner;
+use Symfony\Component\Mime\Email;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use SymfonyCasts\Bundle\VerifyEmail\Generator\VerifyEmailTokenGenerator;
 use SymfonyCasts\Bundle\VerifyEmail\Util\VerifyEmailQueryUtility;
@@ -27,8 +29,7 @@ use SymfonyCasts\Bundle\VerifyEmail\VerifyEmailHelper;
  * - GET /{locale}/api/verify/email/validate?expires=&id=&signature=&token=
  *
  * O link é gerado com o VerifyEmailHelper, como no EmailVerifier (aqui dá
- * para escolher a validade), passando o _locale (fora de uma requisição o router não tem um locale
- * no contexto).
+ * para escolher a validade).
  *
  * NOTA (out/2026): até aqui só o UserRegistrationFlowTest abria o link (o
  * caminho feliz). Nenhum teste cobria link adulterado, usuário
@@ -38,7 +39,7 @@ use SymfonyCasts\Bundle\VerifyEmail\VerifyEmailHelper;
  *
  * NOTA (dez/2026): confirmar pede a senha do cadastro, e sem um link
  * autêntico a resposta é a mesma exista a conta ou não. A consulta pública
- * de status saiu.
+ * de status saiu. O link do email vale em qualquer endereço e idioma.
  */
 final class EmailVerificationApiTest extends WebTestCase
 {
@@ -138,14 +139,29 @@ final class EmailVerificationApiTest extends WebTestCase
         $this->assertFalse($this->reloadUser("late@example.com")->isVerified());
     }
 
-    public function testLinkOfAnotherLocaleDoesNotMatchTheSignature(): void
+    /**
+     * O email mandado de verdade, com o cadastro por um endereço (o IP do WSL) e
+     * a confirmação por outro, em outro idioma. Antes: "link inválido".
+     */
+    public function testTheLinkOfTheEmailWorksAtAnotherAddressAndInAnotherLanguage(): void
     {
-        $user = $this->makeUser("locale@example.com", verified: false);
+        $this->client->request("POST", "http://172.24.176.65:8000/pt_BR/api/register", [], [], ["CONTENT_TYPE" => "application/json"], json_encode([
+            "email" => "two-addresses@example.com",
+            "password" => self::PASSWORD,
+            "agreeTerms" => true,
+        ], JSON_THROW_ON_ERROR));
+        $this->assertResponseStatusCodeSame(Response::HTTP_ACCEPTED);
 
-        // A assinatura cobre o endereço inteiro, inclusive o /en.
-        $this->postJson($this->client, str_replace("/en/", "/es/", $this->signedLink($user)), ["password" => self::PASSWORD]);
+        $email = $this->getMailerMessage();
+        $this->assertInstanceOf(Email::class, $email);
+        $this->assertSame(1, preg_match('#/pt_BR/auth/verify-email\?([^"]+)#', (string) $email->getHtmlBody(), $link));
 
-        $this->assertApiError($this->client, Response::HTTP_BAD_REQUEST, "invalid_verification_link_error");
+        $this->client->request("GET", "http://localhost/es/api/verify/email/validate?".$link[1]);
+        $this->assertTrue($this->responseData($this->client)["data"]["valid"]);
+
+        $this->postJson($this->client, "http://localhost/en/api/verify/email?".$link[1], ["password" => self::PASSWORD]);
+        $this->assertResponseIsSuccessful();
+        $this->assertTrue($this->reloadUser("two-addresses@example.com")->isVerified());
     }
 
     /**
@@ -277,11 +293,10 @@ final class EmailVerificationApiTest extends WebTestCase
      */
     private function signedLink(User $user, int $lifetime = 3600): string
     {
-        $container = static::getContainer();
-        $secret = $container->getParameter("kernel.secret");
+        $secret = static::getContainer()->getParameter("kernel.secret");
 
-        return new VerifyEmailHelper(
-            $container->get("router"),
+        $link = new VerifyEmailHelper(
+            new ConfirmationLinkAddress(),
             new UriSigner($secret, "signature"),
             new VerifyEmailQueryUtility(),
             new VerifyEmailTokenGenerator($secret),
@@ -290,8 +305,10 @@ final class EmailVerificationApiTest extends WebTestCase
             VerifyEmailEntryPoint::ROUTE_NAME,
             (string) $user->getId(),
             (string) $user->getEmail(),
-            ["id" => $user->getId(), "_locale" => "en"],
+            ["id" => $user->getId()],
         )->getSignedUrl();
+
+        return "/en/api/verify/email?".$this->queryOf($link);
     }
 
     private function queryOf(string $link): string

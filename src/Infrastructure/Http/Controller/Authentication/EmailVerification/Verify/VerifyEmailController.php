@@ -19,9 +19,9 @@ use Symfony\Component\HttpKernel\Attribute\AsController;
  * POST /{_locale}/api/verify/email?expires=&id=&signature=&token=
  *      {"password": ""}
  *
- * O UseCase recebe a URL inteira ($request->getUri()) porque a
- * assinatura cobre o endereço completo; a ordem dos parâmetros não
- * importa para a conferência.
+ * O UseCase recebe a URL da requisição ($request->getUri()), de onde saem os
+ * parâmetros do link que a assinatura cobre; a ordem deles não importa para a
+ * conferência.
  *
  * NOTA (out/2026):
  * - Era EmailVerificationController::verifyUserEmail(), com

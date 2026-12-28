@@ -18,10 +18,10 @@ use SymfonyCasts\Bundle\VerifyEmail\VerifyEmailHelperInterface;
  * Mailer: monta e manda o email de confirmação com o link assinado, e
  * confere o link quando o usuário o abre.
  *
- * O link é assinado para GET /{_locale}/api/verify/email (rota
- * VerifyEmailEntryPoint::ROUTE_NAME). O {_locale} vem do contexto do
- * router — o locale da requisição que mandou o email (cadastro ou
- * reenvio).
+ * O email leva à página do front, no idioma do email; a página confere e
+ * confirma chamando a API com os parâmetros do link (os LINK_PARAMETERS do
+ * VerifyEmailEntryPoint). A assinatura cobre só eles, e não o endereço nem o
+ * idioma: veja o ConfirmationLinkAddress.
  *
  * NOTA (out/2026): reescrito.
  * - Implementa a porta do Application; os UseCases não dependem mais
@@ -45,12 +45,14 @@ use SymfonyCasts\Bundle\VerifyEmail\VerifyEmailHelperInterface;
  * NOTA (nov/2026): o email leva à página do front
  * ({FRONTEND_UI_DOMAIN}/{locale}/auth/verify-email?expires&id&signature&token),
  * e não mais à API — quem abria o link via um JSON. A página confere e
- * confirma chamando a API com os mesmos parâmetros e o mesmo idioma: a
- * assinatura cobre a URL da API inteira, idioma incluído. O mesmo
+ * confirma chamando a API com os mesmos parâmetros. O mesmo
  * FRONTEND_UI_DOMAIN do link de troca de senha.
  *
- * NOTA (dez/2026): entrou o email de quem já tem conta
- * (sendAccountExistsEmail()), e o envio foi para o AccountMailer.
+ * NOTA (dez/2026):
+ * - entrou o email de quem já tem conta (sendAccountExistsEmail()), e o envio
+ *   foi para o AccountMailer;
+ * - a assinatura cobria a URL da API inteira, e o link só valia no endereço e no
+ *   idioma do cadastro.
  */
 final readonly class EmailVerifier implements EmailVerificationInterface
 {
@@ -132,7 +134,7 @@ final readonly class EmailVerifier implements EmailVerificationInterface
     {
         try {
             $this->verifyEmailHelper->validateEmailConfirmationFromRequest(
-                Request::create($signedUrl),
+                $this->signedRequest($signedUrl),
                 (string) $user->getId(),
                 (string) $user->getEmail(),
             );
@@ -147,9 +149,27 @@ final readonly class EmailVerifier implements EmailVerificationInterface
     }
 
     /**
+     * O pedido que a assinatura cobre: os parâmetros do link, no endereço do
+     * ConfirmationLinkAddress. O que mais vier na query (o que um programa de
+     * email acrescenta, por exemplo) fica de fora.
+     *
+     * @param string $signedUrl
+     *
+     * @return \Symfony\Component\HttpFoundation\Request
+     */
+    private function signedRequest(string $signedUrl): Request
+    {
+        parse_str((string) parse_url($signedUrl, PHP_URL_QUERY), $query);
+
+        return Request::create((new ConfirmationLinkAddress())->generate(
+            VerifyEmailEntryPoint::ROUTE_NAME,
+            array_intersect_key($query, array_flip(VerifyEmailEntryPoint::LINK_PARAMETERS)),
+        ));
+    }
+
+    /**
      * A página do front que confirma o email, com os parâmetros do link
-     * assinado da API e o idioma dele (o primeiro segmento do caminho:
-     * /pt_BR/api/verify/email -> pt_BR).
+     * assinado, no idioma do email.
      *
      * @param string $signedUrl
      *
@@ -157,13 +177,10 @@ final readonly class EmailVerifier implements EmailVerificationInterface
      */
     private function frontendLink(string $signedUrl): string
     {
-        $path = (string) parse_url($signedUrl, PHP_URL_PATH);
-        $locale = explode('/', ltrim($path, '/'))[0];
-
         return sprintf(
             '%s/%s/auth/verify-email?%s',
             rtrim($this->frontendDomain, '/'),
-            $locale,
+            $this->translator->getLocale(),
             (string) parse_url($signedUrl, PHP_URL_QUERY),
         );
     }

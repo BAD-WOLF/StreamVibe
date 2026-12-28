@@ -103,14 +103,15 @@ final class OpenApiContractTest extends WebTestCase
             VerifyEmailEntryPoint::ROUTE_NAME,
             (string) $user->getId(),
             (string) $user->getEmail(),
-            ["id" => $user->getId(), "_locale" => "en"],
+            ["id" => $user->getId()],
         )->getSignedUrl();
+        $query = (string) parse_url($link, PHP_URL_QUERY);
 
         $this->assertDocumentedBody("post", "/{_locale}/api/verify/email", ["password"]);
-        $this->postJson($this->client, $link, ["password" => "SecurePassword123!"]);
+        $this->postJson($this->client, "/en/api/verify/email?".$query, ["password" => "SecurePassword123!"]);
         $this->assertResponseMatchesDocumentation("post", "/{_locale}/api/verify/email", 200);
 
-        $this->client->request("GET", str_replace("/verify/email?", "/verify/email/validate?", $link));
+        $this->client->request("GET", "/en/api/verify/email/validate?".$query);
         $this->assertResponseMatchesDocumentation("get", "/{_locale}/api/verify/email/validate", 200);
     }
 

@@ -201,6 +201,18 @@ services:
       $frontendDomain: "%env(setting:FRONTEND_UI_DOMAIN)%"
       $linkLifetime: "%app.verify_email.lifetime%"
 
+  # NOTA (dez/2026): o serviço do VerifyEmailBundle, só com outro endereço para
+  # assinar: o router punha nele o endereço e o idioma do cadastro, e o link do
+  # email não valia em nenhum outro (App\Infrastructure\Security\ConfirmationLinkAddress).
+  symfonycasts.verify_email.helper:
+    class: SymfonyCasts\Bundle\VerifyEmail\VerifyEmailHelper
+    arguments:
+      - !service { class: App\Infrastructure\Security\ConfirmationLinkAddress }
+      - "@symfonycasts.verify_email.uri_signer"
+      - "@symfonycasts.verify_email.query_utility"
+      - "@symfonycasts.verify_email.token_generator"
+      - "%app.verify_email.lifetime%"
+
   # NOTA (dez/2026): a sessão (o refresh token no cookie). O gesdinet segue
   # com o autenticador da renovação, o logout e os comandos; a procura do
   # token e a troca dele são nossas:
